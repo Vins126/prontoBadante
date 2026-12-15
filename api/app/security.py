@@ -1,21 +1,27 @@
 """Authentication dependencies. CONTRACT: other lanes depend only on these signatures.
 
-Implemented in lane A (docs/specs/A1-auth-login.md). Until then, tests override them with
+Tests can override the session lookup with
 `app.dependency_overrides[current_user] = lambda: fake_user` (see tests/conftest.py).
 """
 
 from collections.abc import Callable
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
+from sqlalchemy.orm import Session
 
+from app.auth.tokens import COOKIE, verify_token
+from app.db import get_session
 from app.models import CareRequest, User
 from app.models.enums import Role
 
 
-def current_user() -> User:
+def current_user(request: Request, session: Annotated[Session, Depends(get_session)]) -> User:
     """Staff or caregiver from the session cookie (2FA completed for staff)."""
-    raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated (spec A1)")
+    identity = verify_token(session, request.cookies.get(COOKIE), "session")
+    if identity is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated")
+    return identity[0]
 
 
 def require_role(*roles: Role) -> Callable[[User], User]:
