@@ -1,0 +1,33 @@
+import uuid
+
+from pydantic import EmailStr, Field
+
+from app.models.enums import Role
+from app.schemas.common import ApiModel
+
+
+class LoginIn(ApiModel):
+    email: EmailStr
+    password: str = Field(min_length=8)
+
+
+class LoginOut(ApiModel):
+    requires_totp: bool
+    challenge_token: str | None = Field(None, description="Pass to /auth/totp/verify")
+
+
+class TotpVerifyIn(ApiModel):
+    challenge_token: str
+    code: str = Field(pattern=r"^\d{6}$")
+
+
+class TotpSetupOut(ApiModel):
+    otpauth_uri: str
+
+
+class MeOut(ApiModel):
+    id: uuid.UUID
+    email: EmailStr
+    full_name: str
+    role: Role
+    totp_enabled: bool

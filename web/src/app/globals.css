@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+/* Family area targets WCAG 2.2 AA: large base size, strong contrast, visible focus. */
+:root {
+  --background: #ffffff;
+  --foreground: #1a1a1a;
+  --brand: #0b6e4f;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-brand: var(--brand);
+  --font-sans: var(--font-sans-app);
+}
+
+html {
+  font-size: 112.5%; /* 18px base */
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 3px;
+}

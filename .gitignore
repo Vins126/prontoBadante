@@ -1,0 +1,28 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# node
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# eval runs with live LLM (results.jsonl is committed, raw dumps are not)
+eval/runs/
+
+# real data must never enter the repo
+data/real/
+*.real.json
+
+.DS_Store

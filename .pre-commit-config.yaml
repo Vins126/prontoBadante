@@ -1,0 +1,20 @@
+# pip install pre-commit && pre-commit install
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff (api)
+        entry: bash -c 'cd api && uv run ruff check --fix . && uv run ruff format .'
+        language: system
+        files: ^api/.*\.py$
+        pass_filenames: false
+      - id: prettier
+        name: prettier (web)
+        entry: bash -c 'cd web && npx prettier --write src'
+        language: system
+        files: ^web/src/
+        pass_filenames: false

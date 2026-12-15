@@ -1,0 +1,4264 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "prontoBadante API",
+    "summary": "Matches certified caregivers with elderly people who need care.",
+    "description": "The AI proposes, the code decides, the operator confirms. Endpoints answering 501 are contracts not implemented yet: see docs/specs/.",
+    "license": {
+      "name": "Apache-2.0",
+      "identifier": "Apache-2.0"
+    },
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reference/skills": {
+      "get": {
+        "tags": [
+          "reference"
+        ],
+        "summary": "List Skills",
+        "operationId": "list_skills_reference_skills_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SkillOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Skills Reference Skills Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reference/municipalities": {
+      "get": {
+        "tags": [
+          "reference"
+        ],
+        "summary": "Search Municipalities",
+        "operationId": "search_municipalities_reference_municipalities_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 60,
+              "title": "Q"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MunicipalityOut"
+                  },
+                  "title": "Response Search Municipalities Reference Municipalities Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Login",
+        "description": "Password check (argon2). Staff get a TOTP challenge; caregivers get the session cookie.",
+        "operationId": "login_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/totp/verify": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Verify Totp",
+        "description": "Second factor for staff; sets the session cookie.",
+        "operationId": "verify_totp_auth_totp_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TotpVerifyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/totp/setup": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Setup Totp",
+        "operationId": "setup_totp_auth_totp_setup_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TotpSetupOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Logout",
+        "operationId": "logout_auth_logout_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Me",
+        "operationId": "me_auth_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          }
+        }
+      }
+    },
+    "/caregivers/applications": {
+      "post": {
+        "tags": [
+          "caregivers"
+        ],
+        "summary": "Apply",
+        "description": "Public: creates a caregiver account and a `candidate` profile.",
+        "operationId": "apply_caregivers_applications_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaregiverApplicationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaregiverSummary"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/caregivers/me": {
+      "get": {
+        "tags": [
+          "caregivers"
+        ],
+        "summary": "My Profile",
+        "operationId": "my_profile_caregivers_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaregiverOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          }
+        }
+      }
+    },
+    "/caregivers/me/availabilities": {
+      "put": {
+        "tags": [
+          "caregivers"
+        ],
+        "summary": "Update My Availabilities",
+        "operationId": "update_my_availabilities_caregivers_me_availabilities_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "items": {
+                  "$ref": "#/components/schemas/AvailabilityIn"
+                },
+                "type": "array",
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AvailabilityIn"
+                  },
+                  "type": "array",
+                  "title": "Response Update My Availabilities Caregivers Me Availabilities Put"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/caregivers": {
+      "get": {
+        "tags": [
+          "caregivers"
+        ],
+        "summary": "List Caregivers",
+        "operationId": "list_caregivers_caregivers_get",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/CaregiverStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_CaregiverSummary_"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/caregivers/{caregiver_id}": {
+      "get": {
+        "tags": [
+          "caregivers"
+        ],
+        "summary": "Get Caregiver",
+        "operationId": "get_caregiver_caregivers__caregiver_id__get",
+        "parameters": [
+          {
+            "name": "caregiver_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Caregiver Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaregiverOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/caregivers/{caregiver_id}/review": {
+      "post": {
+        "tags": [
+          "caregivers"
+        ],
+        "summary": "Review Caregiver",
+        "operationId": "review_caregiver_caregivers__caregiver_id__review_post",
+        "parameters": [
+          {
+            "name": "caregiver_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Caregiver Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaregiverReviewIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaregiverSummary"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/caregivers/{caregiver_id}/qualifications/{qualification_id}/verify": {
+      "post": {
+        "tags": [
+          "caregivers"
+        ],
+        "summary": "Verify Qualification",
+        "operationId": "verify_qualification_caregivers__caregiver_id__qualifications__qualification_id__verify_post",
+        "parameters": [
+          {
+            "name": "caregiver_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Caregiver Id"
+            }
+          },
+          {
+            "name": "qualification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Qualification Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualificationOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/family/requests": {
+      "post": {
+        "tags": [
+          "family"
+        ],
+        "summary": "Submit Request",
+        "description": "Public: saves the form and emails a personal signed link (no password).",
+        "operationId": "submit_request_family_requests_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CareRequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareRequestCreated"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/family/magic-link": {
+      "post": {
+        "tags": [
+          "family"
+        ],
+        "summary": "Resend Magic Link",
+        "description": "Always 202, whether or not the email exists (no user enumeration).",
+        "operationId": "resend_magic_link_family_magic_link_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MagicLinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/family/session": {
+      "post": {
+        "tags": [
+          "family"
+        ],
+        "summary": "Open Session",
+        "description": "Exchanges the magic-link token for a short-lived session cookie.",
+        "operationId": "open_session_family_session_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilySessionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/family/request": {
+      "get": {
+        "tags": [
+          "family"
+        ],
+        "summary": "My Request",
+        "operationId": "my_request_family_request_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyRequestView"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          }
+        }
+      }
+    },
+    "/family/otp": {
+      "post": {
+        "tags": [
+          "family"
+        ],
+        "summary": "Send Otp",
+        "description": "Sends an OTP (simulated SMS in the MVP) before showing sensitive data.",
+        "operationId": "send_otp_family_otp_post",
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          }
+        }
+      }
+    },
+    "/family/otp/verify": {
+      "post": {
+        "tags": [
+          "family"
+        ],
+        "summary": "Verify Otp",
+        "operationId": "verify_otp_family_otp_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OtpVerifyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/requests": {
+      "get": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "List Requests",
+        "operationId": "list_requests_requests_get",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/RequestStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_CareRequestSummary_"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/requests/{request_id}": {
+      "get": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Get Request",
+        "description": "Shows health-related data: writes an audit entry.",
+        "operationId": "get_request_requests__request_id__get",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareRequestOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/requests/{request_id}/consent-confirmation": {
+      "post": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Confirm Consent",
+        "description": "Operator confirms the art. 9 consent at first contact -> status in_review.",
+        "operationId": "confirm_consent_requests__request_id__consent_confirmation_post",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareRequestSummary"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/requests/{request_id}/matches": {
+      "post": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Start Match",
+        "description": "Enqueues a `run_match` job; poll GET /jobs/{job_id} for progress.",
+        "operationId": "start_match_requests__request_id__matches_post",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchStarted"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "List Matches For Request",
+        "operationId": "list_matches_for_request_requests__request_id__matches_get",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MatchOut"
+                  },
+                  "title": "Response List Matches For Request Requests  Request Id  Matches Get"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs/{job_id}": {
+      "get": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Get Job",
+        "operationId": "get_job_jobs__job_id__get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/matches/{match_id}": {
+      "get": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Get Match",
+        "operationId": "get_match_matches__match_id__get",
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/matches/{match_id}/decision": {
+      "post": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Decide",
+        "operationId": "decide_matches__match_id__decision_post",
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/matches/{match_id}/send": {
+      "post": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Send Outcome",
+        "description": "Email to the family (MVP); `phone` just records that the operator called.",
+        "operationId": "send_outcome_matches__match_id__send_post",
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/matches/{match_id}/outcome": {
+      "post": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Record Outcome",
+        "operationId": "record_outcome_matches__match_id__outcome_post",
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutcomeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/matches/{match_id}/follow-up": {
+      "post": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Record Follow Up",
+        "description": "30-day check on the relationship (post-MVP).",
+        "operationId": "record_follow_up_matches__match_id__follow_up_post",
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FollowUpIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/users": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List Users",
+        "operationId": "list_users_admin_users_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UserOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Users Admin Users Get"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Create User",
+        "operationId": "create_user_admin_users_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/audit": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List Audit",
+        "operationId": "list_audit_admin_audit_get",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_AuditEntryOut_"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/weights": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Get Weights",
+        "operationId": "get_weights_admin_weights_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeightsOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Set Weights",
+        "description": "Creates a new version; previous matches keep the version they used.",
+        "operationId": "set_weights_admin_weights_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WeightsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeightsOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/dashboard": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Dashboard",
+        "operationId": "dashboard_admin_dashboard_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          }
+        }
+      }
+    },
+    "/admin/llm-calls": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List Llm Calls",
+        "operationId": "list_llm_calls_admin_llm_calls_get",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_LlmCallOut_"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AuditEntryOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "actor_user_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor User Id"
+          },
+          "actor_kind": {
+            "type": "string",
+            "title": "Actor Kind"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "entity_type": {
+            "type": "string",
+            "title": "Entity Type"
+          },
+          "entity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "at",
+          "actor_user_id",
+          "actor_kind",
+          "action",
+          "entity_type",
+          "entity_id"
+        ],
+        "title": "AuditEntryOut"
+      },
+      "AvailabilityIn": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/AvailabilityType"
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/Schedule"
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "min_weeks": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Weeks"
+          },
+          "max_weeks": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Weeks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "schedule",
+          "period"
+        ],
+        "title": "AvailabilityIn"
+      },
+      "AvailabilityOut": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/AvailabilityType"
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/Schedule"
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "min_weeks": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Weeks"
+          },
+          "max_weeks": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Weeks"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "schedule",
+          "period",
+          "id"
+        ],
+        "title": "AvailabilityOut"
+      },
+      "AvailabilityType": {
+        "type": "string",
+        "enum": [
+          "live_in",
+          "day",
+          "night",
+          "hourly"
+        ],
+        "title": "AvailabilityType"
+      },
+      "CareRecipientIn": {
+        "properties": {
+          "first_name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "First Name"
+          },
+          "birth_year": {
+            "type": "integer",
+            "maximum": 2010.0,
+            "minimum": 1900.0,
+            "title": "Birth Year"
+          },
+          "municipality_code": {
+            "type": "string",
+            "pattern": "^\\d{6}$",
+            "title": "Municipality Code",
+            "examples": [
+              "037006"
+            ]
+          },
+          "functional_needs": {
+            "items": {
+              "$ref": "#/components/schemas/FunctionalNeed"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Functional Needs"
+          },
+          "languages": {
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z]{2}$",
+              "examples": [
+                "it"
+              ]
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Languages"
+          },
+          "diet": {
+            "items": {
+              "$ref": "#/components/schemas/Diet"
+            },
+            "type": "array",
+            "title": "Diet",
+            "default": []
+          },
+          "cooking_habits": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cooking Habits"
+          },
+          "religious_practices_to_respect": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Religious Practices To Respect"
+          },
+          "pets_at_home": {
+            "type": "boolean",
+            "title": "Pets At Home",
+            "default": false
+          },
+          "smoking_ok": {
+            "type": "boolean",
+            "title": "Smoking Ok",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "first_name",
+          "birth_year",
+          "municipality_code",
+          "functional_needs",
+          "languages"
+        ],
+        "title": "CareRecipientIn"
+      },
+      "CareRequestCreated": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RequestStatus"
+          },
+          "message_it": {
+            "type": "string",
+            "title": "Message It",
+            "default": "Richiesta ricevuta. Ti abbiamo inviato un link personale via email."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "CareRequestCreated"
+      },
+      "CareRequestIn": {
+        "properties": {
+          "requester": {
+            "$ref": "#/components/schemas/RequesterIn"
+          },
+          "care_recipient": {
+            "$ref": "#/components/schemas/CareRecipientIn"
+          },
+          "care_type": {
+            "$ref": "#/components/schemas/AvailabilityType"
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/Schedule"
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "private_room_available": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Private Room Available"
+          },
+          "needs_driver": {
+            "type": "boolean",
+            "title": "Needs Driver",
+            "default": false
+          },
+          "intimate_care_gender_preference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "free_text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Free Text"
+          },
+          "consent_health_data": {
+            "type": "boolean",
+            "title": "Consent Health Data",
+            "description": "Art. 9 GDPR declaration, must be true"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requester",
+          "care_recipient",
+          "care_type",
+          "schedule",
+          "period",
+          "consent_health_data"
+        ],
+        "title": "CareRequestIn",
+        "description": "The guided family form (one question per screen in the UI)."
+      },
+      "CareRequestOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RequestStatus"
+          },
+          "requester": {
+            "$ref": "#/components/schemas/RequesterIn"
+          },
+          "care_recipient": {
+            "$ref": "#/components/schemas/CareRecipientIn"
+          },
+          "care_type": {
+            "$ref": "#/components/schemas/AvailabilityType"
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/Schedule"
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "private_room_available": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Private Room Available"
+          },
+          "needs_driver": {
+            "type": "boolean",
+            "title": "Needs Driver"
+          },
+          "intimate_care_gender_preference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Gender"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "free_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Free Text"
+          },
+          "consent_declared_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Consent Declared At"
+          },
+          "consent_confirmed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consent Confirmed At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "requester",
+          "care_recipient",
+          "care_type",
+          "schedule",
+          "period",
+          "private_room_available",
+          "needs_driver",
+          "intimate_care_gender_preference",
+          "free_text",
+          "consent_declared_at",
+          "consent_confirmed_at",
+          "created_at"
+        ],
+        "title": "CareRequestOut"
+      },
+      "CareRequestSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RequestStatus"
+          },
+          "care_type": {
+            "$ref": "#/components/schemas/AvailabilityType"
+          },
+          "municipality_code": {
+            "type": "string",
+            "pattern": "^\\d{6}$",
+            "title": "Municipality Code",
+            "examples": [
+              "037006"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "assigned_operator_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Operator Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "care_type",
+          "municipality_code",
+          "created_at",
+          "assigned_operator_id"
+        ],
+        "title": "CareRequestSummary"
+      },
+      "CaregiverApplicationIn": {
+        "properties": {
+          "first_name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Last Name"
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Birth Date"
+          },
+          "gender": {
+            "$ref": "#/components/schemas/Gender"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+?[0-9 ]{6,20}$",
+            "title": "Phone"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "title": "Password"
+          },
+          "municipality_code": {
+            "type": "string",
+            "pattern": "^\\d{6}$",
+            "title": "Municipality Code",
+            "examples": [
+              "037006"
+            ]
+          },
+          "max_distance_km": {
+            "type": "integer",
+            "maximum": 300.0,
+            "minimum": 0.0,
+            "title": "Max Distance Km",
+            "default": 20
+          },
+          "has_driving_license": {
+            "type": "boolean",
+            "title": "Has Driving License",
+            "default": false
+          },
+          "has_car": {
+            "type": "boolean",
+            "title": "Has Car",
+            "default": false
+          },
+          "ok_with_pets": {
+            "type": "boolean",
+            "title": "Ok With Pets",
+            "default": true
+          },
+          "smoker": {
+            "type": "boolean",
+            "title": "Smoker",
+            "default": false
+          },
+          "cooking_styles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cooking Styles",
+            "default": []
+          },
+          "diets_handled": {
+            "items": {
+              "$ref": "#/components/schemas/Diet"
+            },
+            "type": "array",
+            "title": "Diets Handled",
+            "default": []
+          },
+          "bio": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bio"
+          },
+          "languages": {
+            "items": {
+              "$ref": "#/components/schemas/LanguageIn"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Languages"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/SkillIn"
+            },
+            "type": "array",
+            "title": "Skills",
+            "default": []
+          },
+          "qualifications": {
+            "items": {
+              "$ref": "#/components/schemas/QualificationIn"
+            },
+            "type": "array",
+            "title": "Qualifications",
+            "default": []
+          },
+          "availabilities": {
+            "items": {
+              "$ref": "#/components/schemas/AvailabilityIn"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Availabilities"
+          },
+          "privacy_accepted": {
+            "type": "boolean",
+            "title": "Privacy Accepted",
+            "description": "Must be true"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "first_name",
+          "last_name",
+          "birth_date",
+          "gender",
+          "email",
+          "phone",
+          "password",
+          "municipality_code",
+          "languages",
+          "availabilities",
+          "privacy_accepted"
+        ],
+        "title": "CaregiverApplicationIn",
+        "description": "Public sign-up form of a caregiver (creates an account + a `candidate` profile)."
+      },
+      "CaregiverOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "title": "Last Name"
+          },
+          "municipality_code": {
+            "type": "string",
+            "pattern": "^\\d{6}$",
+            "title": "Municipality Code",
+            "examples": [
+              "037006"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/CaregiverStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Birth Date"
+          },
+          "gender": {
+            "$ref": "#/components/schemas/Gender"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "phone": {
+            "type": "string",
+            "title": "Phone"
+          },
+          "max_distance_km": {
+            "type": "integer",
+            "title": "Max Distance Km"
+          },
+          "has_driving_license": {
+            "type": "boolean",
+            "title": "Has Driving License"
+          },
+          "has_car": {
+            "type": "boolean",
+            "title": "Has Car"
+          },
+          "ok_with_pets": {
+            "type": "boolean",
+            "title": "Ok With Pets"
+          },
+          "smoker": {
+            "type": "boolean",
+            "title": "Smoker"
+          },
+          "ccnl_level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CcnlLevel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cooking_styles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cooking Styles"
+          },
+          "diets_handled": {
+            "items": {
+              "$ref": "#/components/schemas/Diet"
+            },
+            "type": "array",
+            "title": "Diets Handled"
+          },
+          "bio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bio"
+          },
+          "languages": {
+            "items": {
+              "$ref": "#/components/schemas/LanguageIn"
+            },
+            "type": "array",
+            "title": "Languages"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/SkillIn"
+            },
+            "type": "array",
+            "title": "Skills"
+          },
+          "qualifications": {
+            "items": {
+              "$ref": "#/components/schemas/QualificationOut"
+            },
+            "type": "array",
+            "title": "Qualifications"
+          },
+          "availabilities": {
+            "items": {
+              "$ref": "#/components/schemas/AvailabilityOut"
+            },
+            "type": "array",
+            "title": "Availabilities"
+          },
+          "review_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "first_name",
+          "last_name",
+          "municipality_code",
+          "status",
+          "created_at",
+          "birth_date",
+          "gender",
+          "email",
+          "phone",
+          "max_distance_km",
+          "has_driving_license",
+          "has_car",
+          "ok_with_pets",
+          "smoker",
+          "ccnl_level",
+          "cooking_styles",
+          "diets_handled",
+          "bio",
+          "languages",
+          "skills",
+          "qualifications",
+          "availabilities",
+          "review_note"
+        ],
+        "title": "CaregiverOut"
+      },
+      "CaregiverReviewIn": {
+        "properties": {
+          "decision": {
+            "$ref": "#/components/schemas/CaregiverStatus",
+            "description": "active | rejected | suspended"
+          },
+          "ccnl_level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CcnlLevel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision"
+        ],
+        "title": "CaregiverReviewIn"
+      },
+      "CaregiverStatus": {
+        "type": "string",
+        "enum": [
+          "candidate",
+          "active",
+          "busy",
+          "suspended",
+          "rejected"
+        ],
+        "title": "CaregiverStatus"
+      },
+      "CaregiverSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "title": "Last Name"
+          },
+          "municipality_code": {
+            "type": "string",
+            "pattern": "^\\d{6}$",
+            "title": "Municipality Code",
+            "examples": [
+              "037006"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/CaregiverStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "first_name",
+          "last_name",
+          "municipality_code",
+          "status",
+          "created_at"
+        ],
+        "title": "CaregiverSummary"
+      },
+      "CcnlLevel": {
+        "type": "string",
+        "enum": [
+          "CS",
+          "DS"
+        ],
+        "title": "CcnlLevel",
+        "description": "Indicative level of the domestic work national contract (CCNL lavoro domestico)."
+      },
+      "ContactChannel": {
+        "type": "string",
+        "enum": [
+          "email",
+          "phone",
+          "other"
+        ],
+        "title": "ContactChannel"
+      },
+      "CriterionScoreOut": {
+        "properties": {
+          "score": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Score"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "score",
+          "reason"
+        ],
+        "title": "CriterionScoreOut"
+      },
+      "DashboardOut": {
+        "properties": {
+          "caregivers_by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Caregivers By Status"
+          },
+          "requests_by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Requests By Status"
+          },
+          "matches_last_30d": {
+            "type": "integer",
+            "title": "Matches Last 30D"
+          },
+          "acceptance_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acceptance Rate"
+          },
+          "llm_cost_usd_last_30d": {
+            "type": "string",
+            "title": "Llm Cost Usd Last 30D"
+          },
+          "avg_match_latency_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Match Latency S"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "caregivers_by_status",
+          "requests_by_status",
+          "matches_last_30d",
+          "acceptance_rate",
+          "llm_cost_usd_last_30d",
+          "avg_match_latency_s"
+        ],
+        "title": "DashboardOut"
+      },
+      "DecisionIn": {
+        "properties": {
+          "candidate_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Candidate Id"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "candidate_id"
+        ],
+        "title": "DecisionIn"
+      },
+      "Diet": {
+        "type": "string",
+        "enum": [
+          "vegetarian",
+          "vegan",
+          "no_pork",
+          "halal",
+          "kosher",
+          "gluten_free",
+          "diabetic",
+          "low_salt",
+          "soft_food"
+        ],
+        "title": "Diet"
+      },
+      "FamilyRequestView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RequestStatus"
+          },
+          "status_label_it": {
+            "type": "string",
+            "title": "Status Label It"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "status_label_it",
+          "updated_at"
+        ],
+        "title": "FamilyRequestView",
+        "description": "What the family sees: status only, no other people's data."
+      },
+      "FamilySessionIn": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "title": "Token"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "FamilySessionIn"
+      },
+      "FollowUpIn": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/FollowUpStatus"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "FollowUpIn"
+      },
+      "FollowUpStatus": {
+        "type": "string",
+        "enum": [
+          "going_well",
+          "issues",
+          "ended"
+        ],
+        "title": "FollowUpStatus",
+        "description": "Check on the relationship 30 days after placement."
+      },
+      "FunctionalNeed": {
+        "type": "string",
+        "enum": [
+          "personal_hygiene",
+          "dressing",
+          "transfers",
+          "walking_support",
+          "feeding",
+          "medication_reminders",
+          "night_supervision",
+          "cognitive_support",
+          "household",
+          "cooking",
+          "shopping_errands",
+          "accompaniment",
+          "companionship"
+        ],
+        "title": "FunctionalNeed",
+        "description": "Needs, not diagnoses (data minimisation)."
+      },
+      "Gender": {
+        "type": "string",
+        "enum": [
+          "female",
+          "male",
+          "other"
+        ],
+        "title": "Gender",
+        "description": "Only used as a preference for intimate care, never as a hard filter."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "database": {
+            "type": "string",
+            "title": "Database"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "database"
+        ],
+        "title": "HealthOut"
+      },
+      "JobOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "status": {
+            "$ref": "#/components/schemas/JobStatus"
+          },
+          "progress": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Progress"
+          },
+          "progress_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Progress Message"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "progress",
+          "progress_message",
+          "last_error"
+        ],
+        "title": "JobOut"
+      },
+      "JobStatus": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "running",
+          "done",
+          "failed"
+        ],
+        "title": "JobStatus"
+      },
+      "LanguageIn": {
+        "properties": {
+          "language": {
+            "type": "string",
+            "pattern": "^[a-z]{2}$",
+            "title": "Language",
+            "examples": [
+              "it"
+            ]
+          },
+          "level": {
+            "$ref": "#/components/schemas/LanguageLevel"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "language",
+          "level"
+        ],
+        "title": "LanguageIn"
+      },
+      "LanguageLevel": {
+        "type": "string",
+        "enum": [
+          "basic",
+          "intermediate",
+          "fluent",
+          "native"
+        ],
+        "title": "LanguageLevel"
+      },
+      "LlmCallOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "match_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Match Id"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/LlmPurpose"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "prompt_version": {
+            "type": "string",
+            "title": "Prompt Version"
+          },
+          "input_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Tokens"
+          },
+          "output_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Tokens"
+          },
+          "cost_usd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Usd"
+          },
+          "latency_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency Ms"
+          },
+          "success": {
+            "type": "boolean",
+            "title": "Success"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "match_id",
+          "purpose",
+          "model",
+          "prompt_version",
+          "input_tokens",
+          "output_tokens",
+          "cost_usd",
+          "latency_ms",
+          "success"
+        ],
+        "title": "LlmCallOut"
+      },
+      "LlmPurpose": {
+        "type": "string",
+        "enum": [
+          "extract",
+          "judge",
+          "explain",
+          "eval_judge"
+        ],
+        "title": "LlmPurpose"
+      },
+      "LoginIn": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "title": "Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginIn"
+      },
+      "LoginOut": {
+        "properties": {
+          "requires_totp": {
+            "type": "boolean",
+            "title": "Requires Totp"
+          },
+          "challenge_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Challenge Token",
+            "description": "Pass to /auth/totp/verify"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requires_totp"
+        ],
+        "title": "LoginOut"
+      },
+      "MagicLinkIn": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "title": "MagicLinkIn"
+      },
+      "MatchCandidateOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "caregiver_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Caregiver Id"
+          },
+          "caregiver_display_name": {
+            "type": "string",
+            "title": "Caregiver Display Name"
+          },
+          "rank": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Rank"
+          },
+          "score_percent": {
+            "type": "string",
+            "title": "Score Percent"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km"
+          },
+          "criterion_scores": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CriterionScoreOut"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/SoftCriterion"
+            },
+            "type": "object",
+            "title": "Criterion Scores"
+          },
+          "strengths": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Strengths"
+          },
+          "weaknesses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Weaknesses"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "caregiver_id",
+          "caregiver_display_name",
+          "rank",
+          "score_percent",
+          "distance_km",
+          "criterion_scores",
+          "strengths",
+          "weaknesses"
+        ],
+        "title": "MatchCandidateOut"
+      },
+      "MatchOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MatchStatus"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "prompt_version": {
+            "type": "string",
+            "title": "Prompt Version"
+          },
+          "weights_version": {
+            "type": "integer",
+            "title": "Weights Version"
+          },
+          "candidates_after_filters": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidates After Filters"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/MatchCandidateOut"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "selected_candidate_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Candidate Id"
+          },
+          "operator_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operator Note"
+          },
+          "sent_channel": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactChannel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MatchOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "follow_up_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FollowUpStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "request_id",
+          "status",
+          "model",
+          "prompt_version",
+          "weights_version",
+          "candidates_after_filters",
+          "candidates",
+          "selected_candidate_id",
+          "operator_note",
+          "sent_channel",
+          "sent_at",
+          "outcome",
+          "follow_up_status",
+          "created_at",
+          "completed_at",
+          "error"
+        ],
+        "title": "MatchOut"
+      },
+      "MatchOutcome": {
+        "type": "string",
+        "enum": [
+          "accepted",
+          "declined",
+          "no_answer"
+        ],
+        "title": "MatchOutcome"
+      },
+      "MatchStarted": {
+        "properties": {
+          "match_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Match Id"
+          },
+          "job_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Job Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "match_id",
+          "job_id"
+        ],
+        "title": "MatchStarted"
+      },
+      "MatchStatus": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "running",
+          "completed",
+          "failed"
+        ],
+        "title": "MatchStatus"
+      },
+      "MeOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "totp_enabled": {
+            "type": "boolean",
+            "title": "Totp Enabled"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "full_name",
+          "role",
+          "totp_enabled"
+        ],
+        "title": "MeOut"
+      },
+      "MunicipalityOut": {
+        "properties": {
+          "istat_code": {
+            "type": "string",
+            "pattern": "^\\d{6}$",
+            "title": "Istat Code",
+            "examples": [
+              "037006"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "province": {
+            "type": "string",
+            "title": "Province"
+          },
+          "cap": {
+            "type": "string",
+            "title": "Cap"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "istat_code",
+          "name",
+          "province",
+          "cap"
+        ],
+        "title": "MunicipalityOut"
+      },
+      "OtpVerifyIn": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$",
+            "title": "Code"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "OtpVerifyIn"
+      },
+      "OutcomeIn": {
+        "properties": {
+          "outcome": {
+            "$ref": "#/components/schemas/MatchOutcome"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "outcome"
+        ],
+        "title": "OutcomeIn"
+      },
+      "Page_AuditEntryOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuditEntryOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "Page[AuditEntryOut]"
+      },
+      "Page_CareRequestSummary_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CareRequestSummary"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "Page[CareRequestSummary]"
+      },
+      "Page_CaregiverSummary_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CaregiverSummary"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "Page[CaregiverSummary]"
+      },
+      "Page_LlmCallOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LlmCallOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "Page[LlmCallOut]"
+      },
+      "Period": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start"
+        ],
+        "title": "Period"
+      },
+      "QualificationIn": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/QualificationType"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "issuer": {
+            "type": "string",
+            "title": "Issuer"
+          },
+          "issued_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Issued On"
+          },
+          "expires_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires On"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "issuer",
+          "issued_on"
+        ],
+        "title": "QualificationIn"
+      },
+      "QualificationOut": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/QualificationType"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "issuer": {
+            "type": "string",
+            "title": "Issuer"
+          },
+          "issued_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Issued On"
+          },
+          "expires_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires On"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "issuer",
+          "issued_on",
+          "id",
+          "verified_at"
+        ],
+        "title": "QualificationOut"
+      },
+      "QualificationType": {
+        "type": "string",
+        "enum": [
+          "regional_family_assistant",
+          "oss",
+          "regional_register",
+          "municipal_register",
+          "uni_11766",
+          "first_aid",
+          "other"
+        ],
+        "title": "QualificationType"
+      },
+      "Relationship": {
+        "type": "string",
+        "enum": [
+          "self",
+          "child",
+          "spouse",
+          "relative",
+          "friend",
+          "social_worker",
+          "other"
+        ],
+        "title": "Relationship"
+      },
+      "RequestStatus": {
+        "type": "string",
+        "enum": [
+          "submitted",
+          "in_review",
+          "matching",
+          "proposed",
+          "outcome_sent",
+          "placed",
+          "closed",
+          "cancelled"
+        ],
+        "title": "RequestStatus",
+        "description": "See docs/diagrams/states.md."
+      },
+      "RequesterIn": {
+        "properties": {
+          "first_name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Last Name"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\+?[0-9 ]{6,20}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "relationship_to_recipient": {
+            "$ref": "#/components/schemas/Relationship"
+          },
+          "prefers_phone_call": {
+            "type": "boolean",
+            "title": "Prefers Phone Call",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "first_name",
+          "last_name",
+          "email",
+          "relationship_to_recipient"
+        ],
+        "title": "RequesterIn"
+      },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "admin",
+          "operator",
+          "caregiver"
+        ],
+        "title": "Role"
+      },
+      "Schedule": {
+        "properties": {
+          "weekdays": {
+            "items": {
+              "type": "integer",
+              "maximum": 7.0,
+              "minimum": 1.0,
+              "description": "ISO weekday, 1=Monday"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Weekdays"
+          },
+          "start_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time"
+          },
+          "end_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Time"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "weekdays"
+        ],
+        "title": "Schedule"
+      },
+      "SendIn": {
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/ContactChannel"
+          },
+          "message_it": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message It",
+            "description": "Optional custom text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "channel"
+        ],
+        "title": "SendIn"
+      },
+      "Skill": {
+        "type": "string",
+        "enum": [
+          "personal_care",
+          "mobility",
+          "nutrition",
+          "household",
+          "supervision",
+          "companionship",
+          "accompaniment",
+          "dementia",
+          "parkinson",
+          "bedridden",
+          "post_stroke",
+          "disability",
+          "end_of_life"
+        ],
+        "title": "Skill",
+        "description": "Activity areas from the national guidelines (D.I. 19/09/2025) + care conditions."
+      },
+      "SkillIn": {
+        "properties": {
+          "skill": {
+            "$ref": "#/components/schemas/Skill"
+          },
+          "years_experience": {
+            "type": "integer",
+            "maximum": 60.0,
+            "minimum": 0.0,
+            "title": "Years Experience"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "skill",
+          "years_experience"
+        ],
+        "title": "SkillIn"
+      },
+      "SkillKind": {
+        "type": "string",
+        "enum": [
+          "activity",
+          "condition"
+        ],
+        "title": "SkillKind"
+      },
+      "SkillOut": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/Skill"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SkillKind"
+          },
+          "label_it": {
+            "type": "string",
+            "title": "Label It"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "kind",
+          "label_it"
+        ],
+        "title": "SkillOut"
+      },
+      "SoftCriterion": {
+        "type": "string",
+        "enum": [
+          "skills_fit",
+          "experience",
+          "language",
+          "habits",
+          "religious_respect",
+          "intimate_care_preference",
+          "proximity",
+          "qualifications"
+        ],
+        "title": "SoftCriterion"
+      },
+      "TotpSetupOut": {
+        "properties": {
+          "otpauth_uri": {
+            "type": "string",
+            "title": "Otpauth Uri"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "otpauth_uri"
+        ],
+        "title": "TotpSetupOut"
+      },
+      "TotpVerifyIn": {
+        "properties": {
+          "challenge_token": {
+            "type": "string",
+            "title": "Challenge Token"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$",
+            "title": "Code"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "challenge_token",
+          "code"
+        ],
+        "title": "TotpVerifyIn"
+      },
+      "UserCreateIn": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "title": "Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email",
+          "full_name",
+          "role",
+          "password"
+        ],
+        "title": "UserCreateIn"
+      },
+      "UserOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          },
+          "totp_enabled": {
+            "type": "boolean",
+            "title": "Totp Enabled"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "full_name",
+          "role",
+          "is_active",
+          "totp_enabled"
+        ],
+        "title": "UserOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WeightsIn": {
+        "properties": {
+          "weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/SoftCriterion"
+            },
+            "type": "object",
+            "title": "Weights",
+            "description": "Non-negative, must sum to 1"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "weights"
+        ],
+        "title": "WeightsIn"
+      },
+      "WeightsOut": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/SoftCriterion"
+            },
+            "type": "object",
+            "title": "Weights"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "weights",
+          "created_at"
+        ],
+        "title": "WeightsOut"
+      }
+    }
+  }
+}

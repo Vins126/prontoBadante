@@ -1,0 +1,58 @@
+# State machines
+
+**Contract**: values are in `api/app/models/enums.py`. Transitions not drawn here are invalid
+and must be rejected by the API with `409 Conflict`.
+
+## Caregiver (`CaregiverStatus`)
+
+```mermaid
+stateDiagram-v2
+  [*] --> candidate: applies (B1)
+  candidate --> active: operator approves after in-person check (B2)
+  candidate --> rejected: operator rejects (B2)
+  active --> busy: family accepts a match (E3)
+  busy --> active: placement ends / follow-up "ended" (E3)
+  active --> suspended: operator suspends (B2)
+  suspended --> active: operator reactivates (B2)
+  rejected --> [*]: erased after 6 months (retention job)
+```
+
+Only `active` caregivers can be matched (hard filter `status_active`).
+
+## Care request (`RequestStatus`)
+
+```mermaid
+stateDiagram-v2
+  [*] --> submitted: family sends form + consent declaration (C1)
+  submitted --> in_review: operator confirms consent at first contact (E2)
+  in_review --> matching: operator starts matching (D3)
+  matching --> proposed: match run completed (D3)
+  matching --> in_review: match run failed
+  proposed --> matching: operator re-runs
+  proposed --> outcome_sent: operator sends proposal (E3)
+  outcome_sent --> placed: family accepts (E3)
+  outcome_sent --> proposed: family declines, operator picks another
+  outcome_sent --> closed: family declines and stops
+  placed --> closed: placement ends
+  submitted --> cancelled: family or operator cancels
+  in_review --> cancelled
+  closed --> [*]: erased after 12 months, outcome kept anonymised
+```
+
+## Match run (`MatchStatus`) and its decision
+
+```mermaid
+stateDiagram-v2
+  [*] --> queued: POST /requests/{id}/matches
+  queued --> running: worker picks the job
+  running --> completed: top 3 saved
+  running --> failed: error after retries
+  failed --> [*]
+  state completed {
+    [*] --> undecided
+    undecided --> decided: operator selects a candidate
+    decided --> sent: email / phone recorded
+    sent --> answered: accepted / declined / no_answer
+    answered --> followed_up: 30-day check
+  }
+```

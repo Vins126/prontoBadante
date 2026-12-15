@@ -1,0 +1,68 @@
+import uuid
+from datetime import datetime
+from decimal import Decimal
+
+from pydantic import EmailStr, Field
+
+from app.matching.criteria import SoftCriterion
+from app.models.enums import LlmPurpose, Role
+from app.schemas.common import ApiModel
+
+
+class WeightsOut(ApiModel):
+    version: int
+    weights: dict[SoftCriterion, float]
+    created_at: datetime
+
+
+class WeightsIn(ApiModel):
+    weights: dict[SoftCriterion, float] = Field(description="Non-negative, must sum to 1")
+
+
+class UserCreateIn(ApiModel):
+    email: EmailStr
+    full_name: str
+    role: Role
+    password: str = Field(min_length=12)
+
+
+class UserOut(ApiModel):
+    id: uuid.UUID
+    email: EmailStr
+    full_name: str
+    role: Role
+    is_active: bool
+    totp_enabled: bool
+
+
+class DashboardOut(ApiModel):
+    caregivers_by_status: dict[str, int]
+    requests_by_status: dict[str, int]
+    matches_last_30d: int
+    acceptance_rate: float | None
+    llm_cost_usd_last_30d: Decimal
+    avg_match_latency_s: float | None
+
+
+class AuditEntryOut(ApiModel):
+    id: int
+    at: datetime
+    actor_user_id: uuid.UUID | None
+    actor_kind: str
+    action: str
+    entity_type: str
+    entity_id: str | None
+
+
+class LlmCallOut(ApiModel):
+    id: uuid.UUID
+    created_at: datetime
+    match_id: uuid.UUID | None
+    purpose: LlmPurpose
+    model: str
+    prompt_version: str
+    input_tokens: int | None
+    output_tokens: int | None
+    cost_usd: Decimal | None
+    latency_ms: int | None
+    success: bool

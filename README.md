@@ -1,0 +1,113 @@
+<div align="center">
+
+# prontoBadante
+
+**Matching certified caregivers with elderly people who need care, with AI that explains
+itself and a human who decides.**
+
+[![CI](https://github.com/Vins126/prontoBadante/actions/workflows/ci.yml/badge.svg)](https://github.com/Vins126/prontoBadante/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-000000)
+
+[Italiano](README.it.md) · [Design](docs/design.md) · [Diagrams](docs/diagrams/) ·
+[API contract](api/openapi.json) · [Progress](docs/PROGRESS.md)
+
+</div>
+
+> Status: **work in progress** (internship project, December 2026). Day 1 contracts are in
+> place; the MVP is being built in five parallel lanes. Demo link and screenshots coming soon.
+
+## What it does
+
+1. A **family** fills in a guided form: one question per screen, large text, or simply
+   "call me instead".
+2. **Caregivers** apply with their qualifications, skills, languages and availability
+   (live-in, day, night, hourly); an operator verifies them in person.
+3. For each request the system proposes the **top 3 caregivers**, each with a compatibility
+   percentage, per-criterion scores, **strengths and weaknesses**.
+4. An **operator** reviews, decides and sends the proposal; outcomes and a 30-day follow-up
+   are tracked to measure match quality.
+
+## How the matching works
+
+```mermaid
+flowchart LR
+  F[Family form] --> X[1. Extract<br/>LLM, validated schema]
+  X --> H[2. Hard filters<br/>code]
+  H --> J[3. Judge soft criteria 1-5<br/>LLM on a fixed rubric]
+  J --> D[4. Decision model<br/>code: weighted %, top 3]
+  D --> E[5. Explain<br/>LLM: strengths and weaknesses]
+  E --> O[6. Operator decides<br/>human]
+```
+
+**The AI proposes, the code decides, the operator confirms.** The percentage is computed by a
+transparent, versioned multi-criteria model, never by the LLM; every LLM output is validated
+against a schema; every call is logged with model, prompt version, tokens and cost; user free
+text is treated as data, never as instructions. Quality is measured with an
+[offline eval set](eval/).
+
+## Privacy and fairness by design
+
+- **No nationality, religion or ethnicity** anywhere in the data or the scoring (Italian law,
+  art. 10 D.Lgs. 276/2003), enforced by a test. Languages, habits and respect for the
+  recipient's own practices instead.
+- **Needs, not diagnoses.** No names or contacts are ever sent to the LLM.
+- Built "AI Act ready" (Annex III, employment): human oversight, decision logs, documentation.
+- GDPR: explicit consent flow, retention limits, export and erasure, audit log, DPIA.
+- Security: argon2, TOTP 2FA for staff, signed magic links for families, gitleaks, Semgrep,
+  Trivy and Dependabot in CI.
+- The repository contains **only synthetic data**.
+
+## Quick start
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+| Service | URL |
+|---|---|
+| Web app | http://localhost:3000 |
+| API docs (OpenAPI) | http://localhost:8000/docs |
+| Mailpit (emails sent by the app) | http://localhost:8025 |
+
+Development without Docker, tests and conventions: see [AGENTS.md](AGENTS.md).
+
+## Architecture
+
+Modular monolith, one `docker compose` on a laptop and on an Oracle Cloud free ARM VM.
+
+| Layer | Choice |
+|---|---|
+| API | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, uv |
+| Database and jobs | PostgreSQL 16 (job queue with `SKIP LOCKED`, no Redis) |
+| LLM | Muse Ember 1.1 via OpenRouter, behind a swappable OpenAI-compatible client |
+| Web | Next.js 16, TypeScript, Tailwind CSS 4, typed client generated from OpenAPI |
+| Quality | ruff, mypy (strict), pytest + Hypothesis, Vitest, Playwright, axe |
+| Ops | GitHub Actions, GHCR, nginx + certbot, Uptime Kuma |
+
+More: [C4 and deployment](docs/diagrams/c4.md), [ER model](docs/diagrams/er.md),
+[state machines](docs/diagrams/states.md), [matching sequence](docs/diagrams/sequence-matching.md),
+[ADRs](docs/adr/).
+
+## Repository layout
+
+```
+api/        FastAPI service, models, migrations, tests, OpenAPI contract
+web/        Next.js app: family, caregiver, operator and admin areas
+eval/       matching eval cases, runner and results
+fixtures/   synthetic data (seeded, reproducible)
+docs/       design, diagrams, ADRs, specs for every task, DPIA, progress log
+infra/      nginx and deployment
+```
+
+## How this project is built
+
+Work is split into small specs (`docs/specs/`) with explicit contracts, so several AI coding
+agents and humans can work in parallel without conflicts. [AGENTS.md](AGENTS.md) holds the
+rules every contributor (human or AI) follows.
+
+## License
+
+[Apache-2.0](LICENSE). Built by [Vins126](https://github.com/Vins126) during an internship.

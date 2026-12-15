@@ -1,0 +1,35 @@
+"""All ORM models. Import from here so Alembic sees every table."""
+
+from app.models.base import Base
+from app.models.caregivers import (
+    Availability,
+    Caregiver,
+    CaregiverLanguage,
+    CaregiverSkill,
+    Qualification,
+)
+from app.models.geo import Municipality
+from app.models.matching import Match, MatchCandidate, ScoringWeights
+from app.models.ops import AuditLog, Job, LlmCall
+from app.models.requests import CareRecipient, CareRequest, Requester
+from app.models.users import User
+
+__all__ = [
+    "AuditLog",
+    "Availability",
+    "Base",
+    "CareRecipient",
+    "CareRequest",
+    "Caregiver",
+    "CaregiverLanguage",
+    "CaregiverSkill",
+    "Job",
+    "LlmCall",
+    "Match",
+    "MatchCandidate",
+    "Municipality",
+    "Qualification",
+    "Requester",
+    "ScoringWeights",
+    "User",
+]
