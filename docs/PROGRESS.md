@@ -2,6 +2,16 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-15: D1 LLM client (#7)
+- `app/llm/`: `OpenRouterClient` (OpenAI-compatible, JSON output validated with Pydantic,
+  up to 2 re-asks on invalid output, backoff on network errors/429/5xx honouring
+  `Retry-After`), `ReplayClient` and `RecordingClient` (recordings in
+  `api/tests/llm_recordings/`), `get_llm_client()` by `LLM_MODE`, `wrap_user_text()`.
+- Every HTTP attempt is logged in `llm_calls` by `DbCallLogger` in its own transaction.
+- `httpx` moved to runtime dependencies; default model slug `meta/muse-ember-1.1:free`.
+- **Not verified:** no call to the real OpenRouter API (all tests use `httpx.MockTransport`);
+  whether Muse Ember honours `response_format: json_object` and returns `usage.cost`.
+
 ## 2026-12-15: day 1, contracts and skeleton
 - Monorepo skeleton: `api/` (FastAPI, SQLAlchemy, Alembic, uv), `web/` (Next.js 16,
   Tailwind 4), `eval/`, `docs/`, `infra/`, `fixtures/`.
