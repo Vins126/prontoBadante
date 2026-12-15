@@ -18,7 +18,15 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ApiError, api, toApiError, unwrap, unwrapVoid, type components } from "@/lib/api/client";
+import {
+  ApiError,
+  api,
+  statusFallbackMessage,
+  toApiError,
+  unwrap,
+  unwrapVoid,
+  type components,
+} from "@/lib/api/client";
 
 type MeOut = components["schemas"]["MeOut"];
 type LoginStep = "credentials" | "totp" | "totp-setup";
@@ -27,7 +35,14 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TOTP_CODE_RE = /^\d{6}$/;
 
 export function getSafeNextPath(next: string | null): string | null {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/login")) {
+  // "/\host" is treated as "//host" by browsers: reject backslashes and protocol-relative paths.
+  if (
+    !next ||
+    !next.startsWith("/") ||
+    next.startsWith("//") ||
+    next.includes("\\") ||
+    next.startsWith("/login")
+  ) {
     return null;
   }
   return next;
@@ -64,9 +79,7 @@ async function generateQrDataUrl(otpauthUri: string): Promise<string> {
 }
 
 function formatLoginError(error: ApiError, step: LoginStep): string {
-  if (error.detail) {
-    return error.detail;
-  }
+  // API details are in English: map the statuses the login can return to Italian.
   if (error.status === 401) {
     return step === "credentials"
       ? "Email o password non corretti."
@@ -75,7 +88,7 @@ function formatLoginError(error: ApiError, step: LoginStep): string {
   if (error.status === 429) {
     return "Troppi tentativi falliti. Attendi qualche minuto prima di riprovare.";
   }
-  return error.message;
+  return statusFallbackMessage(error.status);
 }
 
 export function LoginForm() {

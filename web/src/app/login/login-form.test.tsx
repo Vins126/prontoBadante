@@ -36,6 +36,7 @@ describe("LoginForm helpers", () => {
     expect(getSafeNextPath("/operatore/richieste/123")).toBe("/operatore/richieste/123");
     expect(getSafeNextPath("https://evil.example")).toBeNull();
     expect(getSafeNextPath("//evil.example")).toBeNull();
+    expect(getSafeNextPath("/\\evil.example")).toBeNull();
     expect(getSafeNextPath("/login")).toBeNull();
     expect(getSafeNextPath(null)).toBeNull();
   });
@@ -216,7 +217,7 @@ describe("LoginForm", () => {
     const user = userEvent.setup();
     const fetchMock = vi
       .fn()
-      .mockResolvedValueOnce(jsonResponse({ title: "Unauthorized" }, 401))
+      .mockResolvedValueOnce(jsonResponse({ detail: "Invalid email or password" }, 401))
       .mockResolvedValueOnce(jsonResponse({ title: "Too Many Requests" }, 429));
     vi.stubGlobal("fetch", fetchMock);
 
