@@ -747,8 +747,9 @@ def scratch_schema(database_url: str, *, keep: bool = False) -> Iterator[Any]:
     table is created inside it via ``search_path``, so an eval run never
     touches the application's own data.
     """
-    from sqlalchemy import create_engine, text
+    from sqlalchemy import create_engine
     from sqlalchemy.orm import Session
+    from sqlalchemy.schema import CreateSchema, DropSchema
 
     from app.models import Base
 
@@ -764,7 +765,7 @@ def scratch_schema(database_url: str, *, keep: bool = False) -> Iterator[Any]:
     admin = create_engine(database_url)
     try:
         with admin.begin() as connection:
-            connection.execute(text(f'CREATE SCHEMA "{schema}"'))
+            connection.execute(CreateSchema(schema))
         engine = create_engine(
             database_url,
             connect_args={"options": f"-csearch_path={schema}"},
@@ -778,7 +779,7 @@ def scratch_schema(database_url: str, *, keep: bool = False) -> Iterator[Any]:
             engine.dispose()
             if not keep:
                 with admin.begin() as connection:
-                    connection.execute(text(f'DROP SCHEMA "{schema}" CASCADE'))
+                    connection.execute(DropSchema(schema, cascade=True))
     finally:
         admin.dispose()
 
