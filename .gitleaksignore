@@ -1,0 +1,2 @@
+# False positive: fake API key in a test fixture (replaced in the following commit).
+64572654b04e3ebbd079b8e8461ef7261f05e331:api/tests/test_llm_client.py:generic-api-key:23
