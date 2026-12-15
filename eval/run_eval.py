@@ -375,7 +375,7 @@ T = TypeVar("T", bound=BaseModel)
 
 
 class LlmClientLike(Protocol):
-    """The D1 client contract (app.llm.client.LlmClient), restated for typing."""
+    """The D1 client contract (app.llm.LlmClient), restated for typing."""
 
     def complete_json(self, prompt: Prompt, schema: type[T], *, purpose: LlmPurpose) -> T: ...
 
@@ -807,16 +807,10 @@ def _live_pipeline_callable() -> Callable[..., Any]:
 
 
 def _live_llm_client() -> LlmClientLike:
-    from app.llm import client as llm_client
+    """The D1 client for the configured LLM_MODE; it logs every call to llm_calls."""
+    from app.llm import get_llm_client
 
-    factory = getattr(llm_client, "get_llm_client", None)
-    if not callable(factory):
-        raise EvalNotReadyError(
-            "live eval cannot run yet: the LLM client factory (issue D1, "
-            "app.llm.client.get_llm_client) does not exist, so the "
-            "faithfulness judge has no client to call or log through."
-        )
-    client: LlmClientLike = factory()
+    client: LlmClientLike = get_llm_client()
     return client
 
 
