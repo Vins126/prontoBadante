@@ -206,7 +206,8 @@ def _period_covered(req: RequestFacts, slot: Slot) -> bool:
         return False
     if req.end_date is None:  # open-ended: longer than any minimum, beyond any maximum
         return slot.max_weeks is None
-    weeks = (req.end_date - req.start_date).days / 7
+    # Both days are included (as for available_until): 1-14 February is two weeks.
+    weeks = ((req.end_date - req.start_date).days + 1) / 7
     if slot.min_weeks is not None and weeks < slot.min_weeks:
         return False
     return not (slot.max_weeks is not None and weeks > slot.max_weeks)

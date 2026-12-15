@@ -1,21 +1,23 @@
 """Case-set tests: schema validation, coverage, honesty of expectations, no PII.
 
-These tests need no LLM and no database. The hard-filter helper below mirrors
-the documented filters in ``app.matching.criteria`` (including the condition
-skill mapping from spec D2) only to prove the expectations are reachable:
-every ``must_include_top3`` caregiver must pass them, and in the empty-result
-case every caregiver must fail at least one. The real filters live in lane D2.
+These tests need no LLM and no database. Expectations are checked with the real hard filters
+(``app.matching.filters``): every ``must_include_top3`` caregiver must pass them, and in the
+empty-result case every caregiver must fail at least one.
 """
 
 import csv
-import math
 import re
-from datetime import time
+import uuid
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
 import run_eval
 
+from app.caregivers.service import caregiver_from_application
+from app.families.service import request_from_form
+from app.matching.filters import CaregiverFacts, RequestFacts, apply_hard_filters
+from app.models.enums import CaregiverStatus
 from app.schemas.caregivers import CaregiverApplicationIn
 from app.schemas.requests import CareRequestIn
 
@@ -36,98 +38,29 @@ REQUIRED_COVERAGE = {
     "contradictory_free_text",
 }
 
-CONDITION_SKILLS = {
-    "cognitive_support": "dementia",
-    "transfers": "mobility",
-    "night_supervision": "supervision",
-}
-
 
 def _municipalities() -> dict[str, dict[str, str]]:
     with run_eval.MUNICIPALITIES_CSV.open(encoding="utf-8") as handle:
         return {row["istat_code"]: row for row in csv.DictReader(handle)}
 
 
-def _distance_km(a: str, b: str) -> float:
-    rows = _municipalities()
-    lat1, lon1 = float(rows[a]["lat"]), float(rows[a]["lon"])
-    lat2, lon2 = float(rows[b]["lat"]), float(rows[b]["lon"])
-    phi1, phi2 = math.radians(lat1), math.radians(lat2)
-    h = (
-        math.sin(math.radians(lat2 - lat1) / 2) ** 2
-        + math.cos(phi1) * math.cos(phi2) * math.sin(math.radians(lon2 - lon1) / 2) ** 2
-    )
-    return 6371 * 2 * math.asin(math.sqrt(h))
-
-
-def _minutes(value: time) -> int:
-    return value.hour * 60 + value.minute
-
-
-def _hours_cover(avail_start, avail_end, req_start, req_end) -> bool:
-    if req_start is None or req_end is None:
-        return True
-    if avail_start is None or avail_end is None:
-        return False
-    a_start, a_end = _minutes(avail_start), _minutes(avail_end)
-    r_start, r_end = _minutes(req_start), _minutes(req_end)
-    if a_end <= a_start:
-        a_end += 24 * 60
-    if r_end <= r_start:
-        r_end += 24 * 60
-    return a_start <= r_start and a_end >= r_end
-
-
 def hard_filter_failures(case: run_eval.EvalCase, caregiver: run_eval.EvalCaregiver) -> list[str]:
-    req = case.request
-    app = caregiver.application
-    failures: list[str] = []
+    """The filters the caregiver fails according to the real decision model (lane D2)."""
+    towns = _municipalities()
 
-    distance = _distance_km(req.care_recipient.municipality_code, app.municipality_code)
-    if distance > app.max_distance_km:
-        failures.append("within_distance")
-    if req.care_recipient.pets_at_home and not app.ok_with_pets:
-        failures.append("pets")
-    if app.smoker and not req.care_recipient.smoking_ok:
-        failures.append("smoking")
-    if req.needs_driver and not (app.has_driving_license and app.has_car):
-        failures.append("driver")
-    skills = {s.skill.value for s in app.skills}
-    for need in req.care_recipient.functional_needs:
-        required = CONDITION_SKILLS.get(need.value)
-        if required and required not in skills:
-            failures.append(f"condition_skills:{need.value}->{required}")
+    def centroid(code: str) -> tuple[float, float]:
+        return float(towns[code]["lat"]), float(towns[code]["lon"])
 
-    def availability_ok(avail) -> bool:
-        if avail.type is not req.care_type:
-            return False
-        if not set(req.schedule.weekdays) <= set(avail.schedule.weekdays):
-            return False
-        if not _hours_cover(
-            avail.schedule.start_time,
-            avail.schedule.end_time,
-            req.schedule.start_time,
-            req.schedule.end_time,
-        ):
-            return False
-        if avail.period.start > req.period.start:
-            return False
-        if req.period.end is None:
-            if avail.period.end is not None:
-                return False
-        elif avail.period.end is not None and avail.period.end < req.period.end:
-            return False
-        if req.period.end is not None:
-            weeks = ((req.period.end - req.period.start).days + 1) / 7
-            if avail.min_weeks is not None and weeks < avail.min_weeks:
-                return False
-            if avail.max_weeks is not None and weeks > avail.max_weeks:
-                return False
-        return True
-
-    if not any(availability_ok(avail) for avail in app.availabilities):
-        failures.append("care_type/schedule/period")
-    return failures
+    request = request_from_form(case.request, datetime.now(UTC))
+    row = caregiver_from_application(caregiver.application)
+    row.id = uuid.uuid4()
+    row.status = CaregiverStatus.ACTIVE  # the runner loads the pool as reviewed
+    facts = CaregiverFacts.from_model(row, *centroid(row.municipality_code))
+    result = apply_hard_filters(
+        RequestFacts.from_model(request, *centroid(request.care_recipient.municipality_code)),
+        [facts],
+    )
+    return [f.value for f in result.reasons(row.id)]
 
 
 def test_case_count_and_pool_sizes() -> None:

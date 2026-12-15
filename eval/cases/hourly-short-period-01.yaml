@@ -1,8 +1,9 @@
 id: hourly-short-period-01
 title: Hourly help for two weeks only
 covers: [period_duration]
-why: A two-week hourly request must exclude a caregiver who requires at least twelve weeks and a day-type
-  availability, however strong they are.
+why: A two-week hourly request (both days included) must exclude a caregiver who requires at least
+  twelve weeks, however strong. Whether a day-type availability can serve an hourly request is a
+  product rule tested with the hard filters, so this case does not assert it.
 request:
   requester:
     first_name: Famiglia
@@ -133,5 +134,5 @@ caregivers:
 
 expected:
   must_include_top3: [cg-short-period-expert, cg-short-period-good, cg-short-period-solid]
-  must_exclude: [cg-long-minimum, cg-day-type-hourly]
+  must_exclude: [cg-long-minimum]
   expected_first: cg-short-period-expert
