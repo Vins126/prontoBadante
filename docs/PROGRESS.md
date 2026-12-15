@@ -2,6 +2,15 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: second review of wave 1, API fixes
+- Public forms answer 422, not 500, to NUL characters and to texts longer than their column.
+- Day, night and hourly schedules need `start_time` too, different from `end_time`: without it
+  the matching read them as "any hour".
+- `/family/magic-link` sends the email after the 202 (its timing revealed who has a request).
+- LLM client: `Retry-After` capped at 60 s; invalid output is logged without its values.
+- The API refuses to start with the public `SECRET_KEY` when `APP_ENV=production`.
+- **Not verified:** real SMTP server and real OpenRouter replies.
+
 ## 2026-12-15: E1 web shell, login pages, API client (#10)
 - Configured shadcn/ui (Radix + Tailwind v4) preserving `--brand` (`#0b6e4f`), 18px base typography,
   and `:focus-visible` outlines; added Button, Input, Label, Card, Table, Badge, Dialog, Sonner.

@@ -85,6 +85,12 @@ def validate_family_request(session: Session, form: CareRequestIn) -> None:
         raise FamilyRequestValidationError("end_time must be empty for live-in care")
     if not is_live_in and form.schedule.end_time is None:
         raise FamilyRequestValidationError("end_time is required unless care is live-in")
+    if not is_live_in:
+        # Without a start the matching would read the request as "any hour".
+        if form.schedule.start_time is None:
+            raise FamilyRequestValidationError("start_time is required unless care is live-in")
+        if form.schedule.start_time == form.schedule.end_time:
+            raise FamilyRequestValidationError("start_time and end_time must differ")
     if is_live_in and form.private_room_available is None:
         raise FamilyRequestValidationError("private_room_available is required for live-in care")
     if form.period.end is not None and form.period.end < form.period.start:

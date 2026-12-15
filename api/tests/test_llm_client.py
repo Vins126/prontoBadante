@@ -127,6 +127,25 @@ def test_429_then_200_backs_off_and_succeeds() -> None:
     assert "429" in (log.records[0].error or "")
 
 
+def test_retry_after_is_capped() -> None:
+    log = MemoryCallLogger()
+    client, _, sleeps = client_with(
+        [httpx.Response(429, headers={"Retry-After": "86400"}), ok('{"score": 5, "reason": "x"}')],
+        log,
+    )
+    client.complete_json(PROMPT, Score, purpose=LlmPurpose.JUDGE)
+    assert sleeps == [60.0]
+
+
+def test_invalid_output_is_logged_without_its_values() -> None:
+    log = MemoryCallLogger()
+    client, _, _ = client_with([ok('{"score": "Maria Esempio", "reason": "x"}')] * 3, log)
+    with pytest.raises(LlmOutputError) as info:
+        client.complete_json(PROMPT, Score, purpose=LlmPurpose.JUDGE)
+    assert "Maria" not in str(info.value)
+    assert all("score" in (r.error or "") and "Maria" not in (r.error or "") for r in log.records)
+
+
 def test_5xx_and_network_errors_retry_with_exponential_backoff() -> None:
     log = MemoryCallLogger()
     client, _, sleeps = client_with(

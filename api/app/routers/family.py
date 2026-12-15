@@ -1,9 +1,10 @@
 """Lane C: the family form, magic link session, OTP and status page."""
 
 import logging
+import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.db import get_session
@@ -98,18 +99,22 @@ def submit_request(
 )
 def resend_magic_link(
     body: MagicLinkIn,
+    background: BackgroundTasks,
     session: Annotated[Session, Depends(get_session)],
 ) -> None:
     """Always 202, whether or not the email exists (no user enumeration)."""
     care_request = latest_open_request_for_email(session, str(body.email))
-    if care_request is None:
-        return None
+    if care_request is not None:
+        # After the response: waiting for SMTP here would reveal, by timing, that the email
+        # has an open request.
+        background.add_task(_resend_email, care_request.requester.email, care_request.id)
+
+
+def _resend_email(email: str, request_id: uuid.UUID) -> None:
     try:
-        send_magic_link_email(care_request.requester.email, care_request.id)
+        send_magic_link_email(email, request_id)
     except Exception:
-        # A mail failure must not reveal that the email has an open request.
-        log.exception("Could not resend family magic-link email for request %s", care_request.id)
-    return None
+        log.exception("Could not resend family magic-link email for request %s", request_id)
 
 
 @router.post("/session", status_code=204)

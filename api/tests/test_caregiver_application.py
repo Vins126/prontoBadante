@@ -386,3 +386,37 @@ def test_applications_are_rate_limited_per_ip(client, session) -> None:
         codes.append(client.post("/caregivers/applications", json=body).status_code)
     assert codes[:10] == [201] * 10
     assert codes[10] == 429
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"first_name": "A\x00b"},
+        {"cooking_styles": ["emiliana\x00"]},
+        {"cooking_styles": ["x" * 41]},
+        {"qualifications": [{"type": "oss", "issuer": "x" * 201, "issued_on": "2020-01-01"}]},
+        {
+            "qualifications": [
+                {"type": "oss", "issuer": "x", "title": "x" * 201, "issued_on": "2020-01-01"}
+            ]
+        },
+    ],
+    ids=["nul", "nul-in-list", "long-style", "long-issuer", "long-title"],
+)
+def test_text_the_database_cannot_store_is_rejected(client, session, changes) -> None:
+    response = client.post("/caregivers/applications", json=payload(**changes))
+
+    assert response.status_code == 422, response.text
+    assert session.scalar(select(User.id)) is None
+
+
+@pytest.mark.parametrize("start", [None, "12:00"], ids=["missing-start", "start-equals-end"])
+def test_day_availability_needs_a_real_time_window(client, session, start) -> None:
+    availability = {
+        "type": "day",
+        "schedule": {"weekdays": [1], "start_time": start, "end_time": "12:00"},
+        "period": {"start": "2027-03-01"},
+    }
+    response = client.post("/caregivers/applications", json=payload(availabilities=[availability]))
+
+    assert response.status_code == 422, response.text
