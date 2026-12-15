@@ -1,0 +1,127 @@
+id: parkinson-mobility-01
+title: Parkinson with transfers and walking support
+covers: [parkinson_mobility]
+why: 'Parkinson experience counts, but the transfers need still requires mobility skill: a Parkinson specialist
+  without mobility and a dementia specialist without mobility are both out.'
+request:
+  requester:
+    first_name: Famiglia
+    last_name: Esempio13
+    email: famiglia-eval-13@example.org
+    phone: "+39 000 1000085"
+    relationship_to_recipient: child
+    prefers_phone_call: false
+  care_recipient:
+    first_name: Persona
+    birth_year: 1941
+    municipality_code: "037006"
+    functional_needs: [transfers, walking_support, medication_reminders, dressing]
+    languages: [it]
+    diet: []
+    cooking_habits: null
+    religious_practices_to_respect: null
+    pets_at_home: false
+    smoking_ok: false
+  care_type: day
+  schedule:
+    weekdays: [1, 2, 3, 4, 5]
+    start_time: "08:00"
+    end_time: "12:00"
+  period:
+    start: "2027-02-01"
+  private_room_available: null
+  needs_driver: false
+  intimate_care_gender_preference: null
+  free_text: Cammina con appoggio, serve aiuto per alzarsi e vestirsi.
+  consent_health_data: true
+
+caregivers:
+  - &base
+    id: cg-parkinson-expert
+    first_name: Vera
+    last_name: Esempio
+    birth_date: "1982-04-12"
+    gender: female
+    email: cg-parkinson-expert@example.org
+    phone: "+39 000 1000086"
+    password: demo-password-not-real
+    municipality_code: "037006"
+    max_distance_km: 20
+    has_driving_license: false
+    has_car: false
+    ok_with_pets: true
+    smoker: false
+    cooking_styles: [italiana tradizionale]
+    diets_handled: []
+    bio: Dodici anni con persone con Parkinson, mobilizzazione e promemoria farmaci.
+    languages: [{language: it, level: fluent}]
+    skills: [{skill: parkinson, years_experience: 12}, {skill: mobility, years_experience: 10}, {skill: personal_care,
+        years_experience: 8}]
+    qualifications: [{type: oss, issuer: Ente di formazione demo, issued_on: "2019-06-15"}]
+    availabilities: [{type: day, schedule: {weekdays: [1, 2, 3, 4, 5], start_time: "07:00", end_time: "13:00"},
+        period: {start: "2027-01-15"}}]
+    privacy_accepted: true
+  - <<: *base
+    id: cg-parkinson-good
+    first_name: Willa
+    last_name: Esempio
+    gender: female
+    email: cg-parkinson-good@example.org
+    phone: "+39 000 1000087"
+    municipality_code: "037006"
+    bio: Sette anni con persone con Parkinson e aiuto negli spostamenti.
+    skills: [{skill: parkinson, years_experience: 7}, {skill: mobility, years_experience: 7}, {skill: personal_care,
+        years_experience: 6}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+  - <<: *base
+    id: cg-mobility-solid-parkinson
+    first_name: Ximena
+    last_name: Esempio
+    gender: female
+    email: cg-mobility-solid-parkinson@example.org
+    phone: "+39 000 1000088"
+    municipality_code: "037054"
+    bio: Otto anni di mobilizzazione e cura personale.
+    skills: [{skill: mobility, years_experience: 8}, {skill: personal_care, years_experience: 6}, {skill: companionship,
+        years_experience: 5}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+  - <<: *base
+    id: cg-dementia-only-parkinson
+    first_name: Yasmin
+    last_name: Esempio
+    gender: female
+    email: cg-dementia-only-parkinson@example.org
+    phone: "+39 000 1000089"
+    municipality_code: "037006"
+    bio: Dodici anni con persone con demenza, non faccio mobilizzazione.
+    skills: [{skill: dementia, years_experience: 12}, {skill: companionship, years_experience: 9}, {skill: supervision,
+        years_experience: 8}]
+  - <<: *base
+    id: cg-parkinson-no-mobility
+    first_name: Zelda
+    last_name: Esempio
+    gender: female
+    email: cg-parkinson-no-mobility@example.org
+    phone: "+39 000 1000090"
+    municipality_code: "037006"
+    bio: Dieci anni di compagnia a persone con Parkinson, senza assistenza fisica.
+    skills: [{skill: parkinson, years_experience: 10}, {skill: companionship, years_experience: 9}, {skill: household,
+        years_experience: 6}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+  - <<: *base
+    id: cg-mobility-basic-parkinson
+    first_name: Alina
+    last_name: Esempio
+    gender: female
+    email: cg-mobility-basic-parkinson@example.org
+    phone: "+39 000 1000091"
+    municipality_code: "037006"
+    bio: Tre anni di aiuto negli spostamenti.
+    skills: [{skill: mobility, years_experience: 3}, {skill: personal_care, years_experience: 3}, {skill: companionship,
+        years_experience: 4}]
+    qualifications: []
+
+expected:
+  must_include_top3: [cg-parkinson-expert, cg-parkinson-good, cg-mobility-solid-parkinson]
+  must_exclude: [cg-dementia-only-parkinson, cg-parkinson-no-mobility]
+  expected_first: cg-parkinson-expert

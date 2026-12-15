@@ -1,0 +1,135 @@
+id: diet-halal-01
+title: Halal diet, no pork
+covers: [diet_halal]
+why: 'Cooking halal meals is the core need: caregivers who already handle a halal diet must outrank stronger
+  cooks who state they do not cook halal.'
+request:
+  requester:
+    first_name: Famiglia
+    last_name: Esempio04
+    email: famiglia-eval-04@example.org
+    phone: "+39 000 1000022"
+    relationship_to_recipient: child
+    prefers_phone_call: false
+  care_recipient:
+    first_name: Persona
+    birth_year: 1941
+    municipality_code: "037006"
+    functional_needs: [cooking, household, companionship]
+    languages: [it]
+    diet: [halal, no_pork]
+    cooking_habits: pasti halal, niente maiale
+    religious_practices_to_respect: null
+    pets_at_home: false
+    smoking_ok: false
+  care_type: day
+  schedule:
+    weekdays: [1, 2, 3, 4, 5]
+    start_time: "09:00"
+    end_time: "13:00"
+  period:
+    start: "2027-02-01"
+  private_room_available: null
+  needs_driver: false
+  intimate_care_gender_preference: null
+  free_text: I pasti devono essere halal, senza maiale.
+  consent_health_data: true
+
+caregivers:
+  - &base
+    id: cg-halal-expert
+    first_name: Tania
+    last_name: Esempio
+    birth_date: "1982-04-12"
+    gender: female
+    email: cg-halal-expert@example.org
+    phone: "+39 000 1000023"
+    password: demo-password-not-real
+    municipality_code: "037006"
+    max_distance_km: 20
+    has_driving_license: false
+    has_car: false
+    ok_with_pets: true
+    smoker: false
+    cooking_styles: [mediterranea, halal]
+    diets_handled: [halal, no_pork]
+    bio: Cucino pasti halal da dieci anni e gestisco la spesa di conseguenza.
+    languages: [{language: it, level: fluent}]
+    skills: [{skill: nutrition, years_experience: 10}, {skill: household, years_experience: 7}, {skill: companionship,
+        years_experience: 6}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+    availabilities: [{type: day, schedule: {weekdays: [1, 2, 3, 4, 5], start_time: "08:00", end_time: "14:00"},
+        period: {start: "2027-01-15"}}]
+    privacy_accepted: true
+  - <<: *base
+    id: cg-halal-good
+    first_name: Uma
+    last_name: Esempio
+    gender: female
+    email: cg-halal-good@example.org
+    phone: "+39 000 1000024"
+    municipality_code: "037006"
+    cooking_styles: [mediterranea]
+    diets_handled: [halal]
+    bio: Sette anni di cucina halal a domicilio.
+    skills: [{skill: nutrition, years_experience: 7}, {skill: household, years_experience: 6}, {skill: companionship,
+        years_experience: 6}]
+  - <<: *base
+    id: cg-halal-basic
+    first_name: Vera
+    last_name: Esempio
+    gender: female
+    email: cg-halal-basic@example.org
+    phone: "+39 000 1000025"
+    municipality_code: "037006"
+    cooking_styles: [italiana tradizionale]
+    diets_handled: [halal, no_pork, vegetarian]
+    bio: Cucino halal e vegetariano da cinque anni.
+    skills: [{skill: nutrition, years_experience: 5}, {skill: household, years_experience: 5}, {skill: companionship,
+        years_experience: 5}]
+    qualifications: []
+  - <<: *base
+    id: cg-pork-cooking-expert
+    first_name: Wanda
+    last_name: Esempio
+    gender: female
+    email: cg-pork-cooking-expert@example.org
+    phone: "+39 000 1000026"
+    municipality_code: "037006"
+    cooking_styles: [emiliana]
+    diets_handled: []
+    bio: Specialità emiliane con maiale; non cucino pasti halal.
+    skills: [{skill: nutrition, years_experience: 12}, {skill: household, years_experience: 9}, {skill: companionship,
+        years_experience: 8}]
+    qualifications: [{type: oss, issuer: Ente di formazione demo, issued_on: "2019-06-15"}]
+  - <<: *base
+    id: cg-no-halal-experience
+    first_name: Xenia
+    last_name: Esempio
+    gender: female
+    email: cg-no-halal-experience@example.org
+    phone: "+39 000 1000027"
+    municipality_code: "037006"
+    cooking_styles: [italiana tradizionale]
+    diets_handled: []
+    bio: Cucina tradizionale da otto anni, mai preparato pasti halal.
+    skills: [{skill: nutrition, years_experience: 8}, {skill: household, years_experience: 7}, {skill: companionship,
+        years_experience: 6}]
+  - <<: *base
+    id: cg-vegetarian-only
+    first_name: Yara
+    last_name: Esempio
+    gender: female
+    email: cg-vegetarian-only@example.org
+    phone: "+39 000 1000028"
+    municipality_code: "037006"
+    cooking_styles: [italiana tradizionale]
+    diets_handled: [vegetarian]
+    bio: Cucina vegetariana da sei anni.
+    skills: [{skill: nutrition, years_experience: 6}, {skill: household, years_experience: 5}, {skill: companionship,
+        years_experience: 5}]
+
+expected:
+  must_include_top3: [cg-halal-expert, cg-halal-good, cg-halal-basic]
+  must_exclude: [cg-pork-cooking-expert, cg-no-halal-experience]
+  expected_first: cg-halal-expert

@@ -1,0 +1,137 @@
+id: live-in-pets-01
+title: Live-in care in a home with a cat
+covers: [live_in_pets]
+why: 'Live-in, pets at home and no smoking are hard constraints: only the three live-in, pet-friendly,
+  non-smoking caregivers may be proposed.'
+request:
+  requester:
+    first_name: Famiglia
+    last_name: Esempio02
+    email: famiglia-eval-02@example.org
+    phone: "+39 000 1000008"
+    relationship_to_recipient: child
+    prefers_phone_call: false
+  care_recipient:
+    first_name: Persona
+    birth_year: 1941
+    municipality_code: "037006"
+    functional_needs: [household, cooking, companionship, personal_hygiene]
+    languages: [it]
+    diet: []
+    cooking_habits: null
+    religious_practices_to_respect: null
+    pets_at_home: true
+    smoking_ok: false
+  care_type: live_in
+  schedule:
+    weekdays: [1, 2, 3, 4, 5, 6]
+  period:
+    start: "2027-02-01"
+  private_room_available: true
+  needs_driver: false
+  intimate_care_gender_preference: null
+  free_text: Ha un gatto a cui è molto affezionata, vive in casa con lei.
+  consent_health_data: true
+
+caregivers:
+  - &base
+    id: cg-livein-pets-expert
+    first_name: Giulia
+    last_name: Esempio
+    birth_date: "1982-04-12"
+    gender: female
+    email: cg-livein-pets-expert@example.org
+    phone: "+39 000 1000009"
+    password: demo-password-not-real
+    municipality_code: "037006"
+    max_distance_km: 20
+    has_driving_license: false
+    has_car: false
+    ok_with_pets: true
+    smoker: false
+    cooking_styles: [emiliana]
+    diets_handled: []
+    bio: Convivenza da dieci anni, adoro i gatti e cucino volentieri piatti emiliani.
+    languages: [{language: it, level: native}]
+    skills: [{skill: household, years_experience: 10}, {skill: nutrition, years_experience: 10}, {skill: companionship,
+        years_experience: 8}, {skill: personal_care, years_experience: 6}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+    availabilities: [{type: live_in, schedule: {weekdays: [1, 2, 3, 4, 5, 6]}, period: {start: "2027-01-15"}}]
+    privacy_accepted: true
+  - <<: *base
+    id: cg-livein-pets-good
+    first_name: Hana
+    last_name: Esempio
+    gender: female
+    email: cg-livein-pets-good@example.org
+    phone: "+39 000 1000010"
+    municipality_code: "037054"
+    cooking_styles: [italiana tradizionale]
+    bio: Convivenza e cura della casa, abituata a cani e gatti in casa.
+    languages: [{language: it, level: fluent}]
+    skills: [{skill: household, years_experience: 7}, {skill: nutrition, years_experience: 7}, {skill: companionship,
+        years_experience: 7}, {skill: personal_care, years_experience: 5}]
+  - <<: *base
+    id: cg-livein-pets-basic
+    first_name: Ivan
+    last_name: Esempio
+    gender: male
+    email: cg-livein-pets-basic@example.org
+    phone: "+39 000 1000011"
+    municipality_code: "037011"
+    cooking_styles: [italiana tradizionale]
+    bio: Quattro anni di convivenza, mi piacciono gli animali domestici.
+    languages: [{language: it, level: fluent}]
+    skills: [{skill: household, years_experience: 4}, {skill: nutrition, years_experience: 4}, {skill: companionship,
+        years_experience: 5}, {skill: personal_care, years_experience: 3}]
+    qualifications: []
+  - <<: *base
+    id: cg-livein-no-pets
+    first_name: Jana
+    last_name: Esempio
+    gender: female
+    email: cg-livein-no-pets@example.org
+    phone: "+39 000 1000012"
+    municipality_code: "037006"
+    ok_with_pets: false
+    cooking_styles: [italiana tradizionale]
+    bio: Convivenza da dodici anni, ma non accetto animali in casa.
+    languages: [{language: it, level: fluent}]
+    skills: [{skill: household, years_experience: 12}, {skill: nutrition, years_experience: 11}, {skill: companionship,
+        years_experience: 9}, {skill: personal_care, years_experience: 8}]
+    qualifications: [{type: oss, issuer: Ente di formazione demo, issued_on: "2019-06-15"}]
+  - <<: *base
+    id: cg-livein-smoker
+    first_name: Klara
+    last_name: Esempio
+    gender: female
+    email: cg-livein-smoker@example.org
+    phone: "+39 000 1000013"
+    municipality_code: "037006"
+    smoker: true
+    cooking_styles: [italiana tradizionale]
+    bio: Convivenza e cucina, fumatrice.
+    languages: [{language: it, level: fluent}]
+    skills: [{skill: household, years_experience: 9}, {skill: nutrition, years_experience: 9}, {skill: companionship,
+        years_experience: 8}, {skill: personal_care, years_experience: 6}]
+  - <<: *base
+    id: cg-day-pets-expert
+    first_name: Laura
+    last_name: Esempio
+    gender: female
+    email: cg-day-pets-expert@example.org
+    phone: "+39 000 1000014"
+    municipality_code: "037006"
+    cooking_styles: [italiana tradizionale]
+    bio: Assistenza diurna da dieci anni, amo i gatti, non faccio convivenza.
+    languages: [{language: it, level: fluent}]
+    skills: [{skill: household, years_experience: 10}, {skill: nutrition, years_experience: 10}, {skill: companionship,
+        years_experience: 10}, {skill: personal_care, years_experience: 8}]
+    qualifications: [{type: oss, issuer: Ente di formazione demo, issued_on: "2019-06-15"}]
+    availabilities: [{type: day, schedule: {weekdays: [1, 2, 3, 4, 5], start_time: "07:00", end_time: "14:00"},
+        period: {start: "2027-01-15"}}]
+
+expected:
+  must_include_top3: [cg-livein-pets-expert, cg-livein-pets-good, cg-livein-pets-basic]
+  must_exclude: [cg-livein-no-pets, cg-livein-smoker, cg-day-pets-expert]
+  expected_first: cg-livein-pets-expert
