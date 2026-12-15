@@ -1,0 +1,136 @@
+id: schedule-period-01
+title: Exact weekday, hours and period coverage
+covers: [schedule_period]
+why: 'Monday-to-Friday 08:00-13:00 from February to April: part-week, late-start and afternoon-only availability
+  all fail hard filters despite strong skills.'
+request:
+  requester:
+    first_name: Famiglia
+    last_name: Esempio15
+    email: famiglia-eval-15@example.org
+    phone: "+39 000 1000099"
+    relationship_to_recipient: child
+    prefers_phone_call: false
+  care_recipient:
+    first_name: Persona
+    birth_year: 1941
+    municipality_code: "037006"
+    functional_needs: [household, cooking]
+    languages: [it]
+    diet: []
+    cooking_habits: null
+    religious_practices_to_respect: null
+    pets_at_home: false
+    smoking_ok: false
+  care_type: day
+  schedule:
+    weekdays: [1, 2, 3, 4, 5]
+    start_time: "08:00"
+    end_time: "13:00"
+  period:
+    start: "2027-02-01"
+    end: "2027-04-30"
+  private_room_available: null
+  needs_driver: false
+  intimate_care_gender_preference: null
+  free_text: Serve dal lunedì al venerdì mattina, da febbraio ad aprile.
+  consent_health_data: true
+
+caregivers:
+  - &base
+    id: cg-exact-schedule
+    first_name: Herta
+    last_name: Esempio
+    birth_date: "1982-04-12"
+    gender: female
+    email: cg-exact-schedule@example.org
+    phone: "+39 000 1000100"
+    password: demo-password-not-real
+    municipality_code: "037006"
+    max_distance_km: 20
+    has_driving_license: false
+    has_car: false
+    ok_with_pets: true
+    smoker: false
+    cooking_styles: [italiana tradizionale]
+    diets_handled: []
+    bio: Nove anni di cura della casa e cucina, disponibile le mattine feriali.
+    languages: [{language: it, level: fluent}]
+    skills: [{skill: household, years_experience: 9}, {skill: nutrition, years_experience: 8}, {skill: companionship,
+        years_experience: 5}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+    availabilities: [{type: day, schedule: {weekdays: [1, 2, 3, 4, 5], start_time: "07:00", end_time: "14:00"},
+        period: {start: "2027-01-15"}}]
+    privacy_accepted: true
+  - <<: *base
+    id: cg-wider-schedule
+    first_name: Ilse
+    last_name: Esempio
+    gender: female
+    email: cg-wider-schedule@example.org
+    phone: "+39 000 1000101"
+    municipality_code: "037006"
+    bio: Sette anni di casa e cucina, disponibile tutta la settimana.
+    skills: [{skill: household, years_experience: 7}, {skill: nutrition, years_experience: 7}, {skill: companionship,
+        years_experience: 5}]
+    availabilities: [{type: day, schedule: {weekdays: [1, 2, 3, 4, 5, 6, 7], start_time: "08:00", end_time: "13:00"},
+        period: {start: "2027-01-01", end: "2027-12-31"}}]
+  - <<: *base
+    id: cg-solid-schedule
+    first_name: Jutta
+    last_name: Esempio
+    gender: female
+    email: cg-solid-schedule@example.org
+    phone: "+39 000 1000102"
+    municipality_code: "037054"
+    bio: Sei anni di cura della casa e preparazione pasti.
+    skills: [{skill: household, years_experience: 6}, {skill: nutrition, years_experience: 6}, {skill: companionship,
+        years_experience: 5}]
+    availabilities: [{type: day, schedule: {weekdays: [1, 2, 3, 4, 5], start_time: "08:00", end_time: "13:00"},
+        period: {start: "2027-02-01"}}]
+  - <<: *base
+    id: cg-part-week
+    first_name: Karla
+    last_name: Esempio
+    gender: female
+    email: cg-part-week@example.org
+    phone: "+39 000 1000103"
+    municipality_code: "037006"
+    bio: Dieci anni di casa e cucina, disponibile dal lunedì al giovedì.
+    skills: [{skill: household, years_experience: 10}, {skill: nutrition, years_experience: 10}, {skill: companionship,
+        years_experience: 8}]
+    qualifications: [{type: oss, issuer: Ente di formazione demo, issued_on: "2019-06-15"}]
+    availabilities: [{type: day, schedule: {weekdays: [1, 2, 3, 4], start_time: "07:00", end_time: "14:00"},
+        period: {start: "2027-01-15"}}]
+  - <<: *base
+    id: cg-late-start
+    first_name: Lotte
+    last_name: Esempio
+    gender: female
+    email: cg-late-start@example.org
+    phone: "+39 000 1000104"
+    municipality_code: "037006"
+    bio: Dieci anni di casa e cucina, disponibile da marzo.
+    skills: [{skill: household, years_experience: 10}, {skill: nutrition, years_experience: 9}, {skill: companionship,
+        years_experience: 8}]
+    qualifications: [{type: oss, issuer: Ente di formazione demo, issued_on: "2019-06-15"}]
+    availabilities: [{type: day, schedule: {weekdays: [1, 2, 3, 4, 5], start_time: "07:00", end_time: "14:00"},
+        period: {start: "2027-03-01"}}]
+  - <<: *base
+    id: cg-afternoons-only
+    first_name: Marta
+    last_name: Esempio
+    gender: female
+    email: cg-afternoons-only@example.org
+    phone: "+39 000 1000105"
+    municipality_code: "037006"
+    bio: Nove anni di casa e cucina, disponibile solo il pomeriggio.
+    skills: [{skill: household, years_experience: 9}, {skill: nutrition, years_experience: 9}, {skill: companionship,
+        years_experience: 7}]
+    availabilities: [{type: day, schedule: {weekdays: [1, 2, 3, 4, 5], start_time: "14:00", end_time: "19:00"},
+        period: {start: "2027-01-15"}}]
+
+expected:
+  must_include_top3: [cg-exact-schedule, cg-wider-schedule, cg-solid-schedule]
+  must_exclude: [cg-part-week, cg-late-start, cg-afternoons-only]
+  expected_first: cg-exact-schedule

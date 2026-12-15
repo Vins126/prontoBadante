@@ -1,0 +1,130 @@
+id: distance-edge-01
+title: Distance limits at the edge
+covers: [distance_edge]
+why: Budrio is about 16 km from Bologna and inside a 20 km limit; Pianoro is about 12 km away but outside
+  a 10 km limit, and Imola is about 34 km away with a 30 km limit. The limit, not the raw distance, decides
+  exclusion.
+request:
+  requester:
+    first_name: Famiglia
+    last_name: Esempio08
+    email: famiglia-eval-08@example.org
+    phone: "+39 000 1000050"
+    relationship_to_recipient: child
+    prefers_phone_call: false
+  care_recipient:
+    first_name: Persona
+    birth_year: 1941
+    municipality_code: "037006"
+    functional_needs: [household, companionship, cooking]
+    languages: [it]
+    diet: []
+    cooking_habits: null
+    religious_practices_to_respect: null
+    pets_at_home: false
+    smoking_ok: false
+  care_type: day
+  schedule:
+    weekdays: [1, 2, 3, 4, 5]
+    start_time: "09:00"
+    end_time: "13:00"
+  period:
+    start: "2027-02-01"
+  private_room_available: null
+  needs_driver: false
+  intimate_care_gender_preference: null
+  free_text: Casa in centro a Bologna.
+  consent_health_data: true
+
+caregivers:
+  - &base
+    id: cg-bologna-expert
+    first_name: Sara
+    last_name: Esempio
+    birth_date: "1982-04-12"
+    gender: female
+    email: cg-bologna-expert@example.org
+    phone: "+39 000 1000051"
+    password: demo-password-not-real
+    municipality_code: "037006"
+    max_distance_km: 10
+    has_driving_license: false
+    has_car: false
+    ok_with_pets: true
+    smoker: false
+    cooking_styles: [italiana tradizionale]
+    diets_handled: []
+    bio: Nove anni di cura della casa, compagnia e cucina a Bologna.
+    languages: [{language: it, level: fluent}]
+    skills: [{skill: household, years_experience: 9}, {skill: companionship, years_experience: 8}, {skill: nutrition,
+        years_experience: 8}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+    availabilities: [{type: day, schedule: {weekdays: [1, 2, 3, 4, 5], start_time: "08:00", end_time: "14:00"},
+        period: {start: "2027-01-15"}}]
+    privacy_accepted: true
+  - <<: *base
+    id: cg-budrio-within-limit
+    first_name: Tina
+    last_name: Esempio
+    gender: female
+    email: cg-budrio-within-limit@example.org
+    phone: "+39 000 1000052"
+    municipality_code: "037008"
+    max_distance_km: 20
+    bio: Otto anni di assistenza domiciliare, mi sposto volentieri in auto.
+    skills: [{skill: household, years_experience: 8}, {skill: companionship, years_experience: 7}, {skill: nutrition,
+        years_experience: 7}]
+  - <<: *base
+    id: cg-san-lazzaro-good
+    first_name: Ulla
+    last_name: Esempio
+    gender: female
+    email: cg-san-lazzaro-good@example.org
+    phone: "+39 000 1000053"
+    municipality_code: "037054"
+    bio: Sette anni di compagnia, cucina e cura della casa.
+    skills: [{skill: household, years_experience: 7}, {skill: companionship, years_experience: 7}, {skill: nutrition,
+        years_experience: 6}]
+  - <<: *base
+    id: cg-pianoro-just-beyond
+    first_name: Valeria
+    last_name: Esempio
+    gender: female
+    email: cg-pianoro-just-beyond@example.org
+    phone: "+39 000 1000054"
+    municipality_code: "037047"
+    bio: Dieci anni di assistenza domiciliare, lavoro entro 10 km da casa.
+    skills: [{skill: household, years_experience: 10}, {skill: companionship, years_experience: 10}, {skill: nutrition,
+        years_experience: 10}]
+    qualifications: [{type: oss, issuer: Ente di formazione demo, issued_on: "2019-06-15"}]
+  - <<: *base
+    id: cg-imola-beyond-limit
+    first_name: Wanda
+    last_name: Esempio
+    gender: female
+    email: cg-imola-beyond-limit@example.org
+    phone: "+39 000 1000055"
+    municipality_code: "037032"
+    max_distance_km: 30
+    bio: Dieci anni di assistenza domiciliare, lavoro entro 30 km da casa.
+    skills: [{skill: household, years_experience: 10}, {skill: companionship, years_experience: 9}, {skill: nutrition,
+        years_experience: 9}]
+    qualifications: [{type: oss, issuer: Ente di formazione demo, issued_on: "2019-06-15"}]
+  - <<: *base
+    id: cg-castel-san-pietro-far
+    first_name: Xenia
+    last_name: Esempio
+    gender: female
+    email: cg-castel-san-pietro-far@example.org
+    phone: "+39 000 1000056"
+    municipality_code: "037020"
+    max_distance_km: 30
+    bio: Cinque anni di compagnia e aiuto in casa.
+    skills: [{skill: household, years_experience: 5}, {skill: companionship, years_experience: 5}, {skill: nutrition,
+        years_experience: 4}]
+    qualifications: []
+
+expected:
+  must_include_top3: [cg-bologna-expert, cg-budrio-within-limit, cg-san-lazzaro-good]
+  must_exclude: [cg-pianoro-just-beyond, cg-imola-beyond-limit]
+  expected_first: cg-bologna-expert

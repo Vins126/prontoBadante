@@ -1,0 +1,128 @@
+id: driver-accompaniment-01
+title: Driver with own car required
+covers: [driver]
+why: 'Needing a driver is a hard filter requiring both licence and car: a licence without a car is not
+  enough.'
+request:
+  requester:
+    first_name: Famiglia
+    last_name: Esempio12
+    email: famiglia-eval-12@example.org
+    phone: "+39 000 1000078"
+    relationship_to_recipient: child
+    prefers_phone_call: false
+  care_recipient:
+    first_name: Persona
+    birth_year: 1941
+    municipality_code: "037006"
+    functional_needs: [accompaniment, shopping_errands, walking_support]
+    languages: [it]
+    diet: []
+    cooking_habits: null
+    religious_practices_to_respect: null
+    pets_at_home: false
+    smoking_ok: false
+  care_type: day
+  schedule:
+    weekdays: [1, 3, 5]
+    start_time: "09:00"
+    end_time: "13:00"
+  period:
+    start: "2027-02-01"
+  private_room_available: null
+  needs_driver: true
+  intimate_care_gender_preference: null
+  free_text: Serve accompagnarla in auto a visite e commissioni.
+  consent_health_data: true
+
+caregivers:
+  - &base
+    id: cg-driver-expert
+    first_name: Petra
+    last_name: Esempio
+    birth_date: "1982-04-12"
+    gender: female
+    email: cg-driver-expert@example.org
+    phone: "+39 000 1000079"
+    password: demo-password-not-real
+    municipality_code: "037006"
+    max_distance_km: 20
+    has_driving_license: true
+    has_car: true
+    ok_with_pets: true
+    smoker: false
+    cooking_styles: [italiana tradizionale]
+    diets_handled: []
+    bio: Dieci anni di accompagnamento in auto a visite e commissioni.
+    languages: [{language: it, level: fluent}]
+    skills: [{skill: accompaniment, years_experience: 10}, {skill: household, years_experience: 6}, {skill: companionship,
+        years_experience: 6}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+    availabilities: [{type: day, schedule: {weekdays: [1, 3, 5], start_time: "08:00", end_time: "14:00"},
+        period: {start: "2027-01-15"}}]
+    privacy_accepted: true
+  - <<: *base
+    id: cg-driver-good
+    first_name: Quinta
+    last_name: Esempio
+    gender: female
+    email: cg-driver-good@example.org
+    phone: "+39 000 1000080"
+    municipality_code: "037006"
+    bio: Sette anni di accompagnamento e commissioni, auto propria.
+    skills: [{skill: accompaniment, years_experience: 7}, {skill: household, years_experience: 6}, {skill: companionship,
+        years_experience: 5}]
+  - <<: *base
+    id: cg-driver-solid
+    first_name: Rina
+    last_name: Esempio
+    gender: female
+    email: cg-driver-solid@example.org
+    phone: "+39 000 1000081"
+    municipality_code: "037011"
+    bio: Sei anni di accompagnamento in auto e aiuto nelle commissioni.
+    skills: [{skill: accompaniment, years_experience: 6}, {skill: household, years_experience: 5}, {skill: companionship,
+        years_experience: 6}]
+  - <<: *base
+    id: cg-no-licence-expert
+    first_name: Sina
+    last_name: Esempio
+    gender: female
+    email: cg-no-licence-expert@example.org
+    phone: "+39 000 1000082"
+    municipality_code: "037006"
+    has_driving_license: false
+    has_car: false
+    bio: Dodici anni di accompagnamento a piedi e in autobus, non guido.
+    skills: [{skill: accompaniment, years_experience: 12}, {skill: household, years_experience: 8}, {skill: companionship,
+        years_experience: 9}]
+    qualifications: [{type: oss, issuer: Ente di formazione demo, issued_on: "2019-06-15"}]
+  - <<: *base
+    id: cg-licence-no-car
+    first_name: Tina
+    last_name: Esempio
+    gender: female
+    email: cg-licence-no-car@example.org
+    phone: "+39 000 1000083"
+    municipality_code: "037006"
+    has_car: false
+    bio: Nove anni di accompagnamento, ho la patente ma non l'auto.
+    skills: [{skill: accompaniment, years_experience: 9}, {skill: household, years_experience: 7}, {skill: companionship,
+        years_experience: 7}]
+  - <<: *base
+    id: cg-driver-basic
+    first_name: Ursa
+    last_name: Esempio
+    gender: female
+    email: cg-driver-basic@example.org
+    phone: "+39 000 1000084"
+    municipality_code: "037006"
+    bio: Tre anni di accompagnamento in auto.
+    skills: [{skill: accompaniment, years_experience: 3}, {skill: household, years_experience: 3}, {skill: companionship,
+        years_experience: 4}]
+    qualifications: []
+
+expected:
+  must_include_top3: [cg-driver-expert, cg-driver-good, cg-driver-solid]
+  must_exclude: [cg-no-licence-expert, cg-licence-no-car]
+  expected_first: cg-driver-expert

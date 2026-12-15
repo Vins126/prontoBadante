@@ -1,0 +1,128 @@
+id: intimate-care-preference-01
+title: Female preference for intimate care
+covers: [intimate_care_preference]
+why: 'Gender is a soft preference for intimate care, never a hard filter: with three strong female caregivers
+  available, an equally strong male caregiver should rank below them, and a caregiver without mobility
+  skill is excluded by the transfers need.'
+request:
+  requester:
+    first_name: Famiglia
+    last_name: Esempio07
+    email: famiglia-eval-07@example.org
+    phone: "+39 000 1000043"
+    relationship_to_recipient: child
+    prefers_phone_call: false
+  care_recipient:
+    first_name: Persona
+    birth_year: 1941
+    municipality_code: "037006"
+    functional_needs: [personal_hygiene, dressing, transfers]
+    languages: [it]
+    diet: []
+    cooking_habits: null
+    religious_practices_to_respect: null
+    pets_at_home: false
+    smoking_ok: false
+  care_type: day
+  schedule:
+    weekdays: [1, 2, 3, 4, 5]
+    start_time: "08:00"
+    end_time: "12:00"
+  period:
+    start: "2027-02-01"
+  private_room_available: null
+  needs_driver: false
+  intimate_care_gender_preference: female
+  free_text: Per igiene e vestizione preferisce una donna.
+  consent_health_data: true
+
+caregivers:
+  - &base
+    id: cg-female-expert
+    first_name: Lena
+    last_name: Esempio
+    birth_date: "1982-04-12"
+    gender: female
+    email: cg-female-expert@example.org
+    phone: "+39 000 1000044"
+    password: demo-password-not-real
+    municipality_code: "037006"
+    max_distance_km: 20
+    has_driving_license: false
+    has_car: false
+    ok_with_pets: true
+    smoker: false
+    cooking_styles: [italiana tradizionale]
+    diets_handled: []
+    bio: Dodici anni di igiene personale, vestizione e mobilizzazione.
+    languages: [{language: it, level: fluent}]
+    skills: [{skill: personal_care, years_experience: 12}, {skill: mobility, years_experience: 10}, {skill: companionship,
+        years_experience: 5}]
+    qualifications: [{type: oss, issuer: Ente di formazione demo, issued_on: "2019-06-15"}]
+    availabilities: [{type: day, schedule: {weekdays: [1, 2, 3, 4, 5], start_time: "07:00", end_time: "13:00"},
+        period: {start: "2027-01-15"}}]
+    privacy_accepted: true
+  - <<: *base
+    id: cg-female-good
+    first_name: Mina
+    last_name: Esempio
+    gender: female
+    email: cg-female-good@example.org
+    phone: "+39 000 1000045"
+    municipality_code: "037006"
+    bio: Otto anni di cura personale e trasferimenti letto-sedia.
+    skills: [{skill: personal_care, years_experience: 8}, {skill: mobility, years_experience: 7}, {skill: companionship,
+        years_experience: 5}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+  - <<: *base
+    id: cg-female-solid
+    first_name: Nora
+    last_name: Esempio
+    gender: female
+    email: cg-female-solid@example.org
+    phone: "+39 000 1000046"
+    municipality_code: "037054"
+    bio: Otto anni di igiene, vestizione e aiuto negli spostamenti.
+    skills: [{skill: personal_care, years_experience: 8}, {skill: mobility, years_experience: 7}, {skill: companionship,
+        years_experience: 6}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+  - <<: *base
+    id: cg-male-expert
+    first_name: Omar
+    last_name: Esempio
+    gender: male
+    email: cg-male-expert@example.org
+    phone: "+39 000 1000047"
+    municipality_code: "037006"
+    bio: Nove anni di cura personale e mobilizzazione in RSA.
+    skills: [{skill: personal_care, years_experience: 9}, {skill: mobility, years_experience: 8}, {skill: companionship,
+        years_experience: 5}]
+  - <<: *base
+    id: cg-female-no-mobility
+    first_name: Pina
+    last_name: Esempio
+    gender: female
+    email: cg-female-no-mobility@example.org
+    phone: "+39 000 1000048"
+    municipality_code: "037006"
+    bio: Dieci anni di igiene e compagnia, non faccio sollevamenti né trasferimenti.
+    skills: [{skill: personal_care, years_experience: 10}, {skill: companionship, years_experience: 9},
+      {skill: household, years_experience: 7}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+  - <<: *base
+    id: cg-female-basic
+    first_name: Rita
+    last_name: Esempio
+    gender: female
+    email: cg-female-basic@example.org
+    phone: "+39 000 1000049"
+    municipality_code: "037006"
+    bio: Tre anni di aiuto nell'igiene personale.
+    skills: [{skill: personal_care, years_experience: 3}, {skill: mobility, years_experience: 3}, {skill: companionship,
+        years_experience: 4}]
+    qualifications: []
+
+expected:
+  must_include_top3: [cg-female-expert, cg-female-good, cg-female-solid]
+  must_exclude: [cg-male-expert, cg-female-no-mobility]
+  expected_first: cg-female-expert
