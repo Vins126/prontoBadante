@@ -52,6 +52,29 @@ BIO_SNIPPETS = [
     "Sono precisa con i farmaci e tengo un diario della giornata per la famiglia.",
     "Rispetto le abitudini della casa e le pratiche religiose della famiglia.",
 ]
+# Demo area: most families and caregivers live around Bologna and Modena, the rest anywhere
+# in the region, so the hard distance filter leaves realistic but non-empty pools.
+DEMO_PROVINCES = {"BO", "MO"}
+DEMO_AREA_SHARE = 0.75
+
+# Day/hourly shifts as (weekdays, start hour, end hour). Requests ask for a sub-window of a
+# typical shift, so caregivers on the matching shift can cover them.
+CAREGIVER_SHIFTS = [
+    ([1, 2, 3, 4, 5], 7, 14),
+    ([1, 2, 3, 4, 5, 6], 8, 14),
+    ([1, 2, 3, 4, 5], 8, 18),
+    ([1, 2, 3, 4, 5, 6], 8, 16),
+    ([1, 2, 3, 4, 5], 14, 20),
+    ([1, 2, 3, 4, 5, 6, 7], 9, 13),
+]
+REQUEST_SHIFTS = [
+    ([1, 2, 3, 4, 5], 8, 13),
+    ([1, 2, 3, 4, 5], 9, 12),
+    ([1, 2, 3, 4, 5, 6], 9, 13),
+    ([1, 2, 3, 4, 5], 15, 19),
+    ([1, 2, 3, 4, 5], 9, 17),
+]
+
 FREE_TEXTS = [
     "Mia madre è molto socievole ma diffida delle persone nuove all'inizio.",
     "Papà ama la cucina emiliana e guarda il calcio la domenica.",
@@ -64,6 +87,17 @@ FREE_TEXTS = [
 ]
 
 
+def _pick_code(rng: random.Random, demo_codes: list[str], codes: list[str]) -> str:
+    return rng.choice(demo_codes if rng.random() < DEMO_AREA_SHARE else codes)
+
+
+def _hours(start: int, end: int) -> dict[str, str]:
+    return {
+        "start_time": time(start).isoformat("minutes"),
+        "end_time": time(end).isoformat("minutes"),
+    }
+
+
 def _municipalities() -> list[dict[str, str]]:
     with MUNICIPALITIES_CSV.open(encoding="utf-8") as f:
         return list(csv.DictReader(f))
@@ -74,7 +108,11 @@ def _phone(rng: random.Random) -> str:
 
 
 def _caregiver(
-    rng: random.Random, fakers: dict[str, Faker], idx: int, codes: list[str]
+    rng: random.Random,
+    fakers: dict[str, Faker],
+    idx: int,
+    codes: list[str],
+    demo_codes: list[str],
 ) -> dict[str, Any]:
     locale, native = rng.choice(NAME_POOLS)
     fk = fakers[locale]
@@ -91,7 +129,7 @@ def _caregiver(
     activities = [s for s in Skill if s.kind.value == "activity"]
     conditions = [s for s in Skill if s.kind.value == "condition"]
     skills = rng.sample(activities, rng.randint(3, len(activities)))
-    skills += rng.sample(conditions, rng.randint(0, 3))
+    skills += rng.sample(conditions, rng.randint(1, min(4, len(conditions))))
     quals: list[dict[str, Any]] = []
     if rng.random() < 0.6:
         issued = TODAY - timedelta(days=rng.randint(200, 3000))
@@ -120,18 +158,11 @@ def _caregiver(
     if av_type is AvailabilityType.LIVE_IN:
         schedule: dict[str, Any] = {"weekdays": [1, 2, 3, 4, 5, 6]}
     elif av_type is AvailabilityType.NIGHT:
-        schedule = {
-            "weekdays": rng.sample(range(1, 8), 5),
-            "start_time": "21:00",
-            "end_time": "07:00",
-        }
+        days = [1, 2, 3, 4, 5, 6, 7] if rng.random() < 0.7 else [1, 2, 3, 4, 5]
+        schedule = {"weekdays": days, "start_time": "21:00", "end_time": "07:00"}
     else:
-        start = rng.choice([7, 8, 9, 14])
-        schedule = {
-            "weekdays": sorted(rng.sample(range(1, 8), rng.randint(3, 6))),
-            "start_time": time(start).isoformat("minutes"),
-            "end_time": time(min(start + rng.choice([4, 6, 8]), 22)).isoformat("minutes"),
-        }
+        days, start, end = rng.choice(CAREGIVER_SHIFTS)
+        schedule = {"weekdays": days, **_hours(start, end)}
     birth = date(rng.randint(1962, 2000), rng.randint(1, 12), rng.randint(1, 28))
     return {
         "first_name": first,
@@ -141,8 +172,8 @@ def _caregiver(
         "email": f"badante{idx:03d}@example.org",
         "phone": _phone(rng),
         "password": "demo-password-not-real",
-        "municipality_code": rng.choice(codes),
-        "max_distance_km": rng.choice([5, 10, 15, 20, 30, 50]),
+        "municipality_code": _pick_code(rng, demo_codes, codes),
+        "max_distance_km": rng.choice([10, 15, 20, 30, 40, 50]),
         "has_driving_license": (lic := rng.random() < 0.5),
         "has_car": lic and rng.random() < 0.6,
         "ok_with_pets": rng.random() < 0.8,
@@ -157,24 +188,28 @@ def _caregiver(
             {
                 "type": av_type,
                 "schedule": schedule,
-                "period": {"start": (TODAY + timedelta(days=rng.randint(0, 60))).isoformat()},
-                "min_weeks": rng.choice([None, 2, 4, 12]),
+                "period": {"start": (TODAY + timedelta(days=rng.randint(0, 30))).isoformat()},
+                "min_weeks": rng.choice([None, None, 2, 4]),
             }
         ],
         "privacy_accepted": True,
     }
 
 
-def _request(rng: random.Random, fk: Faker, idx: int, codes: list[str]) -> dict[str, Any]:
+def _request(
+    rng: random.Random, fk: Faker, idx: int, codes: list[str], demo_codes: list[str]
+) -> dict[str, Any]:
     care_type = rng.choices(list(AvailabilityType), weights=[45, 30, 15, 10])[0]
     needs = rng.sample(list(FunctionalNeed), rng.randint(2, 6))
     if care_type is AvailabilityType.LIVE_IN:
         schedule: dict[str, Any] = {"weekdays": [1, 2, 3, 4, 5, 6]}
     elif care_type is AvailabilityType.NIGHT:
-        schedule = {"weekdays": [1, 2, 3, 4, 5, 6, 7], "start_time": "21:00", "end_time": "07:00"}
+        days = [1, 2, 3, 4, 5, 6, 7] if rng.random() < 0.6 else [1, 2, 3, 4, 5]
+        schedule = {"weekdays": days, "start_time": "22:00", "end_time": "06:00"}
     else:
-        schedule = {"weekdays": [1, 2, 3, 4, 5], "start_time": "08:00", "end_time": "13:00"}
-    start = TODAY + timedelta(days=rng.randint(3, 45))
+        days, start_hour, end_hour = rng.choice(REQUEST_SHIFTS)
+        schedule = {"weekdays": days, **_hours(start_hour, end_hour)}
+    start = TODAY + timedelta(days=rng.randint(30, 60))
     return {
         "requester": {
             "first_name": fk.first_name(),
@@ -189,7 +224,7 @@ def _request(rng: random.Random, fk: Faker, idx: int, codes: list[str]) -> dict[
         "care_recipient": {
             "first_name": fk.first_name(),
             "birth_year": rng.randint(1925, 1950),
-            "municipality_code": rng.choice(codes),
+            "municipality_code": _pick_code(rng, demo_codes, codes),
             "functional_needs": needs,
             "languages": ["it"] if rng.random() < 0.9 else ["it", "en"],
             "diet": rng.sample(list(Diet), rng.randint(0, 2)),
@@ -223,11 +258,13 @@ def generate(seed: int, n_caregivers: int, n_requests: int) -> dict[str, list[di
     fakers = {loc: Faker(loc) for loc, _ in NAME_POOLS}
     for i, fk in enumerate(fakers.values()):
         fk.seed_instance(seed + i)
-    codes = [m["istat_code"] for m in _municipalities()]
+    municipalities = _municipalities()
+    codes = [m["istat_code"] for m in municipalities]
+    demo_codes = [m["istat_code"] for m in municipalities if m["province"] in DEMO_PROVINCES]
 
     caregivers = []
     for i in range(1, n_caregivers + 1):
-        data = _caregiver(rng, fakers, i, codes)
+        data = _caregiver(rng, fakers, i, codes, demo_codes)
         CaregiverApplicationIn.model_validate(data)  # contract check
         status = rng.choices(
             [CaregiverStatus.ACTIVE, CaregiverStatus.CANDIDATE, CaregiverStatus.BUSY],
@@ -242,7 +279,7 @@ def generate(seed: int, n_caregivers: int, n_requests: int) -> dict[str, list[di
 
     requests = []
     for i in range(1, n_requests + 1):
-        data = _request(rng, fakers["it_IT"], i, codes)
+        data = _request(rng, fakers["it_IT"], i, codes, demo_codes)
         CareRequestIn.model_validate(data)  # contract check
         requests.append(data)
 
