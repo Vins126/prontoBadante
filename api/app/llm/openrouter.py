@@ -144,29 +144,35 @@ class OpenRouterClient:
             else:
                 latency = int((time.monotonic() - started) * 1000)
                 if resp.status_code == 200:
-                    data: dict[str, Any] = resp.json()
-                    usage = data.get("usage") or {}
-                    cost = usage.get("cost")
-                    record = CallRecord(
-                        purpose=purpose,
-                        model=str(data.get("model") or self.model),
-                        prompt_version=prompt.version,
-                        attempt=attempt,
-                        success=True,
-                        latency_ms=latency,
-                        input_tokens=usage.get("prompt_tokens"),
-                        output_tokens=usage.get("completion_tokens"),
-                        cost_usd=Decimal(str(cost)) if cost is not None else None,
-                        match_id=match_id,
-                    )
-                    content = data["choices"][0]["message"].get("content") or ""
-                    return content, record
-                error = f"HTTP {resp.status_code}: {self._redact(resp.text[:200])}"
-                if resp.status_code not in RETRYABLE_STATUS:
-                    self._log_failure(prompt, purpose, match_id, attempt, error, latency)
-                    raise LlmTransportError(f"{prompt.version}: {error}")
-                header = resp.headers.get("Retry-After")
-                retry_after = float(header) if header and header.isdigit() else None
+                    parsed = self._parse_completion(resp)
+                    if isinstance(parsed, str):
+                        # OpenRouter can answer 200 with an error object (e.g. an upstream
+                        # failure): treat it as transient, log it and retry.
+                        error = parsed
+                    else:
+                        data, content = parsed
+                        usage = data.get("usage") or {}
+                        cost = usage.get("cost")
+                        record = CallRecord(
+                            purpose=purpose,
+                            model=str(data.get("model") or self.model),
+                            prompt_version=prompt.version,
+                            attempt=attempt,
+                            success=True,
+                            latency_ms=latency,
+                            input_tokens=usage.get("prompt_tokens"),
+                            output_tokens=usage.get("completion_tokens"),
+                            cost_usd=Decimal(str(cost)) if cost is not None else None,
+                            match_id=match_id,
+                        )
+                        return content, record
+                else:
+                    error = f"HTTP {resp.status_code}: {self._redact(resp.text[:200])}"
+                    if resp.status_code not in RETRYABLE_STATUS:
+                        self._log_failure(prompt, purpose, match_id, attempt, error, latency)
+                        raise LlmTransportError(f"{prompt.version}: {error}")
+                    header = resp.headers.get("Retry-After")
+                    retry_after = float(header) if header and header.isdigit() else None
             self._log_failure(
                 prompt,
                 purpose,
@@ -178,6 +184,17 @@ class OpenRouterClient:
             if transport_try < self._max_transport_retries:
                 self._sleep(retry_after if retry_after is not None else 2.0**transport_try)
         raise LlmTransportError(f"{prompt.version}: provider unavailable ({error})")
+
+    def _parse_completion(self, resp: httpx.Response) -> tuple[dict[str, Any], str] | str:
+        """Body and message content of a 200 reply, or an error description."""
+        try:
+            data = resp.json()
+            content = data["choices"][0]["message"].get("content") or ""
+        except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+            return f"HTTP 200 without a completion: {self._redact(resp.text[:200])}"
+        if not isinstance(data, dict) or not isinstance(content, str):
+            return f"HTTP 200 without a completion: {self._redact(resp.text[:200])}"
+        return data, content
 
     def _log_failure(
         self,

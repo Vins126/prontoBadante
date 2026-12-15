@@ -143,6 +143,22 @@ def test_5xx_and_network_errors_retry_with_exponential_backoff() -> None:
     assert len(log.records) == 4
 
 
+def test_200_with_error_body_is_logged_and_retried() -> None:
+    log = MemoryCallLogger()
+    client, _, sleeps = client_with(
+        [
+            httpx.Response(200, json={"error": {"code": 502, "message": "upstream error"}}),
+            httpx.Response(200, text="not json"),
+            ok('{"score": 2, "reason": "x"}'),
+        ],
+        log,
+    )
+    assert client.complete_json(PROMPT, Score, purpose=LlmPurpose.JUDGE).score == 2
+    assert sleeps == [1.0, 2.0]
+    assert [r.success for r in log.records] == [False, False, True]
+    assert "without a completion" in (log.records[0].error or "")
+
+
 def test_provider_down_raises_transport_error() -> None:
     log = MemoryCallLogger()
     client, _, _ = client_with([httpx.Response(503)] * 4, log)
