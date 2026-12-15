@@ -13,6 +13,7 @@ from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
 from app.db import get_engine
+from app.families.service import request_from_form
 from app.models import (
     AuditLog,
     Availability,
@@ -99,46 +100,6 @@ def caregiver_from_application(app: CaregiverApplicationIn) -> Caregiver:
         for a in app.availabilities
     ]
     return cg
-
-
-def request_from_form(form: CareRequestIn, now: datetime) -> CareRequest:
-    requester = Requester(
-        first_name=form.requester.first_name,
-        last_name=form.requester.last_name,
-        email=str(form.requester.email),
-        phone=form.requester.phone,
-        relationship_to_recipient=form.requester.relationship_to_recipient,
-        prefers_phone_call=form.requester.prefers_phone_call,
-    )
-    r = form.care_recipient
-    recipient = CareRecipient(
-        requester=requester,
-        first_name=r.first_name,
-        birth_year=r.birth_year,
-        municipality_code=r.municipality_code,
-        functional_needs=list(r.functional_needs),
-        languages=r.languages,
-        diet=list(r.diet),
-        cooking_habits=r.cooking_habits,
-        religious_practices_to_respect=r.religious_practices_to_respect,
-        pets_at_home=r.pets_at_home,
-        smoking_ok=r.smoking_ok,
-    )
-    return CareRequest(
-        requester=requester,
-        care_recipient=recipient,
-        care_type=form.care_type,
-        weekdays=form.schedule.weekdays,
-        start_time=form.schedule.start_time,
-        end_time=form.schedule.end_time,
-        start_date=form.period.start,
-        end_date=form.period.end,
-        private_room_available=form.private_room_available,
-        needs_driver=form.needs_driver,
-        intimate_care_gender_preference=form.intimate_care_gender_preference,
-        free_text=form.free_text,
-        consent_declared_at=now,
-    )
 
 
 def load_all(

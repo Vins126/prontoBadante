@@ -1,7 +1,19 @@
 """Lane C: the family form, magic link session, OTP and status page."""
 
-from fastapi import APIRouter, Response
+import logging
+from typing import Annotated
 
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from sqlalchemy.orm import Session
+
+from app.db import get_session
+from app.families.rate_limit import SlidingWindowRateLimiter
+from app.families.service import (
+    FamilyRequestValidationError,
+    create_family_request,
+    latest_open_request_for_email,
+    send_magic_link_email,
+)
 from app.routers import PENDING, pending
 from app.schemas.requests import (
     CareRequestCreated,
@@ -13,19 +25,91 @@ from app.schemas.requests import (
 )
 from app.security import FamilyRequest
 
+log = logging.getLogger(__name__)
+
 router = APIRouter(prefix="/family", tags=["family"], responses=PENDING)
+rate_limiter = SlidingWindowRateLimiter(limit=10, window_seconds=3600)
 
 
-@router.post("/requests", status_code=201)
-def submit_request(body: CareRequestIn) -> CareRequestCreated:
+def _client_ip(request: Request) -> str:
+    return request.client.host if request.client is not None else "unknown"
+
+
+def _rate_limit(request: Request, endpoint: str) -> None:
+    key = f"{endpoint}:{_client_ip(request)}"
+    if not rate_limiter.allow(key):
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "Too many requests, please try again later",
+            headers={"Retry-After": str(rate_limiter.retry_after_seconds(key))},
+        )
+
+
+def rate_limit_family_requests(request: Request) -> None:
+    _rate_limit(request, "family-requests")
+
+
+def rate_limit_magic_link(request: Request) -> None:
+    _rate_limit(request, "family-magic-link")
+
+
+@router.post(
+    "/requests",
+    status_code=201,
+    dependencies=[Depends(rate_limit_family_requests)],
+)
+def submit_request(
+    body: CareRequestIn,
+    request: Request,
+    session: Annotated[Session, Depends(get_session)],
+) -> CareRequestCreated:
     """Public: saves the form and emails a personal signed link (no password)."""
-    pending("C1-family-request-api.md")
+    try:
+        care_request = create_family_request(
+            session,
+            body,
+            client_ip=_client_ip(request),
+        )
+    except FamilyRequestValidationError as exc:
+        session.rollback()
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+
+    try:
+        send_magic_link_email(care_request.requester.email, care_request.id)
+    except Exception:
+        # The request is safely stored; the family can ask for a new link instead
+        # of resubmitting the whole form and creating a duplicate request.
+        log.exception("Could not send family magic-link email for request %s", care_request.id)
+        return CareRequestCreated(
+            id=care_request.id,
+            status=care_request.status,
+            message_it=(
+                "Richiesta ricevuta. Se non ricevi il link via email, "
+                "richiedilo di nuovo dalla pagina di stato."
+            ),
+        )
+    return CareRequestCreated(id=care_request.id, status=care_request.status)
 
 
-@router.post("/magic-link", status_code=202)
-def resend_magic_link(body: MagicLinkIn) -> None:
+@router.post(
+    "/magic-link",
+    status_code=202,
+    dependencies=[Depends(rate_limit_magic_link)],
+)
+def resend_magic_link(
+    body: MagicLinkIn,
+    session: Annotated[Session, Depends(get_session)],
+) -> None:
     """Always 202, whether or not the email exists (no user enumeration)."""
-    pending("C1-family-request-api.md")
+    care_request = latest_open_request_for_email(session, str(body.email))
+    if care_request is None:
+        return None
+    try:
+        send_magic_link_email(care_request.requester.email, care_request.id)
+    except Exception:
+        # A mail failure must not reveal that the email has an open request.
+        log.exception("Could not resend family magic-link email for request %s", care_request.id)
+    return None
 
 
 @router.post("/session", status_code=204)
