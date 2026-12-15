@@ -12,6 +12,7 @@ from argon2 import PasswordHasher
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
+from app.caregivers.service import caregiver_from_application
 from app.db import get_engine
 from app.families.service import request_from_form
 from app.models import (
@@ -52,54 +53,6 @@ WIPE_ORDER = [
     User,
     Municipality,
 ]
-
-
-def caregiver_from_application(app: CaregiverApplicationIn) -> Caregiver:
-    cg = Caregiver(
-        first_name=app.first_name,
-        last_name=app.last_name,
-        birth_date=app.birth_date,
-        gender=app.gender,
-        email=str(app.email),
-        phone=app.phone,
-        municipality_code=app.municipality_code,
-        max_distance_km=app.max_distance_km,
-        has_driving_license=app.has_driving_license,
-        has_car=app.has_car,
-        ok_with_pets=app.ok_with_pets,
-        smoker=app.smoker,
-        cooking_styles=app.cooking_styles,
-        diets_handled=list(app.diets_handled),
-        bio=app.bio,
-    )
-    cg.languages = [CaregiverLanguage(language=x.language, level=x.level) for x in app.languages]
-    cg.skills = [
-        CaregiverSkill(skill=s.skill, years_experience=s.years_experience) for s in app.skills
-    ]
-    cg.qualifications = [
-        Qualification(
-            type=q.type,
-            title=q.title,
-            issuer=q.issuer,
-            issued_on=q.issued_on,
-            expires_on=q.expires_on,
-        )
-        for q in app.qualifications
-    ]
-    cg.availabilities = [
-        Availability(
-            type=a.type,
-            weekdays=a.schedule.weekdays,
-            start_time=a.schedule.start_time,
-            end_time=a.schedule.end_time,
-            available_from=a.period.start,
-            available_until=a.period.end,
-            min_weeks=a.min_weeks,
-            max_weeks=a.max_weeks,
-        )
-        for a in app.availabilities
-    ]
-    return cg
 
 
 def load_all(
