@@ -5,7 +5,7 @@ loader can reuse the same application-to-ORM mapping as the public endpoint.
 """
 
 import uuid
-from datetime import date, datetime, time
+from datetime import UTC, date, datetime, time
 from zoneinfo import ZoneInfo
 
 from argon2 import PasswordHasher
@@ -185,6 +185,7 @@ def create_application(session: Session, application: CaregiverApplicationIn) ->
     caregiver.user_id = user.id
     caregiver.email = email
     caregiver.status = CaregiverStatus.CANDIDATE
+    caregiver.privacy_accepted_at = datetime.now(UTC)
     try:
         # No ORM relationship links User and Caregiver, so flush the user first:
         # otherwise the caregiver insert can run before its user_id exists.

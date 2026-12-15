@@ -25,6 +25,7 @@ from sqlalchemy.orm import Session
 from app.main import app
 from app.models import AuditLog, Base, Caregiver, Municipality, User
 from app.models.enums import CaregiverStatus, Role
+from app.routers import caregivers as caregivers_router
 from app.security import current_user
 
 pytestmark = pytest.mark.db
@@ -75,6 +76,13 @@ def session(engine: Engine) -> Iterator[Session]:
             )
         session.commit()
         yield session
+
+
+@pytest.fixture(autouse=True)
+def clear_application_limiter() -> Iterator[None]:
+    caregivers_router.application_limiter.clear()
+    yield
+    caregivers_router.application_limiter.clear()
 
 
 @pytest.fixture(autouse=True)
@@ -362,3 +370,19 @@ def test_caregiver_without_profile_gets_404(client, session) -> None:
 
     assert client.get("/caregivers/me").status_code == 404
     assert client.put("/caregivers/me/availabilities", json=[]).status_code == 404
+
+
+def test_application_records_privacy_acceptance_time(client, session) -> None:
+    response = client.post("/caregivers/applications", json=payload())
+    assert response.status_code == 201
+    caregiver = session.scalar(select(Caregiver))
+    assert caregiver is not None and caregiver.privacy_accepted_at is not None
+
+
+def test_applications_are_rate_limited_per_ip(client, session) -> None:
+    codes = []
+    for i in range(11):
+        body = payload(email=f"limite{i}@example.org")
+        codes.append(client.post("/caregivers/applications", json=body).status_code)
+    assert codes[:10] == [201] * 10
+    assert codes[10] == 429
