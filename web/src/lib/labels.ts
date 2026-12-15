@@ -2,6 +2,7 @@
 import type { components } from "./api/schema";
 
 type RequestStatus = components["schemas"]["CareRequestSummary"]["status"];
+type Role = components["schemas"]["MeOut"]["role"];
 
 export const requestStatusLabel: Record<RequestStatus, string> = {
   submitted: "Ricevuta",
@@ -12,4 +13,10 @@ export const requestStatusLabel: Record<RequestStatus, string> = {
   placed: "Badante trovata",
   closed: "Chiusa",
   cancelled: "Annullata",
+};
+
+export const roleLabel: Record<Role, string> = {
+  admin: "Amministratore",
+  operator: "Operatore",
+  caregiver: "Badante",
 };
