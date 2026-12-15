@@ -1,10 +1,11 @@
 """Pipeline step signatures. Implemented in lane D (docs/specs/D1..D4)."""
 
+import math
 import uuid
-from collections.abc import Sequence
-from dataclasses import dataclass, field
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field, replace
 
-from app.matching.criteria import SoftCriterion
+from app.matching.criteria import MAX_SCORE, MIN_SCORE, TOP_K, SoftCriterion
 
 
 @dataclass(frozen=True)
@@ -23,8 +24,48 @@ class ScoredCandidate:
     weaknesses: list[str] = field(default_factory=list)
 
 
+def _normalised(weights: Mapping[SoftCriterion, float]) -> dict[SoftCriterion, float]:
+    """Weights in `SoftCriterion` order, scaled to sum to 1. Zero weights are dropped."""
+    unknown = set(weights) - set(SoftCriterion)
+    if unknown:
+        raise ValueError(f"unknown criteria in weights: {sorted(unknown)}")
+    for c, w in weights.items():
+        if not math.isfinite(w) or w < 0:
+            raise ValueError(f"weight of {c} must be a finite number >= 0, got {w!r}")
+    total = math.fsum(weights.values())
+    if total <= 0:
+        raise ValueError("at least one weight must be > 0")
+    return {c: weights[c] / total for c in SoftCriterion if weights.get(c, 0) > 0}
+
+
+def weighted_percent(
+    scores: Mapping[SoftCriterion, CriterionScore], weights: Mapping[SoftCriterion, float]
+) -> float:
+    """percent = sum_c w_c * (s_c - 1) / 4 * 100 with normalised weights, 2 decimals.
+
+    Every criterion with a positive weight must be scored 1..5: a missing or out-of-range
+    score is an error, never silently treated as some default.
+    """
+    normalised = _normalised(weights)
+    total = 0.0
+    for c, w in normalised.items():
+        if c not in scores:
+            raise ValueError(f"missing score for criterion {c}")
+        s = scores[c].score
+        if not MIN_SCORE <= s <= MAX_SCORE:
+            raise ValueError(f"score of {c} must be in {MIN_SCORE}..{MAX_SCORE}, got {s!r}")
+        total += w * (s - MIN_SCORE) / (MAX_SCORE - MIN_SCORE)
+    return round(min(100.0, max(0.0, total * 100)), 2)
+
+
 def decide(
     candidates: Sequence[ScoredCandidate], weights: dict[SoftCriterion, float]
 ) -> list[ScoredCandidate]:
-    """Step 4: weighted MCDA. Deterministic, no LLM. Returns the top 3 with percent set."""
-    raise NotImplementedError("lane D: docs/specs/D2-decision-model.md")
+    """Step 4: weighted MCDA. Deterministic, no LLM. Returns the top 3 with percent set.
+
+    Ranking: percent desc, then distance asc, then caregiver id (a total order, so the
+    result does not depend on the order of `candidates`).
+    """
+    rated = [replace(c, percent=weighted_percent(c.scores, weights)) for c in candidates]
+    rated.sort(key=lambda c: (-c.percent, c.distance_km, c.caregiver_id))
+    return rated[:TOP_K]
