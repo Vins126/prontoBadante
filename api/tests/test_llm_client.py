@@ -20,7 +20,8 @@ from app.llm.openrouter import OpenRouterClient
 from app.llm.replay import RecordingClient, ReplayClient, recording_path
 from app.models.enums import LlmPurpose
 
-KEY = "sk-or-test-SECRET-123"
+# Fake key built at runtime so secret scanners do not flag the fixture.
+KEY = "-".join(["fake", "test", "key"])
 PROMPT = Prompt(name="judge", version="judge@1", system="You score.", user="Data here.")
 
 
