@@ -207,6 +207,11 @@ export function CaregiverApplicationForm() {
   }
 
   function handleNext() {
+    // A cooking style typed but not added yet would be lost silently: add it first.
+    if (step === 7 && !handleAddCookingStyle()) {
+      document.getElementById("cooking-style-input")?.focus();
+      return;
+    }
     const stepErrors = validateStep(step, state);
     // Keep server/other-step errors only for steps other than the current step.
     const merged: ValidationErrors = {};
@@ -451,18 +456,19 @@ export function CaregiverApplicationForm() {
     clearFieldError("cooking_styles");
   }
 
-  function handleAddCookingStyle() {
+  /** Adds the typed style. Returns false when it is not valid. */
+  function handleAddCookingStyle(): boolean {
     const trimmed = cookingInput.trim();
-    if (!trimmed) return;
+    if (!trimmed) return true;
     if (hasNul(cookingInput)) {
       setCookingInputError("Contiene caratteri non validi.");
-      return;
+      return false;
     }
     if (trimmed.length > MAX_COOKING_STYLE_LENGTH) {
       setCookingInputError(
         `Ogni stile di cucina può contenere al massimo ${MAX_COOKING_STYLE_LENGTH} caratteri.`,
       );
-      return;
+      return false;
     }
     const alreadyPresent = state.cooking_styles.some(
       (item) => item.toLowerCase() === trimmed.toLowerCase(),
@@ -476,6 +482,7 @@ export function CaregiverApplicationForm() {
     setCookingInput("");
     setCookingInputError(null);
     clearFieldError("cooking_styles");
+    return true;
   }
 
   function removeCookingStyle(styleToRemove: string) {
@@ -1997,7 +2004,30 @@ export function CaregiverApplicationForm() {
                   )}
                 </div>
 
-                <div className="flex flex-col gap-1.5 rounded-xl border border-border bg-muted/30 p-4">
+                <div className="flex flex-col gap-3 rounded-xl border border-border bg-muted/30 p-4">
+                  <h3 className="text-base font-bold">Informativa sulla privacy</h3>
+                  <ul
+                    id="privacy-notice"
+                    className="list-disc space-y-1.5 pl-5 text-base text-foreground"
+                  >
+                    <li>
+                      Usiamo i dati di questo modulo per valutare la tua candidatura e proporti a
+                      famiglie che cercano assistenza.
+                    </li>
+                    <li>
+                      Li vedono i nostri operatori. Alla famiglia a cui ti proponiamo comunichiamo
+                      solo il tuo nome e la tua disponibilità.
+                    </li>
+                    <li>
+                      Per confrontare il tuo profilo con le richieste usiamo anche un servizio di
+                      intelligenza artificiale, che non riceve nome, cognome, email o telefono. La
+                      scelta finale è sempre di una persona.
+                    </li>
+                    <li>
+                      Se la candidatura non viene accettata, cancelliamo i dati dopo 6 mesi. Puoi
+                      chiederci in ogni momento di vederli, correggerli o cancellarli.
+                    </li>
+                  </ul>
                   <label
                     htmlFor="privacy_accepted"
                     className="flex min-h-12 cursor-pointer items-start gap-3 text-base"
@@ -2014,7 +2044,9 @@ export function CaregiverApplicationForm() {
                       }}
                       aria-invalid={errors.privacy_accepted ? "true" : "false"}
                       aria-describedby={
-                        errors.privacy_accepted ? "privacy_accepted-error" : undefined
+                        errors.privacy_accepted
+                          ? "privacy-notice privacy_accepted-error"
+                          : "privacy-notice"
                       }
                       className="mt-1 size-5 shrink-0 accent-brand"
                     />

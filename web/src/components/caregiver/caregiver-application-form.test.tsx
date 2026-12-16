@@ -69,6 +69,12 @@ async function completeSteps1To7(user: ReturnType<typeof userEvent.setup>) {
   await screen.findByRole("option", { name: /Bologna/i });
   await user.keyboard("{Enter}");
   expect(screen.getByText(/Comune selezionato: Bologna/i)).toBeInTheDocument();
+  // Assistive tech sends a click alone, without mouse events.
+  await user.clear(cityInput);
+  await user.type(cityInput, "Bo");
+  expect(screen.queryByText(/Comune selezionato/i)).not.toBeInTheDocument();
+  fireEvent.click(await screen.findByRole("option", { name: /Bologna/i }));
+  expect(screen.getByText(/Comune selezionato: Bologna/i)).toBeInTheDocument();
 
   const distanceInput = screen.getByLabelText(/Raggio massimo di spostamento/i);
   await user.clear(distanceInput);
@@ -111,12 +117,17 @@ async function completeSteps1To7(user: ReturnType<typeof userEvent.setup>) {
   // Step 7: Abitudini, presentazione e privacy
   await screen.findByRole("heading", { name: /7\. Abitudini, presentazione e privacy/i });
   await user.click(screen.getByRole("button", { name: "mediterranea" }));
+  // Typed but not added with the button: "Avanti" must not lose it.
+  await user.type(screen.getByLabelText(/Stili di cucina che sai preparare/i), "siciliana");
   await user.click(screen.getByLabelText("Povera di sale"));
   await user.type(
     screen.getByLabelText(/Presentazione libera/i),
     "Esperienza pluriennale con anziani.",
   );
-  await user.click(screen.getByLabelText(/informativa sulla privacy/i));
+  // The notice she declares to have read is on the page and tied to the checkbox.
+  const privacy = screen.getByLabelText(/informativa sulla privacy/i);
+  expect(privacy).toHaveAccessibleDescription(/intelligenza artificiale.*cancelliamo i dati/i);
+  await user.click(privacy);
   await user.click(screen.getByRole("button", { name: /Avanti/i }));
 
   // Step 8: Riepilogo
@@ -164,6 +175,8 @@ describe("CaregiverApplicationForm", () => {
     await user.click(screen.getByRole("button", { name: /Invia candidatura/i }));
 
     expect(await screen.findByText(/Ti contatteremo per un colloquio/i)).toBeInTheDocument();
+    // There is no caregiver area yet: do not send her to the staff login.
+    expect(screen.queryByRole("link", { name: /accesso/i })).not.toBeInTheDocument();
 
     expect(postedPayload).toEqual({
       first_name: "Maria",
@@ -179,7 +192,7 @@ describe("CaregiverApplicationForm", () => {
       has_car: false,
       ok_with_pets: true,
       smoker: false,
-      cooking_styles: ["mediterranea"],
+      cooking_styles: ["mediterranea", "siciliana"],
       diets_handled: ["low_salt"],
       bio: "Esperienza pluriennale con anziani.",
       languages: [{ language: "it", level: "fluent" }],

@@ -374,13 +374,10 @@ export function ConfirmationView({ summary }: ConfirmationViewProps) {
           aria-live="polite"
           className="rounded-lg border border-brand/30 bg-brand/5 p-4 text-base text-foreground"
         >
-          Stato della candidatura: <strong>In attesa di valutazione</strong>. Puoi accedere
-          all&apos;area riservata con l&apos;email e la password che hai scelto.
+          Stato della candidatura: <strong>In attesa di valutazione</strong>. Non devi fare altro:
+          conserva l&apos;email e la password che hai scelto.
         </div>
         <div className="flex flex-wrap gap-3">
-          <Button asChild size="lg" className="min-h-12 text-base">
-            <Link href="/login">Vai all&apos;accesso</Link>
-          </Button>
           <Button asChild variant="outline" size="lg" className="min-h-12 text-base">
             <Link href="/">Torna alla home</Link>
           </Button>

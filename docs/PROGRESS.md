@@ -20,6 +20,9 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   duplicate handling, concurrent identical POSTs, 422 adversarial inputs, and no PII in logs.
 - **Not verified:** interactive visual/mobile walkthrough and screen-reader testing in a real
   browser (jsdom does not compute CSS `color-contrast`), and production HTTPS/nginx deployment.
+- After review: step 7 now shows the privacy notice the caregiver accepts (purpose, who sees the
+  data, AI service without identifiers, 6-month erasure). The text needs a legal check, the name of
+  the data controller and the retention job. The confirmation no longer points to the staff login.
 
 ## 2026-12-16: R3 login lockout (#33)
 - Five password failures in 15 minutes now block only the same email and client IP.

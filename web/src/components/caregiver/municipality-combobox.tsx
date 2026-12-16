@@ -246,10 +246,9 @@ export function MunicipalityCombobox({
                 id={`${listboxId}-opt-${idx}`}
                 role="option"
                 aria-selected={isSelected}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  handleSelect(item);
-                }}
+                // Keep the focus in the input. Select on click, which assistive tech also sends.
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => handleSelect(item)}
                 onMouseEnter={() => setActiveIndex(idx)}
                 className={`flex cursor-pointer items-center justify-between rounded-md px-3 py-2.5 text-base ${
                   isActive ? "bg-accent text-accent-foreground" : "text-popover-foreground"
@@ -293,8 +292,7 @@ export function MunicipalityCombobox({
 
       {selected && (
         <p className="text-sm font-medium text-brand">
-          Comune selezionato: {selected.name} ({selected.province}), CAP {selected.cap} (codice
-          ISTAT {selected.istat_code}).
+          Comune selezionato: {selected.name} ({selected.province}), CAP {selected.cap}.
         </p>
       )}
 
