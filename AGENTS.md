@@ -105,6 +105,10 @@ npm ci
 npm run dev                            # http://localhost:3000
 npm run lint && npm run typecheck && npm test && npm run build
 npm run api:types                      # after any API contract change
+
+# End-to-end, against the running stack (docker compose up --build)
+npx playwright install chromium        # once
+npm run e2e
 ```
 
 Demo staff accounts after seeding: `admin@example.org`, `operatore@example.org`,
