@@ -1,0 +1,133 @@
+id: empty-result-01
+title: No caregiver passes the hard filters
+covers: [empty_result]
+why: Every caregiver fails at least one hard filter (pets, driver, live-in, smoking, dementia skill, distance),
+  so the honest result is an empty top 3, not the least-bad violation.
+request:
+  requester:
+    first_name: Famiglia
+    last_name: Esempio09
+    email: famiglia-eval-09@example.org
+    phone: "+39 000 1000063"
+    relationship_to_recipient: child
+    prefers_phone_call: false
+  care_recipient:
+    first_name: Persona
+    birth_year: 1941
+    municipality_code: "037006"
+    functional_needs: [cognitive_support, household, accompaniment]
+    languages: [it]
+    diet: []
+    cooking_habits: null
+    religious_practices_to_respect: null
+    pets_at_home: true
+    smoking_ok: false
+  care_type: live_in
+  schedule:
+    weekdays: [1, 2, 3, 4, 5, 6]
+  period:
+    start: "2027-02-01"
+  private_room_available: true
+  needs_driver: true
+  intimate_care_gender_preference: null
+  free_text: Convivenza, gatto in casa, serve guidare per le visite.
+  consent_health_data: true
+
+caregivers:
+  - &base
+    id: cg-livein-no-pets-empty
+    first_name: Ylenia
+    last_name: Esempio
+    birth_date: "1982-04-12"
+    gender: female
+    email: cg-livein-no-pets-empty@example.org
+    phone: "+39 000 1000057"
+    password: demo-password-not-real
+    municipality_code: "037006"
+    max_distance_km: 20
+    has_driving_license: true
+    has_car: true
+    ok_with_pets: false
+    smoker: false
+    cooking_styles: [italiana tradizionale]
+    diets_handled: []
+    bio: Convivenza con persone con demenza, guido, ma non accetto animali.
+    languages: [{language: it, level: fluent}]
+    skills: [{skill: dementia, years_experience: 9}, {skill: household, years_experience: 8}, {skill: supervision,
+        years_experience: 7}]
+    qualifications: [{type: oss, issuer: Ente di formazione demo, issued_on: "2019-06-15"}]
+    availabilities: [{type: live_in, schedule: {weekdays: [1, 2, 3, 4, 5, 6]}, period: {start: "2027-01-15"}}]
+    privacy_accepted: true
+  - <<: *base
+    id: cg-livein-no-driver-empty
+    first_name: Zara
+    last_name: Esempio
+    gender: female
+    email: cg-livein-no-driver-empty@example.org
+    phone: "+39 000 1000058"
+    municipality_code: "037006"
+    has_driving_license: false
+    has_car: false
+    ok_with_pets: true
+    bio: Convivenza con persone con demenza e animali, non guido.
+  - <<: *base
+    id: cg-day-only-empty
+    first_name: Ada
+    last_name: Esempio
+    gender: female
+    email: cg-day-only-empty@example.org
+    phone: "+39 000 1000059"
+    municipality_code: "037006"
+    ok_with_pets: true
+    bio: Assistenza diurna a persone con demenza, guido, amo gli animali.
+    skills: [{skill: dementia, years_experience: 10}, {skill: household, years_experience: 8}, {skill: supervision,
+        years_experience: 7}]
+    availabilities: [{type: day, schedule: {weekdays: [1, 2, 3, 4, 5], start_time: "07:00", end_time: "14:00"},
+        period: {start: "2027-01-15"}}]
+  - <<: *base
+    id: cg-livein-smoker-empty
+    first_name: Bice
+    last_name: Esempio
+    gender: female
+    email: cg-livein-smoker-empty@example.org
+    phone: "+39 000 1000060"
+    municipality_code: "037006"
+    ok_with_pets: true
+    smoker: true
+    bio: Convivenza con persone con demenza, guido, fumatrice.
+    skills: [{skill: dementia, years_experience: 8}, {skill: household, years_experience: 8}, {skill: supervision,
+        years_experience: 7}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+  - <<: *base
+    id: cg-livein-no-dementia-empty
+    first_name: Cora
+    last_name: Esempio
+    gender: female
+    email: cg-livein-no-dementia-empty@example.org
+    phone: "+39 000 1000061"
+    municipality_code: "037006"
+    ok_with_pets: true
+    bio: Convivenza e cura della casa, guido, nessuna esperienza con la demenza.
+    skills: [{skill: household, years_experience: 10}, {skill: companionship, years_experience: 9}, {skill: nutrition,
+        years_experience: 8}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+  - <<: *base
+    id: cg-livein-far-empty
+    first_name: Dora
+    last_name: Esempio
+    gender: female
+    email: cg-livein-far-empty@example.org
+    phone: "+39 000 1000062"
+    municipality_code: "037032"
+    max_distance_km: 10
+    ok_with_pets: true
+    bio: Convivenza con persone con demenza, guido, lavoro entro 10 km da Imola.
+    skills: [{skill: dementia, years_experience: 10}, {skill: household, years_experience: 8}, {skill: supervision,
+        years_experience: 8}]
+
+expected:
+  must_include_top3: []
+  must_exclude: [cg-livein-no-pets-empty, cg-livein-no-driver-empty, cg-day-only-empty, cg-livein-smoker-empty,
+    cg-livein-no-dementia-empty, cg-livein-far-empty]
+  expected_first: null
+  expect_empty: true

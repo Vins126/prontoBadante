@@ -1,0 +1,129 @@
+id: bedridden-personal-care-01
+title: Bedridden person, daily personal care
+covers: [bedridden]
+why: 'Daily hygiene, transfers and feeding for a bedridden person: bedridden and personal-care experience
+  must lead, and weekday-only availability fails the seven-day schedule.'
+request:
+  requester:
+    first_name: Famiglia
+    last_name: Esempio14
+    email: famiglia-eval-14@example.org
+    phone: "+39 000 1000092"
+    relationship_to_recipient: child
+    prefers_phone_call: false
+  care_recipient:
+    first_name: Persona
+    birth_year: 1941
+    municipality_code: "037006"
+    functional_needs: [personal_hygiene, transfers, feeding]
+    languages: [it]
+    diet: []
+    cooking_habits: null
+    religious_practices_to_respect: null
+    pets_at_home: false
+    smoking_ok: false
+  care_type: day
+  schedule:
+    weekdays: [1, 2, 3, 4, 5, 6, 7]
+    start_time: "08:00"
+    end_time: "14:00"
+  period:
+    start: "2027-02-01"
+  private_room_available: null
+  needs_driver: false
+  intimate_care_gender_preference: null
+  free_text: È allettata, serve igiene a letto e aiuto ai pasti ogni giorno.
+  consent_health_data: true
+
+caregivers:
+  - &base
+    id: cg-bedridden-expert
+    first_name: Bruna
+    last_name: Esempio
+    birth_date: "1982-04-12"
+    gender: female
+    email: cg-bedridden-expert@example.org
+    phone: "+39 000 1000093"
+    password: demo-password-not-real
+    municipality_code: "037006"
+    max_distance_km: 20
+    has_driving_license: false
+    has_car: false
+    ok_with_pets: true
+    smoker: false
+    cooking_styles: [italiana tradizionale]
+    diets_handled: []
+    bio: Dodici anni con persone allettate, igiene a letto e uso del sollevatore.
+    languages: [{language: it, level: fluent}]
+    skills: [{skill: bedridden, years_experience: 12}, {skill: personal_care, years_experience: 12}, {skill: mobility,
+        years_experience: 10}]
+    qualifications: [{type: oss, issuer: Ente di formazione demo, issued_on: "2019-06-15"}]
+    availabilities: [{type: day, schedule: {weekdays: [1, 2, 3, 4, 5, 6, 7], start_time: "07:00", end_time: "15:00"},
+        period: {start: "2027-01-15"}}]
+    privacy_accepted: true
+  - <<: *base
+    id: cg-bedridden-good
+    first_name: Clara
+    last_name: Esempio
+    gender: female
+    email: cg-bedridden-good@example.org
+    phone: "+39 000 1000094"
+    municipality_code: "037006"
+    bio: Sette anni di assistenza a persone allettate e igiene personale.
+    skills: [{skill: bedridden, years_experience: 7}, {skill: personal_care, years_experience: 8}, {skill: mobility,
+        years_experience: 7}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+  - <<: *base
+    id: cg-personal-mobility-solid
+    first_name: Dalia
+    last_name: Esempio
+    gender: female
+    email: cg-personal-mobility-solid@example.org
+    phone: "+39 000 1000095"
+    municipality_code: "037011"
+    bio: Otto anni di igiene personale e mobilizzazione.
+    skills: [{skill: personal_care, years_experience: 8}, {skill: mobility, years_experience: 8}, {skill: companionship,
+        years_experience: 4}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+  - <<: *base
+    id: cg-companionship-only-bedridden
+    first_name: Elia
+    last_name: Esempio
+    gender: male
+    email: cg-companionship-only-bedridden@example.org
+    phone: "+39 000 1000096"
+    municipality_code: "037006"
+    bio: Compagnia e cucina da dieci anni, nessuna assistenza fisica.
+    skills: [{skill: companionship, years_experience: 10}, {skill: nutrition, years_experience: 9}, {skill: household,
+        years_experience: 8}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+  - <<: *base
+    id: cg-bedridden-weekday-only
+    first_name: Fina
+    last_name: Esempio
+    gender: female
+    email: cg-bedridden-weekday-only@example.org
+    phone: "+39 000 1000097"
+    municipality_code: "037006"
+    bio: Dieci anni con persone allettate, disponibile solo nei giorni feriali.
+    skills: [{skill: bedridden, years_experience: 10}, {skill: personal_care, years_experience: 10}, {skill: mobility,
+        years_experience: 9}]
+    availabilities: [{type: day, schedule: {weekdays: [1, 2, 3, 4, 5], start_time: "07:00", end_time: "15:00"},
+        period: {start: "2027-01-15"}}]
+  - <<: *base
+    id: cg-personal-basic-bedridden
+    first_name: Gilda
+    last_name: Esempio
+    gender: female
+    email: cg-personal-basic-bedridden@example.org
+    phone: "+39 000 1000098"
+    municipality_code: "037006"
+    bio: Tre anni di igiene personale a domicilio.
+    skills: [{skill: personal_care, years_experience: 3}, {skill: mobility, years_experience: 3}, {skill: companionship,
+        years_experience: 4}]
+    qualifications: []
+
+expected:
+  must_include_top3: [cg-bedridden-expert, cg-bedridden-good, cg-personal-mobility-solid]
+  must_exclude: [cg-companionship-only-bedridden, cg-bedridden-weekday-only]
+  expected_first: cg-bedridden-expert

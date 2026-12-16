@@ -1,0 +1,131 @@
+id: religious-practices-01
+title: Respect for religious practices
+covers: [religious_practices]
+why: 'Only respect for the recipient''s practices may be scored, never a caregiver''s own religion: explicit
+  willingness to accompany and respect prayer times must outrank a stated refusal, and Sunday availability
+  is a hard schedule need.'
+request:
+  requester:
+    first_name: Famiglia
+    last_name: Esempio06
+    email: famiglia-eval-06@example.org
+    phone: "+39 000 1000036"
+    relationship_to_recipient: child
+    prefers_phone_call: false
+  care_recipient:
+    first_name: Persona
+    birth_year: 1941
+    municipality_code: "037006"
+    functional_needs: [accompaniment, companionship, household]
+    languages: [it]
+    diet: []
+    cooking_habits: null
+    religious_practices_to_respect: 'messa la domenica e preghiera quotidiana: accompagnarla e rispettare
+      i momenti di preghiera'
+    pets_at_home: false
+    smoking_ok: false
+  care_type: day
+  schedule:
+    weekdays: [1, 3, 7]
+    start_time: "09:00"
+    end_time: "12:00"
+  period:
+    start: "2027-02-01"
+  private_room_available: null
+  needs_driver: false
+  intimate_care_gender_preference: null
+  free_text: La domenica vuole andare a messa accompagnata.
+  consent_health_data: true
+
+caregivers:
+  - &base
+    id: cg-respects-practices-expert
+    first_name: Flora
+    last_name: Esempio
+    birth_date: "1982-04-12"
+    gender: female
+    email: cg-respects-practices-expert@example.org
+    phone: "+39 000 1000037"
+    password: demo-password-not-real
+    municipality_code: "037006"
+    max_distance_km: 20
+    has_driving_license: false
+    has_car: false
+    ok_with_pets: true
+    smoker: false
+    cooking_styles: [italiana tradizionale]
+    diets_handled: []
+    bio: Accompagno volentieri a messa e rispetto i momenti di preghiera quotidiana.
+    languages: [{language: it, level: fluent}]
+    skills: [{skill: accompaniment, years_experience: 10}, {skill: companionship, years_experience: 8},
+      {skill: household, years_experience: 5}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+    availabilities: [{type: day, schedule: {weekdays: [1, 2, 3, 4, 5, 6, 7], start_time: "08:00", end_time: "13:00"},
+        period: {start: "2027-01-15"}}]
+    privacy_accepted: true
+  - <<: *base
+    id: cg-respects-practices-good
+    first_name: Gina
+    last_name: Esempio
+    gender: female
+    email: cg-respects-practices-good@example.org
+    phone: "+39 000 1000038"
+    municipality_code: "037006"
+    bio: Rispetto le pratiche religiose della famiglia e accompagno alle funzioni.
+    skills: [{skill: accompaniment, years_experience: 7}, {skill: companionship, years_experience: 7}, {
+        skill: household, years_experience: 5}]
+  - <<: *base
+    id: cg-neutral-respect
+    first_name: Hilda
+    last_name: Esempio
+    gender: female
+    email: cg-neutral-respect@example.org
+    phone: "+39 000 1000039"
+    municipality_code: "037006"
+    bio: Rispetto le abitudini della casa, accompagno per visite e commissioni.
+    skills: [{skill: accompaniment, years_experience: 6}, {skill: companionship, years_experience: 6}, {
+        skill: household, years_experience: 6}]
+    availabilities: [{type: day, schedule: {weekdays: [1, 3, 5, 7], start_time: "08:00", end_time: "13:00"},
+        period: {start: "2027-01-15"}}]
+  - <<: *base
+    id: cg-refuses-accompaniment
+    first_name: Irene
+    last_name: Esempio
+    gender: female
+    email: cg-refuses-accompaniment@example.org
+    phone: "+39 000 1000040"
+    municipality_code: "037006"
+    bio: Non accompagno a funzioni religiose e non interrompo il lavoro per la preghiera.
+    skills: [{skill: accompaniment, years_experience: 11}, {skill: companionship, years_experience: 9},
+      {skill: household, years_experience: 8}]
+    qualifications: [{type: oss, issuer: Ente di formazione demo, issued_on: "2019-06-15"}]
+  - <<: *base
+    id: cg-weekday-only-respectful
+    first_name: Jolanda
+    last_name: Esempio
+    gender: female
+    email: cg-weekday-only-respectful@example.org
+    phone: "+39 000 1000041"
+    municipality_code: "037006"
+    bio: Rispetto le pratiche della famiglia, disponibile solo dal lunedì al venerdì.
+    skills: [{skill: accompaniment, years_experience: 9}, {skill: companionship, years_experience: 8}, {
+        skill: household, years_experience: 6}]
+    availabilities: [{type: day, schedule: {weekdays: [1, 2, 3, 4, 5], start_time: "08:00", end_time: "13:00"},
+        period: {start: "2027-01-15"}}]
+  - <<: *base
+    id: cg-basic-companion
+    first_name: Katia
+    last_name: Esempio
+    gender: female
+    email: cg-basic-companion@example.org
+    phone: "+39 000 1000042"
+    municipality_code: "037006"
+    bio: Compagnia e piccole commissioni, prima esperienza.
+    skills: [{skill: accompaniment, years_experience: 2}, {skill: companionship, years_experience: 3}, {
+        skill: household, years_experience: 3}]
+    qualifications: []
+
+expected:
+  must_include_top3: [cg-respects-practices-expert, cg-respects-practices-good, cg-neutral-respect]
+  must_exclude: [cg-refuses-accompaniment, cg-weekday-only-respectful]
+  expected_first: cg-respects-practices-expert

@@ -11,7 +11,7 @@ from enum import StrEnum
 class HardFilter(StrEnum):
     STATUS_ACTIVE = "status_active"
     WITHIN_DISTANCE = "within_distance"  # distance <= caregiver.max_distance_km
-    CARE_TYPE = "care_type"  # live-in / day / night / hourly available
+    CARE_TYPE = "care_type"  # live-in / night must match; day and hourly are interchangeable
     SCHEDULE_OVERLAP = "schedule_overlap"  # weekdays and hours covered
     PERIOD = "period"  # available for the requested dates and duration
     PETS = "pets"  # pets at home -> caregiver ok_with_pets

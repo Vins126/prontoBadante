@@ -2,6 +2,39 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: second review of wave 1, API fixes
+- Public forms answer 422, not 500, to NUL characters and to texts longer than their column.
+- Day, night and hourly schedules need `start_time` too, different from `end_time`: without it
+  the matching read them as "any hour".
+- `/family/magic-link` sends the email after the 202 (its timing revealed who has a request).
+- LLM client: `Retry-After` capped at 60 s; invalid output is logged without its values.
+- The API refuses to start with the public `SECRET_KEY` when `APP_ENV=production`.
+- **Not verified:** real SMTP server and real OpenRouter replies.
+
+## 2026-12-15: E1 web shell, login pages, API client (#10)
+- Configured shadcn/ui (Radix + Tailwind v4) preserving `--brand` (`#0b6e4f`), 18px base typography,
+  and `:focus-visible` outlines; added Button, Input, Label, Card, Table, Badge, Dialog, Sonner.
+- Implemented `/login` with email/password (`POST /auth/login`), 6-digit TOTP verification
+  (`POST /auth/totp/verify`), first-time TOTP QR setup (`POST /auth/totp/setup` + `qrcode`),
+  keyboard-only accessibility, explicit labels, and Italian error messages.
+- Implemented staff layouts (`operatore/layout.tsx`, `admin/layout.tsx`) and `StaffShell` with
+  `GET /auth/me` top bar (name + role badge), role-aware nav (Richieste, Badanti, Admin for admins),
+  logout (`POST /auth/logout`), and 401 redirect to `/login`.
+- Added API client helpers (`web/src/lib/api/errors.ts`, `useApi`, `useApiMutation`) and 23 Vitest
+  unit/component tests (mocking `fetch`).
+- **Not verified:** live login/TOTP/session cookie flow against a running API (A1/A2 not yet merged);
+  visual rendering and screen-reader walkthrough in a real browser.
+
+## 2026-12-15: D1 LLM client (#7)
+- `app/llm/`: `OpenRouterClient` (OpenAI-compatible, JSON output validated with Pydantic,
+  up to 2 re-asks on invalid output, backoff on network errors/429/5xx honouring
+  `Retry-After`), `ReplayClient` and `RecordingClient` (recordings in
+  `api/tests/llm_recordings/`), `get_llm_client()` by `LLM_MODE`, `wrap_user_text()`.
+- Every HTTP attempt is logged in `llm_calls` by `DbCallLogger` in its own transaction.
+- `httpx` moved to runtime dependencies; default model slug `meta/muse-ember-1.1:free`.
+- **Not verified:** no call to the real OpenRouter API (all tests use `httpx.MockTransport`);
+  whether Muse Ember honours `response_format: json_object` and returns `usage.cost`.
+
 ## 2026-12-15: day 1, contracts and skeleton
 - Monorepo skeleton: `api/` (FastAPI, SQLAlchemy, Alembic, uv), `web/` (Next.js 16,
   Tailwind 4), `eval/`, `docs/`, `infra/`, `fixtures/`.
