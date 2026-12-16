@@ -2,6 +2,11 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: web dependencies and Node 26
+- Node 22 -> 26 (LTS) in `web/Dockerfile`, CI and `@types/node`; Tailwind 4.3.3 -> 4.3.5.
+- TypeScript stays on 5 until `eslint-config-next` accepts 7; Python stays on 3.12 (section 3 of
+  AGENTS.md). Dependabot no longer proposes those two upgrades.
+
 ## 2026-12-16: second review of wave 1, API fixes
 - Public forms answer 422, not 500, to NUL characters and to texts longer than their column.
 - Day, night and hourly schedules need `start_time` too, different from `end_time`: without it
