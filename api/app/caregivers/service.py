@@ -36,6 +36,10 @@ from app.schemas.caregivers import (
 )
 from app.schemas.common import Period, Schedule
 
+# Same limits as the columns in app/models/caregivers.py.
+MAX_QUALIFICATION_TEXT = 200
+MAX_COOKING_STYLE = 40
+
 
 class CaregiverValidationError(ValueError):
     """The application or availability payload breaks a B1 rule (HTTP 422)."""
@@ -123,6 +127,12 @@ def validate_availability(item: AvailabilityIn) -> None:
         raise CaregiverValidationError("live_in availability must not have end_time")
     if item.type is not AvailabilityType.LIVE_IN and item.schedule.end_time is None:
         raise CaregiverValidationError("non-live-in availability must have end_time")
+    if item.type is not AvailabilityType.LIVE_IN:
+        # Without a start the matching would read the slot as "any hour".
+        if item.schedule.start_time is None:
+            raise CaregiverValidationError("non-live-in availability must have start_time")
+        if item.schedule.start_time == item.schedule.end_time:
+            raise CaregiverValidationError("start_time and end_time must differ")
     if item.period.end is not None and item.period.end < item.period.start:
         raise CaregiverValidationError("available_until must not be before available_from")
     if (
@@ -157,7 +167,21 @@ def validate_application(application: CaregiverApplicationIn) -> None:
     skills = [item.skill for item in application.skills]
     if len(set(skills)) != len(skills):
         raise CaregiverValidationError("skills must not contain duplicates")
+    _validate_lengths(application)
     validate_availabilities(application.availabilities)
+
+
+def _validate_lengths(application: CaregiverApplicationIn) -> None:
+    """Column limits the API schema does not declare yet (otherwise a 500 on insert)."""
+    for item in application.qualifications:
+        if max(len(item.issuer), len(item.title or "")) > MAX_QUALIFICATION_TEXT:
+            raise CaregiverValidationError(
+                f"qualification issuer and title: at most {MAX_QUALIFICATION_TEXT} characters"
+            )
+    if any(len(style) > MAX_COOKING_STYLE for style in application.cooking_styles):
+        raise CaregiverValidationError(
+            f"cooking_styles items must be at most {MAX_COOKING_STYLE} characters"
+        )
 
 
 def _email_taken(session: Session, email: str) -> bool:
