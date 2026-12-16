@@ -276,10 +276,10 @@ const DETAIL_422_EXACT: ReadonlyMap<string, DetailMapping> = new Map([
     },
   ],
   [
-    "password must be at most 1024 characters",
+    "password must be at most 128 characters",
     {
       field: "password",
-      message: "La password può contenere al massimo 1024 caratteri.",
+      message: "La password può contenere al massimo 128 caratteri.",
     },
   ],
   [
@@ -287,6 +287,13 @@ const DETAIL_422_EXACT: ReadonlyMap<string, DetailMapping> = new Map([
     {
       field: "full_name",
       message: "Il nome deve contenere da 1 a 120 caratteri.",
+    },
+  ],
+  [
+    "period.start must be today or later",
+    {
+      field: "start",
+      message: "La data di inizio deve essere oggi o una data futura.",
     },
   ],
   [
@@ -470,6 +477,10 @@ function translateValidationItem(item: ValidationItem, namedSegments: string[]):
   }
 
   switch (type) {
+    case "duplicate_weekday":
+      return "Seleziona ogni giorno una sola volta.";
+    case "invalid_expiry":
+      return "La data di scadenza non può precedere la data di rilascio.";
     case "missing":
       return "Campo obbligatorio.";
     case "string_too_short": {

@@ -90,11 +90,12 @@ describe("API error helpers", () => {
       );
     });
 
-    it("maps admin user creation (A3) and match start (D3) errors to Italian", () => {
+    it("maps admin user (A3), form rule (R1) and match start (D3) errors to Italian", () => {
       const rules: Array<[string, string]> = [
         ["only operator and admin accounts can be created here", "role"],
         ["password must not be blank", "password"],
-        ["password must be at most 1024 characters", "password"],
+        ["password must be at most 128 characters", "password"],
+        ["period.start must be today or later", "start"],
         ["full_name must be 1 to 120 characters", "full_name"],
       ];
       for (const [englishDetail, field] of rules) {
@@ -102,6 +103,21 @@ describe("API error helpers", () => {
         expect(apiError.message).not.toMatch(/[a-z]_[a-z]|must/);
         expect(Object.keys(apiError.fieldErrors)).toEqual([field]);
       }
+      const formRules = {
+        detail: [
+          {
+            type: "duplicate_weekday",
+            loc: ["body", "schedule", "weekdays"],
+            msg: "x",
+            input: null,
+          },
+          { type: "invalid_expiry", loc: ["body", "qualifications", 0, "expires_on"], msg: "x" },
+        ],
+      };
+      expect(extractFieldErrors(formRules, 422)).toEqual({
+        "schedule.weekdays": "Seleziona ogni giorno una sola volta.",
+        "qualifications.0.expires_on": "La data di scadenza non può precedere la data di rilascio.",
+      });
       expect(extractProblemMessage({ detail: "email already registered" }, 409)).toBe(
         "Questo indirizzo email è già registrato.",
       );
