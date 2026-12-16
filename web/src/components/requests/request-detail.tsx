@@ -309,7 +309,9 @@ export function RequestDetail({ requestId }: RequestDetailProps) {
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-sm text-sky-950">
               <span>Ricerca badanti avviata: elaborazione in coda.</span>
               <Button variant="outline" size="sm" asChild className="h-8 bg-background">
-                <Link href={`/operatore/richieste/${request.id}/match/${startedMatch.match_id}`}>
+                <Link
+                  href={`/operatore/richieste/${request.id}/match/${startedMatch.match_id}?job=${startedMatch.job_id}`}
+                >
                   Apri scheda proposta
                 </Link>
               </Button>

@@ -241,6 +241,11 @@ def test_no_answer_keeps_the_request_waiting(client, session, operator, outbox, 
     assert client.post(f"{url}/outcome", json={"outcome": "no_answer"}).status_code == 200
     assert _state(session, proposed) == (RequestStatus.OUTCOME_SENT, CaregiverStatus.ACTIVE)
     assert MatchOutcome.NO_ANSWER.value == "no_answer"
+    # The family answers later.
+    assert client.post(f"{url}/outcome", json={"outcome": "no_answer"}).status_code == 200
+    assert client.post(f"{url}/outcome", json={"outcome": "accepted"}).status_code == 200
+    assert _state(session, proposed) == (RequestStatus.PLACED, CaregiverStatus.BUSY)
+    assert client.post(f"{url}/outcome", json={"outcome": "declined"}).status_code == 409
 
 
 def test_steps_out_of_order_are_409(client, session, operator, outbox, proposed):

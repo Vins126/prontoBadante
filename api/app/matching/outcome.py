@@ -368,7 +368,8 @@ def record_match_outcome(
         )
     if match.selected_candidate_id is None or match.sent_at is None:
         raise MatchTransitionConflictError("match proposal has not been sent yet")
-    if match.outcome is not None:
+    # "no_answer" keeps waiting: the family's later answer can still be recorded.
+    if match.outcome is not None and match.outcome is not MatchOutcome.NO_ANSWER:
         raise MatchTransitionConflictError("match outcome has already been recorded")
     if care_request.status is not RequestStatus.OUTCOME_SENT:
         raise MatchTransitionConflictError(
