@@ -1,9 +1,18 @@
 """Lane A (users, audit) and lane E (dashboard, weights, LLM costs)."""
 
+import hashlib
 from typing import Annotated
 
-from fastapi import APIRouter, Query
+from argon2 import PasswordHasher
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
+from app.audit import audit
+from app.db import get_session
+from app.models import AuditLog, User
+from app.models.enums import Role
 from app.routers import PENDING, pending
 from app.schemas.admin import (
     AuditEntryOut,
@@ -18,25 +27,95 @@ from app.schemas.common import Page
 from app.security import AdminUser
 
 router = APIRouter(prefix="/admin", tags=["admin"], responses=PENDING)
+DbSession = Annotated[Session, Depends(get_session)]
+_hasher = PasswordHasher()
+_STAFF = (Role.ADMIN, Role.OPERATOR)
+_NAME_MAX = 120  # users.full_name column
+_PASSWORD_MAX = 1024  # argon2 cost grows with the input: refuse absurd sizes
+_BIGINT_MAX = 2**63 - 1
 
 
 @router.get("/users")
-def list_users(user: AdminUser) -> list[UserOut]:
-    pending("A3-roles-audit-admin-users.md")
+def list_users(user: AdminUser, session: DbSession) -> list[UserOut]:
+    # Staff accounts only: caregiver accounts belong to the caregiver review (lane B).
+    users = session.scalars(
+        select(User).where(User.role.in_(_STAFF)).order_by(User.created_at, User.email)
+    )
+    return [UserOut.model_validate(account) for account in users]
 
 
 @router.post("/users", status_code=201)
-def create_user(body: UserCreateIn, user: AdminUser) -> UserOut:
-    pending("A3-roles-audit-admin-users.md")
+def create_user(
+    body: UserCreateIn, user: AdminUser, session: DbSession, request: Request
+) -> UserOut:
+    if body.role not in _STAFF:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "Da qui si creano solo operatori e amministratori",
+        )
+    full_name = body.full_name.strip()
+    if not full_name or len(full_name) > _NAME_MAX:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            f"Il nome deve avere da 1 a {_NAME_MAX} caratteri",
+        )
+    if len(body.password) > _PASSWORD_MAX:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            f"La password può avere al massimo {_PASSWORD_MAX} caratteri",
+        )
+    # Login compares lower-cased addresses and refuses ambiguous ones: store them lower-cased.
+    email = str(body.email).lower()
+    duplicate = HTTPException(status.HTTP_409_CONFLICT, "Esiste già un account con questa email")
+    # The unique index is case-sensitive: serialize concurrent creations of the same address.
+    lock_id = int.from_bytes(hashlib.sha256(f"user:{email}".encode()).digest()[:8], signed=True)
+    session.execute(select(func.pg_advisory_xact_lock(lock_id)))
+    if session.scalar(select(User.id).where(func.lower(User.email) == email).limit(1)):
+        raise duplicate
+    account = User(
+        email=email,
+        full_name=full_name,
+        role=body.role,
+        password_hash=_hasher.hash(body.password),
+        is_active=True,
+        totp_enabled=False,
+    )
+    session.add(account)
+    try:
+        session.flush()
+    except IntegrityError:
+        raise duplicate from None
+    audit(
+        session,
+        user,
+        "admin.user_created",
+        "user",
+        str(account.id),
+        request,
+        role=str(account.role),
+    )
+    session.commit()
+    return UserOut.model_validate(account)
 
 
 @router.get("/audit")
 def list_audit(
     user: AdminUser,
+    session: DbSession,
     page: Annotated[int, Query(ge=1)] = 1,
     size: Annotated[int, Query(ge=1, le=200)] = 50,
 ) -> Page[AuditEntryOut]:
-    pending("A3-roles-audit-admin-users.md")
+    # Newest first. `at` is the transaction start, so `id` breaks ties.
+    total = session.scalar(select(func.count()).select_from(AuditLog)) or 0
+    offset = (page - 1) * size
+    if offset > _BIGINT_MAX:  # the database would answer 500
+        return Page[AuditEntryOut](items=[], total=total)
+    rows = session.scalars(
+        select(AuditLog).order_by(AuditLog.at.desc(), AuditLog.id.desc()).offset(offset).limit(size)
+    )
+    return Page[AuditEntryOut](
+        items=[AuditEntryOut.model_validate(row) for row in rows], total=total
+    )
 
 
 @router.get("/weights")
