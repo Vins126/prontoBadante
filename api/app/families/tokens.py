@@ -1,9 +1,12 @@
-"""Signed family magic-link tokens.
+"""Signed family magic-link and session tokens.
 
-The token is a compact ``payload.signature`` pair. The payload is JSON encoded
-with base64url and signed with HMAC-SHA256 using ``SECRET_KEY``. It deliberately
-contains no personal or health data: only the purpose, the care-request id and
-the issue/expiry timestamps. C2 verifies tokens with :func:`verify_family_token`.
+Both tokens are compact ``payload.signature`` pairs. The payload is JSON encoded
+with base64url and signed with HMAC-SHA256 using ``SECRET_KEY``. They deliberately
+contain no personal or health data: only the purpose, the care-request id and
+the issue/expiry timestamps. The session token additionally carries a random
+session id (so an OTP can be bound to one session) and whether that session has
+verified an OTP. A magic-link token cannot be used as a session cookie and
+vice versa, because the purposes differ.
 """
 
 import base64
@@ -12,18 +15,36 @@ import hashlib
 import hmac
 import json
 import uuid
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from app.config import get_settings
 
 PURPOSE = "family"
+SESSION_PURPOSE = "family_session"
+FAMILY_COOKIE = "pb_family"
 TOKEN_LIFETIME = timedelta(days=7)
+SESSION_LIFETIME = timedelta(hours=2)
 _CLOCK_SKEW = timedelta(minutes=1)
+# Real tokens are well under 300 characters; refuse anything huge before
+# spending CPU on signature checks or JSON decoding.
+_MAX_TOKEN_LENGTH = 1024
 
 
 class InvalidFamilyTokenError(ValueError):
-    """Raised when a family magic-link token is malformed, forged or expired."""
+    """Raised when a family token is malformed, forged or expired."""
+
+
+@dataclass(frozen=True)
+class FamilySessionClaims:
+    """Verified contents of a family session cookie."""
+
+    request_id: uuid.UUID
+    session_id: str
+    issued_at: datetime
+    expires_at: datetime
+    otp_verified: bool
 
 
 def _b64encode(raw: bytes) -> str:
@@ -48,35 +69,16 @@ def _signature(payload_part: str, secret: str | None) -> str:
     return _b64encode(digest)
 
 
-def create_family_token(
-    request_id: uuid.UUID,
-    *,
-    now: datetime | None = None,
-    secret: str | None = None,
-) -> str:
-    """Create a reusable magic-link token for ``request_id``, valid for seven days."""
-    issued_at = now or datetime.now(UTC)
-    if issued_at.tzinfo is None:
-        issued_at = issued_at.replace(tzinfo=UTC)
-    payload: dict[str, Any] = {
-        "purpose": PURPOSE,
-        "request_id": str(request_id),
-        "iat": int(issued_at.timestamp()),
-        "exp": int((issued_at + TOKEN_LIFETIME).timestamp()),
-    }
+def _encode_token(payload: dict[str, Any], secret: str | None) -> str:
     payload_part = _b64encode(
         json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
     )
     return f"{payload_part}.{_signature(payload_part, secret)}"
 
 
-def verify_family_token(
-    token: str,
-    *,
-    now: datetime | None = None,
-    secret: str | None = None,
-) -> uuid.UUID:
-    """Verify a magic-link token and return the care-request id it belongs to."""
+def _decode_token(token: str, secret: str | None) -> dict[str, Any]:
+    if not token or len(token) > _MAX_TOKEN_LENGTH:
+        raise InvalidFamilyTokenError("Malformed family token")
     try:
         payload_part, signature = token.split(".", maxsplit=1)
     except ValueError as exc:
@@ -95,12 +97,19 @@ def verify_family_token(
         payload = json.loads(_b64decode(payload_part))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise InvalidFamilyTokenError("Malformed family token payload") from exc
-    if not isinstance(payload, dict) or payload.get("purpose") != PURPOSE:
-        raise InvalidFamilyTokenError("Invalid family token purpose")
+    if not isinstance(payload, dict):
+        raise InvalidFamilyTokenError("Malformed family token payload")
+    return payload
 
-    current = now or datetime.now(UTC)
-    if current.tzinfo is None:
-        current = current.replace(tzinfo=UTC)
+
+def _aware(value: datetime) -> datetime:
+    return value.replace(tzinfo=UTC) if value.tzinfo is None else value
+
+
+def _timestamps(
+    payload: dict[str, Any], now: datetime | None
+) -> tuple[datetime, datetime, uuid.UUID]:
+    current = _aware(now or datetime.now(UTC))
     try:
         issued_at = datetime.fromtimestamp(int(payload["iat"]), tz=UTC)
         expires_at = datetime.fromtimestamp(int(payload["exp"]), tz=UTC)
@@ -112,4 +121,98 @@ def verify_family_token(
         raise InvalidFamilyTokenError("Family token is not valid yet")
     if expires_at <= current:
         raise InvalidFamilyTokenError("Family token has expired")
-    return request_id
+    return issued_at, expires_at, request_id
+
+
+def create_family_token(
+    request_id: uuid.UUID,
+    *,
+    now: datetime | None = None,
+    secret: str | None = None,
+) -> str:
+    """Create a reusable magic-link token for ``request_id``, valid for seven days."""
+    issued_at = _aware(now or datetime.now(UTC))
+    payload: dict[str, Any] = {
+        "purpose": PURPOSE,
+        "request_id": str(request_id),
+        "iat": int(issued_at.timestamp()),
+        "exp": int((issued_at + TOKEN_LIFETIME).timestamp()),
+    }
+    return _encode_token(payload, secret)
+
+
+def verify_family_token(
+    token: str,
+    *,
+    now: datetime | None = None,
+    secret: str | None = None,
+) -> uuid.UUID:
+    """Verify a magic-link token and return the care-request id it belongs to."""
+    payload = _decode_token(token, secret)
+    if payload.get("purpose") != PURPOSE:
+        raise InvalidFamilyTokenError("Invalid family token purpose")
+    return _timestamps(payload, now)[2]
+
+
+def issue_family_session(
+    request_id: uuid.UUID,
+    *,
+    session_id: str | None = None,
+    otp_verified: bool = False,
+    issued_at: datetime | None = None,
+    expires_at: datetime | None = None,
+    now: datetime | None = None,
+    secret: str | None = None,
+) -> tuple[str, FamilySessionClaims]:
+    """Create a two-hour session cookie value bound to ``request_id``.
+
+    Passing the previous ``issued_at``/``expires_at`` re-issues the same
+    session (for example after OTP verification) without extending it.
+    """
+    issued = _aware(issued_at or now or datetime.now(UTC))
+    expires = _aware(expires_at or issued + SESSION_LIFETIME)
+    claims = FamilySessionClaims(
+        request_id=request_id,
+        session_id=session_id or str(uuid.uuid4()),
+        issued_at=issued,
+        expires_at=expires,
+        otp_verified=otp_verified,
+    )
+    payload: dict[str, Any] = {
+        "purpose": SESSION_PURPOSE,
+        "request_id": str(claims.request_id),
+        "session_id": claims.session_id,
+        "otp_verified": claims.otp_verified,
+        "iat": int(claims.issued_at.timestamp()),
+        "exp": int(claims.expires_at.timestamp()),
+    }
+    return _encode_token(payload, secret), claims
+
+
+def verify_family_session_token(
+    token: str,
+    *,
+    now: datetime | None = None,
+    secret: str | None = None,
+) -> FamilySessionClaims:
+    """Verify a session cookie value and return its claims."""
+    payload = _decode_token(token, secret)
+    if payload.get("purpose") != SESSION_PURPOSE:
+        raise InvalidFamilyTokenError("Invalid family token purpose")
+    issued_at, expires_at, request_id = _timestamps(payload, now)
+    if expires_at - issued_at > SESSION_LIFETIME + _CLOCK_SKEW:
+        raise InvalidFamilyTokenError("Family session lasts too long")
+    try:
+        session_id = str(uuid.UUID(str(payload["session_id"])))
+    except (KeyError, TypeError, ValueError) as exc:
+        raise InvalidFamilyTokenError("Malformed family token payload") from exc
+    otp_verified = payload.get("otp_verified")
+    if not isinstance(otp_verified, bool):
+        raise InvalidFamilyTokenError("Malformed family token payload")
+    return FamilySessionClaims(
+        request_id=request_id,
+        session_id=session_id,
+        issued_at=issued_at,
+        expires_at=expires_at,
+        otp_verified=otp_verified,
+    )

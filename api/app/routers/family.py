@@ -2,20 +2,37 @@
 
 import logging
 import uuid
-from typing import Annotated
+from collections.abc import Callable, Coroutine
+from datetime import UTC, datetime
+from typing import Annotated, Any
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response, status
+from fastapi.exceptions import RequestValidationError
+from fastapi.routing import APIRoute
 from sqlalchemy.orm import Session
 
 from app.db import get_session
+from app.families import otp as family_otp
+from app.families.otp import InvalidOtpError, OtpRateLimitError, OtpSender, get_otp_sender
 from app.families.rate_limit import SlidingWindowRateLimiter
 from app.families.service import (
     FamilyRequestValidationError,
     create_family_request,
+    family_request_view,
     latest_open_request_for_email,
     send_magic_link_email,
 )
-from app.routers import PENDING, pending
+from app.families.tokens import (
+    FAMILY_COOKIE,
+    SESSION_LIFETIME,
+    FamilySessionClaims,
+    InvalidFamilyTokenError,
+    issue_family_session,
+    verify_family_session_token,
+    verify_family_token,
+)
+from app.models import CareRequest
+from app.routers import PENDING
 from app.schemas.requests import (
     CareRequestCreated,
     CareRequestIn,
@@ -28,8 +45,49 @@ from app.security import FamilyRequest
 
 log = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/family", tags=["family"], responses=PENDING)
+# Fields whose submitted value must never be echoed back in a validation
+# error: the magic-link token and the OTP code are secrets, the email is
+# personal data. The form fields are already sanitised by FormInput.
+_SENSITIVE_FIELDS = {"token", "code", "email"}
+
+
+class FamilyRoute(APIRoute):
+    """Keep tokens, codes and emails out of validation errors."""
+
+    def get_route_handler(self) -> Callable[[Request], Coroutine[Any, Any, Response]]:
+        handler = super().get_route_handler()
+
+        async def handle(request: Request) -> Response:
+            try:
+                return await handler(request)
+            except RequestValidationError as exc:
+                errors = []
+                for error in exc.errors():
+                    loc = error.get("loc", ["body"])
+                    sensitive = bool(loc) and loc[-1] in _SENSITIVE_FIELDS
+                    item: dict[str, Any] = {
+                        "loc": loc,
+                        "msg": "invalid value" if sensitive else error.get("msg", "invalid value"),
+                        "type": error.get("type", "value_error"),
+                        "input": None,
+                    }
+                    # Only numeric limits stay: text in ctx can quote input.
+                    ctx = {
+                        key: value
+                        for key, value in (error.get("ctx") or {}).items()
+                        if isinstance(value, int | float)
+                    }
+                    if ctx:
+                        item["ctx"] = ctx
+                    errors.append(item)
+                raise RequestValidationError(errors) from None
+
+        return handle
+
+
+router = APIRouter(prefix="/family", tags=["family"], responses=PENDING, route_class=FamilyRoute)
 rate_limiter = SlidingWindowRateLimiter(limit=10, window_seconds=3600)
+DbSession = Annotated[Session, Depends(get_session)]
 
 
 def _client_ip(request: Request) -> str:
@@ -117,23 +175,108 @@ def _resend_email(email: str, request_id: uuid.UUID) -> None:
         log.exception("Could not resend family magic-link email for request %s", request_id)
 
 
+def _set_family_cookie(response: Response, token: str, max_age_seconds: int) -> None:
+    response.set_cookie(
+        FAMILY_COOKIE,
+        token,
+        max_age=max(1, max_age_seconds),
+        httponly=True,
+        secure=True,
+        samesite="lax",
+        path="/",
+    )
+    response.headers["Cache-Control"] = "no-store"
+
+
+def _session_claims(request: Request, care_request: CareRequest) -> FamilySessionClaims:
+    """Claims verified by ``current_family_request`` for this request."""
+    claims = getattr(request.state, "family_session", None)
+    if isinstance(claims, FamilySessionClaims) and claims.request_id == care_request.id:
+        return claims
+    # Dependency overridden (tests, other lanes): verify the cookie here.
+    token = request.cookies.get(FAMILY_COOKIE)
+    try:
+        claims = verify_family_session_token(token or "")
+    except InvalidFamilyTokenError:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated") from None
+    if claims.request_id != care_request.id:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated")
+    return claims
+
+
 @router.post("/session", status_code=204)
-def open_session(body: FamilySessionIn, response: Response) -> None:
+def open_session(body: FamilySessionIn, response: Response, session: DbSession) -> None:
     """Exchanges the magic-link token for a short-lived session cookie."""
-    pending("C2-family-session-otp.md")
+    # The token stays reusable until it expires (an elderly user may click
+    # the link twice); each exchange opens a fresh session bound to that
+    # one care request.
+    try:
+        request_id = verify_family_token(body.token)
+    except InvalidFamilyTokenError:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid or expired magic link") from None
+    if session.get(CareRequest, request_id) is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid or expired magic link")
+    token, _claims = issue_family_session(request_id)
+    _set_family_cookie(response, token, int(SESSION_LIFETIME.total_seconds()))
 
 
 @router.get("/request")
-def my_request(req: FamilyRequest) -> FamilyRequestView:
-    pending("C2-family-session-otp.md")
+def my_request(req: FamilyRequest, response: Response) -> FamilyRequestView:
+    response.headers["Cache-Control"] = "no-store"
+    return family_request_view(req)
 
 
 @router.post("/otp", status_code=202)
-def send_otp(req: FamilyRequest) -> None:
+def send_otp(
+    req: FamilyRequest,
+    request: Request,
+    response: Response,
+    background: BackgroundTasks,
+    session: DbSession,
+    sender: Annotated[OtpSender, Depends(get_otp_sender)],
+) -> None:
     """Sends an OTP (simulated SMS in the MVP) before showing sensitive data."""
-    pending("C2-family-session-otp.md")
+    claims = _session_claims(request, req)
+    # Read the recipient now, while the DB session is open; delivery runs
+    # after the response so a slow or broken SMTP server cannot fail the 202.
+    email = req.requester.email
+    phone = req.requester.phone
+    try:
+        code = family_otp.issue_otp(session, req, claims, client_ip=_client_ip(request))
+    except OtpRateLimitError as exc:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "Too many requests, please try again later",
+            headers={"Retry-After": str(exc.retry_after_seconds)},
+        ) from exc
+    except InvalidOtpError:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated") from None
+    background.add_task(family_otp.deliver_otp, sender, req.id, email, phone, code)
+    response.headers["Cache-Control"] = "no-store"
 
 
 @router.post("/otp/verify", status_code=204)
-def verify_otp(req: FamilyRequest, body: OtpVerifyIn) -> None:
-    pending("C2-family-session-otp.md")
+def verify_otp(
+    req: FamilyRequest,
+    body: OtpVerifyIn,
+    request: Request,
+    response: Response,
+    session: DbSession,
+) -> None:
+    # Data beyond the status will require the OTP-verified flag; the MVP
+    # contract does not expose such data yet, so for now the flag is only
+    # set on the re-issued cookie, without extending the session.
+    claims = _session_claims(request, req)
+    try:
+        family_otp.verify_otp(session, req, claims, body.code, client_ip=_client_ip(request))
+    except InvalidOtpError:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid or expired OTP code") from None
+    token, renewed = issue_family_session(
+        req.id,
+        session_id=claims.session_id,
+        otp_verified=True,
+        issued_at=claims.issued_at,
+        expires_at=claims.expires_at,
+    )
+    remaining = int((renewed.expires_at - datetime.now(UTC)).total_seconds())
+    _set_family_cookie(response, token, remaining)

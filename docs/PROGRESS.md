@@ -2,6 +2,29 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: C2 family session, OTP and status (issue #13)
+- The magic-link token (reusable until expiry) now exchanges for a signed
+  `pb_family` cookie (HttpOnly, Secure, SameSite=Lax, 2 h) bound to exactly
+  one care request; `GET /family/request` returns only the status and its
+  Italian label, the same strings as `web/src/lib/labels.ts`.
+- OTP: 6 digits, 10 minutes, 5 attempts, stored only as an HMAC hash in
+  `audit_logs` (no OTP table in the contract), bound to the session that
+  asked for it and verified under the care-request row lock, so concurrent
+  attempts stop at five and a code verifies exactly once. At most 10 codes
+  per request per hour. Delivery goes through an `OtpSender` protocol; the
+  MVP sender simulates the SMS with an Italian email (Mailpit in
+  development) and logs neither the code nor the recipient. A verified OTP
+  sets the flag on the re-issued cookie without extending the session; data
+  beyond the status is not exposed yet.
+- Validation errors on the family endpoints no longer echo the token, the
+  OTP code or the email.
+- Verified with PostgreSQL (36 new tests, full API suite, eval suite) and a
+  live Uvicorn flow against a local SMTP sink: submit, magic link, session,
+  status, OTP email, wrong then correct code, reuse refused.
+- **Not verified:** a real SMS provider (only the protocol and the simulated
+  sender exist), external email delivery, the browser status page (C3), and
+  production HTTPS cookie behaviour.
+
 ## 2026-12-16: R1 public form validation (#39)
 - Published qualification, cooking style and password limits in OpenAPI. Rejected blank names,
   repeated weekdays, expiry before issue and care starting before today in Europe/Rome.

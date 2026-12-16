@@ -14,7 +14,7 @@ from app.families.tokens import create_family_token
 from app.mail import send_email
 from app.models import AuditLog, CareRecipient, CareRequest, Municipality, Requester
 from app.models.enums import AvailabilityType, RequestStatus
-from app.schemas.requests import CareRequestIn
+from app.schemas.requests import CareRequestIn, FamilyRequestView
 
 OPEN_REQUEST_STATUSES = (
     RequestStatus.SUBMITTED,
@@ -24,6 +24,29 @@ OPEN_REQUEST_STATUSES = (
     RequestStatus.OUTCOME_SENT,
     RequestStatus.PLACED,
 )
+
+
+# Same Italian strings as web/src/lib/labels.ts (requestStatusLabel).
+REQUEST_STATUS_LABELS_IT: dict[RequestStatus, str] = {
+    RequestStatus.SUBMITTED: "Ricevuta",
+    RequestStatus.IN_REVIEW: "In lavorazione",
+    RequestStatus.MATCHING: "Ricerca in corso",
+    RequestStatus.PROPOSED: "Proposta pronta",
+    RequestStatus.OUTCOME_SENT: "Proposta inviata",
+    RequestStatus.PLACED: "Badante trovata",
+    RequestStatus.CLOSED: "Chiusa",
+    RequestStatus.CANCELLED: "Annullata",
+}
+
+
+def family_request_view(care_request: CareRequest) -> FamilyRequestView:
+    """What the family sees: the status and its Italian label, nothing else."""
+    return FamilyRequestView(
+        id=care_request.id,
+        status=care_request.status,
+        status_label_it=REQUEST_STATUS_LABELS_IT[care_request.status],
+        updated_at=care_request.updated_at,
+    )
 
 
 class FamilyRequestValidationError(ValueError):
