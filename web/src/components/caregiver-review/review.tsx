@@ -1,0 +1,203 @@
+import { useState } from "react";
+
+import { formatDateIt } from "@/components/requests/labels";
+import { Button } from "@/components/ui/button";
+import { api, ApiError, unwrap, useApiMutation, type components } from "@/lib/api/client";
+
+import { qualificationLabel, type Caregiver, type Status } from "./labels";
+
+type Decision = "active" | "suspended" | "rejected";
+const conflictMessage = "Lo stato è cambiato. Controlla il profilo aggiornato.";
+const actions: Record<Status, { decision: Decision; label: string }[]> = {
+  candidate: [
+    { decision: "active", label: "Approva" },
+    { decision: "rejected", label: "Rifiuta" },
+  ],
+  active: [{ decision: "suspended", label: "Sospendi" }],
+  suspended: [{ decision: "active", label: "Riattiva" }],
+  busy: [],
+  rejected: [],
+};
+
+export function Review({
+  profile,
+  onRefresh,
+}: {
+  profile: Caregiver;
+  onRefresh: (message: string) => void;
+}) {
+  const [decision, setDecision] = useState<Decision>();
+  const [level, setLevel] = useState("");
+  const [note, setNote] = useState("");
+  const review = useApiMutation(async (body: components["schemas"]["CaregiverReviewIn"]) =>
+    unwrap(
+      await api.POST("/caregivers/{caregiver_id}/review", {
+        params: { path: { caregiver_id: profile.id } },
+        body,
+      }),
+    ),
+  );
+  const invalidNote = note.includes("\0") || note.length > 2000;
+  const ccnl = decision === "active" && (level === "CS" || level === "DS") ? level : undefined;
+  const needsLevel = decision === "active" && !ccnl;
+
+  async function submit() {
+    if (!decision || needsLevel || invalidNote || review.isPending) return;
+    try {
+      await review.mutate({
+        decision,
+        note: note.trim() || undefined,
+        ccnl_level: ccnl,
+      });
+      onRefresh("Decisione salvata.");
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) {
+        onRefresh(conflictMessage);
+      }
+    }
+  }
+
+  return (
+    <section className="space-y-3">
+      <h2 className="text-lg font-bold">Valutazione</h2>
+      <p>Livello CCNL attuale: {profile.ccnl_level ?? "non assegnato"}</p>
+      {profile.review_note && (
+        <p className="whitespace-pre-wrap">
+          <strong>Ultima nota:</strong> {profile.review_note}
+        </p>
+      )}
+      {actions[profile.status].length === 0 ? (
+        <p>Non sono disponibili altre decisioni per questo stato.</p>
+      ) : (
+        <form
+          className="space-y-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void submit();
+          }}
+        >
+          <fieldset disabled={review.isPending} className="space-y-3">
+            <legend className="sr-only">Scegli una decisione</legend>
+            <div className="flex flex-wrap gap-2">
+              {actions[profile.status].map((action) => (
+                <Button
+                  type="button"
+                  size="lg"
+                  key={action.decision}
+                  aria-pressed={decision === action.decision}
+                  variant={decision === action.decision ? "default" : "outline"}
+                  onClick={() => {
+                    setDecision(action.decision);
+                    review.reset();
+                  }}
+                >
+                  {action.label}
+                </Button>
+              ))}
+            </div>
+            {decision && (
+              <>
+                {decision === "active" && (
+                  <label className="block font-medium">
+                    Livello CCNL (obbligatorio)
+                    <select
+                      className="mt-1 block h-10 w-full rounded-lg border border-input bg-card px-2"
+                      required
+                      value={level}
+                      onChange={(e) => setLevel(e.target.value)}
+                    >
+                      <option value="">Seleziona il livello</option>
+                      <option value="CS">CS</option>
+                      <option value="DS">DS</option>
+                    </select>
+                  </label>
+                )}
+                <label className="block font-medium">
+                  Nota (facoltativa, massimo 2000 caratteri)
+                  <textarea
+                    rows={4}
+                    maxLength={2000}
+                    value={note}
+                    aria-invalid={invalidNote}
+                    className="mt-1 block w-full rounded-lg border border-input p-2 font-normal"
+                    onChange={(e) => setNote(e.target.value)}
+                  />
+                </label>
+                {invalidNote && (
+                  <p role="alert" className="text-destructive">
+                    La nota contiene caratteri non validi o supera i 2000 caratteri.
+                  </p>
+                )}
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={needsLevel || invalidNote || review.isPending}
+                >
+                  {review.isPending ? "Salvataggio…" : "Conferma decisione"}
+                </Button>
+              </>
+            )}
+          </fieldset>
+          {review.error && (
+            <p role="alert" className="text-destructive">
+              {review.error.message}
+            </p>
+          )}
+        </form>
+      )}
+    </section>
+  );
+}
+
+export function Qualification({
+  caregiverId,
+  item,
+  onRefresh,
+}: {
+  caregiverId: string;
+  item: Caregiver["qualifications"][number];
+  onRefresh: (message: string) => void;
+}) {
+  const verify = useApiMutation(async () =>
+    unwrap(
+      await api.POST("/caregivers/{caregiver_id}/qualifications/{qualification_id}/verify", {
+        params: { path: { caregiver_id: caregiverId, qualification_id: item.id } },
+      }),
+    ),
+  );
+  async function handleVerify() {
+    try {
+      await verify.mutate(undefined);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) onRefresh(conflictMessage);
+    }
+  }
+  const verifiedAt = item.verified_at ?? verify.data?.verified_at;
+  const name = item.title?.trim() || qualificationLabel[item.type];
+
+  return (
+    <li className="space-y-1 py-3 last:pb-0">
+      <h3 className="font-bold">{qualificationLabel[item.type]}</h3>
+      {item.title && <p>{item.title}</p>}
+      <p>
+        {item.issuer} · {formatDateIt(item.issued_on)}
+      </p>
+      {item.expires_on && <p>Scadenza: {formatDateIt(item.expires_on)}</p>}
+      {verifiedAt ? (
+        <p role="status" className="font-bold text-brand">
+          Verificata il {formatDateIt(verifiedAt)}
+        </p>
+      ) : (
+        <Button size="lg" variant="outline" disabled={verify.isPending} onClick={handleVerify}>
+          {verify.isPending ? "Verifica in corso…" : "Verifica"}
+          <span className="sr-only"> {name}</span>
+        </Button>
+      )}
+      {verify.error && (
+        <p role="alert" className="text-destructive">
+          {verify.error.message}
+        </p>
+      )}
+    </li>
+  );
+}

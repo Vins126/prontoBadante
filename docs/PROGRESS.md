@@ -85,6 +85,17 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
 - After review: step 7 now shows the privacy notice the caregiver accepts (purpose, who sees the
   data, AI service without identifiers, 6-month erasure). The text needs a legal check, the name of
   the data controller and the retention job. The confirmation no longer points to the staff login.
+## 2026-12-16: R8 operator caregiver review (issue #65)
+- Added the Italian caregiver list and full profile under `/operatore/badanti`. Returning
+  from a profile restores the name search, status and page in memory. Search rejects
+  email addresses and phone numbers before sending the B2 query.
+- Staff can verify qualifications, approve or reject candidates, suspend and reactivate
+  caregivers, and add notes. Activation requires a CCNL level. A conflict reloads the profile.
+- Verified with 16 new component tests, the web checks, B2 PostgreSQL tests and a live
+  seed-42 Chromium run at 390 px and desktop width, including a two-tab review conflict.
+- **Not verified:** screen readers, production proxy logs or other browsers. Opening a
+  protected link while signed out returned to login once after successful first-time
+  2FA in development. Reopening the link worked. The shared login and staff shell are unchanged.
 
 ## 2026-12-16: R3 login lockout (#33)
 - Five password failures in 15 minutes now block only the same email and client IP.
