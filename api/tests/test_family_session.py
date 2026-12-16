@@ -512,7 +512,7 @@ def test_malformed_otp_codes_are_422_without_echo_and_do_not_count(
     assert len(response.content) < 500
     if code:
         assert code not in response.text
-    assert response.json()["detail"][0]["input"] is None
+    assert "input" not in response.json()["detail"][0]
     # Validation failures are not attempts: the real code still works.
     assert browser.post("/family/otp/verify", json={"code": real_code}).status_code == 204
 
@@ -634,7 +634,7 @@ def test_validation_errors_do_not_echo_token_or_email(
 
     for response in (nul_token, missing, bad_email):
         assert response.status_code == 422
-        assert response.json()["detail"][0]["input"] is None
+        assert "input" not in response.json()["detail"][0]
     assert "abc" not in nul_token.text
     assert "privato" not in bad_email.text
     assert "privato" not in caplog.text

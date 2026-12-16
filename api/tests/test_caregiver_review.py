@@ -327,7 +327,7 @@ def test_list_validation_errors_do_not_echo_search_text(client, session, staff, 
         assert marker not in caplog.text
         detail = response.json()["detail"]
         if isinstance(detail, list):
-            assert detail[0]["input"] is None
+            assert "input" not in detail[0]
 
 
 def test_detail_is_audited_without_personal_data_in_audit(client, session, staff) -> None:
