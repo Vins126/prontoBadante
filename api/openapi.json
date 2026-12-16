@@ -2088,6 +2088,10 @@
           "care_recipient": {
             "$ref": "#/components/schemas/CareRecipientIn"
           },
+          "municipality_name": {
+            "type": "string",
+            "title": "Municipality Name"
+          },
           "care_type": {
             "$ref": "#/components/schemas/AvailabilityType"
           },
@@ -2163,6 +2167,7 @@
           "status",
           "requester",
           "care_recipient",
+          "municipality_name",
           "care_type",
           "schedule",
           "period",
@@ -2197,6 +2202,14 @@
               "037006"
             ]
           },
+          "municipality_name": {
+            "type": "string",
+            "title": "Municipality Name"
+          },
+          "prefers_phone_call": {
+            "type": "boolean",
+            "title": "Prefers Phone Call"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -2222,6 +2235,8 @@
           "status",
           "care_type",
           "municipality_code",
+          "municipality_name",
+          "prefers_phone_call",
           "created_at",
           "assigned_operator_id"
         ],
