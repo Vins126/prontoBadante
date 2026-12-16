@@ -497,3 +497,20 @@ def test_reloading_the_seed_gives_the_same_prompts(session) -> None:
         return [(p.name, p.system + p.user) for p in client.prompts]
 
     assert prompts_for_first_request() == prompts_for_first_request()
+
+
+def test_matching_today_is_ignored_with_a_live_model(session, monkeypatch) -> None:
+    request = _request_with(session, lambda n: n >= 3)
+    monkeypatch.setenv("MATCHING_TODAY", "2030-06-01")
+    monkeypatch.setenv("LLM_MODE", "live")
+    get_settings.cache_clear()
+    try:
+        client = FakeLlm()
+        _run(session, request.id, client)
+    finally:
+        monkeypatch.delenv("MATCHING_TODAY")
+        monkeypatch.delenv("LLM_MODE")
+        get_settings.cache_clear()
+    extract_prompt = next(p for p in client.prompts if p.name == "extract")
+    age = datetime.now(UTC).year - request.care_recipient.birth_year
+    assert f'"eta_assistito": {age}' in extract_prompt.user

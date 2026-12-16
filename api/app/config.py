@@ -22,14 +22,14 @@ class Settings(BaseSettings):
     # LLM gateway (OpenAI-compatible). Changing model = changing this string.
     llm_base_url: str = "https://openrouter.ai/api/v1"
     llm_api_key: SecretStr = SecretStr("")
-    llm_model: str = "meta/muse-ember-1.1:free"
+    llm_model: str = "meta/muse-ember-1.1"
     llm_timeout_s: float = 60.0
     llm_mode: str = "replay"  # live | replay (recorded responses, used in CI) | record
     llm_recordings_dir: str = str(Path(__file__).resolve().parents[1] / "tests" / "llm_recordings")
     llm_max_output_retries: int = 2  # re-asks after invalid JSON (3 attempts in total)
     llm_max_transport_retries: int = 3  # backoff on network errors, 429 and 5xx
     # Date the matching treats as today (ages, valid qualifications). Prompts depend on it, so
-    # replayed recordings only match the date they were recorded on: set it with LLM_MODE=replay.
+    # replayed recordings only match the date they were recorded on. Ignored with LLM_MODE=live.
     matching_today: date | None = None
 
     smtp_host: str = "localhost"
