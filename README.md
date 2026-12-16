@@ -82,7 +82,7 @@ Modular monolith, one `docker compose` on a laptop and on an Oracle Cloud free A
 |---|---|
 | API | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, uv |
 | Database and jobs | PostgreSQL 16 (job queue with `SKIP LOCKED`, no Redis) |
-| LLM | Muse Ember 1.1 via OpenRouter, behind a swappable OpenAI-compatible client |
+| LLM | GLM 5.3 (published weights) via OpenRouter, behind a swappable OpenAI-compatible client |
 | Web | Next.js 16, TypeScript, Tailwind CSS 4, typed client generated from OpenAPI |
 | Quality | ruff, mypy (strict), pytest + Hypothesis, Vitest, Playwright, axe |
 | Ops | GitHub Actions, GHCR, nginx + certbot, Uptime Kuma |

@@ -942,7 +942,7 @@ def run_cases(
     costs: list[float] = []
     cost_unknown = False
     judge_calls = 0
-    judge_model = os.environ.get("LLM_MODEL", "meta/muse-ember-1.1")
+    judge_model = os.environ.get("LLM_MODEL", "z-ai/glm-5.3:free")
 
     if mode == "replay":
         session = _replay_session()

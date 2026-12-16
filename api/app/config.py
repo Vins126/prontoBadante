@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     # LLM gateway (OpenAI-compatible). Changing model = changing this string.
     llm_base_url: str = "https://openrouter.ai/api/v1"
     llm_api_key: SecretStr = SecretStr("")
-    llm_model: str = "meta/muse-ember-1.1"
+    llm_model: str = "z-ai/glm-5.3:free"  # ADR 0006
     llm_timeout_s: float = 60.0
     llm_mode: str = "replay"  # live | replay (recorded responses, used in CI) | record
     llm_recordings_dir: str = str(Path(__file__).resolve().parents[1] / "tests" / "llm_recordings")

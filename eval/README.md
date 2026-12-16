@@ -53,7 +53,7 @@ so a plumbing check can never pollute the benchmark history.
 cd api
 LLM_MODE=live \
 DATABASE_URL=postgresql+psycopg://user:password@localhost:5432/prontobadante \
-LLM_MODEL=meta/muse-ember-1.1 \
+LLM_MODEL=z-ai/glm-5.3:free \
 uv run python ../eval/run_eval.py
 ```
 

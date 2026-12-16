@@ -1,6 +1,6 @@
 # AGENTS.md: how to work on prontoBadante
 
-This file is for every AI agent (Claude, ChatGPT, Muse Ember, Copilot...) and every human
+This file is for every AI agent (Claude, ChatGPT, Muse Ember, Codex, Copilot...) and every human
 working on the repo. `CLAUDE.md` imports it. Read it in full before your first change.
 
 ## 1. What we are building
@@ -35,8 +35,8 @@ Live progress: [docs/PROGRESS.md](docs/PROGRESS.md). Update it in every PR.
   `web/` (Next.js 16, TypeScript, Tailwind), `eval/`, `docs/`, `infra/`, `fixtures/`.
 - PostgreSQL only: jobs in a `jobs` table (no Redis), distances from ISTAT municipality
   centroids (no PostGIS, no exact addresses).
-- LLM: Muse Ember 1.1 via OpenRouter behind `api/app/llm/`; model = one string in `.env`.
-  This is the project's only non open-source component, declared and isolated.
+- LLM: GLM 5.3 (published weights, free tier) via OpenRouter behind `api/app/llm/`;
+  model = one string in `.env` (ADR 0006). Only synthetic data may reach it.
 - Auth written in the API: argon2, TOTP (pyotp) for staff, signed magic links for families.
 - Decision model phase 1: explicit weighted MCDA, weights versioned and editable by admin.
 - Proxy nginx + certbot; demo on Oracle Cloud Always Free (arm64).
