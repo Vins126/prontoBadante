@@ -2,6 +2,16 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: R1 public form validation (#39)
+- Published qualification, cooking style and password limits in OpenAPI. Rejected blank names,
+  repeated weekdays, expiry before issue and care starting before today in Europe/Rome.
+- Removed submitted values from validation errors for sign-up, login and family requests.
+  Error messages and details stay in English (the web maps them, #34); `ctx` keeps only
+  numeric limits.
+- Verified with PostgreSQL, live Uvicorn requests and a local SMTP sink.
+- **Not verified:** browser form flows, external email delivery or accounts with pre-existing
+  passwords over 128 characters.
+
 ## 2026-12-16: web dependencies and Node 26
 - Node 22 -> 26 (LTS) in `web/Dockerfile`, CI and `@types/node`; Tailwind 4.3.3 -> 4.3.5.
 - TypeScript stays on 5 until `eslint-config-next` accepts 7; Python stays on 3.12 (section 3 of
