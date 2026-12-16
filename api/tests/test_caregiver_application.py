@@ -19,6 +19,7 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from argon2 import PasswordHasher
+from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, select, text
 from sqlalchemy.orm import Session
 
@@ -217,6 +218,18 @@ def test_application_creates_user_caregiver_and_audit_log(client, session) -> No
     assert audit[0].actor_user_id == user.id
     assert audit[0].entity_type == "caregiver"
     assert audit[0].entity_id == str(caregiver.id)
+
+
+def test_application_audit_row_records_the_client_ip(session) -> None:
+    # #47: the application row carries the client IP, like the family rows.
+    with TestClient(app, client=("198.51.100.7", 5000)) as peer:
+        assert peer.post("/caregivers/applications", json=payload()).status_code == 201
+    session.expire_all()
+    row = session.scalars(
+        select(AuditLog).where(AuditLog.action == "caregiver.applied").order_by(AuditLog.id.desc())
+    ).first()
+    assert row is not None
+    assert str(row.ip) == "198.51.100.7"
 
 
 @pytest.mark.parametrize(

@@ -12,6 +12,7 @@ from pyotp.exceptions import OTPVerificationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.audit import ip_or_none
 from app.auth import tokens
 from app.auth.passwords import requires_totp
 from app.config import get_settings
@@ -92,7 +93,9 @@ def setup(session: Session, cookie: str | None) -> str:
     )
 
 
-def verify(session: Session, challenge: str, code: str) -> tuple[User, int]:
+def verify(
+    session: Session, challenge: str, code: str, client_ip: str | None = None
+) -> tuple[User, int]:
     identity = tokens.verify_token(session, challenge, "challenge")
     if identity is None:
         raise _invalid()
@@ -108,6 +111,7 @@ def verify(session: Session, challenge: str, code: str) -> tuple[User, int]:
         action="auth.totp_failed",
         entity_type="totp_challenge",
         entity_id=str(version),
+        ip=ip_or_none(client_ip),
     )
     now = time()
     step = None
