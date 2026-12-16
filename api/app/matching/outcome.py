@@ -216,7 +216,10 @@ def decide_match(
         raise MatchTransitionConflictError(
             f"cannot decide on match in status {match.status.value}: match must be completed"
         )
-    if (
+    # After a "declined" the operator picks another of the three (states.md:
+    # outcome_sent -> proposed); otherwise there is one decision per match.
+    redecide = match.outcome is MatchOutcome.DECLINED
+    if not redecide and (
         match.selected_candidate_id is not None
         or match.sent_at is not None
         or match.outcome is not None
@@ -231,6 +234,8 @@ def decide_match(
     candidate = _find_candidate(match, body.candidate_id)
     if candidate is None:
         raise MatchNotFoundError("Candidate not found in this match")
+    if redecide and candidate.id == match.selected_candidate_id:
+        raise MatchTransitionConflictError("the family declined this caregiver: pick another")
 
     caregiver = _lock_caregiver(session, candidate.caregiver_id)
     if caregiver.status is not CaregiverStatus.ACTIVE:
@@ -238,6 +243,11 @@ def decide_match(
             f"caregiver is {caregiver.status.value}: only active caregivers can be selected"
         )
 
+    if redecide:
+        match.sent_channel = None
+        match.sent_at = None
+        match.outcome = None
+        match.outcome_at = None
     match.selected_candidate_id = candidate.id
     match.operator_note = note
     match.decided_by = actor.id
