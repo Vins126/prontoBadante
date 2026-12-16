@@ -46,6 +46,8 @@ jobs:
         run: uv run pytest --cov --cov-report=term-missing:skip-covered
       - name: Eval cases (offline, no LLM)
         run: uv run pytest ../eval -q
+        env:
+          EVAL_TEST_DATABASE_URL: postgresql+psycopg://pb:pb@localhost:5432/prontobadante
       - name: OpenAPI contract is committed
         run: uv run python scripts/export_openapi.py && git diff --exit-code openapi.json
 
