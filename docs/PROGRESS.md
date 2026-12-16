@@ -2,6 +2,10 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: limit on two-factor guesses
+- Wrong TOTP codes were limited to 5 per challenge, but each login opens a new challenge: who
+  knew the password could keep guessing. Now 10 wrong codes in 15 minutes block the user's
+  second factor (429) until the window slides.
 ## 2026-12-16: B2 caregiver review API (issue #3)
 - Operators and admins can list caregivers by status and name search with pagination,
   view a full profile with a `caregiver.viewed` audit row, apply the B2 status
@@ -37,6 +41,12 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   code right after the password for staff who have not set up 2FA yet.
 - **Not verified:** QR scanning on a physical device, production HTTPS. A new `SECRET_KEY`
   makes the stored TOTP secrets unreadable: staff would have to enrol again.
+## 2026-12-16: anonymisation and worker retries after the D3 review
+- Cooking styles (free text of the public form) reached the prompts as written: now they are
+  scrubbed and wrapped like the bio. Compound names are hidden also in part ("Maria" of "Maria
+  Elena"); year ranges such as "2015-2020" are no longer taken for phone numbers.
+- A job whose worker dies at every attempt now fails after 3 attempts and frees the request;
+  before, it was claimed again forever.
 ## 2026-12-16: A3 roles, audit log, admin users (#12)
 - `app/audit.py`: `audit(session, actor, action, entity_type, entity_id, request, **details)`
   adds a row to the caller's session (committed with the change). IP from the socket peer only.
@@ -45,6 +55,9 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   (newest first).
 - **Not verified:** no admin web page yet; real client IPs behind nginx (#32); FastAPI's
   default 422 body echoes the rejected input, password included, to the caller.
+## 2026-12-16: no recipient in email error logs
+- When the SMTP server refused a message, the log contained the family's email address. Now
+  `send_email` raises `MailError` with only the kind of error.
 ## 2026-12-16: R2 Italian messages for API errors (#34)
 - `web/src/lib/api/errors.ts` maps API errors to Italian: known English `detail` strings,
   FastAPI/Pydantic 422 items by field and type, then a fallback per HTTP status. The English
