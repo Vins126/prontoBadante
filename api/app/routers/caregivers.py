@@ -126,11 +126,13 @@ def rate_limit_applications(request: Request) -> None:
 @router.post("/applications", status_code=201, dependencies=[Depends(rate_limit_applications)])
 def apply(
     body: CaregiverApplicationIn,
+    request: Request,
     session: Annotated[Session, Depends(get_session)],
 ) -> CaregiverSummary:
     """Public: creates a caregiver account and a `candidate` profile."""
+    host = request.client.host if request.client else None
     try:
-        caregiver = create_application(session, body)
+        caregiver = create_application(session, body, client_ip=host)
     except CaregiverValidationError as exc:
         raise HTTPException(http_status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
     except CaregiverConflictError as exc:

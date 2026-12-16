@@ -2,6 +2,11 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: R6 client IP in every audit row (#47)
+- Login (success, failure, rate limited), TOTP attempts, logout and caregiver application
+  rows now store the client IP in `audit_logs.ip`, like the family and admin rows. Never in
+  `details`. `app.audit.ip_or_none()` and `request_ip()` are the shared helpers.
+- **Not verified:** real client IPs behind nginx (#32): until then the API sees the proxy.
 ## 2026-12-16: R7 operator queue municipality names and phone preference (#57)
 - The queue shows municipality names and a “Chiamare” badge when the requester prefers
   a call. The detail page and “Punti salienti” also show the name. Blank names display
