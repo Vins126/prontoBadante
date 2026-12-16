@@ -34,7 +34,7 @@ def _limited(session: Session, email_key: bytes) -> bool:
 
 
 def requires_totp(user: User) -> bool:
-    return user.role in (Role.ADMIN, Role.OPERATOR) and user.totp_enabled
+    return user.role in (Role.ADMIN, Role.OPERATOR)
 
 
 def authenticate(session: Session, email: str, password: str) -> tuple[User, int]:
@@ -47,7 +47,7 @@ def authenticate(session: Session, email: str, password: str) -> tuple[User, int
         audit.details = {"email_key": email_key.hex(), "outcome": "rate_limited"}
         session.add(audit)
         session.commit()
-        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many login attempts")
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Troppi tentativi di accesso")
 
     # The DB enforces case-sensitive uniqueness. Fail closed on ambiguous addresses.
     users = session.scalars(
@@ -66,7 +66,7 @@ def authenticate(session: Session, email: str, password: str) -> tuple[User, int
         audit.details = {"email_key": email_key.hex(), "outcome": "failure"}
         session.add(audit)
         session.commit()
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid email or password")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Email o password non validi")
 
     if _hasher.check_needs_rehash(user.password_hash):
         user.password_hash = _hasher.hash(password)

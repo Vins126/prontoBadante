@@ -2,6 +2,15 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: A2 staff two-factor authentication (issue #11)
+- Operators and admins now receive a five-minute TOTP challenge. First-time staff can
+  set up an authenticator and verify a code before gaining access to staff routes.
+- Setup encrypts the secret with Fernet. Verification locks the user row and records
+  attempts and accepted time steps in the audit log to prevent reuse across workers.
+  Five failed codes invalidate the challenge.
+- Verified both roles against Uvicorn and PostgreSQL, including logout and replay rejection.
+- **Not verified:** QR scanning on a physical device, the browser UI or production HTTPS.
+
 ## 2026-12-16: web dependencies and Node 26
 - Node 22 -> 26 (LTS) in `web/Dockerfile`, CI and `@types/node`; Tailwind 4.3.3 -> 4.3.5.
 - TypeScript stays on 5 until `eslint-config-next` accepts 7; Python stays on 3.12 (section 3 of
