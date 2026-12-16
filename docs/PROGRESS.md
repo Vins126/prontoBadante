@@ -22,6 +22,14 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   code right after the password for staff who have not set up 2FA yet.
 - **Not verified:** QR scanning on a physical device, production HTTPS. A new `SECRET_KEY`
   makes the stored TOTP secrets unreadable: staff would have to enrol again.
+## 2026-12-16: A3 roles, audit log, admin users (#12)
+- `app/audit.py`: `audit(session, actor, action, entity_type, entity_id, request, **details)`
+  adds a row to the caller's session (committed with the change). IP from the socket peer only.
+- `GET/POST /admin/users` (staff only, emails stored lower-cased, advisory lock against
+  concurrent duplicates, caregiver role refused, blank passwords refused) and `GET /admin/audit`
+  (newest first).
+- **Not verified:** no admin web page yet; real client IPs behind nginx (#32); FastAPI's
+  default 422 body echoes the rejected input, password included, to the caller.
 
 ## 2026-12-16: web dependencies and Node 26
 - Node 22 -> 26 (LTS) in `web/Dockerfile`, CI and `@types/node`; Tailwind 4.3.3 -> 4.3.5.
