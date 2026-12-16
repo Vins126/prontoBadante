@@ -54,6 +54,7 @@ export interface RequestDetailProps {
 export function RequestDetail({ requestId }: RequestDetailProps) {
   const [override, setOverride] = useState<LocalOverride | null>(null);
   const [statusAnnouncement, setStatusAnnouncement] = useState<string>("");
+  const [conflictNotice, setConflictNotice] = useState<string | null>(null);
 
   const {
     data: fetchedRequest,
@@ -98,8 +99,24 @@ export function RequestDetail({ requestId }: RequestDetailProps) {
     ),
   );
 
+  /** Someone else moved the request on (409): reload it instead of offering an action that cannot work. */
+  function handleActionError(err: unknown, reset: () => void) {
+    const apiError = toApiError(err);
+    if (apiError.status !== 409) {
+      toast.error(apiError.message);
+      return;
+    }
+    reset();
+    setOverride(null);
+    setConflictNotice(
+      "Nel frattempo la richiesta è cambiata, forse per l'intervento di un collega. Ora vedi lo stato aggiornato.",
+    );
+    refetch();
+  }
+
   async function handleConfirmConsent() {
     matchMutation.reset();
+    setConflictNotice(null);
     try {
       const summary = await consentMutation.mutate(undefined);
       const confirmedAt = new Date().toISOString();
@@ -112,13 +129,13 @@ export function RequestDetail({ requestId }: RequestDetailProps) {
       setStatusAnnouncement(message);
       toast.success(message);
     } catch (err: unknown) {
-      const apiError = toApiError(err);
-      toast.error(apiError.message);
+      handleActionError(err, consentMutation.reset);
     }
   }
 
   async function handleStartMatch() {
     consentMutation.reset();
+    setConflictNotice(null);
     try {
       const started = await matchMutation.mutate(undefined);
       setOverride((prev) => ({
@@ -130,8 +147,7 @@ export function RequestDetail({ requestId }: RequestDetailProps) {
       setStatusAnnouncement(message);
       toast.success(message);
     } catch (err: unknown) {
-      const apiError = toApiError(err);
-      toast.error(apiError.message);
+      handleActionError(err, matchMutation.reset);
     }
   }
 
@@ -277,6 +293,15 @@ export function RequestDetail({ requestId }: RequestDetailProps) {
               className="rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
             >
               {actionError.message}
+            </p>
+          ) : null}
+
+          {conflictNotice ? (
+            <p
+              role="alert"
+              className="rounded-lg border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-sm text-sky-950"
+            >
+              {conflictNotice}
             </p>
           ) : null}
 

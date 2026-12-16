@@ -4,8 +4,13 @@ import math
 import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
+from typing import TYPE_CHECKING
 
+from sqlalchemy import Engine
 from sqlalchemy.orm import Session
+
+if TYPE_CHECKING:
+    from app.llm.client import LlmClient
 
 from app.matching.criteria import MAX_SCORE, MIN_SCORE, TOP_K, SoftCriterion
 
@@ -73,14 +78,22 @@ def decide(
     return rated[:TOP_K]
 
 
-def run_match(session: Session, request_id: uuid.UUID) -> uuid.UUID:
+def run_match(
+    session: Session, request_id: uuid.UUID, client: "LlmClient | None" = None
+) -> uuid.UUID:
     """Create and run a match synchronously (no job), with the configured LLM client.
 
     Entry point for scripts and the eval runner; the API goes through the worker instead.
-    Returns the completed match id.
+    Without `client`, LLM calls are logged in the database `session` is bound to (the eval
+    scratch schema, for the eval runner). Returns the completed match id.
     """
     from app.llm import get_llm_client
+    from app.llm.calllog import DbCallLogger
     from app.matching.service import create_match, execute_match
 
+    if client is None:
+        bind = session.get_bind()
+        engine = bind if isinstance(bind, Engine) else bind.engine
+        client = get_llm_client(DbCallLogger(engine))
     match, _ = create_match(session, request_id, enqueue=False)
-    return execute_match(session, match.id, get_llm_client()).id
+    return execute_match(session, match.id, client).id

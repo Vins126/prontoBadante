@@ -174,13 +174,18 @@ describe("RequestDetail", () => {
     );
   });
 
-  it("maps 409 conflict on consent confirmation to Italian without leaking English detail", async () => {
+  it("reloads the request when a colleague already confirmed the consent (409)", async () => {
     const user = userEvent.setup();
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(jsonResponse(makeFixture({ free_text: null })))
       .mockResolvedValueOnce(
         jsonResponse({ detail: "cannot confirm consent for request in status in_review" }, 409),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(
+          makeFixture({ status: "in_review", consent_confirmed_at: "2026-12-16T09:00:00Z" }),
+        ),
       );
     vi.stubGlobal("fetch", fetchMock);
 
@@ -195,7 +200,14 @@ describe("RequestDetail", () => {
     );
 
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Operazione non consentita nello stato attuale.");
+    expect(alert).toHaveTextContent("Nel frattempo la richiesta è cambiata");
     expect(alert).not.toHaveTextContent("cannot confirm consent");
+
+    // The page shows the real state, not a consent button that can only fail again.
+    expect(await screen.findByText("In lavorazione")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Confermo il consenso raccolto al telefono" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Trova badanti" })).toBeEnabled();
   });
 });

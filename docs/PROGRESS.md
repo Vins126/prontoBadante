@@ -17,11 +17,21 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
 - Verified with PostgreSQL 16 (18 new API tests including concurrent consent confirmation, full API
   suite), 8 new Vitest UI tests (46 total), `next build`, and a live Uvicorn + Next.js run over the
   30 seeded synthetic requests.
-- **Not verified:** real browser/screen-reader walkthrough of the operator UI; the "Chiamare" badge
+- Review: after a 409 (a colleague acted first) the detail page reloads the request instead of keeping
+  a button that can only fail. Queue, detail, consent and match start checked in a real browser.
+- **Not verified:** screen-reader walkthrough of the operator UI; the "Chiamare" badge
   in the `/operatore` table (frozen `CareRequestSummary` in OpenAPI does not yet expose
   `prefers_phone_call`, so the badge renders in the detail view and is wired to display in the queue
   if a future contract issue adds the field); navigating to the E3 match page after clicking "Trova
   badanti" (E3 route not implemented yet).
+
+## 2026-12-16: R4 LLM call log in eval runs (#38)
+- `DbCallLogger(engine)` writes to the given database; `run_match()` without a client logs
+  where its session lives. The eval runner logs pipeline and judge calls in the scratch
+  schema: no `ForeignKeyViolation`, nothing in the application's `llm_calls`, and the run
+  reports pipeline and judge cost.
+- CI runs the PostgreSQL eval tests (`EVAL_TEST_DATABASE_URL`).
+- **Not verified:** a live eval with the real model (no API key here).
 
 ## 2026-12-16: limit on two-factor guesses
 - Wrong TOTP codes were limited to 5 per challenge, but each login opens a new challenge: who

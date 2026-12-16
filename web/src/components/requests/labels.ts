@@ -28,6 +28,13 @@ export const availabilityTypeLabel: Record<AvailabilityType, string> = {
   hourly: "A ore",
 };
 
+const careTypeInSentence: Record<AvailabilityType, string> = {
+  live_in: "in convivenza",
+  day: "di giorno",
+  night: "di notte",
+  hourly: "a ore",
+};
+
 export const functionalNeedLabel: Record<FunctionalNeed, string> = {
   personal_hygiene: "Igiene personale",
   dressing: "Vestizione",
@@ -259,7 +266,7 @@ export function buildRequestHighlights(request: CareRequestOut, now: Date = new 
     ? `dal ${formatDateIt(request.period.start)} al ${formatDateIt(request.period.end)}`
     : `dal ${formatDateIt(request.period.start)} (a tempo indeterminato)`;
   highlights.push(
-    `Assistenza ${availabilityTypeLabel[request.care_type].toLowerCase()} (${scheduleSummary}), ${periodSummary}.`,
+    `Assistenza ${careTypeInSentence[request.care_type]} (${scheduleSummary}), ${periodSummary}.`,
   );
 
   if (recipient.functional_needs.length > 0) {
