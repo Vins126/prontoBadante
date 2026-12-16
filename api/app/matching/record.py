@@ -2,7 +2,10 @@
 
 Run ONCE, by a human, with a key (costs a few cents with Muse Ember):
 
-    LLM_MODE=record LLM_API_KEY=... uv run python -m app.matching.record
+    LLM_MODE=record MATCHING_TODAY=2026-12-16 LLM_API_KEY=... uv run python -m app.matching.record
+
+MATCHING_TODAY must be the date replay uses (`.env.example`, CI): prompts contain the
+recipient's age and the valid qualifications, so they depend on the date.
 
 It loads the seed-42 synthetic data into DATABASE_URL (wiping it), runs every request through
 the pipeline and saves each reply under api/tests/llm_recordings/<prompt>/<sha256>.json.
@@ -24,8 +27,11 @@ from app.synthetic.load import load_all
 
 
 def main() -> None:
-    if get_settings().llm_mode != "record":
+    settings = get_settings()
+    if settings.llm_mode != "record":
         raise SystemExit("set LLM_MODE=record (and LLM_API_KEY) to record real answers")
+    if settings.matching_today is None:
+        raise SystemExit("set MATCHING_TODAY (the date replay will use, see .env.example)")
     load_all(generate(42, 200, 30), _municipalities(), now=datetime.now(UTC))
     with Session(get_engine()) as session:
         ids = session.scalars(select(CareRequest.id).order_by(CareRequest.created_at)).all()

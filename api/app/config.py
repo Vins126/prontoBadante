@@ -1,5 +1,6 @@
 """Runtime settings, read from environment variables (see .env.example)."""
 
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 from typing import Self
@@ -27,6 +28,9 @@ class Settings(BaseSettings):
     llm_recordings_dir: str = str(Path(__file__).resolve().parents[1] / "tests" / "llm_recordings")
     llm_max_output_retries: int = 2  # re-asks after invalid JSON (3 attempts in total)
     llm_max_transport_retries: int = 3  # backoff on network errors, 429 and 5xx
+    # Date the matching treats as today (ages, valid qualifications). Prompts depend on it, so
+    # replayed recordings only match the date they were recorded on: set it with LLM_MODE=replay.
+    matching_today: date | None = None
 
     smtp_host: str = "localhost"
     smtp_port: int = 1025

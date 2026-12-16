@@ -224,7 +224,7 @@ def execute_match(
     today: date | None = None,
 ) -> Match:
     """Run one match. Safe to retry: previous candidates of the match are deleted first."""
-    today = today or datetime.now(UTC).date()
+    today = today or get_settings().matching_today or datetime.now(UTC).date()
 
     # 1. One short transaction: reset, mark running, capture everything the LLM steps need.
     match = session.get(Match, match_id, with_for_update=True)
