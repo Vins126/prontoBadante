@@ -420,3 +420,66 @@ def test_day_availability_needs_a_real_time_window(client, session, start) -> No
     response = client.post("/caregivers/applications", json=payload(availabilities=[availability]))
 
     assert response.status_code == 422, response.text
+
+
+@pytest.mark.parametrize(
+    ("path", "value"),
+    [
+        (["first_name"], "   "),
+        (["last_name"], "\t\u00a0"),
+        (["password"], "p" * 129),
+        (["qualifications", 0, "issuer"], "x" * 201),
+        (["qualifications", 0, "title"], "x" * 201),
+        (["qualifications", 0, "expires_on"], "2001-01-01"),
+        (["cooking_styles", 1], "x" * 41),
+        (["availabilities", 0, "schedule", "weekdays"], [1, 2, 1]),
+    ],
+)
+def test_application_reports_invalid_field(client, session, path, value) -> None:
+    body = payload()
+    target = body
+    for key in path[:-1]:
+        target = target[key]
+    target[path[-1]] = value
+    response = client.post("/caregivers/applications", json=body)
+    assert response.status_code == 422
+    error = response.json()["detail"][0]
+    assert error["loc"] == ["body", *path]
+    assert error["input"] is None
+    assert session.scalar(select(User.id)) is None
+
+
+def test_application_at_limits_can_log_in(client, session) -> None:
+    body = payload(password="p" * 128, cooking_styles=["è" * 40])
+    qualification = body["qualifications"][0]
+    qualification.update(issuer="a" * 200, title="t" * 200, expires_on=qualification["issued_on"])
+    assert client.post("/caregivers/applications", json=body).status_code == 201
+    credentials = {"email": body["email"], "password": body["password"]}
+    assert client.post("/auth/login", json=credentials).status_code == 200
+
+
+def test_duplicate_weekdays_cannot_replace_availability(client, session) -> None:
+    body = payload()
+    assert client.post("/caregivers/applications", json=body).status_code == 201
+    authenticate_as(session, body["email"])
+    before = client.get("/caregivers/me").json()["availabilities"]
+    body["availabilities"][0]["schedule"]["weekdays"] = [1, 1, 1]
+    result = client.put("/caregivers/me/availabilities", json=body["availabilities"])
+    assert result.status_code == 422
+    assert result.json()["detail"][0]["loc"] == ["body", 0, "schedule", "weekdays"]
+    assert client.get("/caregivers/me").json()["availabilities"] == before
+
+
+def test_legacy_profile_remains_readable(client, session) -> None:
+    body = payload()
+    assert client.post("/caregivers/applications", json=body).status_code == 201
+    user = authenticate_as(session, body["email"])
+    profile = session.scalars(select(Caregiver).where(Caregiver.user_id == user.id)).one()
+    profile.availabilities[0].weekdays = [3, 1, 3]
+    profile.qualifications[0].expires_on = date(2001, 1, 1)
+    session.commit()
+
+    response = client.get("/caregivers/me")
+    assert response.status_code == 200
+    assert response.json()["availabilities"][0]["schedule"]["weekdays"] == [3, 1]
+    assert any(q["expires_on"] == "2001-01-01" for q in response.json()["qualifications"])

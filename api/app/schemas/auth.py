@@ -3,12 +3,12 @@ import uuid
 from pydantic import EmailStr, Field
 
 from app.models.enums import Role
-from app.schemas.common import ApiModel
+from app.schemas.common import MAX_PASSWORD_LENGTH, ApiModel, FormInput
 
 
-class LoginIn(ApiModel):
+class LoginIn(FormInput):
     email: EmailStr
-    password: str = Field(min_length=8)
+    password: str = Field(min_length=8, max_length=MAX_PASSWORD_LENGTH)
 
 
 class LoginOut(ApiModel):

@@ -11,12 +11,20 @@ from app.models.enums import (
     Relationship,
     RequestStatus,
 )
-from app.schemas.common import ApiModel, IstatCode, LanguageCode, Period, Schedule
+from app.schemas.common import (
+    ApiModel,
+    FormInput,
+    IstatCode,
+    LanguageCode,
+    Period,
+    PersonName,
+    Schedule,
+)
 
 
 class RequesterIn(ApiModel):
-    first_name: str = Field(min_length=1, max_length=80)
-    last_name: str = Field(min_length=1, max_length=80)
+    first_name: PersonName
+    last_name: PersonName
     email: EmailStr
     phone: str | None = Field(None, pattern=r"^\+?[0-9 ]{6,20}$")
     relationship_to_recipient: Relationship
@@ -24,7 +32,7 @@ class RequesterIn(ApiModel):
 
 
 class CareRecipientIn(ApiModel):
-    first_name: str = Field(min_length=1, max_length=80)
+    first_name: PersonName
     birth_year: int = Field(ge=1900, le=2010)
     municipality_code: IstatCode
     functional_needs: list[FunctionalNeed] = Field(min_length=1)
@@ -36,14 +44,14 @@ class CareRecipientIn(ApiModel):
     smoking_ok: bool = False
 
 
-class CareRequestIn(ApiModel):
+class CareRequestIn(FormInput):
     """The guided family form (one question per screen in the UI)."""
 
     requester: RequesterIn
     care_recipient: CareRecipientIn
     care_type: AvailabilityType
     schedule: Schedule
-    period: Period
+    period: Period = Field(description="Start must be today or later in Europe/Rome.")
     private_room_available: bool | None = None
     needs_driver: bool = False
     intimate_care_gender_preference: Gender | None = None
