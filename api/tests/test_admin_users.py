@@ -282,12 +282,13 @@ def test_name_is_trimmed(admin):
     )
 
 
-def test_error_messages_are_in_italian(admin):
+def test_error_details_use_the_api_wording_the_web_maps(admin):
+    # API details are English; web/src/lib/api/errors.ts turns them into Italian (#34).
     body = new_user()
     admin.post("/admin/users", json=body)
-    assert admin.post("/admin/users", json=body).json()["detail"].startswith("Esiste già")
-    assert (
-        "operatori" in admin.post("/admin/users", json=new_user(role="caregiver")).json()["detail"]
+    assert admin.post("/admin/users", json=body).json()["detail"] == "email already registered"
+    assert admin.post("/admin/users", json=new_user(role="caregiver")).json()["detail"] == (
+        "only operator and admin accounts can be created here"
     )
 
 

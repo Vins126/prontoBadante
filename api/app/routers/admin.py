@@ -26,6 +26,7 @@ from app.schemas.admin import (
 from app.schemas.common import Page
 from app.security import AdminUser
 
+# Error details are in English like the rest of the API; the web maps them to Italian (#34).
 router = APIRouter(prefix="/admin", tags=["admin"], responses=PENDING)
 DbSession = Annotated[Session, Depends(get_session)]
 _hasher = PasswordHasher()
@@ -51,27 +52,27 @@ def create_user(
     if body.role not in _STAFF:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
-            "Da qui si creano solo operatori e amministratori",
+            "only operator and admin accounts can be created here",
         )
     full_name = body.full_name.strip()
     if not full_name or len(full_name) > _NAME_MAX:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
-            f"Il nome deve avere da 1 a {_NAME_MAX} caratteri",
+            f"full_name must be 1 to {_NAME_MAX} characters",
         )
     if not body.password.strip():
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
-            "La password non può essere fatta solo di spazi",
+            "password must not be blank",
         )
     if len(body.password) > _PASSWORD_MAX:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
-            f"La password può avere al massimo {_PASSWORD_MAX} caratteri",
+            f"password must be at most {_PASSWORD_MAX} characters",
         )
     # Login compares lower-cased addresses and refuses ambiguous ones: store them lower-cased.
     email = str(body.email).lower()
-    duplicate = HTTPException(status.HTTP_409_CONFLICT, "Esiste già un account con questa email")
+    duplicate = HTTPException(status.HTTP_409_CONFLICT, "email already registered")
     # The unique index is case-sensitive: serialize concurrent creations of the same address.
     lock_id = int.from_bytes(hashlib.sha256(f"user:{email}".encode()).digest()[:8], signed=True)
     session.execute(select(func.pg_advisory_xact_lock(lock_id)))
