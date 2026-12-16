@@ -40,6 +40,30 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
 - **Not verified:** a real screen reader, a real phone, tests with elderly users, a legal check of the
   consent text. The 12-month erasure it promises has no job yet. The status page does not use the OTP:
   the API has nothing to show behind it.
+## 2026-12-16: E3 match card (#16)
+- `POST /matches/{id}/decision`, `/send`, `/outcome` and `/follow-up` move a completed match
+  through choose, notify the family (email or phone), record the answer and the one-month check.
+  Locks follow CareRequest, Match, Caregiver; out-of-order steps return 409, a mail failure 503
+  with nothing changed. After `declined` the operator picks another candidate; after
+  `no_answer` the answer can still be recorded. Every step writes an audit row without the note.
+- The email to the family carries only the chosen caregiver's first name, availability and the
+  operator note. A caregiver who is no longer active cannot be chosen, sent or accepted.
+- `/operatore/richieste/[id]/match/[matchId]` shows the three candidates (stacked on mobile)
+  with percent, distance, 1-5 bars per criterion whose reason opens from the keyboard,
+  strengths and weaknesses, and the AI notice. It polls every 2 s while the run is going and
+  shows the job progress when opened from "Trova badanti" (`?job=`). On 409 it reloads and
+  says the match changed.
+- `load_all` clears `matches.selected_candidate_id` before wiping, so reseeding works once a
+  candidate has been chosen.
+- Verified with PostgreSQL (13 new API tests), 7 Vitest tests, `next build`, and a Playwright
+  run on Uvicorn + Next.js with a local SMTP sink: choice, a concurrent decision (409),
+  email sent, no answer, accepted, follow-up, desktop and mobile layout.
+- **Not verified:** a real LLM run (replay has no recordings yet; the browser check used the
+  fake LLM of the tests), a real mail server, a link to the caregiver profile (no operator
+  caregiver page yet).
+- After review: a follow-up of "going_well" or "issues" is no longer final, so "ended" can still
+  be recorded and the caregiver goes back to `active`. The request page links to the saved
+  proposal on every visit, not only right after starting the search.
 
 ## 2026-12-16: R3 login lockout (#33)
 - Five password failures in 15 minutes now block only the same email and client IP.

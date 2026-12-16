@@ -3,15 +3,25 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.db import get_session
 from app.matching.criteria import SoftCriterion
+from app.matching.outcome import (
+    MatchMailDeliveryError,
+    MatchNotFoundError,
+    MatchOutcomeValidationError,
+    MatchTransitionConflictError,
+    decide_match,
+    record_match_follow_up,
+    record_match_outcome,
+    send_match_proposal,
+)
 from app.matching.service import MatchConflictError, create_match
 from app.models import Caregiver, CareRequest, Job, Match
-from app.routers import PENDING, pending
+from app.routers import PENDING
 from app.schemas.matching import (
     CriterionScoreOut,
     DecisionIn,
@@ -123,22 +133,88 @@ def list_matches_for_request(
 
 
 @router.post("/matches/{match_id}/decision")
-def decide(match_id: uuid.UUID, body: DecisionIn, user: StaffUser) -> MatchOut:
-    pending("E3-match-card.md")
+def decide(
+    request: Request,
+    response: Response,
+    match_id: uuid.UUID,
+    body: DecisionIn,
+    user: StaffUser,
+    session: DbSession,
+) -> MatchOut:
+    try:
+        match = decide_match(session, match_id, body, user, request)
+    except MatchNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except MatchTransitionConflictError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+    except MatchOutcomeValidationError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    response.headers["Cache-Control"] = "no-store"
+    return match_out(session, match)
 
 
 @router.post("/matches/{match_id}/send")
-def send_outcome(match_id: uuid.UUID, body: SendIn, user: StaffUser) -> MatchOut:
+def send_outcome(
+    request: Request,
+    response: Response,
+    match_id: uuid.UUID,
+    body: SendIn,
+    user: StaffUser,
+    session: DbSession,
+) -> MatchOut:
     """Email to the family (MVP); `phone` just records that the operator called."""
-    pending("E3-match-card.md")
+    try:
+        match = send_match_proposal(session, match_id, body, user, request)
+    except MatchNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except MatchTransitionConflictError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+    except MatchOutcomeValidationError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    except MatchMailDeliveryError as exc:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from exc
+    response.headers["Cache-Control"] = "no-store"
+    return match_out(session, match)
 
 
 @router.post("/matches/{match_id}/outcome")
-def record_outcome(match_id: uuid.UUID, body: OutcomeIn, user: StaffUser) -> MatchOut:
-    pending("E3-match-card.md")
+def record_outcome(
+    request: Request,
+    response: Response,
+    match_id: uuid.UUID,
+    body: OutcomeIn,
+    user: StaffUser,
+    session: DbSession,
+) -> MatchOut:
+    try:
+        match = record_match_outcome(session, match_id, body, user, request)
+    except MatchNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except MatchTransitionConflictError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+    except MatchOutcomeValidationError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    response.headers["Cache-Control"] = "no-store"
+    return match_out(session, match)
 
 
 @router.post("/matches/{match_id}/follow-up")
-def record_follow_up(match_id: uuid.UUID, body: FollowUpIn, user: StaffUser) -> MatchOut:
+def record_follow_up(
+    request: Request,
+    response: Response,
+    match_id: uuid.UUID,
+    body: FollowUpIn,
+    user: StaffUser,
+    session: DbSession,
+) -> MatchOut:
     """30-day check on the relationship (post-MVP)."""
-    pending("E3-match-card.md")
+    try:
+        match = record_match_follow_up(session, match_id, body, user, request)
+    except MatchNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except MatchTransitionConflictError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+    except MatchOutcomeValidationError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    response.headers["Cache-Control"] = "no-store"
+    return match_out(session, match)

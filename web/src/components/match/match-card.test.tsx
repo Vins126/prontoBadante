@@ -1,0 +1,248 @@
+// @vitest-environment jsdom
+import "@testing-library/jest-dom/vitest";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import type { MatchCandidateOut, MatchOut } from "./labels";
+import { MatchCard } from "./match-card";
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+const REQUEST_ID = "11111111-1111-1111-1111-111111111111";
+const MATCH_ID = "22222222-2222-2222-2222-222222222222";
+
+function candidate(rank: number, name: string): MatchCandidateOut {
+  return {
+    id: `3333333${rank}-3333-3333-3333-333333333333`,
+    caregiver_id: `4444444${rank}-4444-4444-4444-444444444444`,
+    caregiver_display_name: name,
+    rank,
+    score_percent: rank === 1 ? "87.50" : "71.00",
+    distance_km: rank === 3 ? null : "4.25",
+    criterion_scores: {
+      skills_fit: { score: 5, reason: `Esperienza con la demenza (${name})` },
+      language: { score: 3, reason: "Parla italiano di base" },
+      proximity: { score: 4, reason: "Abita vicino" },
+    },
+    strengths: [`Punto di forza di ${name}`],
+    weaknesses: [`Punto debole di ${name}`],
+  };
+}
+
+function makeMatch(overrides: Partial<MatchOut> = {}): MatchOut {
+  return {
+    id: MATCH_ID,
+    request_id: REQUEST_ID,
+    status: "completed",
+    model: "test-model",
+    prompt_version: "v1",
+    weights_version: 1,
+    candidates_after_filters: 12,
+    candidates: [candidate(2, "Maria R."), candidate(1, "Ana P."), candidate(3, "Elena S.")],
+    selected_candidate_id: null,
+    operator_note: null,
+    sent_channel: null,
+    sent_at: null,
+    outcome: null,
+    follow_up_status: null,
+    created_at: "2026-12-16T10:00:00Z",
+    completed_at: "2026-12-16T10:01:00Z",
+    error: null,
+    ...overrides,
+  };
+}
+
+describe("MatchCard", () => {
+  it("shows the three candidates in rank order with percent, distance and the AI notice", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => jsonResponse(makeMatch())),
+    );
+    render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
+
+    expect(await screen.findByText("Ana P.")).toBeInTheDocument();
+    const titles = screen
+      .getAllByText(/^(Ana P\.|Maria R\.|Elena S\.)$/)
+      .map((el) => el.textContent);
+    expect(titles).toEqual(["Ana P.", "Maria R.", "Elena S."]);
+    expect(
+      screen.getByText(/Proposta generata con AI: verifica prima di inviare\./),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/88|87/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/a 4,3 km/)).toHaveLength(2);
+    expect(screen.getByText("Punto di forza di Ana P.")).toHaveClass("bg-emerald-50");
+    expect(screen.getByText("Punto debole di Ana P.")).toHaveClass("bg-amber-50");
+  });
+
+  it("opens a criterion's reason from the keyboard", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => jsonResponse(makeMatch())),
+    );
+    const user = userEvent.setup();
+    render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
+    await screen.findByText("Ana P.");
+
+    const reason = screen.getByText("Esperienza con la demenza (Ana P.)");
+    const details = reason.closest("details")!;
+    expect(details).not.toHaveAttribute("open");
+    const summary = within(details).getByText("Competenze").closest("summary")!;
+
+    // Tab to the first summary of the first card, then open it with Enter.
+    await user.tab(); // back link
+    await user.tab();
+    expect(summary).toHaveFocus();
+    // jsdom does not turn Enter on a <summary> into a click (browsers do, checked with
+    // Playwright); the native <details> keeps the reason reachable without extra script.
+    await user.click(summary);
+    expect(details).toHaveAttribute("open");
+  });
+
+  it("saves the choice with the note, then offers to send", async () => {
+    const decided = makeMatch({
+      selected_candidate_id: candidate(1, "Ana P.").id,
+      operator_note: "Disponibile da gennaio",
+    });
+    const fetchMock = vi.fn(async (input: Request | string) => {
+      const request = input instanceof Request ? input : new Request(input);
+      if (request.method === "POST") {
+        const body = await request.json();
+        expect(request.url).toContain(`/matches/${MATCH_ID}/decision`);
+        expect(body).toEqual({
+          candidate_id: candidate(1, "Ana P.").id,
+          note: "Disponibile da gennaio",
+        });
+        return jsonResponse(decided);
+      }
+      return jsonResponse(makeMatch());
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const user = userEvent.setup();
+    render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
+    await screen.findByText("Ana P.");
+
+    const confirm = screen.getByRole("button", { name: "Conferma la scelta" });
+    expect(confirm).toBeDisabled();
+    await user.click(screen.getByLabelText("Scegli Ana P."));
+    await user.type(screen.getByLabelText(/Nota per la famiglia/), "Disponibile da gennaio");
+    await user.click(confirm);
+
+    expect(
+      await screen.findByRole("button", { name: /Invia alla famiglia per email/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Ho telefonato alla famiglia/ })).toBeInTheDocument();
+  });
+
+  it("on 409 refetches and shows a notice instead of an error", async () => {
+    let gets = 0;
+    const moved = makeMatch({
+      selected_candidate_id: candidate(2, "Maria R.").id,
+      sent_channel: "phone",
+      sent_at: "2026-12-16T11:00:00Z",
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: Request | string) => {
+        const request = input instanceof Request ? input : new Request(input);
+        if (request.method === "POST") {
+          return jsonResponse({ detail: "Match is not waiting for a decision" }, 409);
+        }
+        gets += 1;
+        return jsonResponse(gets === 1 ? makeMatch() : moved);
+      }),
+    );
+    const user = userEvent.setup();
+    render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
+    await screen.findByText("Ana P.");
+
+    await user.click(screen.getByLabelText("Scegli Ana P."));
+    await user.click(screen.getByRole("button", { name: "Conferma la scelta" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/nel frattempo/);
+    expect(await screen.findByText(/Cosa ha risposto la famiglia/)).toBeInTheDocument();
+  });
+
+  it("records the family's answer and then the follow-up", async () => {
+    const sent = makeMatch({
+      selected_candidate_id: candidate(1, "Ana P.").id,
+      sent_channel: "email",
+      sent_at: "2026-12-16T11:00:00Z",
+    });
+    const accepted = { ...sent, outcome: "accepted" as const };
+    const checked = { ...accepted, follow_up_status: "going_well" as const };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: Request | string) => {
+        const request = input instanceof Request ? input : new Request(input);
+        if (request.url.endsWith("/outcome")) return jsonResponse(accepted);
+        if (request.url.endsWith("/follow-up")) return jsonResponse(checked);
+        return jsonResponse(sent);
+      }),
+    );
+    const user = userEvent.setup();
+    render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
+
+    await user.click(await screen.findByRole("button", { name: "La famiglia ha accettato" }));
+    await user.click(await screen.findByRole("button", { name: "Va tutto bene" }));
+    expect(await screen.findAllByText("Verifica registrata: Va tutto bene.")).not.toHaveLength(0);
+    // The placement goes on: its end can still be recorded, or the caregiver stays busy.
+    expect(screen.getByText(/Ultima verifica: Va tutto bene/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Rapporto concluso" })).toBeEnabled();
+  });
+
+  it("shows the job progress while the search is running and polls", async () => {
+    let matchCalls = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: Request | string) => {
+        const request = input instanceof Request ? input : new Request(input);
+        if (request.url.includes("/jobs/")) {
+          return jsonResponse({
+            id: "job",
+            kind: "match",
+            status: "running",
+            progress: 0.4,
+            progress_message: "Valutazione delle candidate",
+            last_error: null,
+          });
+        }
+        matchCalls += 1;
+        return jsonResponse(
+          matchCalls < 2 ? makeMatch({ status: "running", candidates: [] }) : makeMatch(),
+        );
+      }),
+    );
+    render(
+      <MatchCard
+        requestId={REQUEST_ID}
+        matchId={MATCH_ID}
+        jobId="55555555-5555-5555-5555-555555555555"
+      />,
+    );
+
+    const bar = await screen.findByRole("progressbar");
+    await waitFor(() => expect(bar).toHaveAttribute("aria-valuenow", "40"));
+    expect(await screen.findByText("Ana P.", {}, { timeout: 4000 })).toBeInTheDocument();
+  });
+
+  it("says so when no caregiver passes the filters", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => jsonResponse(makeMatch({ candidates: [] }))),
+    );
+    render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
+    expect(await screen.findByText(/Nessuna badante disponibile/)).toBeInTheDocument();
+  });
+});
