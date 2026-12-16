@@ -83,6 +83,23 @@ export function RequestDetail({ requestId }: RequestDetailProps) {
     : null;
   const startedMatch = activeOverride?.startedMatch ?? null;
 
+  // Runs already saved, newest first: the way back to a proposal opened on an earlier visit.
+  const fetchedStatus = fetchedRequest?.status;
+  const { data: savedMatches, error: savedMatchesError } = useApi(
+    async (signal) =>
+      unwrap(
+        await api.GET("/requests/{request_id}/matches", {
+          params: { path: { request_id: requestId } },
+          signal,
+        }),
+      ),
+    [requestId, fetchedStatus],
+    { enabled: fetchedStatus !== undefined && fetchedStatus !== "submitted" },
+  );
+  // The proposal the family is considering, or accepted, wins over a later run.
+  const savedMatch =
+    savedMatches?.find((m) => m.sent_at !== null && m.outcome !== "declined") ?? savedMatches?.[0];
+
   const consentMutation = useApiMutation<void, CareRequestSummary>(async () =>
     unwrap(
       await api.POST("/requests/{request_id}/consent-confirmation", {
@@ -316,6 +333,19 @@ export function RequestDetail({ requestId }: RequestDetailProps) {
                 </Link>
               </Button>
             </div>
+          ) : savedMatch ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-sm text-sky-950">
+              <span>Ricerca avviata il {formatDateTimeIt(savedMatch.created_at)}.</span>
+              <Button variant="outline" size="sm" asChild className="h-8 bg-background">
+                <Link href={`/operatore/richieste/${request.id}/match/${savedMatch.id}`}>
+                  Apri scheda proposta
+                </Link>
+              </Button>
+            </div>
+          ) : savedMatchesError ? (
+            <p role="alert" className="text-sm text-destructive">
+              Non riesco a caricare le proposte già avviate. Ricarica la pagina.
+            </p>
           ) : null}
 
           <div className="flex flex-wrap items-center gap-3">

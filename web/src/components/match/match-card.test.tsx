@@ -181,13 +181,13 @@ describe("MatchCard", () => {
       sent_at: "2026-12-16T11:00:00Z",
     });
     const accepted = { ...sent, outcome: "accepted" as const };
-    const ended = { ...accepted, follow_up_status: "going_well" as const };
+    const checked = { ...accepted, follow_up_status: "going_well" as const };
     vi.stubGlobal(
       "fetch",
       vi.fn(async (input: Request | string) => {
         const request = input instanceof Request ? input : new Request(input);
         if (request.url.endsWith("/outcome")) return jsonResponse(accepted);
-        if (request.url.endsWith("/follow-up")) return jsonResponse(ended);
+        if (request.url.endsWith("/follow-up")) return jsonResponse(checked);
         return jsonResponse(sent);
       }),
     );
@@ -197,6 +197,9 @@ describe("MatchCard", () => {
     await user.click(await screen.findByRole("button", { name: "La famiglia ha accettato" }));
     await user.click(await screen.findByRole("button", { name: "Va tutto bene" }));
     expect(await screen.findAllByText("Verifica registrata: Va tutto bene.")).not.toHaveLength(0);
+    // The placement goes on: its end can still be recorded, or the caregiver stays busy.
+    expect(screen.getByText(/Ultima verifica: Va tutto bene/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Rapporto concluso" })).toBeEnabled();
   });
 
   it("shows the job progress while the search is running and polls", async () => {

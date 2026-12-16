@@ -23,6 +23,10 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
 - **Not verified:** a real LLM run (replay has no recordings yet; the browser check used the
   fake LLM of the tests), a real mail server, a link to the caregiver profile (no operator
   caregiver page yet).
+- After review: a follow-up of "going_well" or "issues" is no longer final, so "ended" can still
+  be recorded and the caregiver goes back to `active`. The request page links to the saved
+  proposal on every visit, not only right after starting the search.
+
 ## 2026-12-16: R3 login lockout (#33)
 - Five password failures in 15 minutes now block only the same email and client IP.
   After 20 failures across IPs, other clients wait one second and can still sign in.

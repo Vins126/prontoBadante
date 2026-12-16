@@ -156,6 +156,39 @@ describe("RequestDetail", () => {
     );
   });
 
+  it.each([
+    ["the newest run", [{ id: "new" }, { id: "old" }], "new"],
+    [
+      "the accepted proposal over a later run",
+      [{ id: "new" }, { id: "old", sent_at: "2026-12-16T11:00:00Z", outcome: "accepted" }],
+      "old",
+    ],
+    [
+      "the newest run after a refusal",
+      [{ id: "new" }, { id: "old", sent_at: "2026-12-16T11:00:00Z", outcome: "declined" }],
+      "new",
+    ],
+  ])("links back to %s on a later visit", async (_case, runs, expected) => {
+    vi.stubGlobal("fetch", async (input: Request) =>
+      new URL(input.url).pathname.endsWith("/matches")
+        ? jsonResponse(
+            runs.map((run) => ({
+              sent_at: null,
+              outcome: null,
+              created_at: "2026-12-16T10:00:00Z",
+              ...run,
+            })),
+          )
+        : jsonResponse(makeFixture({ status: "placed" })),
+    );
+    render(<RequestDetail requestId={REQUEST_ID} />);
+
+    expect(await screen.findByRole("link", { name: "Apri scheda proposta" })).toHaveAttribute(
+      "href",
+      `/operatore/richieste/${REQUEST_ID}/match/${expected}`,
+    );
+  });
+
   it("shows a 404 Italian state when the request does not exist", async () => {
     const fetchMock = vi.fn(async () => jsonResponse({ detail: "Request not found" }, 404));
     vi.stubGlobal("fetch", fetchMock);

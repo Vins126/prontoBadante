@@ -64,6 +64,7 @@ export function matchStep(match: MatchOut): MatchStep {
   if (match.selected_candidate_id === null) return "choose";
   if (match.sent_at === null) return "send";
   if (match.outcome === null || match.outcome === "no_answer") return "answer";
-  if (match.outcome === "accepted" && match.follow_up_status === null) return "follow_up";
+  // Only "ended" closes the placement: after the other checks its end is still to be recorded.
+  if (match.outcome === "accepted" && match.follow_up_status !== "ended") return "follow_up";
   return "done";
 }

@@ -411,7 +411,11 @@ function ProposalView({
       {step === "follow_up" ? (
         <Card>
           <CardContent className="flex flex-col gap-3 py-5">
-            <p>La famiglia ha accettato. Dopo un mese, com&apos;è andata?</p>
+            <p>
+              {match.follow_up_status
+                ? `Ultima verifica: ${followUpLabel[match.follow_up_status]}. Quando il rapporto finisce, registralo qui: la badante torna disponibile.`
+                : "La famiglia ha accettato. Dopo un mese, com'è andata?"}
+            </p>
             <div className="flex flex-wrap gap-3">
               {(["going_well", "issues", "ended"] as const).map((status) => (
                 <Button

@@ -427,7 +427,11 @@ def record_match_follow_up(
     actor: User,
     request: Request | None = None,
 ) -> Match:
-    """Record the 30-day follow-up check; `ended` releases the caregiver back to `active`."""
+    """Record a follow-up check; `ended` releases the caregiver back to `active`.
+
+    Only `ended` is final: after `going_well` or `issues` the placement goes on, and its end
+    must still be recorded, or the caregiver would stay `busy` for good.
+    """
     note = _normalize_text(body.note, field_name="note", max_length=MAX_NOTE_LENGTH)
     care_request, match = _lock_request_and_match(session, match_id)
 
@@ -439,8 +443,8 @@ def record_match_follow_up(
         raise MatchTransitionConflictError("match outcome has not been recorded yet")
     if match.outcome is not MatchOutcome.ACCEPTED:
         raise MatchTransitionConflictError("follow-up is only allowed for accepted matches")
-    if match.follow_up_status is not None:
-        raise MatchTransitionConflictError("follow-up has already been recorded")
+    if match.follow_up_status is FollowUpStatus.ENDED:
+        raise MatchTransitionConflictError("the placement has already ended")
     if care_request.status is not RequestStatus.PLACED:
         raise MatchTransitionConflictError(
             f"cannot record follow-up when request is {care_request.status.value}"

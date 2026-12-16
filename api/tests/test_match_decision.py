@@ -233,6 +233,28 @@ def test_declined_goes_back_to_proposed_and_no_answer_waits(
     assert _state(session, proposed)[0] is RequestStatus.OUTCOME_SENT
 
 
+def test_placement_can_end_after_an_earlier_check(
+    client, session, operator, outbox, proposed
+) -> None:
+    url = f"/matches/{proposed.id}"
+    first = _ranked(proposed)[0]
+    client.post(f"{url}/decision", json={"candidate_id": str(first.id)})
+    client.post(f"{url}/send", json={"channel": "phone"})
+    client.post(f"{url}/outcome", json={"outcome": "accepted"})
+
+    for check in ("going_well", "issues"):
+        r = client.post(f"{url}/follow-up", json={"status": check})
+        assert r.status_code == 200, r.text
+        assert r.json()["follow_up_status"] == check
+        assert _state(session, proposed) == (RequestStatus.PLACED, CaregiverStatus.BUSY)
+
+    assert client.post(f"{url}/follow-up", json={"status": "ended"}).status_code == 200
+    assert _state(session, proposed) == (RequestStatus.CLOSED, CaregiverStatus.ACTIVE)
+    # "ended" is final.
+    assert client.post(f"{url}/follow-up", json={"status": "going_well"}).status_code == 409
+    assert _state(session, proposed) == (RequestStatus.CLOSED, CaregiverStatus.ACTIVE)
+
+
 def test_no_answer_keeps_the_request_waiting(client, session, operator, outbox, proposed):
     first = _ranked(proposed)[0]
     url = f"/matches/{proposed.id}"
