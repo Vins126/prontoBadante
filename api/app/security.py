@@ -12,6 +12,11 @@ from sqlalchemy.orm import Session
 
 from app.auth.tokens import COOKIE, session_identity
 from app.db import get_session
+from app.families.tokens import (
+    FAMILY_COOKIE,
+    InvalidFamilyTokenError,
+    verify_family_session_token,
+)
 from app.models import CareRequest, User
 from app.models.enums import Role
 
@@ -33,9 +38,30 @@ def require_role(*roles: Role) -> Callable[[User], User]:
     return checker
 
 
-def current_family_request() -> CareRequest:
-    """The request bound to the family's signed magic-link session (spec C2)."""
-    raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated (spec C2)")
+def current_family_request(
+    request: Request, session: Annotated[Session, Depends(get_session)]
+) -> CareRequest:
+    """The request bound to the family's signed session cookie (spec C2).
+
+    The cookie names exactly one care request, so a family can only ever
+    read its own request; there is no id parameter to tamper with. Every
+    failure (missing, forged, expired cookie, deleted request) is the same
+    401, so the answer reveals nothing about other requests.
+    """
+    token = request.cookies.get(FAMILY_COOKIE)
+    if not token:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated")
+    try:
+        claims = verify_family_session_token(token)
+    except InvalidFamilyTokenError:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated") from None
+    care_request = session.get(CareRequest, claims.request_id)
+    if care_request is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated")
+    # The OTP endpoints need the session id and expiry; keep the verified
+    # claims where they can reach them without decoding the cookie again.
+    request.state.family_session = claims
+    return care_request
 
 
 StaffUser = Annotated[User, Depends(require_role(Role.OPERATOR, Role.ADMIN))]
