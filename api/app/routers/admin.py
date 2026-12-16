@@ -111,14 +111,13 @@ def list_audit(
     page: Annotated[int, Query(ge=1)] = 1,
     size: Annotated[int, Query(ge=1, le=200)] = 50,
 ) -> Page[AuditEntryOut]:
-    # Newest first. `at` is the transaction start, so `id` breaks ties.
+    # Newest first by insertion order. `at` is the transaction start: a transaction that
+    # started earlier can insert later, so ordering by `at` would not follow the ids.
     total = session.scalar(select(func.count()).select_from(AuditLog)) or 0
     offset = (page - 1) * size
     if offset > _BIGINT_MAX:  # the database would answer 500
         return Page[AuditEntryOut](items=[], total=total)
-    rows = session.scalars(
-        select(AuditLog).order_by(AuditLog.at.desc(), AuditLog.id.desc()).offset(offset).limit(size)
-    )
+    rows = session.scalars(select(AuditLog).order_by(AuditLog.id.desc()).offset(offset).limit(size))
     return Page[AuditEntryOut](
         items=[AuditEntryOut.model_validate(row) for row in rows], total=total
     )

@@ -47,9 +47,16 @@ def make_account(db: Session, role: Role) -> User:
 
 def logged_in(email: str) -> TestClient:
     client = TestClient(app, base_url="https://testserver")
-    assert (
-        client.post("/auth/login", json={"email": email, "password": PASSWORD}).status_code == 200
-    )
+    result = client.post("/auth/login", json={"email": email, "password": PASSWORD})
+    assert result.status_code == 200
+    if result.json()["requires_totp"]:  # staff 2FA (A2): enrol like a first login
+        import pyotp
+
+        uri = client.post("/auth/totp/setup").json()["otpauth_uri"]
+        code = pyotp.parse_uri(uri).now()
+        token = result.json()["challenge_token"]
+        verified = client.post("/auth/totp/verify", json={"challenge_token": token, "code": code})
+        assert verified.status_code == 204
     return client
 
 

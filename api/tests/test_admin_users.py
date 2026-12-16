@@ -53,6 +53,14 @@ def logged_in(email: str, password: str = PASSWORD) -> TestClient:
     client = browser()
     result = client.post("/auth/login", json={"email": email, "password": password})
     assert result.status_code == 200
+    if result.json()["requires_totp"]:  # staff 2FA (A2): enrol like a first login
+        import pyotp
+
+        uri = client.post("/auth/totp/setup").json()["otpauth_uri"]
+        code = pyotp.parse_uri(uri).now()
+        token = result.json()["challenge_token"]
+        verified = client.post("/auth/totp/verify", json={"challenge_token": token, "code": code})
+        assert verified.status_code == 204
     return client
 
 
@@ -83,9 +91,7 @@ def test_admin_creates_an_operator_who_can_log_in(admin):
     assert data["totp_enabled"] is False
     assert set(data) == {"id", "email", "full_name", "role", "is_active", "totp_enabled"}
 
-    operator = browser()
-    result = operator.post("/auth/login", json={"email": body["email"], "password": NEW_PASSWORD})
-    assert result.status_code == 200
+    operator = logged_in(body["email"], NEW_PASSWORD)
     me = operator.get("/auth/me").json()
     assert (me["id"], me["role"]) == (data["id"], "operator")
     wrong = browser().post("/auth/login", json={"email": body["email"], "password": "x" * 14})
