@@ -59,6 +59,11 @@ def create_user(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             f"Il nome deve avere da 1 a {_NAME_MAX} caratteri",
         )
+    if not body.password.strip():
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "La password non può essere fatta solo di spazi",
+        )
     if len(body.password) > _PASSWORD_MAX:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,

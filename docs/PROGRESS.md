@@ -2,6 +2,15 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: A3 roles, audit log, admin users (#12)
+- `app/audit.py`: `audit(session, actor, action, entity_type, entity_id, request, **details)`
+  adds a row to the caller's session (committed with the change). IP from the socket peer only.
+- `GET/POST /admin/users` (staff only, emails stored lower-cased, advisory lock against
+  concurrent duplicates, caregiver role refused, blank passwords refused) and `GET /admin/audit`
+  (newest first).
+- **Not verified:** no admin web page yet; real client IPs behind nginx (#32); FastAPI's
+  default 422 body echoes the rejected input, password included, to the caller.
+
 ## 2026-12-16: web dependencies and Node 26
 - Node 22 -> 26 (LTS) in `web/Dockerfile`, CI and `@types/node`; Tailwind 4.3.3 -> 4.3.5.
 - TypeScript stays on 5 until `eslint-config-next` accepts 7; Python stays on 3.12 (section 3 of

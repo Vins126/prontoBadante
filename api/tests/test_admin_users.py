@@ -222,6 +222,8 @@ def test_caregiver_accounts_are_not_created_here(admin, db):
         {"password": "short-11-ch"},  # 11 characters
         {"password": ""},
         {"password": "x" * 1025},
+        {"password": " " * 12},  # only spaces
+        {"password": "\t\n" * 6},
         {"password": None},
         {"password": "a\x00" + "b" * 12},
         {"email": "not-an-email"},
