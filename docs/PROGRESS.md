@@ -2,6 +2,15 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: R9 caregiver municipality names (#69)
+- Caregiver summaries and profiles include the municipality name. The operator list and
+  profile display it, with “Non disponibile” for blank or missing names. Each nonempty
+  list page uses two queries for the count and rows.
+- Verified all 200 seeded list entries against profile responses in Chromium, plus
+  blank and 120-character names at 375px. API, offline eval and web checks passed.
+- **Not verified** behind the production proxy or with a screen reader. Uvicorn access
+  logs include request paths and search strings.
+
 ## 2026-12-16: R6 client IP in every audit row (#47)
 - Login (success, failure, rate limited), TOTP attempts, logout and caregiver application
   rows now store the client IP in `audit_logs.ip`, like the family and admin rows. Never in

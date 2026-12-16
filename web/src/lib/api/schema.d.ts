@@ -951,6 +951,8 @@ export interface components {
              * @example 037006
              */
             municipality_code: string;
+            /** Municipality Name */
+            municipality_name: string;
             status: components["schemas"]["CaregiverStatus"];
             /**
              * Created At
@@ -1027,6 +1029,8 @@ export interface components {
              * @example 037006
              */
             municipality_code: string;
+            /** Municipality Name */
+            municipality_name: string;
             status: components["schemas"]["CaregiverStatus"];
             /**
              * Created At

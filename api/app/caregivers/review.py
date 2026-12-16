@@ -10,10 +10,15 @@ from datetime import UTC, datetime
 
 from fastapi import Request
 from sqlalchemy import ColumnElement, func, or_, select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, load_only
 
 from app.audit import audit
-from app.caregivers.service import caregiver_out, caregiver_summary
+from app.caregivers.service import (
+    CAREGIVER_PROFILE,
+    CAREGIVER_WITH_MUNICIPALITY,
+    caregiver_out,
+    caregiver_summary,
+)
 from app.models import Caregiver, Qualification, User
 from app.models.enums import CaregiverStatus
 from app.schemas.caregivers import (
@@ -92,14 +97,24 @@ def list_caregivers(
         # Also keeps an absurd page number away from PostgreSQL's OFFSET.
         return Page(items=[], total=total)
 
-    caregivers = session.scalars(
-        select(Caregiver)
+    rows = session.execute(
+        CAREGIVER_WITH_MUNICIPALITY.options(
+            load_only(
+                Caregiver.id,
+                Caregiver.first_name,
+                Caregiver.last_name,
+                Caregiver.municipality_code,
+                Caregiver.status,
+                Caregiver.created_at,
+                raiseload=True,
+            )
+        )
         .where(*conditions)
         .order_by(Caregiver.created_at.desc(), Caregiver.id.desc())
         .offset(offset)
         .limit(size)
-    ).all()
-    return Page(items=[caregiver_summary(caregiver) for caregiver in caregivers], total=total)
+    )
+    return Page(items=[caregiver_summary(caregiver, name) for caregiver, name in rows], total=total)
 
 
 def get_caregiver(
@@ -108,23 +123,16 @@ def get_caregiver(
     actor: User,
     request: Request | None = None,
 ) -> CaregiverOut:
-    caregiver = session.scalar(
-        select(Caregiver)
-        .where(Caregiver.id == caregiver_id)
-        .options(
-            selectinload(Caregiver.languages),
-            selectinload(Caregiver.skills),
-            selectinload(Caregiver.qualifications),
-            selectinload(Caregiver.availabilities),
-        )
-        .with_for_update()
-    )
-    if caregiver is None:
+    row = session.execute(
+        CAREGIVER_PROFILE.where(Caregiver.id == caregiver_id).with_for_update(of=Caregiver)
+    ).one_or_none()
+    if row is None:
         raise CaregiverReviewNotFoundError("caregiver not found")
+    caregiver, municipality_name = row
 
     # Build the response before committing the audit row: if either step
     # fails, staff do not receive the profile without an audit trail.
-    result = caregiver_out(caregiver)
+    result = caregiver_out(caregiver, municipality_name)
     audit(
         session,
         actor,
@@ -158,11 +166,14 @@ def review_caregiver(
     request: Request | None = None,
 ) -> CaregiverSummary:
     note = _normalized_note(body.note)
-    caregiver = session.scalar(
-        select(Caregiver).where(Caregiver.id == caregiver_id).with_for_update()
-    )
-    if caregiver is None:
+    row = session.execute(
+        CAREGIVER_WITH_MUNICIPALITY.where(Caregiver.id == caregiver_id).with_for_update(
+            of=Caregiver
+        )
+    ).one_or_none()
+    if row is None:
         raise CaregiverReviewNotFoundError("caregiver not found")
+    caregiver, municipality_name = row
 
     previous_status = caregiver.status
     if body.decision not in _ALLOWED_TRANSITIONS[previous_status]:
@@ -199,7 +210,7 @@ def review_caregiver(
         **details,
     )
     session.commit()
-    return caregiver_summary(caregiver)
+    return caregiver_summary(caregiver, municipality_name)
 
 
 def _qualification_out(qualification: Qualification) -> QualificationOut:

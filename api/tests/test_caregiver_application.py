@@ -135,6 +135,10 @@ def test_fixture_application_is_accepted(client, session, application) -> None:
     assert body["first_name"] == application["first_name"]
     assert body["last_name"] == application["last_name"]
     assert body["municipality_code"] == application["municipality_code"]
+    assert (
+        body["municipality_name"]
+        == session.get(Municipality, application["municipality_code"]).name
+    )
     assert body["status"] == CaregiverStatus.CANDIDATE
     assert body["created_at"]
 
@@ -152,6 +156,12 @@ def test_missing_privacy_is_rejected(client, session, mode) -> None:
     assert response.status_code == 422
     assert session.scalar(select(User.id)) is None
     assert session.scalar(select(Caregiver.id)) is None
+
+
+def test_municipality_name_is_response_only(client, session) -> None:
+    response = client.post("/caregivers/applications", json=payload(municipality_name="Modena"))
+    assert response.status_code == 422
+    assert "Modena" not in response.text
 
 
 def test_unknown_municipality_is_rejected(client, session) -> None:
@@ -287,6 +297,10 @@ def test_caregiver_reads_own_profile_and_replaces_availabilities(client, session
     assert profile.status_code == 200, profile.text
     assert profile.json()["id"] == first_id
     assert profile.json()["email"] == first["email"]
+    assert (
+        profile.json()["municipality_name"]
+        == session.get(Municipality, first["municipality_code"]).name
+    )
     assert len(profile.json()["availabilities"]) == 1
 
     replacement = [

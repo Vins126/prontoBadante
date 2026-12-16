@@ -2425,6 +2425,10 @@
               "037006"
             ]
           },
+          "municipality_name": {
+            "type": "string",
+            "title": "Municipality Name"
+          },
           "status": {
             "$ref": "#/components/schemas/CaregiverStatus"
           },
@@ -2552,6 +2556,7 @@
           "first_name",
           "last_name",
           "municipality_code",
+          "municipality_name",
           "status",
           "created_at",
           "birth_date",
@@ -2644,6 +2649,10 @@
               "037006"
             ]
           },
+          "municipality_name": {
+            "type": "string",
+            "title": "Municipality Name"
+          },
           "status": {
             "$ref": "#/components/schemas/CaregiverStatus"
           },
@@ -2660,6 +2669,7 @@
           "first_name",
           "last_name",
           "municipality_code",
+          "municipality_name",
           "status",
           "created_at"
         ],

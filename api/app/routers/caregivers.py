@@ -32,7 +32,6 @@ from app.caregivers.service import (
     CaregiverNotFoundError,
     CaregiverValidationError,
     caregiver_out,
-    caregiver_summary,
     create_application,
     get_own_caregiver,
     replace_availabilities,
@@ -132,12 +131,11 @@ def apply(
     """Public: creates a caregiver account and a `candidate` profile."""
     host = request.client.host if request.client else None
     try:
-        caregiver = create_application(session, body, client_ip=host)
+        return create_application(session, body, client_ip=host)
     except CaregiverValidationError as exc:
         raise HTTPException(http_status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
     except CaregiverConflictError as exc:
         raise HTTPException(http_status.HTTP_409_CONFLICT, str(exc)) from exc
-    return caregiver_summary(caregiver)
 
 
 @router.get("/me")
@@ -146,10 +144,10 @@ def my_profile(
     session: Annotated[Session, Depends(get_session)],
 ) -> CaregiverOut:
     try:
-        caregiver = get_own_caregiver(session, user)
+        caregiver, municipality_name = get_own_caregiver(session, user)
     except CaregiverNotFoundError as exc:
         raise HTTPException(http_status.HTTP_404_NOT_FOUND, str(exc)) from exc
-    return caregiver_out(caregiver)
+    return caregiver_out(caregiver, municipality_name)
 
 
 @router.put("/me/availabilities")

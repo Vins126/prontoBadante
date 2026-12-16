@@ -105,6 +105,7 @@ class CaregiverSummary(ApiModel):
     first_name: str
     last_name: str
     municipality_code: IstatCode
+    municipality_name: str
     status: CaregiverStatus
     created_at: datetime
 
