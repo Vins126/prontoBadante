@@ -35,17 +35,21 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TOTP_CODE_RE = /^\d{6}$/;
 
 export function getSafeNextPath(next: string | null): string | null {
-  // "/\host" is treated as "//host" by browsers: reject backslashes and protocol-relative paths.
-  if (
-    !next ||
-    !next.startsWith("/") ||
-    next.startsWith("//") ||
-    next.includes("\\") ||
-    next.startsWith("/login")
-  ) {
+  if (!next || !next.startsWith("/")) return null;
+  // Let the URL parser decide, as the browser will: it drops tabs and newlines and reads "\" as
+  // "/", so "/<tab>/host" and "/\host" are really "//host", another site.
+  const base = "http://same-origin.invalid";
+  let url: URL;
+  try {
+    url = new URL(next, base);
+  } catch {
     return null;
   }
-  return next;
+  const path = `${url.pathname}${url.search}${url.hash}`;
+  // "/.//host" stays on this origin but its normalised path is "//host".
+  if (url.origin !== base || path.startsWith("//")) return null;
+  if (url.pathname === "/login" || url.pathname.startsWith("/login/")) return null;
+  return path;
 }
 
 export function getDefaultRouteForRole(role: MeOut["role"]): string {
