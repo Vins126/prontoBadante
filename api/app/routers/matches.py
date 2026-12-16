@@ -1,14 +1,23 @@
 """Lane D (start, job, result) and lane E (operator decision, send, outcome)."""
 
 import uuid
+from typing import Annotated
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session, selectinload
 
+from app.db import get_session
+from app.matching.criteria import SoftCriterion
+from app.matching.service import MatchConflictError, create_match
+from app.models import Caregiver, CareRequest, Job, Match
 from app.routers import PENDING, pending
 from app.schemas.matching import (
+    CriterionScoreOut,
     DecisionIn,
     FollowUpIn,
     JobOut,
+    MatchCandidateOut,
     MatchOut,
     MatchStarted,
     OutcomeIn,
@@ -17,27 +26,100 @@ from app.schemas.matching import (
 from app.security import StaffUser
 
 router = APIRouter(tags=["matching"], responses=PENDING)
+DbSession = Annotated[Session, Depends(get_session)]
+
+
+def match_out(session: Session, match: Match) -> MatchOut:
+    ids = [c.caregiver_id for c in match.candidates]
+    names = {
+        c.id: f"{c.first_name} {c.last_name}"
+        for c in session.scalars(select(Caregiver).where(Caregiver.id.in_(ids)))
+    }
+    return MatchOut(
+        id=match.id,
+        request_id=match.request_id,
+        status=match.status,
+        model=match.model,
+        prompt_version=match.prompt_version,
+        weights_version=match.weights_version,
+        candidates_after_filters=match.candidates_after_filters,
+        candidates=[
+            MatchCandidateOut(
+                id=c.id,
+                caregiver_id=c.caregiver_id,
+                caregiver_display_name=names.get(c.caregiver_id, "?"),
+                rank=c.rank,
+                score_percent=c.score_percent,
+                distance_km=c.distance_km,
+                criterion_scores={
+                    SoftCriterion(k): CriterionScoreOut.model_validate(v)
+                    for k, v in c.criterion_scores.items()
+                },
+                strengths=list(c.strengths),
+                weaknesses=list(c.weaknesses),
+            )
+            for c in match.candidates
+        ],
+        selected_candidate_id=match.selected_candidate_id,
+        operator_note=match.operator_note,
+        sent_channel=match.sent_channel,
+        sent_at=match.sent_at,
+        outcome=match.outcome,
+        follow_up_status=match.follow_up_status,
+        created_at=match.created_at,
+        completed_at=match.completed_at,
+        error=match.error,
+    )
 
 
 @router.post("/requests/{request_id}/matches", status_code=202)
-def start_match(request_id: uuid.UUID, user: StaffUser) -> MatchStarted:
+def start_match(request_id: uuid.UUID, user: StaffUser, session: DbSession) -> MatchStarted:
     """Enqueues a `run_match` job; poll GET /jobs/{job_id} for progress."""
-    pending("D3-matching-pipeline.md")
+    try:
+        match, job = create_match(session, request_id)
+    except LookupError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Request not found") from exc
+    except MatchConflictError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+    assert job is not None
+    return MatchStarted(match_id=match.id, job_id=job.id)
 
 
 @router.get("/jobs/{job_id}")
-def get_job(job_id: uuid.UUID, user: StaffUser) -> JobOut:
-    pending("D3-matching-pipeline.md")
+def get_job(job_id: uuid.UUID, user: StaffUser, session: DbSession) -> JobOut:
+    job = session.get(Job, job_id)
+    if job is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Job not found")
+    return JobOut.model_validate(job)
+
+
+def _load_match(session: Session, match_id: uuid.UUID) -> Match | None:
+    return session.scalar(
+        select(Match).where(Match.id == match_id).options(selectinload(Match.candidates))
+    )
 
 
 @router.get("/matches/{match_id}")
-def get_match(match_id: uuid.UUID, user: StaffUser) -> MatchOut:
-    pending("D3-matching-pipeline.md")
+def get_match(match_id: uuid.UUID, user: StaffUser, session: DbSession) -> MatchOut:
+    match = _load_match(session, match_id)
+    if match is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Match not found")
+    return match_out(session, match)
 
 
 @router.get("/requests/{request_id}/matches")
-def list_matches_for_request(request_id: uuid.UUID, user: StaffUser) -> list[MatchOut]:
-    pending("D3-matching-pipeline.md")
+def list_matches_for_request(
+    request_id: uuid.UUID, user: StaffUser, session: DbSession
+) -> list[MatchOut]:
+    if session.get(CareRequest, request_id) is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Request not found")
+    matches = session.scalars(
+        select(Match)
+        .where(Match.request_id == request_id)
+        .options(selectinload(Match.candidates))
+        .order_by(Match.created_at.desc())
+    ).all()
+    return [match_out(session, m) for m in matches]
 
 
 @router.post("/matches/{match_id}/decision")
