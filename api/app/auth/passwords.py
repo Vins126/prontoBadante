@@ -34,7 +34,7 @@ def _limited(session: Session, email_key: bytes) -> bool:
 
 
 def requires_totp(user: User) -> bool:
-    return user.role in (Role.ADMIN, Role.OPERATOR) and user.totp_enabled
+    return user.role in (Role.ADMIN, Role.OPERATOR)
 
 
 def authenticate(session: Session, email: str, password: str) -> tuple[User, int]:

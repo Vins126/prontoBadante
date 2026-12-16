@@ -1,20 +1,51 @@
 """Lane A: staff and caregiver login, TOTP 2FA, session cookie."""
 
+from collections.abc import Callable, Coroutine
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.routing import APIRoute
 from sqlalchemy.orm import Session
 
+from app.auth import totp
 from app.auth.passwords import authenticate, requires_totp
-from app.auth.tokens import COOKIE, issue_token, set_session_cookie, verify_token
+from app.auth.tokens import COOKIE, issue_token, session_identity, set_session_cookie
 from app.db import get_session
 from app.models import AuditLog, User
-from app.routers import PENDING, pending
+from app.routers import PENDING
 from app.schemas.auth import LoginIn, LoginOut, MeOut, TotpSetupOut, TotpVerifyIn
-from app.security import StaffUser, current_user
+from app.security import current_user
 
-router = APIRouter(prefix="/auth", tags=["auth"], responses=PENDING)
+
+class AuthRoute(APIRoute):
+    """Keep passwords, challenge tokens and codes out of validation errors."""
+
+    def get_route_handler(self) -> Callable[[Request], Coroutine[Any, Any, Response]]:
+        handler = super().get_route_handler()
+
+        async def handle(request: Request) -> Response:
+            try:
+                return await handler(request)
+            except RequestValidationError as exc:
+                # Keep where and why (the web shows it per field), drop the submitted values.
+                raise RequestValidationError(
+                    [
+                        {
+                            "loc": error.get("loc", ["body"]),
+                            "msg": "invalid login data",
+                            "type": error.get("type", "value_error"),
+                            "input": None,
+                        }
+                        for error in exc.errors()
+                    ]
+                ) from None
+
+        return handle
+
+
+router = APIRouter(prefix="/auth", tags=["auth"], responses=PENDING, route_class=AuthRoute)
 DbSession = Annotated[Session, Depends(get_session)]
 
 
@@ -23,6 +54,10 @@ def login(body: LoginIn, response: Response, session: DbSession) -> LoginOut:
     """Password check (argon2). Staff get a TOTP challenge; caregivers get the session cookie."""
     user, version = authenticate(session, body.email, body.password)
     if requires_totp(user):
+        if not user.totp_enabled:
+            user.totp_secret_encrypted = None
+            set_session_cookie(response, user, version, pending=True)
+        response.headers["Cache-Control"] = "no-store"
         challenge = issue_token(user, version, "challenge")
         session.commit()
         return LoginOut(requires_totp=True, challenge_token=challenge)
@@ -34,19 +69,24 @@ def login(body: LoginIn, response: Response, session: DbSession) -> LoginOut:
 
 
 @router.post("/totp/verify", status_code=204)
-def verify_totp(body: TotpVerifyIn, response: Response) -> None:
+def verify_totp(body: TotpVerifyIn, response: Response, session: DbSession) -> None:
     """Second factor for staff; sets the session cookie."""
-    pending("A2-totp-2fa.md")
+    user, version = totp.verify(session, body.challenge_token, body.code)
+    set_session_cookie(response, user, version)
+    session.commit()
 
 
 @router.post("/totp/setup")
-def setup_totp(user: StaffUser) -> TotpSetupOut:
-    pending("A2-totp-2fa.md")
+def setup_totp(request: Request, response: Response, session: DbSession) -> TotpSetupOut:
+    uri = totp.setup(session, request.cookies.get(COOKIE))
+    response.headers["Cache-Control"] = "no-store"
+    session.commit()
+    return TotpSetupOut(otpauth_uri=uri)
 
 
 @router.post("/logout", status_code=204)
 def logout(request: Request, response: Response, session: DbSession) -> None:
-    identity = verify_token(session, request.cookies.get(COOKIE), "session")
+    identity = session_identity(session, request.cookies.get(COOKIE))
     if identity:
         user, version = identity
         session.add(

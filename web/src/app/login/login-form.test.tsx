@@ -73,6 +73,11 @@ describe("LoginForm", () => {
         });
       }
 
+      if (url.pathname === "/auth/totp/setup" && req.method === "POST") {
+        // Already enrolled: the API refuses a new setup.
+        return jsonResponse({ detail: "Invalid TOTP code or expired challenge" }, 401);
+      }
+
       if (url.pathname === "/auth/totp/verify" && req.method === "POST") {
         const body = await req.json();
         expect(body).toEqual({
@@ -125,6 +130,48 @@ describe("LoginForm", () => {
 
     await waitFor(() => {
       expect(replaceMock).toHaveBeenCalledWith("/operatore");
+    });
+  });
+
+  it("shows the QR code right after the password for first-time staff (A2)", async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const req = input instanceof Request ? input : new Request(input);
+      const url = new URL(req.url);
+      if (url.pathname === "/auth/login" && req.method === "POST") {
+        return jsonResponse({ requires_totp: true, challenge_token: "first-challenge" });
+      }
+      if (url.pathname === "/auth/totp/setup" && req.method === "POST") {
+        return jsonResponse({
+          otpauth_uri:
+            "otpauth://totp/prontoBadante:admin%40example.org?secret=JBSWY3DPEHPK3PXP&issuer=prontoBadante",
+        });
+      }
+      if (url.pathname === "/auth/totp/verify" && req.method === "POST") {
+        expect(await req.json()).toEqual({ challenge_token: "first-challenge", code: "654321" });
+        return new Response(null, { status: 204 });
+      }
+      if (url.pathname === "/auth/me" && req.method === "GET") {
+        return jsonResponse({
+          id: "00000000-0000-0000-0000-000000000002",
+          email: "admin@example.org",
+          full_name: "Admin Demo",
+          role: "admin",
+          totp_enabled: true,
+        });
+      }
+      throw new Error(`Unexpected request: ${req.method} ${url.pathname}`);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<LoginForm />);
+    await user.type(screen.getByLabelText("Email"), "admin@example.org");
+    await user.type(screen.getByLabelText("Password"), "demo-password-123{Enter}");
+
+    expect(await screen.findByText("Configura autenticazione 2FA")).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Codice di verifica (6 cifre)"), "654321{Enter}");
+    await waitFor(() => {
+      expect(replaceMock).toHaveBeenCalledWith("/admin");
     });
   });
 

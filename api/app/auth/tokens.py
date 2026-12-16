@@ -5,17 +5,18 @@ from time import time
 from typing import Literal
 from uuid import UUID
 
-from fastapi import Response
+from fastapi import HTTPException, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.auth.passwords import requires_totp
 from app.config import get_settings
 from app.models import AuditLog, User
 
 COOKIE = "pb_session"
 SESSION_SECONDS = 8 * 60 * 60
 CHALLENGE_SECONDS = 5 * 60
-Purpose = Literal["session", "challenge"]
+Purpose = Literal["session", "challenge", "totp_pending"]
 
 
 def _signature(user: User, purpose: Purpose, payload: str) -> str:
@@ -31,11 +32,14 @@ def issue_token(user: User, version: int, purpose: Purpose) -> str:
     return f"{payload}.{_signature(user, purpose, payload)}"
 
 
-def set_session_cookie(response: Response, user: User, version: int) -> None:
+def set_session_cookie(
+    response: Response, user: User, version: int, *, pending: bool = False
+) -> None:
+    purpose: Purpose = "totp_pending" if pending else "session"
     response.set_cookie(
         COOKIE,
-        issue_token(user, version, "session"),
-        max_age=SESSION_SECONDS,
+        issue_token(user, version, purpose),
+        max_age=CHALLENGE_SECONDS if pending else SESSION_SECONDS,
         httponly=True,
         secure=True,
         samesite="lax",
@@ -43,7 +47,7 @@ def set_session_cookie(response: Response, user: User, version: int) -> None:
 
 
 def verify_token(session: Session, token: str | None, purpose: Purpose) -> tuple[User, int] | None:
-    if not token or not token.isascii():
+    if not token or len(token) > 160 or not token.isascii():
         return None
     try:
         payload, signature = token.rsplit(".", 1)
@@ -55,8 +59,12 @@ def verify_token(session: Session, token: str | None, purpose: Purpose) -> tuple
     except ValueError:
         return None
 
-    user = session.get(User, user_id)
-    if user is None or not user.is_active:
+    # Serialize setup and verification across workers before checking challenge state.
+    user = session.get(User, user_id, with_for_update=purpose != "session")
+    if user is None or not user.is_active or int(expires) <= time():
+        return None
+    if purpose == "session" and requires_totp(user) and not user.totp_enabled:
+        # Pre-A2 staff cookies must not grant access after deployment.
         return None
     if not hmac.compare_digest(signature, _signature(user, purpose, payload)):
         return None
@@ -71,3 +79,10 @@ def verify_token(session: Session, token: str | None, purpose: Purpose) -> tuple
     if session.scalar(revoked) is not None:
         return None
     return user, login_id
+
+
+def session_identity(session: Session, token: str | None) -> tuple[User, int] | None:
+    identity = verify_token(session, token, "session")
+    if identity is None and verify_token(session, token, "totp_pending"):
+        raise HTTPException(403, "TOTP setup required")
+    return identity

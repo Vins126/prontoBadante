@@ -2,6 +2,26 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: R1 public form validation (#39)
+- Published qualification, cooking style and password limits in OpenAPI. Rejected blank names,
+  repeated weekdays, expiry before issue and care starting before today in Europe/Rome.
+- Removed submitted values from validation errors for sign-up, login and family requests.
+  Error messages and details stay in English (the web maps them, #34); `ctx` keeps only
+  numeric limits.
+- Verified with PostgreSQL, live Uvicorn requests and a local SMTP sink.
+- **Not verified:** browser form flows, external email delivery or accounts with pre-existing
+  passwords over 128 characters.
+## 2026-12-16: A2 staff two-factor authentication (issue #11)
+- Operators and admins now receive a five-minute TOTP challenge. First-time staff can
+  set up an authenticator and verify a code before gaining access to staff routes.
+- Setup encrypts the secret with Fernet. Verification locks the user row and records
+  attempts and accepted time steps in the audit log to prevent reuse across workers.
+  Five failed codes invalidate the challenge.
+- Verified both roles against Uvicorn and PostgreSQL, including logout and replay rejection.
+- API error details stay in English (the web maps them, #34). The login page shows the QR
+  code right after the password for staff who have not set up 2FA yet.
+- **Not verified:** QR scanning on a physical device, production HTTPS. A new `SECRET_KEY`
+  makes the stored TOTP secrets unreadable: staff would have to enrol again.
 ## 2026-12-16: A3 roles, audit log, admin users (#12)
 - `app/audit.py`: `audit(session, actor, action, entity_type, entity_id, request, **details)`
   adds a row to the caller's session (committed with the change). IP from the socket peer only.
