@@ -2,6 +2,55 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: R3 login lockout (#33)
+- Five password failures in 15 minutes now block only the same email and client IP.
+  After 20 failures across IPs, other clients wait one second and can still sign in.
+  The API releases the database connection during the delay and checks the pair again.
+- An IPv6 client counts as its /64 prefix, so rotating addresses does not reset the count.
+- Failed and rate-limited `auth.login` events identify the pair with a keyed digest.
+  Earlier failures without a pair key count only toward the email-wide delay.
+- Verified with PostgreSQL and live IPv4 and IPv6 Uvicorn requests, including concurrent
+  attempts, a successful staff challenge from a second IP and the one-second delay.
+- **Not verified:** client IP forwarding behind production nginx (#32), the browser flow
+  and the E4 dashboard. Uvicorn's default access log still includes the peer IP.
+## 2026-12-16: E2 operator request queue (issue #15)
+- Implemented `GET /requests` (filtered by status, paginated, oldest `submitted` first, overflow-safe),
+  `GET /requests/{id}` (full request detail + `request.viewed` audit row with no PII/health data in
+  `details`), and `POST /requests/{id}/consent-confirmation` (row-locked `submitted` → `in_review`
+  transition setting `consent_confirmed_at/by` and `assigned_operator_id`, `request.consent_confirmed`
+  audit row, 409 on all other states). Validation errors drop submitted inputs and unexpected bodies
+  return 413.
+- Built `/operatore` (`RequestQueue`: status filter buttons, accessible table with `requestStatusLabel`
+  badges, care type, ISTAT code, Italian request age, assignment status, pagination) and
+  `/operatore/richieste/[id]` (`RequestDetail`: plain-Italian "Punti salienti", schedule/period,
+  requester/recipient details, "Chiamare" badge when `prefers_phone_call`, quoted free-text box,
+  consent confirmation button, and D3 "Trova badanti" button disabled until `in_review`).
+- Verified with PostgreSQL 16 (18 new API tests including concurrent consent confirmation, full API
+  suite), 8 new Vitest UI tests (46 total), `next build`, and a live Uvicorn + Next.js run over the
+  30 seeded synthetic requests.
+- Review: after a 409 (a colleague acted first) the detail page reloads the request instead of keeping
+  a button that can only fail. Queue, detail, consent and match start checked in a real browser.
+- **Not verified:** screen-reader walkthrough of the operator UI; the "Chiamare" badge
+  in the `/operatore` table (frozen `CareRequestSummary` in OpenAPI does not yet expose
+  `prefers_phone_call`, so the badge renders in the detail view and is wired to display in the queue
+  if a future contract issue adds the field); navigating to the E3 match page after clicking "Trova
+  badanti" (E3 route not implemented yet).
+
+## 2026-12-16: R4 LLM call log in eval runs (#38)
+- `DbCallLogger(engine)` writes to the given database; `run_match()` without a client logs
+  where its session lives. The eval runner logs pipeline and judge calls in the scratch
+  schema: no `ForeignKeyViolation`, nothing in the application's `llm_calls`, and the run
+  reports pipeline and judge cost.
+- CI runs the PostgreSQL eval tests (`EVAL_TEST_DATABASE_URL`).
+- **Not verified:** a live eval with the real model (no API key here).
+## 2026-12-16: R5 validation errors without submitted values (#46)
+- The API now omits `input` from every request validation error, including missing-field
+  errors that could return the entire form. Field paths and constraints remain available.
+  Rejected keys and text quoted by email and UUID validators are redacted.
+- Checked login, admin user creation, caregiver applications and family requests against
+  Uvicorn and PostgreSQL, including concurrent submissions and server logs. OpenAPI is unchanged.
+- **Not verified:** browser error display, production HTTPS and proxy logging.
+
 ## 2026-12-16: limit on two-factor guesses
 - Wrong TOTP codes were limited to 5 per challenge, but each login opens a new challenge: who
   knew the password could keep guessing. Now 10 wrong codes in 15 minutes block the user's

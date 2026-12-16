@@ -1,8 +1,10 @@
-"""Argon2 verification and a rolling, per-email limit shared by API workers."""
+"""Argon2 verification and rolling login limits shared by API workers."""
 
 import hmac
 import secrets
 from datetime import UTC, datetime, timedelta
+from ipaddress import IPv6Address, IPv6Network, ip_address
+from time import sleep
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
@@ -17,34 +19,62 @@ from app.models.enums import Role
 _hasher = PasswordHasher()
 _dummy_hash = _hasher.hash(secrets.token_urlsafe())
 _WINDOW = timedelta(minutes=15)
-_MAX_FAILURES = 5
+_MAX_PAIR_FAILURES = 5
+_DELAY_AFTER_FAILURES = 20
+_DELAY_SECONDS = 1
 
 
-def _limited(session: Session, email_key: bytes) -> bool:
-    # Serialize the count and audit insert even for addresses without a users row.
-    lock_id = int.from_bytes(email_key[:8], signed=True)
+def _peer(host: str | None) -> str:
+    try:
+        address = ip_address(host or "")
+    except ValueError:
+        return "unknown"
+    if isinstance(address, IPv6Address):
+        if address.ipv4_mapped:
+            return str(address.ipv4_mapped)
+        # One client usually holds a whole /64: count it as one peer, or each of its
+        # addresses would get five fresh attempts.
+        return str(IPv6Network((address, 64), strict=False))
+    return str(address)
+
+
+def _failure_counts(session: Session, email_key: str, pair_key: bytes) -> tuple[int, int]:
+    # Serialize attempts for this pair even when the email has no users row.
+    lock_id = int.from_bytes(pair_key[:8], signed=True)
     session.execute(select(func.pg_advisory_xact_lock(lock_id)))
-    failures = select(AuditLog.id).where(
+    same_pair = AuditLog.details["pair_key"].as_string() == pair_key.hex()
+    failures = select(func.count().filter(same_pair), func.count()).where(
         AuditLog.action == "auth.login",
         AuditLog.at > datetime.now(UTC) - _WINDOW,
-        AuditLog.details["email_key"].as_string() == email_key.hex(),
+        AuditLog.details["email_key"].as_string() == email_key,
         AuditLog.details["outcome"].as_string() == "failure",
     )
-    return session.scalar(failures.offset(_MAX_FAILURES - 1).limit(1)) is not None
+    pair_count, email_count = session.execute(failures).one()
+    return pair_count, email_count
 
 
 def requires_totp(user: User) -> bool:
     return user.role in (Role.ADMIN, Role.OPERATOR)
 
 
-def authenticate(session: Session, email: str, password: str) -> tuple[User, int]:
+def authenticate(session: Session, email: str, password: str, host: str | None) -> tuple[User, int]:
     """Commit rejected attempts here. The caller commits successful logins."""
     email = email.lower()
     key = get_settings().secret_key.get_secret_value().encode()
-    email_key = hmac.digest(key, f"login:{email}".encode(), "sha256")
+    email_key = hmac.digest(key, f"login:{email}".encode(), "sha256").hex()
+    # Keep raw IPs out of the audit log and avoid linking a peer across accounts.
+    pair_key = hmac.digest(key, f"login-pair:{email_key}:{_peer(host)}".encode(), "sha256")
+    keys = {"email_key": email_key, "pair_key": pair_key.hex()}
+    pair_count, email_count = _failure_counts(session, email_key, pair_key)
+    if pair_count < _MAX_PAIR_FAILURES and email_count >= _DELAY_AFTER_FAILURES:
+        # Release the connection and lock while waiting, then recheck for concurrent failures.
+        session.rollback()
+        sleep(_DELAY_SECONDS)
+        pair_count, _ = _failure_counts(session, email_key, pair_key)
+
     audit = AuditLog(actor_kind="system", action="auth.login", entity_type="user")
-    if _limited(session, email_key):
-        audit.details = {"email_key": email_key.hex(), "outcome": "rate_limited"}
+    if pair_count >= _MAX_PAIR_FAILURES:
+        audit.details = {**keys, "outcome": "rate_limited"}
         session.add(audit)
         session.commit()
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many login attempts")
@@ -63,7 +93,7 @@ def authenticate(session: Session, email: str, password: str) -> tuple[User, int
         verified = False
 
     if not verified or user is None or not user.is_active:
-        audit.details = {"email_key": email_key.hex(), "outcome": "failure"}
+        audit.details = {**keys, "outcome": "failure"}
         session.add(audit)
         session.commit()
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid email or password")

@@ -50,9 +50,11 @@ DbSession = Annotated[Session, Depends(get_session)]
 
 
 @router.post("/login")
-def login(body: LoginIn, response: Response, session: DbSession) -> LoginOut:
+def login(body: LoginIn, request: Request, response: Response, session: DbSession) -> LoginOut:
     """Password check (argon2). Staff get a TOTP challenge; caregivers get the session cookie."""
-    user, version = authenticate(session, body.email, body.password)
+    # Leave forwarded headers to the ASGI server's trusted proxy configuration.
+    host = request.client.host if request.client else None
+    user, version = authenticate(session, body.email, body.password, host)
     if requires_totp(user):
         if not user.totp_enabled:
             user.totp_secret_encrypted = None

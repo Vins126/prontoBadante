@@ -445,7 +445,7 @@ def test_application_reports_invalid_field(client, session, path, value) -> None
     assert response.status_code == 422
     error = response.json()["detail"][0]
     assert error["loc"] == ["body", *path]
-    assert error["input"] is None
+    assert "input" not in error
     assert session.scalar(select(User.id)) is None
 
 

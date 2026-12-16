@@ -38,10 +38,10 @@ def test_no_forbidden_fields_in_caregiver_api_schemas() -> None:
 
 
 def test_pending_endpoints_answer_501_with_spec(client, as_role) -> None:
-    as_role(Role.OPERATOR)
-    r = client.get("/requests")
+    as_role(Role.ADMIN)
+    r = client.get("/admin/weights")
     assert r.status_code == 501
-    assert "docs/specs/E2-request-queue.md" in r.json()["detail"]
+    assert "docs/specs/E4-admin-dashboard-weights.md" in r.json()["detail"]
 
 
 def test_staff_endpoints_require_auth(client) -> None:
@@ -76,7 +76,7 @@ def test_invalid_login_does_not_echo_password(client, caplog) -> None:
         )
         assert response.status_code == 422
         assert response.json()["detail"][0]["loc"] == ["body", "password"]
-        assert response.json()["detail"][0]["input"] is None
+        assert "input" not in response.json()["detail"][0]
         assert len(response.content) < 500
         if password:
             assert password not in caplog.text
