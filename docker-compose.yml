@@ -6,7 +6,7 @@ name: prontobadante
 
 services:
   db:
-    image: postgres:16-alpine
+    image: public.ecr.aws/docker/library/postgres:16-alpine
     environment:
       POSTGRES_USER: pb
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pb}
@@ -56,7 +56,7 @@ services:
     depends_on: [api]
 
   mailpit:
-    image: axllent/mailpit:latest
+    image: ghcr.io/axllent/mailpit:latest
     ports: ["8025:8025", "1025:1025"]
 
 volumes:
