@@ -287,11 +287,15 @@ def test_slot_without_hours_covers_any_hours() -> None:
         ({"end_date": date(2027, 3, 8)}, {"available_until": date(2027, 3, 7)}, False),
         ({"end_date": None}, {"available_until": date(2030, 1, 1)}, False),
         ({"end_date": None}, {"available_until": None}, True),
-        ({"end_date": date(2027, 1, 25)}, {"min_weeks": 2}, True),  # exactly 2 weeks
-        ({"end_date": date(2027, 1, 24)}, {"min_weeks": 2}, False),
+        (
+            {"end_date": date(2027, 1, 24)},
+            {"min_weeks": 2},
+            True,
+        ),  # 14 days, first and last included
+        ({"end_date": date(2027, 1, 23)}, {"min_weeks": 2}, False),
         ({"end_date": None}, {"min_weeks": 12}, True),
-        ({"end_date": date(2027, 3, 8)}, {"max_weeks": 8}, True),  # exactly 8 weeks
-        ({"end_date": date(2027, 3, 9)}, {"max_weeks": 8}, False),
+        ({"end_date": date(2027, 3, 7)}, {"max_weeks": 8}, True),  # exactly 8 weeks
+        ({"end_date": date(2027, 3, 8)}, {"max_weeks": 8}, False),
         ({"end_date": None}, {"max_weeks": 52}, False),
     ],
 )
