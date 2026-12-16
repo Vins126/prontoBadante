@@ -13,6 +13,28 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   attempts, a successful staff challenge from a second IP and the one-second delay.
 - **Not verified:** client IP forwarding behind production nginx (#32), the browser flow
   and the E4 dashboard. Uvicorn's default access log still includes the peer IP.
+## 2026-12-16: E2 operator request queue (issue #15)
+- Implemented `GET /requests` (filtered by status, paginated, oldest `submitted` first, overflow-safe),
+  `GET /requests/{id}` (full request detail + `request.viewed` audit row with no PII/health data in
+  `details`), and `POST /requests/{id}/consent-confirmation` (row-locked `submitted` → `in_review`
+  transition setting `consent_confirmed_at/by` and `assigned_operator_id`, `request.consent_confirmed`
+  audit row, 409 on all other states). Validation errors drop submitted inputs and unexpected bodies
+  return 413.
+- Built `/operatore` (`RequestQueue`: status filter buttons, accessible table with `requestStatusLabel`
+  badges, care type, ISTAT code, Italian request age, assignment status, pagination) and
+  `/operatore/richieste/[id]` (`RequestDetail`: plain-Italian "Punti salienti", schedule/period,
+  requester/recipient details, "Chiamare" badge when `prefers_phone_call`, quoted free-text box,
+  consent confirmation button, and D3 "Trova badanti" button disabled until `in_review`).
+- Verified with PostgreSQL 16 (18 new API tests including concurrent consent confirmation, full API
+  suite), 8 new Vitest UI tests (46 total), `next build`, and a live Uvicorn + Next.js run over the
+  30 seeded synthetic requests.
+- Review: after a 409 (a colleague acted first) the detail page reloads the request instead of keeping
+  a button that can only fail. Queue, detail, consent and match start checked in a real browser.
+- **Not verified:** screen-reader walkthrough of the operator UI; the "Chiamare" badge
+  in the `/operatore` table (frozen `CareRequestSummary` in OpenAPI does not yet expose
+  `prefers_phone_call`, so the badge renders in the detail view and is wired to display in the queue
+  if a future contract issue adds the field); navigating to the E3 match page after clicking "Trova
+  badanti" (E3 route not implemented yet).
 
 ## 2026-12-16: R4 LLM call log in eval runs (#38)
 - `DbCallLogger(engine)` writes to the given database; `run_match()` without a client logs
