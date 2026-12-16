@@ -70,6 +70,8 @@ class CareRequestSummary(ApiModel):
     status: RequestStatus
     care_type: AvailabilityType
     municipality_code: IstatCode
+    municipality_name: str
+    prefers_phone_call: bool
     created_at: datetime
     assigned_operator_id: uuid.UUID | None
 
@@ -79,6 +81,7 @@ class CareRequestOut(ApiModel):
     status: RequestStatus
     requester: RequesterIn
     care_recipient: CareRecipientIn
+    municipality_name: str
     care_type: AvailabilityType
     schedule: Schedule
     period: Period

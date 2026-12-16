@@ -10,11 +10,11 @@ from fastapi import status as http_status
 from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
 from sqlalchemy import ColumnElement, case, func, select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, contains_eager, joinedload
 
 from app.audit import audit
 from app.db import get_session
-from app.models import CareRequest
+from app.models import CareRecipient, CareRequest, Municipality, Requester
 from app.models.enums import RequestStatus
 from app.routers import PENDING
 from app.schemas.common import Page, Period, Schedule
@@ -93,23 +93,31 @@ def _reject_request_body(request: Request) -> None:
         raise HTTPException(http_status.HTTP_413_CONTENT_TOO_LARGE, "request body not allowed")
 
 
-def _care_request_summary(care_request: CareRequest) -> CareRequestSummary:
-    return CareRequestSummary(
-        id=care_request.id,
-        status=care_request.status,
-        care_type=care_request.care_type,
-        municipality_code=care_request.care_recipient.municipality_code,
-        created_at=care_request.created_at,
-        assigned_operator_id=care_request.assigned_operator_id,
+# Project only summary fields, without loading contact details or health data.
+_REQUEST_SUMMARY = (
+    select(
+        CareRequest.id,
+        CareRequest.status,
+        CareRequest.care_type,
+        CareRecipient.municipality_code,
+        Municipality.name.label("municipality_name"),
+        Requester.prefers_phone_call,
+        CareRequest.created_at,
+        CareRequest.assigned_operator_id,
     )
+    .join(CareRequest.care_recipient)
+    .join(Municipality, Municipality.istat_code == CareRecipient.municipality_code)
+    .join(CareRequest.requester)
+)
 
 
-def _care_request_out(care_request: CareRequest) -> CareRequestOut:
+def _care_request_out(care_request: CareRequest, municipality_name: str) -> CareRequestOut:
     requester = care_request.requester
     recipient = care_request.care_recipient
     return CareRequestOut(
         id=care_request.id,
         status=care_request.status,
+        municipality_name=municipality_name,
         requester=RequesterIn(
             first_name=requester.first_name,
             last_name=requester.last_name,
@@ -174,16 +182,14 @@ def list_requests(
         return Page[CareRequestSummary](items=[], total=total)
 
     submitted_first = case((CareRequest.status == RequestStatus.SUBMITTED, 0), else_=1)
-    rows = session.scalars(
-        select(CareRequest)
-        .where(*conditions)
-        .options(selectinload(CareRequest.care_recipient))
+    rows = session.execute(
+        _REQUEST_SUMMARY.where(*conditions)
         .order_by(submitted_first, CareRequest.created_at.asc(), CareRequest.id.asc())
         .offset(offset)
         .limit(size)
-    ).all()
+    ).mappings()
     return Page[CareRequestSummary](
-        items=[_care_request_summary(row) for row in rows],
+        items=[CareRequestSummary.model_validate(row) for row in rows],
         total=total,
     )
 
@@ -198,20 +204,23 @@ def get_request(
 ) -> CareRequestOut:
     """Shows health-related data: writes an audit entry."""
     _reject_request_body(request)
-    care_request = session.scalar(
-        select(CareRequest)
+    row = session.execute(
+        select(CareRequest, Municipality.name)
+        .join(CareRequest.care_recipient)
+        .join(Municipality, Municipality.istat_code == CareRecipient.municipality_code)
         .where(CareRequest.id == request_id)
         .options(
-            selectinload(CareRequest.requester),
-            selectinload(CareRequest.care_recipient),
+            joinedload(CareRequest.requester),
+            contains_eager(CareRequest.care_recipient),
         )
-    )
-    if care_request is None:
+    ).one_or_none()
+    if row is None:
         raise HTTPException(http_status.HTTP_404_NOT_FOUND, "Request not found")
+    care_request, municipality_name = row
 
     # Build the response before committing the audit row: if either step fails,
     # staff do not receive health-related data without an audit trail.
-    result = _care_request_out(care_request)
+    result = _care_request_out(care_request, municipality_name)
     audit(
         session,
         user,
@@ -237,10 +246,7 @@ def confirm_consent(
     """Operator confirms the art. 9 consent at first contact -> status in_review."""
     _reject_request_body(request)
     care_request = session.scalar(
-        select(CareRequest)
-        .where(CareRequest.id == request_id)
-        .options(selectinload(CareRequest.care_recipient))
-        .with_for_update()
+        select(CareRequest).where(CareRequest.id == request_id).with_for_update()
     )
     if care_request is None:
         raise HTTPException(http_status.HTTP_404_NOT_FOUND, "Request not found")
@@ -265,6 +271,8 @@ def confirm_consent(
         from_status=RequestStatus.SUBMITTED.value,
         to_status=RequestStatus.IN_REVIEW.value,
     )
+    row = session.execute(_REQUEST_SUMMARY.where(CareRequest.id == request_id)).mappings().one()
+    result = CareRequestSummary.model_validate(row)
     session.commit()
     response.headers["Cache-Control"] = "no-store"
-    return _care_request_summary(care_request)
+    return result

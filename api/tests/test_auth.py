@@ -120,6 +120,25 @@ def test_login_me_and_logout(browser, db, user, role):
     assert browser.get("/auth/me").status_code == 401
 
 
+def test_login_totp_and_logout_rows_record_the_client_ip(db, user):
+    # #47: every audit row of the auth flow carries the client IP.
+    user.role = Role.OPERATOR
+    db.commit()
+    peer = "192.0.2.10"
+    with TestClient(app, base_url="https://testserver", client=(peer, 5000)) as client:
+        assert login(client, user.email, "wrong-password").status_code == 401
+        complete_enrollment(client, login(client, user.email))
+        assert client.post("/auth/logout").status_code == 204
+    rows = db.scalars(
+        select(AuditLog)
+        .where((AuditLog.actor_user_id == user.id) | (AuditLog.entity_id == str(user.id)))
+        .order_by(AuditLog.id)
+    ).all()
+    actions = [row.action for row in rows]
+    assert actions == ["auth.login", "auth.login", "auth.totp_enabled", "auth.logout"]
+    assert {str(row.ip) for row in rows} == {peer}
+
+
 def test_operator_cannot_access_admin_route(browser, db, user):
     user.role = Role.OPERATOR
     db.commit()
@@ -214,7 +233,7 @@ def test_login_limit_is_local_to_the_email_and_peer(db, user, role):
         )
     ).one()
     assert limited.actor_user_id is None
-    assert limited.ip is None
+    assert str(limited.ip) == peer  # the column, never the details (#47)
     assert limited.details == {**failure.details, "outcome": "rate_limited"}
     for value in (peer, user.email, "wrong-password"):
         assert value not in str(limited.details)

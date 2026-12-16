@@ -12,6 +12,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.audit import ip_or_none
 from app.config import get_settings
 from app.models import AuditLog, User
 from app.models.enums import Role
@@ -72,7 +73,9 @@ def authenticate(session: Session, email: str, password: str, host: str | None) 
         sleep(_DELAY_SECONDS)
         pair_count, _ = _failure_counts(session, email_key, pair_key)
 
-    audit = AuditLog(actor_kind="system", action="auth.login", entity_type="user")
+    audit = AuditLog(
+        actor_kind="system", action="auth.login", entity_type="user", ip=ip_or_none(host)
+    )
     if pair_count >= _MAX_PAIR_FAILURES:
         audit.details = {**keys, "outcome": "rate_limited"}
         session.add(audit)

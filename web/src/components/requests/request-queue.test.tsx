@@ -21,12 +21,13 @@ afterEach(() => {
 
 const hoursAgo = (hours: number) => new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
 
-const FIXTURE_ITEMS: Array<CareRequestSummary & { prefers_phone_call?: boolean }> = [
+const FIXTURE_ITEMS: CareRequestSummary[] = [
   {
     id: "11111111-1111-1111-1111-111111111111",
     status: "submitted",
     care_type: "live_in",
     municipality_code: "037006",
+    municipality_name: "Bologna",
     created_at: hoursAgo(50),
     assigned_operator_id: null,
     prefers_phone_call: true,
@@ -36,6 +37,8 @@ const FIXTURE_ITEMS: Array<CareRequestSummary & { prefers_phone_call?: boolean }
     status: "in_review",
     care_type: "day",
     municipality_code: "036023",
+    municipality_name: "Modena",
+    prefers_phone_call: false,
     created_at: hoursAgo(4),
     assigned_operator_id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
   },
@@ -80,11 +83,13 @@ describe("RequestQueue", () => {
     const rows = within(table).getAllByRole("row");
     // 1 header row + 2 data rows
     expect(rows).toHaveLength(3);
+    expect(within(table).getByRole("columnheader", { name: "Comune" })).toBeInTheDocument();
+    expect(table).not.toHaveTextContent(/ISTAT|037006|036023/);
 
     expect(within(rows[1]).getByText("#11111111")).toBeInTheDocument();
     expect(within(rows[1]).getByText("Ricevuta")).toBeInTheDocument();
     expect(within(rows[1]).getByText("Convivenza")).toBeInTheDocument();
-    expect(within(rows[1]).getByText("037006")).toBeInTheDocument();
+    expect(within(rows[1]).getByText("Bologna")).toBeInTheDocument();
     expect(within(rows[1]).getByText("2 giorni fa")).toBeInTheDocument();
     expect(within(rows[1]).getByText("Chiamare")).toBeInTheDocument();
     expect(within(rows[1]).getByText("Da assegnare")).toBeInTheDocument();
@@ -96,9 +101,11 @@ describe("RequestQueue", () => {
     expect(within(rows[2]).getByText("#22222222")).toBeInTheDocument();
     expect(within(rows[2]).getByText("In lavorazione")).toBeInTheDocument();
     expect(within(rows[2]).getByText("Diurna")).toBeInTheDocument();
+    expect(within(rows[2]).getByText("Modena")).toBeInTheDocument();
     expect(within(rows[2]).getByText("4 ore fa")).toBeInTheDocument();
     expect(within(rows[2]).getByText("Assegnata")).toBeInTheDocument();
     expect(within(rows[2]).queryByText("Chiamare")).not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("filters by status and paginates requests", async () => {
