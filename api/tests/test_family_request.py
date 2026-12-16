@@ -15,6 +15,7 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 from alembic import command
 from alembic.config import Config
+from fastapi import BackgroundTasks
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, delete, select
 from sqlalchemy.orm import Session, sessionmaker
@@ -40,7 +41,7 @@ from app.models import (
 )
 from app.models.enums import RequestStatus
 from app.routers import family as family_router
-from app.schemas.requests import CareRequestIn
+from app.schemas.requests import CareRequestIn, MagicLinkIn
 from app.synthetic import load as synthetic_load
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -434,3 +435,43 @@ def test_family_token_rejects_tampering_and_wrong_secret() -> None:
         verify_family_token(token, secret="another-secret")
     with pytest.raises(InvalidFamilyTokenError):
         verify_family_token("not-a-token", secret="test-secret")
+
+
+@pytest.mark.db
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda body: body.update(free_text="a\x00b"),
+        lambda body: body["schedule"].update(start_time=None),
+        lambda body: body["schedule"].update(start_time="13:00", end_time="13:00"),
+    ],
+    ids=["nul", "missing-start", "start-equals-end"],
+)
+def test_unstorable_text_and_open_time_windows_are_rejected(
+    client: TestClient,
+    family_db: sessionmaker[Session],
+    sent_emails: list[tuple[str, str, str]],
+    mutate: Any,
+) -> None:
+    body = copy.deepcopy(next(row for row in REQUEST_FIXTURES if row["care_type"] == "day"))
+    mutate(body)
+
+    assert client.post("/family/requests", json=body).status_code == 422
+    assert sent_emails == []
+
+
+@pytest.mark.db
+def test_magic_link_email_is_sent_after_the_response(
+    family_db: sessionmaker[Session],
+    sent_emails: list[tuple[str, str, str]],
+) -> None:
+    form = CareRequestIn.model_validate(payload())
+    with family_db() as session:
+        service.create_family_request(session, form, client_ip=None)
+        background = BackgroundTasks()
+        family_router.resend_magic_link(
+            MagicLinkIn(email=form.requester.email), background, session
+        )
+
+    assert sent_emails == []  # nothing that takes time before the 202
+    assert len(background.tasks) == 1

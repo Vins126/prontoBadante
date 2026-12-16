@@ -37,7 +37,13 @@ describe("LoginForm helpers", () => {
     expect(getSafeNextPath("https://evil.example")).toBeNull();
     expect(getSafeNextPath("//evil.example")).toBeNull();
     expect(getSafeNextPath("/\\evil.example")).toBeNull();
+    expect(getSafeNextPath("/\t/evil.example")).toBeNull();
+    expect(getSafeNextPath("/\n/evil.example")).toBeNull();
+    expect(getSafeNextPath("/\r\\evil.example")).toBeNull();
+    expect(getSafeNextPath("/.//evil.example")).toBeNull();
+    expect(getSafeNextPath("/operatore?tab=nuove#in-alto")).toBe("/operatore?tab=nuove#in-alto");
     expect(getSafeNextPath("/login")).toBeNull();
+    expect(getSafeNextPath("/login?next=/admin")).toBeNull();
     expect(getSafeNextPath(null)).toBeNull();
   });
 

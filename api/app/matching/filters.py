@@ -206,10 +206,21 @@ def _period_covered(req: RequestFacts, slot: Slot) -> bool:
         return False
     if req.end_date is None:  # open-ended: longer than any minimum, beyond any maximum
         return slot.max_weeks is None
-    weeks = (req.end_date - req.start_date).days / 7
+    # Both days are included (as for available_until): 1-14 February is two weeks.
+    weeks = ((req.end_date - req.start_date).days + 1) / 7
     if slot.min_weeks is not None and weeks < slot.min_weeks:
         return False
     return not (slot.max_weeks is not None and weeks > slot.max_weeks)
+
+
+# Day and hourly differ only in length: a day slot can cover an hourly request and vice versa
+# when weekdays and hours are covered (checked by the schedule filter on the same slot).
+# Night and live-in stay separate. Decided with the project owner on 16/12.
+_DAYTIME = frozenset({AvailabilityType.DAY, AvailabilityType.HOURLY})
+
+
+def care_type_compatible(requested: AvailabilityType, offered: AvailabilityType) -> bool:
+    return requested == offered or (requested in _DAYTIME and offered in _DAYTIME)
 
 
 def _availability_failures(req: RequestFacts, slots: Iterable[Slot]) -> set[HardFilter]:
@@ -222,7 +233,7 @@ def _availability_failures(req: RequestFacts, slots: Iterable[Slot]) -> set[Hard
     failed: set[HardFilter] = set()
     pool = list(slots)
     stages: tuple[tuple[HardFilter, Callable[[Slot], bool]], ...] = (
-        (HardFilter.CARE_TYPE, lambda s: s.type == req.care_type),
+        (HardFilter.CARE_TYPE, lambda s: care_type_compatible(req.care_type, s.type)),
         (HardFilter.SCHEDULE_OVERLAP, lambda s: _schedule_covered(req, s)),
         (HardFilter.PERIOD, lambda s: _period_covered(req, s)),
     )

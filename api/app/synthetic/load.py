@@ -97,6 +97,7 @@ def load_all(
                 CaregiverApplicationIn.model_validate(row["application"])
             )
             cg.status = row["status"]
+            cg.privacy_accepted_at = now
             cg.ccnl_level = row["ccnl_level"]
             s.add(cg)
         for form in data["requests"]:

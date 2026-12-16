@@ -2,9 +2,12 @@
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Self
 
-from pydantic import SecretStr
+from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEV_SECRET_KEY = "change-me-in-dev-only"  # noqa: S105 public default, refused in production
 
 
 class Settings(BaseSettings):
@@ -12,7 +15,7 @@ class Settings(BaseSettings):
 
     app_env: str = "development"
     database_url: str = "postgresql+psycopg://pb:pb@localhost:5432/prontobadante"
-    secret_key: SecretStr = SecretStr("change-me-in-dev-only")
+    secret_key: SecretStr = SecretStr(DEV_SECRET_KEY)
     web_base_url: str = "http://localhost:3000"
 
     # LLM gateway (OpenAI-compatible). Changing model = changing this string.
@@ -28,6 +31,16 @@ class Settings(BaseSettings):
     smtp_host: str = "localhost"
     smtp_port: int = 1025
     mail_from: str = "prontoBadante <noreply@prontobadante.local>"
+
+    @model_validator(mode="after")
+    def _real_secret_in_production(self) -> Self:
+        """Sessions and family links are signed with this key: the public default forges both."""
+        if self.app_env == "production" and self.secret_key.get_secret_value() in (
+            "",
+            DEV_SECRET_KEY,
+        ):
+            raise ValueError("SECRET_KEY must be set to a private value when APP_ENV=production")
+        return self
 
 
 @lru_cache

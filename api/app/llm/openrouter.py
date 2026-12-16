@@ -16,6 +16,7 @@ from app.llm.client import Prompt, T
 from app.llm.errors import LlmOutputError, LlmTransportError
 from app.models.enums import LlmPurpose
 
+MAX_RETRY_AFTER_S = 60.0  # a provider must not park a worker for longer than this
 RETRYABLE_STATUS = {408, 409, 425, 429, 500, 502, 503, 504}
 
 
@@ -33,6 +34,17 @@ def parse_output(raw: str, schema: type[T]) -> T:
         text = text.strip("`")
         text = text[4:] if text.lower().startswith("json") else text
     return schema.model_validate_json(text.strip())
+
+
+def _describe_invalid(exc: ValueError) -> str:
+    """Where the output is wrong, without its values: this text is stored in `llm_calls`
+    and the output can repeat personal details written by families."""
+    if isinstance(exc, ValidationError):
+        return "; ".join(
+            f"{'.'.join(str(part) for part in e['loc']) or 'body'}: {e['type']}"
+            for e in exc.errors(include_input=False, include_url=False, include_context=False)
+        )
+    return type(exc).__name__
 
 
 class OpenRouterClient:
@@ -85,8 +97,8 @@ class OpenRouterClient:
             attempt = record.attempt
             try:
                 result = parse_output(content, schema)
-            except (ValidationError, ValueError) as exc:
-                last_error = str(exc)[:500]
+            except ValueError as exc:  # pydantic's ValidationError is a ValueError
+                last_error = _describe_invalid(exc)[:500]
                 self._logger.log(
                     replace(record, success=False, error=f"invalid output: {last_error[:300]}")
                 )
@@ -172,7 +184,11 @@ class OpenRouterClient:
                         self._log_failure(prompt, purpose, match_id, attempt, error, latency)
                         raise LlmTransportError(f"{prompt.version}: {error}")
                     header = resp.headers.get("Retry-After")
-                    retry_after = float(header) if header and header.isdigit() else None
+                    retry_after = (
+                        min(float(header), MAX_RETRY_AFTER_S)
+                        if header and header.isdigit()
+                        else None
+                    )
             self._log_failure(
                 prompt,
                 purpose,

@@ -3,7 +3,7 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
 
 from app.caregivers.service import (
@@ -17,6 +17,7 @@ from app.caregivers.service import (
     replace_availabilities,
 )
 from app.db import get_session
+from app.families.rate_limit import SlidingWindowRateLimiter
 from app.models.enums import CaregiverStatus
 from app.routers import PENDING, pending
 from app.schemas.caregivers import (
@@ -33,7 +34,21 @@ from app.security import CaregiverUser, StaffUser
 router = APIRouter(prefix="/caregivers", tags=["caregivers"], responses=PENDING)
 
 
-@router.post("/applications", status_code=201)
+# Public signup: each application creates an account and costs an argon2 hash.
+application_limiter = SlidingWindowRateLimiter(limit=10, window_seconds=3600)
+
+
+def rate_limit_applications(request: Request) -> None:
+    ip = request.client.host if request.client is not None else "unknown"
+    if not application_limiter.allow(ip):
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "Too many applications, please try again later",
+            headers={"Retry-After": str(application_limiter.retry_after_seconds(ip))},
+        )
+
+
+@router.post("/applications", status_code=201, dependencies=[Depends(rate_limit_applications)])
 def apply(
     body: CaregiverApplicationIn,
     session: Annotated[Session, Depends(get_session)],
