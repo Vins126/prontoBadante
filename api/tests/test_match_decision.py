@@ -1,0 +1,367 @@
+"""E3 decision, send, outcome and follow-up (docs/specs/E3-match-card.md).
+
+Needs PostgreSQL. Matches come from the real D3 pipeline with the deterministic fake LLM of
+`test_matching_pipeline`, so the candidates and the states are the real ones.
+"""
+
+import uuid
+from collections.abc import Iterator
+from datetime import UTC, datetime
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from argon2 import PasswordHasher
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+from sqlalchemy.orm import Session, selectinload
+
+from app.db import get_engine
+from app.mail import MailError
+from app.main import app
+from app.matching import outcome
+from app.models import AuditLog, Caregiver, CareRecipient, CareRequest, Match, User
+from app.models.enums import (
+    CaregiverStatus,
+    MatchOutcome,
+    MatchStatus,
+    RequestStatus,
+    Role,
+)
+from app.security import current_user
+from app.synthetic.generate import _municipalities, generate
+from app.synthetic.load import load_all
+from tests.test_matching_pipeline import FakeLlm, _request_with, _run
+
+pytestmark = pytest.mark.db
+
+API_ROOT = __import__("pathlib").Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(scope="module", autouse=True)
+def seeded() -> Iterator[None]:
+    cfg = Config(str(API_ROOT / "alembic.ini"))
+    cfg.set_main_option("script_location", str(API_ROOT / "migrations"))
+    command.upgrade(cfg, "head")
+    load_all(generate(42, 200, 30), _municipalities(), now=datetime.now(UTC))
+    yield
+
+
+@pytest.fixture
+def session() -> Iterator[Session]:
+    with Session(get_engine()) as s:
+        yield s
+        s.rollback()
+
+
+@pytest.fixture
+def operator(session: Session) -> Iterator[User]:
+    """A real operator row (audit rows reference it) used for every request."""
+    user = User(
+        id=uuid.uuid4(),
+        email=f"op-{uuid.uuid4().hex[:8]}@example.org",
+        full_name="Operatrice Prova",
+        role=Role.OPERATOR,
+        password_hash=PasswordHasher().hash("x" * 12),
+        totp_enabled=True,
+        is_active=True,
+    )
+    session.add(user)
+    session.commit()
+    app.dependency_overrides[current_user] = lambda: user
+    yield user
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def client() -> TestClient:
+    return TestClient(app)
+
+
+@pytest.fixture
+def outbox(monkeypatch) -> list[tuple[str, str, str]]:  # type: ignore[no-untyped-def]
+    sent: list[tuple[str, str, str]] = []
+    monkeypatch.setattr(outcome, "send_email", lambda to, s, b: sent.append((to, s, b)))
+    return sent
+
+
+@pytest.fixture
+def proposed(session: Session) -> Match:
+    """A completed match with three candidates; its request is `proposed`."""
+    request = _request_with(session, lambda n: n >= 3)
+    match = _run(session, request.id, FakeLlm())
+    session.expire_all()
+    match = session.get(Match, match.id)
+    assert match is not None and match.status is MatchStatus.COMPLETED
+    assert len(match.candidates) == 3
+    return match
+
+
+def _ranked(match: Match) -> list:  # type: ignore[type-arg]
+    return sorted(match.candidates, key=lambda c: c.rank)
+
+
+def _state(session: Session, match: Match) -> tuple[RequestStatus, CaregiverStatus | None]:
+    session.expire_all()
+    fresh = session.get(Match, match.id)
+    assert fresh is not None
+    request = session.get(CareRequest, fresh.request_id)
+    assert request is not None
+    chosen = next((c for c in fresh.candidates if c.id == fresh.selected_candidate_id), None)
+    caregiver = session.get(Caregiver, chosen.caregiver_id) if chosen else None
+    return request.status, caregiver.status if caregiver else None
+
+
+def _actions(session: Session, match: Match) -> list[str]:
+    rows = session.scalars(
+        select(AuditLog.action).where(AuditLog.entity_id == str(match.id)).order_by(AuditLog.id)
+    )
+    return list(rows)
+
+
+def test_full_flow_decide_email_accept_and_end(client, session, operator, outbox, proposed):
+    first = _ranked(proposed)[0]
+    url = f"/matches/{proposed.id}"
+
+    r = client.post(f"{url}/decision", json={"candidate_id": str(first.id), "note": "Chiamata"})
+    assert r.status_code == 200, r.text
+    assert r.json()["selected_candidate_id"] == str(first.id)
+    assert _state(session, proposed) == (RequestStatus.PROPOSED, CaregiverStatus.ACTIVE)
+
+    r = client.post(f"{url}/send", json={"channel": "email"})
+    assert r.status_code == 200, r.text
+    assert r.json()["sent_channel"] == "email" and r.json()["sent_at"]
+    assert len(outbox) == 1
+    assert _state(session, proposed) == (RequestStatus.OUTCOME_SENT, CaregiverStatus.ACTIVE)
+
+    r = client.post(f"{url}/outcome", json={"outcome": "accepted"})
+    assert r.status_code == 200, r.text
+    assert _state(session, proposed) == (RequestStatus.PLACED, CaregiverStatus.BUSY)
+
+    r = client.post(f"{url}/follow-up", json={"status": "ended"})
+    assert r.status_code == 200, r.text
+    assert _state(session, proposed) == (RequestStatus.CLOSED, CaregiverStatus.ACTIVE)
+
+    assert _actions(session, proposed) == [
+        "match.decided",
+        "match.sent",
+        "match.outcome_recorded",
+        "match.follow_up_recorded",
+    ]
+    rows = session.scalars(select(AuditLog).where(AuditLog.entity_id == str(proposed.id)))
+    for row in rows:
+        assert row.actor_user_id == operator.id
+        assert "Chiamata" not in str(row.details)  # free text never in the audit log
+
+
+def test_email_has_only_the_chosen_first_name_availability_and_note(
+    client, session, operator, outbox, proposed
+):
+    ranked = _ranked(proposed)
+    chosen = ranked[1]
+    note = "La chiamiamo domani mattina."
+    client.post(
+        f"/matches/{proposed.id}/decision", json={"candidate_id": str(chosen.id), "note": note}
+    )
+    assert client.post(f"/matches/{proposed.id}/send", json={"channel": "email"}).status_code == 200
+
+    [(to, subject, body)] = outbox
+    request = session.scalar(
+        select(CareRequest)
+        .where(CareRequest.id == proposed.request_id)
+        .options(selectinload(CareRequest.care_recipient).selectinload(CareRecipient.requester))
+    )
+    assert request is not None
+    assert to == request.care_recipient.requester.email
+    caregivers = {c.id: session.get(Caregiver, c.caregiver_id) for c in ranked}
+    picked = caregivers[chosen.id]
+    assert picked is not None
+    assert picked.first_name in body and note in body
+    assert "Disponibilità" in body
+    # Nothing about the caregiver beyond the first name, nothing about the others.
+    for secret in (picked.last_name, picked.email, picked.phone):
+        assert secret not in body
+    for other in (c for c in ranked if c.id != chosen.id):
+        cg = caregivers[other.id]
+        assert cg is not None
+        if cg.first_name != picked.first_name:
+            assert cg.first_name not in body
+        assert cg.last_name not in body
+    # No health data or other details of the person cared for.
+    recipient = request.care_recipient
+    assert recipient.first_name not in body
+    assert str(recipient.birth_year) not in body
+    for need in recipient.functional_needs:
+        assert str(need) not in body
+    if request.free_text:
+        assert request.free_text not in body
+    assert "%" not in body  # no scores
+    assert subject.startswith("prontoBadante")
+
+
+def test_phone_records_the_call_without_email(client, session, operator, outbox, proposed):
+    first = _ranked(proposed)[0]
+    client.post(f"/matches/{proposed.id}/decision", json={"candidate_id": str(first.id)})
+    r = client.post(f"/matches/{proposed.id}/send", json={"channel": "phone"})
+    assert r.status_code == 200
+    assert r.json()["sent_channel"] == "phone"
+    assert outbox == []
+    assert _state(session, proposed)[0] is RequestStatus.OUTCOME_SENT
+
+
+def test_declined_goes_back_to_proposed_and_no_answer_waits(
+    client, session, operator, outbox, proposed
+):
+    first = _ranked(proposed)[0]
+    url = f"/matches/{proposed.id}"
+    client.post(f"{url}/decision", json={"candidate_id": str(first.id)})
+    client.post(f"{url}/send", json={"channel": "phone"})
+    r = client.post(f"{url}/outcome", json={"outcome": "declined"})
+    assert r.status_code == 200
+    assert r.json()["outcome"] == "declined"
+    assert _state(session, proposed) == (RequestStatus.PROPOSED, CaregiverStatus.ACTIVE)
+    # A declined match has no placement: no follow-up.
+    assert client.post(f"{url}/follow-up", json={"status": "going_well"}).status_code == 409
+
+    # The operator picks another of the three (not the declined one) and sends it.
+    second = _ranked(proposed)[1]
+    assert client.post(f"{url}/decision", json={"candidate_id": str(first.id)}).status_code == 409
+    r = client.post(f"{url}/decision", json={"candidate_id": str(second.id)})
+    assert r.status_code == 200
+    assert r.json()["outcome"] is None and r.json()["sent_at"] is None
+    assert client.post(f"{url}/send", json={"channel": "phone"}).status_code == 200
+    assert _state(session, proposed)[0] is RequestStatus.OUTCOME_SENT
+
+
+def test_placement_can_end_after_an_earlier_check(
+    client, session, operator, outbox, proposed
+) -> None:
+    url = f"/matches/{proposed.id}"
+    first = _ranked(proposed)[0]
+    client.post(f"{url}/decision", json={"candidate_id": str(first.id)})
+    client.post(f"{url}/send", json={"channel": "phone"})
+    client.post(f"{url}/outcome", json={"outcome": "accepted"})
+
+    for check in ("going_well", "issues"):
+        r = client.post(f"{url}/follow-up", json={"status": check})
+        assert r.status_code == 200, r.text
+        assert r.json()["follow_up_status"] == check
+        assert _state(session, proposed) == (RequestStatus.PLACED, CaregiverStatus.BUSY)
+
+    assert client.post(f"{url}/follow-up", json={"status": "ended"}).status_code == 200
+    assert _state(session, proposed) == (RequestStatus.CLOSED, CaregiverStatus.ACTIVE)
+    # "ended" is final.
+    assert client.post(f"{url}/follow-up", json={"status": "going_well"}).status_code == 409
+    assert _state(session, proposed) == (RequestStatus.CLOSED, CaregiverStatus.ACTIVE)
+
+
+def test_no_answer_keeps_the_request_waiting(client, session, operator, outbox, proposed):
+    first = _ranked(proposed)[0]
+    url = f"/matches/{proposed.id}"
+    client.post(f"{url}/decision", json={"candidate_id": str(first.id)})
+    client.post(f"{url}/send", json={"channel": "phone"})
+    assert client.post(f"{url}/outcome", json={"outcome": "no_answer"}).status_code == 200
+    assert _state(session, proposed) == (RequestStatus.OUTCOME_SENT, CaregiverStatus.ACTIVE)
+    assert MatchOutcome.NO_ANSWER.value == "no_answer"
+    # The family answers later.
+    assert client.post(f"{url}/outcome", json={"outcome": "no_answer"}).status_code == 200
+    assert client.post(f"{url}/outcome", json={"outcome": "accepted"}).status_code == 200
+    assert _state(session, proposed) == (RequestStatus.PLACED, CaregiverStatus.BUSY)
+    assert client.post(f"{url}/outcome", json={"outcome": "declined"}).status_code == 409
+
+
+def test_steps_out_of_order_are_409(client, session, operator, outbox, proposed):
+    first, second = _ranked(proposed)[:2]
+    url = f"/matches/{proposed.id}"
+    assert client.post(f"{url}/send", json={"channel": "email"}).status_code == 409
+    assert client.post(f"{url}/outcome", json={"outcome": "accepted"}).status_code == 409
+    assert client.post(f"{url}/follow-up", json={"status": "going_well"}).status_code == 409
+    assert client.post(f"{url}/decision", json={"candidate_id": str(first.id)}).status_code == 200
+    # One decision per match.
+    assert client.post(f"{url}/decision", json={"candidate_id": str(second.id)}).status_code == 409
+    assert client.post(f"{url}/outcome", json={"outcome": "accepted"}).status_code == 409
+    assert client.post(f"{url}/send", json={"channel": "phone"}).status_code == 200
+    assert client.post(f"{url}/send", json={"channel": "phone"}).status_code == 409
+    assert client.post(f"{url}/follow-up", json={"status": "going_well"}).status_code == 409
+    assert outbox == []
+
+
+def test_unknown_match_or_foreign_candidate_is_404(client, session, operator, proposed):
+    first = _ranked(proposed)[0]
+    other = _request_with(session, lambda n: n >= 3)
+    other_match = _run(session, other.id, FakeLlm())
+    session.expire_all()
+    foreign = _ranked(session.get(Match, other_match.id))[0]  # type: ignore[arg-type]
+
+    r = client.post(f"/matches/{uuid.uuid4()}/decision", json={"candidate_id": str(first.id)})
+    assert r.status_code == 404
+    r = client.post(f"/matches/{proposed.id}/decision", json={"candidate_id": str(foreign.id)})
+    assert r.status_code == 404
+    assert _state(session, proposed)[0] is RequestStatus.PROPOSED
+
+
+def test_match_not_completed_is_409(client, session, operator, proposed):
+    proposed.status = MatchStatus.RUNNING
+    session.commit()
+    first = _ranked(proposed)[0]
+    r = client.post(f"/matches/{proposed.id}/decision", json={"candidate_id": str(first.id)})
+    assert r.status_code == 409
+
+
+@pytest.mark.parametrize("status", [CaregiverStatus.SUSPENDED, CaregiverStatus.REJECTED])
+def test_caregiver_no_longer_active_cannot_be_chosen_or_sent(
+    client, session, operator, outbox, proposed, status
+):
+    first, second = _ranked(proposed)[:2]
+    caregiver = session.get(Caregiver, first.caregiver_id)
+    assert caregiver is not None
+    caregiver.status = status
+    session.commit()
+    url = f"/matches/{proposed.id}"
+    assert client.post(f"{url}/decision", json={"candidate_id": str(first.id)}).status_code == 409
+
+    # Suspended after the decision: the proposal is not sent.
+    assert client.post(f"{url}/decision", json={"candidate_id": str(second.id)}).status_code == 200
+    other = session.get(Caregiver, second.caregiver_id)
+    assert other is not None
+    other.status = status
+    session.commit()
+    assert client.post(f"{url}/send", json={"channel": "email"}).status_code == 409
+    assert outbox == []
+    assert _state(session, proposed)[0] is RequestStatus.PROPOSED
+
+
+def test_mail_failure_is_503_and_changes_nothing(client, session, operator, monkeypatch, proposed):
+    def broken(to: str, subject: str, body: str) -> None:
+        raise MailError("smtp down")
+
+    monkeypatch.setattr(outcome, "send_email", broken)
+    first = _ranked(proposed)[0]
+    url = f"/matches/{proposed.id}"
+    client.post(f"{url}/decision", json={"candidate_id": str(first.id)})
+    r = client.post(f"{url}/send", json={"channel": "email"})
+    assert r.status_code == 503
+    session.expire_all()
+    fresh = session.get(Match, proposed.id)
+    assert fresh is not None and fresh.sent_at is None
+    assert _state(session, proposed)[0] is RequestStatus.PROPOSED
+
+
+def test_nul_in_note_is_422(client, session, operator, proposed):
+    first = _ranked(proposed)[0]
+    r = client.post(
+        f"/matches/{proposed.id}/decision",
+        json={"candidate_id": str(first.id), "note": "ciao\x00"},
+    )
+    assert r.status_code == 422
+    assert "ciao" not in r.text
+
+
+def test_endpoints_are_staff_only(client, as_role, proposed):
+    as_role(Role.CAREGIVER)
+    first = _ranked(proposed)[0]
+    url = f"/matches/{proposed.id}"
+    assert client.post(f"{url}/decision", json={"candidate_id": str(first.id)}).status_code == 403
+    assert client.post(f"{url}/send", json={"channel": "phone"}).status_code == 403
+    assert client.post(f"{url}/outcome", json={"outcome": "accepted"}).status_code == 403
+    assert client.post(f"{url}/follow-up", json={"status": "going_well"}).status_code == 403
