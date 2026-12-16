@@ -14,6 +14,7 @@ from app.matching.filters import (
     RequestFacts,
     Slot,
     apply_hard_filters,
+    care_type_compatible,
 )
 from app.matching.geo import haversine_km
 from app.models.caregivers import Availability, Caregiver, CaregiverSkill, Qualification
@@ -120,7 +121,7 @@ FILTER_CASES: dict[HardFilter, tuple[tuple[dict, dict], tuple[dict, dict]]] = {
         ),
         (
             {"care_type": AvailabilityType.HOURLY},
-            {"availabilities": (slot(type=AvailabilityType.DAY),)},
+            {"availabilities": (slot(type=AvailabilityType.NIGHT),)},
         ),
     ),
     HardFilter.SCHEDULE_OVERLAP: (
@@ -304,7 +305,7 @@ def test_period(req_kw: dict, slot_kw: dict, kept: bool) -> None:
 
 def test_type_schedule_and_period_must_hold_in_the_same_slot() -> None:
     right_type_wrong_period = slot(available_from=date(2027, 6, 1))
-    wrong_type_right_period = slot(type=AvailabilityType.HOURLY)
+    wrong_type_right_period = slot(type=AvailabilityType.NIGHT)
     cg = caregiver(availabilities=(right_type_wrong_period, wrong_type_right_period))
     assert reasons(request(), cg) == (HardFilter.PERIOD,)
     good = slot()
@@ -312,10 +313,10 @@ def test_type_schedule_and_period_must_hold_in_the_same_slot() -> None:
 
 
 def test_wrong_type_still_reports_schedule_and_period() -> None:
-    hourly_late = slot(
-        type=AvailabilityType.HOURLY, weekdays=frozenset({6, 7}), available_from=date(2028, 1, 1)
+    night_late = slot(
+        type=AvailabilityType.NIGHT, weekdays=frozenset({6, 7}), available_from=date(2028, 1, 1)
     )
-    assert reasons(request(), caregiver(availabilities=(hourly_late,))) == (
+    assert reasons(request(), caregiver(availabilities=(night_late,))) == (
         HardFilter.CARE_TYPE,
         HardFilter.SCHEDULE_OVERLAP,
         HardFilter.PERIOD,
@@ -507,3 +508,27 @@ def test_facts_from_orm_models() -> None:
     )
     # transfers need without mobility skill, pets not ok
     assert reasons(req_facts, facts) == (HardFilter.PETS, HardFilter.CONDITION_SKILLS)
+
+
+@pytest.mark.parametrize(
+    ("requested", "offered", "compatible"),
+    [
+        (AvailabilityType.HOURLY, AvailabilityType.DAY, True),
+        (AvailabilityType.DAY, AvailabilityType.HOURLY, True),
+        (AvailabilityType.HOURLY, AvailabilityType.NIGHT, False),
+        (AvailabilityType.DAY, AvailabilityType.LIVE_IN, False),
+        (AvailabilityType.NIGHT, AvailabilityType.DAY, False),
+        (AvailabilityType.LIVE_IN, AvailabilityType.DAY, False),
+    ],
+)
+def test_day_and_hourly_are_interchangeable(requested, offered, compatible) -> None:
+    assert care_type_compatible(requested, offered) is compatible
+
+
+def test_day_slot_covers_an_hourly_request_only_inside_its_hours() -> None:
+    day_8_to_18 = slot(type=AvailabilityType.DAY, start_time=time(8), end_time=time(18))
+    cg = caregiver(availabilities=(day_8_to_18,))
+    inside = request(care_type=AvailabilityType.HOURLY, start_time=time(9), end_time=time(12))
+    outside = request(care_type=AvailabilityType.HOURLY, start_time=time(17), end_time=time(20))
+    assert reasons(inside, cg) == ()
+    assert reasons(outside, cg) == (HardFilter.SCHEDULE_OVERLAP,)
