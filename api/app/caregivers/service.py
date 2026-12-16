@@ -37,6 +37,14 @@ from app.schemas.caregivers import (
 )
 from app.schemas.common import Period, Schedule
 
+CAREGIVER_WITH_MUNICIPALITY = select(Caregiver, Municipality.name).join(Municipality)
+CAREGIVER_PROFILE = CAREGIVER_WITH_MUNICIPALITY.options(
+    selectinload(Caregiver.languages),
+    selectinload(Caregiver.skills),
+    selectinload(Caregiver.qualifications),
+    selectinload(Caregiver.availabilities),
+)
+
 
 class CaregiverValidationError(ValueError):
     """The application or availability payload breaks a B1 rule (HTTP 422)."""
@@ -175,12 +183,13 @@ def _email_taken(session: Session, email: str) -> bool:
 
 def create_application(
     session: Session, application: CaregiverApplicationIn, client_ip: str | None = None
-) -> Caregiver:
+) -> CaregiverSummary:
     validate_application(application)
     email = str(application.email).lower()
     if _email_taken(session, email):
         raise CaregiverConflictError("email already registered")
-    if session.get(Municipality, application.municipality_code) is None:
+    municipality = session.get(Municipality, application.municipality_code)
+    if municipality is None:
         raise CaregiverValidationError("unknown municipality_code")
 
     user = User(
@@ -219,31 +228,30 @@ def create_application(
             raise CaregiverConflictError("email already registered") from None
         raise
     session.refresh(caregiver)
-    return caregiver
+    return caregiver_summary(caregiver, municipality.name)
 
 
-def get_own_caregiver(session: Session, user: User) -> Caregiver:
-    stmt = (
-        select(Caregiver)
-        .where(Caregiver.user_id == user.id)
-        .options(
-            selectinload(Caregiver.languages),
-            selectinload(Caregiver.skills),
-            selectinload(Caregiver.qualifications),
-            selectinload(Caregiver.availabilities),
-        )
-    )
-    caregiver = session.scalar(stmt)
-    if caregiver is None:
+def get_own_caregiver(session: Session, user: User) -> tuple[Caregiver, str]:
+    row = session.execute(CAREGIVER_PROFILE.where(Caregiver.user_id == user.id)).one_or_none()
+    if row is None:
         raise CaregiverNotFoundError("caregiver profile not found")
-    return caregiver
+    caregiver, municipality_name = row
+    return caregiver, municipality_name
 
 
-def caregiver_summary(caregiver: Caregiver) -> CaregiverSummary:
-    return CaregiverSummary.model_validate(caregiver)
+def caregiver_summary(caregiver: Caregiver, municipality_name: str) -> CaregiverSummary:
+    return CaregiverSummary(
+        id=caregiver.id,
+        first_name=caregiver.first_name,
+        last_name=caregiver.last_name,
+        municipality_code=caregiver.municipality_code,
+        municipality_name=municipality_name,
+        status=caregiver.status,
+        created_at=caregiver.created_at,
+    )
 
 
-def caregiver_out(caregiver: Caregiver) -> CaregiverOut:
+def caregiver_out(caregiver: Caregiver, municipality_name: str) -> CaregiverOut:
     availabilities = sorted(
         caregiver.availabilities,
         key=lambda item: (
@@ -254,12 +262,7 @@ def caregiver_out(caregiver: Caregiver) -> CaregiverOut:
         ),
     )
     return CaregiverOut(
-        id=caregiver.id,
-        first_name=caregiver.first_name,
-        last_name=caregiver.last_name,
-        municipality_code=caregiver.municipality_code,
-        status=caregiver.status,
-        created_at=caregiver.created_at,
+        **caregiver_summary(caregiver, municipality_name).model_dump(),
         birth_date=caregiver.birth_date,
         gender=caregiver.gender,
         email=caregiver.email,
@@ -312,7 +315,7 @@ def replace_availabilities(
     session: Session, user: User, items: list[AvailabilityIn]
 ) -> list[AvailabilityIn]:
     validate_availabilities(items)
-    caregiver = get_own_caregiver(session, user)
+    caregiver, _ = get_own_caregiver(session, user)
     saved = [availability_from_input(item) for item in items]
     caregiver.availabilities = saved
     session.commit()

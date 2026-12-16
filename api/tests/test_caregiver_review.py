@@ -16,9 +16,10 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, create_engine, select, text
+from sqlalchemy import Engine, create_engine, event, select, text
 from sqlalchemy.orm import Session
 
+from app.db import get_engine
 from app.main import app
 from app.models import (
     AuditLog,
@@ -145,6 +146,7 @@ def make_caregiver(
     *,
     first_name: str = "Anna",
     last_name: str = "Rossi",
+    municipality_code: str = MUNICIPALITY_CODE,
     status: CaregiverStatus = CaregiverStatus.CANDIDATE,
     created_at: datetime | None = None,
     ccnl_level: CcnlLevel | None = None,
@@ -159,7 +161,7 @@ def make_caregiver(
         gender=Gender.FEMALE,
         email=f"caregiver-{suffix}@example.org",
         phone="+39 000 0000000",
-        municipality_code=MUNICIPALITY_CODE,
+        municipality_code=municipality_code,
         bio="Synthetic biography",
         status=status,
         ccnl_level=ccnl_level,
@@ -256,6 +258,7 @@ def test_filter_search_and_pagination(client, session, staff) -> None:
         "first_name",
         "last_name",
         "municipality_code",
+        "municipality_name",
         "status",
         "created_at",
     }
@@ -299,6 +302,45 @@ def test_filter_search_and_pagination(client, session, staff) -> None:
         assert client.get("/caregivers", params={"q": query}).json()["total"] == 5
 
 
+def test_list_resolves_municipalities_in_two_queries(client, session, staff) -> None:
+    session.add(
+        Municipality(
+            istat_code="036023",
+            name="Modena",
+            province="MO",
+            region="Emilia-Romagna",
+            cap="41121",
+            lat=44.6471,
+            lon=10.9252,
+        )
+    )
+    session.flush()
+    bologna = make_caregiver(session)
+    modena = make_caregiver(session, municipality_code="036023")
+    engine = get_engine()
+    statements: list[str] = []
+
+    def record_sql(conn, cursor, statement, parameters, context, executemany):
+        statements.append(statement)
+
+    event.listen(engine, "before_cursor_execute", record_sql)
+    try:
+        for size in (1, 2):
+            statements.clear()
+            response = client.get("/caregivers", params={"size": size})
+            assert response.status_code == 200
+            items = response.json()["items"]
+            assert len(items) == size
+            assert len(statements) == 2  # count and page, regardless of page size
+    finally:
+        event.remove(engine, "before_cursor_execute", record_sql)
+
+    assert {item["id"]: item["municipality_name"] for item in items} == {
+        str(bologna.id): "Bologna",
+        str(modena.id): "Modena",
+    }
+
+
 def test_search_treats_like_wildcards_as_literal_text(client, session, staff) -> None:
     special = make_caregiver(session, first_name="A%na", last_name="Under_score")
     make_caregiver(session, first_name="Anna", last_name="Rossi")
@@ -339,6 +381,7 @@ def test_detail_is_audited_without_personal_data_in_audit(client, session, staff
     body = response.json()
     assert body["id"] == str(caregiver.id)
     assert body["email"] == caregiver.email
+    assert body["municipality_name"] == "Bologna"
     assert body["qualifications"][0]["id"] == str(qualification.id)
     assert body["languages"] == [{"language": "it", "level": "fluent"}]
 
@@ -410,6 +453,7 @@ def test_candidate_active_suspended_active_and_rejected(client, session, staff) 
     )
     assert approved.status_code == 200, approved.text
     assert approved.json()["status"] == "active"
+    assert approved.json()["municipality_name"] == "Bologna"
     stored = reload_caregiver(session, caregiver.id)
     assert stored.ccnl_level is CcnlLevel.CS
     assert stored.reviewed_by == staff.id

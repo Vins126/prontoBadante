@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, RefreshCw, Search } from "lucide-react";
 
-import { formatDateIt } from "@/components/requests/labels";
+import { formatDateIt, municipalityLabel } from "@/components/requests/labels";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -138,8 +138,8 @@ export function CaregiverList() {
                         <Badge variant={item.status === "active" ? "default" : "secondary"}>
                           {statusLabel[item.status]}
                         </Badge>
-                        <span className="text-muted-foreground">
-                          ISTAT {item.municipality_code}
+                        <span className="text-muted-foreground wrap-anywhere">
+                          {municipalityLabel(item.municipality_name)}
                         </span>
                         <time className="text-muted-foreground" dateTime={item.created_at}>
                           <span className="sr-only">Candidatura del </span>

@@ -27,6 +27,7 @@ const profile: Caregiver = {
   status: "candidate",
   created_at: "2026-01-01T10:00:00Z",
   municipality_code: "037006",
+  municipality_name: "Bologna",
   max_distance_km: 15,
   ccnl_level: null,
   review_note: null,
@@ -68,6 +69,13 @@ afterEach(() => {
 const button = (name: string) => screen.getByRole("button", { name });
 const confirm = () => button("Conferma decisione");
 
+it.each(["", "  ", undefined])("keeps the code hidden for municipality name %j", async (name) => {
+  vi.stubGlobal("fetch", async () => Response.json({ ...profile, municipality_name: name }));
+  render(<CaregiverDetail id={id} />);
+  expect(await screen.findByText("Comune: Non disponibile · Raggio di 15 km")).toBeVisible();
+  expect(screen.getByRole("main")).not.toHaveTextContent(/ISTAT|037006/);
+});
+
 it("shows the full profile, verifies only pending qualifications once and keeps the draft", async () => {
   const user = userEvent.setup();
   const pending = Promise.withResolvers<Response>();
@@ -79,6 +87,8 @@ it("shows the full profile, verifies only pending qualifications once and keeps 
   render(<CaregiverDetail id={id} />);
   expect(screen.getByRole("status")).toHaveTextContent("Caricamento profilo");
   await screen.findByText("Anna Demo");
+  expect(screen.getByText("Comune: Bologna · Raggio di 15 km")).toBeVisible();
+  expect(screen.getByRole("main")).not.toHaveTextContent(/ISTAT|037006/);
   for (const text of [
     profile.bio!,
     profile.email,

@@ -18,8 +18,25 @@ const item = {
   last_name: "D’Elia",
   status: "candidate",
   municipality_code: "037006",
+  municipality_name: "Bologna",
   created_at: "2026-12-01T10:00:00Z",
 };
+
+it("shows each municipality name and never falls back to an ISTAT code", async () => {
+  const items = [
+    item,
+    { ...item, id: "2", municipality_code: "036023", municipality_name: "Modena" },
+    { ...item, id: "3", municipality_name: "  " },
+    { ...item, id: "4", municipality_name: undefined },
+  ];
+  vi.stubGlobal("fetch", async () => Response.json({ items, total: items.length }));
+  render(<CaregiverList />);
+  const list = await screen.findByRole("list", { name: "Elenco badanti" });
+  expect(screen.getByText("Bologna")).toBeVisible();
+  expect(screen.getByText("Modena")).toBeVisible();
+  expect(screen.getAllByText("Non disponibile")).toHaveLength(2);
+  expect(list).not.toHaveTextContent(/ISTAT|037006|036023/);
+});
 
 it("keeps the submitted search, filter and page when Next restores the list after a profile", async () => {
   const user = userEvent.setup();
