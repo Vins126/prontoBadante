@@ -338,12 +338,12 @@ def test_list_requests_validation_does_not_echo_input(
     r = client.get("/requests", params={"status": secret})
     assert r.status_code == 422
     assert secret not in r.text
-    assert r.json()["detail"][0]["input"] is None
+    assert "input" not in r.json()["detail"][0]
 
     for params in ({"page": 0}, {"size": 0}, {"size": 101}, {"page": "not-an-int"}):
         resp = client.get("/requests", params=params)
         assert resp.status_code == 422
-        assert resp.json()["detail"][0]["input"] is None
+        assert "input" not in resp.json()["detail"][0]
 
     # Reject unexpected body on GET /requests
     with_body = client.request("GET", "/requests", content=b"{}")
@@ -415,7 +415,7 @@ def test_get_request_404_and_invalid_id(
     invalid = client.get(f"/requests/{bad}")
     assert invalid.status_code == 422
     assert bad not in invalid.text
-    assert invalid.json()["detail"][0]["input"] is None
+    assert "input" not in invalid.json()["detail"][0]
     assert bad not in caplog.text
 
     with_body = client.request("GET", f"/requests/{missing_id}", content=b"x")
@@ -589,4 +589,4 @@ def test_nul_character_in_query_does_not_500_or_echo(
     resp = client.get("/requests", params={"status": "submitted\x00evil"})
     assert resp.status_code == 422
     assert "evil" not in resp.text
-    assert resp.json()["detail"][0]["input"] is None
+    assert "input" not in resp.json()["detail"][0]
