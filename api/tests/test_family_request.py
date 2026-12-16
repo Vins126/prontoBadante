@@ -8,8 +8,10 @@ import re
 import uuid
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
+from itertools import count
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 from urllib.parse import parse_qs, urlparse
 
 import pytest
@@ -49,6 +51,16 @@ API = Path(__file__).resolve().parents[1]
 REQUEST_FIXTURES: list[dict[str, Any]] = json.loads(
     (ROOT / "fixtures" / "requests.json").read_text(encoding="utf-8")
 )
+
+
+@pytest.fixture(autouse=True)
+def fixed_submission_day() -> Iterator[None]:
+    # Midnight on 15 January in Rome, still the previous day in UTC.
+    with patch.object(service, "datetime") as clock:
+        # Preserve submission order for the latest-request magic link.
+        start = datetime(2027, 1, 14, 23, tzinfo=UTC)
+        clock.now.side_effect = (start + timedelta(seconds=i) for i in count())
+        yield
 
 
 @pytest.fixture(autouse=True)
@@ -475,3 +487,51 @@ def test_magic_link_email_is_sent_after_the_response(
 
     assert sent_emails == []  # nothing that takes time before the 202
     assert len(background.tasks) == 1
+
+
+@pytest.mark.db
+@pytest.mark.parametrize(
+    ("section", "field", "value"),
+    [
+        ("requester", "first_name", "   "),
+        ("requester", "last_name", "\t "),
+        ("care_recipient", "first_name", "\u00a0 "),
+        ("schedule", "weekdays", [1, 1, 1]),
+    ],
+)
+def test_family_form_reports_invalid_field(client, family_db, sent_emails, section, field, value):
+    body = payload()
+    body[section][field] = value
+    response = client.post("/family/requests", json=body)
+    assert response.status_code == 422
+    error = response.json()["detail"][0]
+    assert error["loc"] == ["body", section, field]
+    assert error["input"] is None
+    assert sent_emails == []
+
+
+@pytest.mark.db
+def test_start_must_be_today_or_later_in_rome(client, family_db, sent_emails):
+    body = payload()
+    body["period"]["start"] = "2027-01-14"
+    response = client.post("/family/requests", json=body)
+    assert response.status_code == 422
+    assert "period.start" in response.json()["detail"]
+    assert sent_emails == []
+    with family_db() as session:
+        assert session.scalar(select(CareRequest.id)) is None
+
+    body["period"]["start"] = "2027-01-15"
+    submit(client, body)
+    assert len(sent_emails) == 1
+
+
+def test_missing_field_does_not_echo_family_data(client, caplog):
+    body = payload()
+    del body["schedule"]
+    response = client.post("/family/requests", json=body)
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["body", "schedule"]
+    for value in (body["requester"]["email"], body["free_text"]):
+        assert value not in response.text
+        assert value not in caplog.text

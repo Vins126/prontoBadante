@@ -1,7 +1,9 @@
 import uuid
 from datetime import date, datetime
+from typing import Annotated
 
-from pydantic import EmailStr, Field
+from pydantic import EmailStr, Field, ValidationInfo, field_validator
+from pydantic_core import PydanticCustomError
 
 from app.models.enums import (
     AvailabilityType,
@@ -13,7 +15,16 @@ from app.models.enums import (
     QualificationType,
     Skill,
 )
-from app.schemas.common import ApiModel, IstatCode, LanguageCode, Period, Schedule
+from app.schemas.common import (
+    MAX_PASSWORD_LENGTH,
+    ApiModel,
+    FormInput,
+    IstatCode,
+    LanguageCode,
+    Period,
+    PersonName,
+    Schedule,
+)
 
 
 class LanguageIn(ApiModel):
@@ -26,15 +37,29 @@ class SkillIn(ApiModel):
     years_experience: int = Field(ge=0, le=60)
 
 
-class QualificationIn(ApiModel):
+class QualificationBase(ApiModel):
     type: QualificationType
-    title: str | None = None
-    issuer: str
+    title: str | None = Field(None, max_length=200)
+    issuer: str = Field(max_length=200)
     issued_on: date
     expires_on: date | None = None
 
 
-class QualificationOut(QualificationIn):
+class QualificationIn(QualificationBase):
+    """If supplied, expires_on must be on or after issued_on."""
+
+    @field_validator("expires_on")
+    @classmethod
+    def _check_expiry(cls, value: date | None, info: ValidationInfo) -> date | None:
+        issued = info.data.get("issued_on")
+        if value is not None and issued is not None and value < issued:
+            raise PydanticCustomError(
+                "invalid_expiry", "La scadenza non può precedere la data di rilascio."
+            )
+        return value
+
+
+class QualificationOut(QualificationBase):
     id: uuid.UUID
     verified_at: datetime | None
 
@@ -51,23 +76,23 @@ class AvailabilityOut(AvailabilityIn):
     id: uuid.UUID
 
 
-class CaregiverApplicationIn(ApiModel):
+class CaregiverApplicationIn(FormInput):
     """Public sign-up form of a caregiver (creates an account + a `candidate` profile)."""
 
-    first_name: str = Field(min_length=1, max_length=80)
-    last_name: str = Field(min_length=1, max_length=80)
+    first_name: PersonName
+    last_name: PersonName
     birth_date: date
     gender: Gender
     email: EmailStr
     phone: str = Field(pattern=r"^\+?[0-9 ]{6,20}$")
-    password: str = Field(min_length=12)
+    password: str = Field(min_length=12, max_length=MAX_PASSWORD_LENGTH)
     municipality_code: IstatCode
     max_distance_km: int = Field(20, ge=0, le=300)
     has_driving_license: bool = False
     has_car: bool = False
     ok_with_pets: bool = True
     smoker: bool = False
-    cooking_styles: list[str] = []
+    cooking_styles: list[Annotated[str, Field(max_length=40)]] = []
     diets_handled: list[Diet] = []
     bio: str | None = Field(None, max_length=2000)
     languages: list[LanguageIn] = Field(min_length=1)

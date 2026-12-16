@@ -51,3 +51,37 @@ def test_staff_endpoints_require_auth(client) -> None:
 def test_admin_endpoints_reject_operators(client, as_role) -> None:
     as_role(Role.OPERATOR)
     assert client.get("/admin/weights").status_code == 403
+
+
+def test_public_form_constraints_are_published() -> None:
+    schemas = app.openapi()["components"]["schemas"]
+    application = schemas["CaregiverApplicationIn"]["properties"]
+    qualification = schemas["QualificationIn"]["properties"]
+    assert qualification["issuer"]["maxLength"] == 200
+    assert {"type": "string", "maxLength": 200} in qualification["title"]["anyOf"]
+    assert application["cooking_styles"]["items"]["maxLength"] == 40
+    assert application["password"]["maxLength"] == 128
+    assert schemas["LoginIn"]["properties"]["password"]["maxLength"] == 128
+    assert schemas["Schedule"]["properties"]["weekdays"]["uniqueItems"] is True
+    for model in ("CaregiverApplicationIn", "RequesterIn", "CareRecipientIn"):
+        for field in ("first_name", "last_name"):
+            if field in schemas[model]["properties"]:
+                assert schemas[model]["properties"][field]["pattern"] == r"\S"
+
+
+def test_invalid_login_does_not_echo_password(client, caplog) -> None:
+    for password in ("", "x" * 129, "x" * 1_048_576, "example\x00password"):
+        response = client.post(
+            "/auth/login", json={"email": "demo@example.org", "password": password}
+        )
+        assert response.status_code == 422
+        assert response.json()["detail"][0]["loc"] == ["body", "password"]
+        assert response.json()["detail"][0]["input"] is None
+        assert len(response.content) < 500
+        if password:
+            assert password not in caplog.text
+
+    response = client.post("/auth/login", json={"password": "synthetic-password"})
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["body", "email"]
+    assert "synthetic-password" not in response.text

@@ -1882,6 +1882,7 @@
             "type": "string",
             "maxLength": 80,
             "minLength": 1,
+            "pattern": "\\S",
             "title": "First Name"
           },
           "birth_year": {
@@ -2011,7 +2012,8 @@
             "$ref": "#/components/schemas/Schedule"
           },
           "period": {
-            "$ref": "#/components/schemas/Period"
+            "$ref": "#/components/schemas/Period",
+            "description": "Start must be today or later in Europe/Rome."
           },
           "private_room_available": {
             "anyOf": [
@@ -2231,12 +2233,14 @@
             "type": "string",
             "maxLength": 80,
             "minLength": 1,
+            "pattern": "\\S",
             "title": "First Name"
           },
           "last_name": {
             "type": "string",
             "maxLength": 80,
             "minLength": 1,
+            "pattern": "\\S",
             "title": "Last Name"
           },
           "birth_date": {
@@ -2259,6 +2263,7 @@
           },
           "password": {
             "type": "string",
+            "maxLength": 128,
             "minLength": 12,
             "title": "Password"
           },
@@ -2299,7 +2304,8 @@
           },
           "cooking_styles": {
             "items": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 40
             },
             "type": "array",
             "title": "Cooking Styles",
@@ -3141,6 +3147,7 @@
           },
           "password": {
             "type": "string",
+            "maxLength": 128,
             "minLength": 8,
             "title": "Password"
           }
@@ -3703,7 +3710,8 @@
           "title": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 200
               },
               {
                 "type": "null"
@@ -3713,6 +3721,7 @@
           },
           "issuer": {
             "type": "string",
+            "maxLength": 200,
             "title": "Issuer"
           },
           "issued_on": {
@@ -3740,7 +3749,8 @@
           "issuer",
           "issued_on"
         ],
-        "title": "QualificationIn"
+        "title": "QualificationIn",
+        "description": "If supplied, expires_on must be on or after issued_on."
       },
       "QualificationOut": {
         "properties": {
@@ -3750,7 +3760,8 @@
           "title": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 200
               },
               {
                 "type": "null"
@@ -3760,6 +3771,7 @@
           },
           "issuer": {
             "type": "string",
+            "maxLength": 200,
             "title": "Issuer"
           },
           "issued_on": {
@@ -3855,12 +3867,14 @@
             "type": "string",
             "maxLength": 80,
             "minLength": 1,
+            "pattern": "\\S",
             "title": "First Name"
           },
           "last_name": {
             "type": "string",
             "maxLength": 80,
             "minLength": 1,
+            "pattern": "\\S",
             "title": "Last Name"
           },
           "email": {
@@ -3919,6 +3933,7 @@
             },
             "type": "array",
             "minItems": 1,
+            "uniqueItems": true,
             "title": "Weekdays"
           },
           "start_time": {

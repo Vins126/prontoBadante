@@ -770,6 +770,7 @@ export interface components {
             care_recipient: components["schemas"]["CareRecipientIn"];
             care_type: components["schemas"]["AvailabilityType"];
             schedule: components["schemas"]["Schedule"];
+            /** @description Start must be today or later in Europe/Rome. */
             period: components["schemas"]["Period"];
             /** Private Room Available */
             private_room_available?: boolean | null;
@@ -1413,7 +1414,10 @@ export interface components {
             /** End */
             end?: string | null;
         };
-        /** QualificationIn */
+        /**
+         * QualificationIn
+         * @description If supplied, expires_on must be on or after issued_on.
+         */
         QualificationIn: {
             type: components["schemas"]["QualificationType"];
             /** Title */
