@@ -8,6 +8,7 @@ import pytest
 from app import mail
 
 RECIPIENT = "famiglia.sintetica@example.org"
+BODY = "Testo riservato"
 
 
 @pytest.mark.parametrize(
@@ -29,9 +30,8 @@ def test_failed_email_never_logs_the_recipient(monkeypatch, caplog, error) -> No
             raise error
 
     monkeypatch.setattr(mail.smtplib, "SMTP", BrokenSmtp)
-    try:
-        mail.send_email(RECIPIENT, "Oggetto", "Testo riservato")
-    except mail.MailError:
-        logging.getLogger("test").exception("could not send")
+    with pytest.raises(mail.MailError) as caught:
+        mail.send_email(RECIPIENT, "Oggetto", BODY)
+    logging.getLogger("test").error("could not send", exc_info=caught.value)
     assert type(error).__name__ in caplog.text
-    assert RECIPIENT not in caplog.text and "Testo riservato" not in caplog.text
+    assert RECIPIENT not in caplog.text and BODY not in caplog.text
