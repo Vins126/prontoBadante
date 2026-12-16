@@ -32,7 +32,7 @@ DbSession = Annotated[Session, Depends(get_session)]
 _hasher = PasswordHasher()
 _STAFF = (Role.ADMIN, Role.OPERATOR)
 _NAME_MAX = 120  # users.full_name column
-_PASSWORD_MAX = 1024  # argon2 cost grows with the input: refuse absurd sizes
+_PASSWORD_MAX = 128  # same limit as login (#39): a longer password could never log in
 _BIGINT_MAX = 2**63 - 1
 
 

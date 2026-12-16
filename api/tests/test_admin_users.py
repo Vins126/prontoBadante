@@ -221,7 +221,7 @@ def test_caregiver_accounts_are_not_created_here(admin, db):
     [
         {"password": "short-11-ch"},  # 11 characters
         {"password": ""},
-        {"password": "x" * 1025},
+        {"password": "x" * 129},
         {"password": " " * 12},  # only spaces
         {"password": "\t\n" * 6},
         {"password": None},
@@ -271,7 +271,7 @@ def test_missing_field_is_422(admin, missing):
 
 
 def test_boundary_sizes_are_accepted(admin):
-    body = new_user(full_name="n" * 120, password="p" * 1024)
+    body = new_user(full_name="n" * 120, password="p" * 128)
     assert admin.post("/admin/users", json=body).status_code == 201
     assert admin.post("/admin/users", json=new_user(password="p" * 12)).status_code == 201
 
