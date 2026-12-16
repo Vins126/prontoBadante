@@ -459,7 +459,9 @@ function CandidateCard({ candidate, choosing, declined, checked, onChoose }: Can
     <Card className={cn("h-full", checked && "ring-2 ring-primary", declined && "opacity-60")}>
       <CardHeader className="gap-1">
         <p className="text-sm text-muted-foreground">{candidate.rank}ª proposta</p>
-        <CardTitle className="text-lg">{candidate.caregiver_display_name}</CardTitle>
+        <CardTitle>
+          <h2 className="text-lg">{candidate.caregiver_display_name}</h2>
+        </CardTitle>
         <p className="text-4xl font-semibold tabular-nums">
           {formatPercent(candidate.score_percent)}%
           <span className="sr-only"> di compatibilità</span>
@@ -470,7 +472,7 @@ function CandidateCard({ candidate, choosing, declined, checked, onChoose }: Can
         {declined ? <p className="text-sm font-medium">Non accettata dalla famiglia</p> : null}
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        <section aria-label="Punteggi per criterio">
+        <div role="group" aria-label="Punteggi per criterio">
           <ul className="flex flex-col gap-1.5">
             {CRITERIA.filter((c) => candidate.criterion_scores[c.key]).map((criterion) => {
               const score = candidate.criterion_scores[criterion.key];
@@ -500,8 +502,8 @@ function CandidateCard({ candidate, choosing, declined, checked, onChoose }: Can
               );
             })}
           </ul>
-        </section>
-        <section aria-label="Punti di forza">
+        </div>
+        <div role="group" aria-label="Punti di forza">
           <h3 className="mb-1 text-sm font-medium">Punti di forza</h3>
           <ul className="flex flex-col gap-1">
             {candidate.strengths.map((s) => (
@@ -510,8 +512,8 @@ function CandidateCard({ candidate, choosing, declined, checked, onChoose }: Can
               </li>
             ))}
           </ul>
-        </section>
-        <section aria-label="Punti deboli">
+        </div>
+        <div role="group" aria-label="Punti deboli">
           <h3 className="mb-1 text-sm font-medium">Punti deboli</h3>
           <ul className="flex flex-col gap-1">
             {candidate.weaknesses.map((w) => (
@@ -520,7 +522,7 @@ function CandidateCard({ candidate, choosing, declined, checked, onChoose }: Can
               </li>
             ))}
           </ul>
-        </section>
+        </div>
         {choosing ? (
           <div className="flex items-center gap-2">
             <input
