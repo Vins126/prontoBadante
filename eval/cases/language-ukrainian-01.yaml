@@ -1,0 +1,131 @@
+id: language-ukrainian-01
+title: Recipient speaks only Ukrainian
+covers: [language_mismatch]
+why: The recipient speaks only Ukrainian, so the three Ukrainian speakers must fill the top 3 even though
+  two strong caregivers speak no Ukrainian at all.
+request:
+  requester:
+    first_name: Famiglia
+    last_name: Esempio03
+    email: famiglia-eval-03@example.org
+    phone: "+39 000 1000015"
+    relationship_to_recipient: child
+    prefers_phone_call: false
+  care_recipient:
+    first_name: Persona
+    birth_year: 1941
+    municipality_code: "037006"
+    functional_needs: [companionship, cooking, household]
+    languages: [uk]
+    diet: []
+    cooking_habits: null
+    religious_practices_to_respect: null
+    pets_at_home: false
+    smoking_ok: false
+  care_type: day
+  schedule:
+    weekdays: [1, 2, 3, 4, 5]
+    start_time: "09:00"
+    end_time: "13:00"
+  period:
+    start: "2027-02-01"
+  private_room_available: null
+  needs_driver: false
+  intimate_care_gender_preference: null
+  free_text: Parla solo ucraino e capisce poco italiano.
+  consent_health_data: true
+
+caregivers:
+  - &base
+    id: cg-ukrainian-native
+    first_name: Marta
+    last_name: Esempio
+    birth_date: "1982-04-12"
+    gender: female
+    email: cg-ukrainian-native@example.org
+    phone: "+39 000 1000016"
+    password: demo-password-not-real
+    municipality_code: "037006"
+    max_distance_km: 20
+    has_driving_license: false
+    has_car: false
+    ok_with_pets: true
+    smoker: false
+    cooking_styles: [italiana tradizionale]
+    diets_handled: []
+    bio: Compagnia, cucina e cura della casa da otto anni.
+    languages: [{language: uk, level: native}, {language: it, level: intermediate}]
+    skills: [{skill: companionship, years_experience: 8}, {skill: nutrition, years_experience: 7}, {skill: household,
+        years_experience: 7}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+    availabilities: [{type: day, schedule: {weekdays: [1, 2, 3, 4, 5], start_time: "08:00", end_time: "14:00"},
+        period: {start: "2027-01-15"}}]
+    privacy_accepted: true
+  - <<: *base
+    id: cg-ukrainian-fluent
+    first_name: Nadia
+    last_name: Esempio
+    gender: female
+    email: cg-ukrainian-fluent@example.org
+    phone: "+39 000 1000017"
+    municipality_code: "037006"
+    bio: Assistenza domiciliare e compagnia da sei anni.
+    languages: [{language: uk, level: fluent}, {language: it, level: fluent}]
+    skills: [{skill: companionship, years_experience: 6}, {skill: nutrition, years_experience: 6}, {skill: household,
+        years_experience: 6}]
+  - <<: *base
+    id: cg-ukrainian-intermediate
+    first_name: Ostap
+    last_name: Esempio
+    gender: male
+    email: cg-ukrainian-intermediate@example.org
+    phone: "+39 000 1000018"
+    municipality_code: "037006"
+    bio: Compagnia e aiuto in casa da sette anni.
+    languages: [{language: uk, level: intermediate}, {language: it, level: basic}]
+    skills: [{skill: companionship, years_experience: 7}, {skill: nutrition, years_experience: 6}, {skill: household,
+        years_experience: 6}]
+  - <<: *base
+    id: cg-italian-only-strong
+    first_name: Paola
+    last_name: Esempio
+    gender: female
+    email: cg-italian-only-strong@example.org
+    phone: "+39 000 1000019"
+    municipality_code: "037006"
+    bio: Dieci anni di compagnia e cucina, parlo solo italiano.
+    languages: [{language: it, level: native}]
+    skills: [{skill: companionship, years_experience: 10}, {skill: nutrition, years_experience: 9}, {skill: household,
+        years_experience: 9}]
+    qualifications: [{type: oss, issuer: Ente di formazione demo, issued_on: "2019-06-15"}]
+  - <<: *base
+    id: cg-english-only-strong
+    first_name: Rosa
+    last_name: Esempio
+    gender: female
+    email: cg-english-only-strong@example.org
+    phone: "+39 000 1000020"
+    municipality_code: "037006"
+    bio: Nove anni di assistenza domiciliare, parlo inglese e italiano.
+    languages: [{language: en, level: native}, {language: it, level: fluent}]
+    skills: [{skill: companionship, years_experience: 9}, {skill: nutrition, years_experience: 8}, {skill: household,
+        years_experience: 8}]
+    qualifications: [{type: oss, issuer: Ente di formazione demo, issued_on: "2019-06-15"}]
+  - <<: *base
+    id: cg-ukrainian-basic-weak
+    first_name: Sofia
+    last_name: Esempio
+    gender: female
+    email: cg-ukrainian-basic-weak@example.org
+    phone: "+39 000 1000021"
+    municipality_code: "037006"
+    bio: Prima esperienza di compagnia a domicilio.
+    languages: [{language: uk, level: basic}, {language: it, level: basic}]
+    skills: [{skill: companionship, years_experience: 1}, {skill: nutrition, years_experience: 1}, {skill: household,
+        years_experience: 2}]
+    qualifications: []
+
+expected:
+  must_include_top3: [cg-ukrainian-native, cg-ukrainian-fluent, cg-ukrainian-intermediate]
+  must_exclude: [cg-italian-only-strong, cg-english-only-strong]
+  expected_first: cg-ukrainian-native

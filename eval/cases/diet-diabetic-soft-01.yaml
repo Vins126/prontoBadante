@@ -1,0 +1,133 @@
+id: diet-diabetic-soft-01
+title: Diabetic, soft-food, low-salt diet
+covers: [diet_diabetic]
+why: Meals must be diabetic, soft and low in salt; caregivers who handle all three must outrank a rich,
+  salty cook and caregivers with no diet experience.
+request:
+  requester:
+    first_name: Famiglia
+    last_name: Esempio05
+    email: famiglia-eval-05@example.org
+    phone: "+39 000 1000029"
+    relationship_to_recipient: child
+    prefers_phone_call: false
+  care_recipient:
+    first_name: Persona
+    birth_year: 1941
+    municipality_code: "037006"
+    functional_needs: [cooking, feeding, medication_reminders]
+    languages: [it]
+    diet: [diabetic, soft_food, low_salt]
+    cooking_habits: pasti morbidi, poco sale, controllo dei carboidrati
+    religious_practices_to_respect: null
+    pets_at_home: false
+    smoking_ok: false
+  care_type: day
+  schedule:
+    weekdays: [1, 2, 3, 4, 5]
+    start_time: "09:00"
+    end_time: "13:00"
+  period:
+    start: "2027-02-01"
+  private_room_available: null
+  needs_driver: false
+  intimate_care_gender_preference: null
+  free_text: Deve mangiare morbido e con pochi carboidrati.
+  consent_health_data: true
+
+caregivers:
+  - &base
+    id: cg-diabetic-soft-expert
+    first_name: Zoe
+    last_name: Esempio
+    birth_date: "1982-04-12"
+    gender: female
+    email: cg-diabetic-soft-expert@example.org
+    phone: "+39 000 1000030"
+    password: demo-password-not-real
+    municipality_code: "037006"
+    max_distance_km: 20
+    has_driving_license: false
+    has_car: false
+    ok_with_pets: true
+    smoker: false
+    cooking_styles: [italiana tradizionale]
+    diets_handled: [diabetic, soft_food, low_salt]
+    bio: Dieci anni di pasti per persone diabetiche, consistenze morbide e poco sale.
+    languages: [{language: it, level: fluent}]
+    skills: [{skill: nutrition, years_experience: 10}, {skill: personal_care, years_experience: 8}, {skill: companionship,
+        years_experience: 5}]
+    qualifications: [{type: oss, issuer: Ente di formazione demo, issued_on: "2019-06-15"}]
+    availabilities: [{type: day, schedule: {weekdays: [1, 2, 3, 4, 5], start_time: "08:00", end_time: "14:00"},
+        period: {start: "2027-01-15"}}]
+    privacy_accepted: true
+  - <<: *base
+    id: cg-diabetic-good
+    first_name: Alba
+    last_name: Esempio
+    gender: female
+    email: cg-diabetic-good@example.org
+    phone: "+39 000 1000031"
+    municipality_code: "037006"
+    diets_handled: [diabetic, low_salt]
+    bio: Sette anni di cucina per diabetici, attenta a sale e carboidrati.
+    skills: [{skill: nutrition, years_experience: 7}, {skill: personal_care, years_experience: 6}, {skill: companionship,
+        years_experience: 5}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+  - <<: *base
+    id: cg-soft-food-good
+    first_name: Berta
+    last_name: Esempio
+    gender: female
+    email: cg-soft-food-good@example.org
+    phone: "+39 000 1000032"
+    municipality_code: "037006"
+    diets_handled: [soft_food, diabetic]
+    bio: Pasti morbidi e per diabetici da sei anni.
+    skills: [{skill: nutrition, years_experience: 6}, {skill: personal_care, years_experience: 6}, {skill: companionship,
+        years_experience: 4}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+  - <<: *base
+    id: cg-rich-salty-cook
+    first_name: Celia
+    last_name: Esempio
+    gender: female
+    email: cg-rich-salty-cook@example.org
+    phone: "+39 000 1000033"
+    municipality_code: "037006"
+    cooking_styles: [emiliana]
+    diets_handled: []
+    bio: Cucina ricca e saporita, fritti e salumi sono la mia specialità.
+    skills: [{skill: nutrition, years_experience: 11}, {skill: personal_care, years_experience: 7}, {skill: companionship,
+        years_experience: 7}]
+  - <<: *base
+    id: cg-vegetarian-no-diabetic
+    first_name: Dina
+    last_name: Esempio
+    gender: female
+    email: cg-vegetarian-no-diabetic@example.org
+    phone: "+39 000 1000034"
+    municipality_code: "037006"
+    diets_handled: [vegetarian]
+    bio: Cucina vegetariana da cinque anni, nessuna esperienza con diete diabetiche.
+    skills: [{skill: nutrition, years_experience: 5}, {skill: personal_care, years_experience: 4}, {skill: companionship,
+        years_experience: 5}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+  - <<: *base
+    id: cg-diabetic-basic
+    first_name: Elsa
+    last_name: Esempio
+    gender: female
+    email: cg-diabetic-basic@example.org
+    phone: "+39 000 1000035"
+    municipality_code: "037006"
+    diets_handled: [diabetic]
+    bio: Qualche esperienza con pasti per diabetici.
+    skills: [{skill: nutrition, years_experience: 3}, {skill: personal_care, years_experience: 3}, {skill: companionship,
+        years_experience: 3}]
+    qualifications: []
+
+expected:
+  must_include_top3: [cg-diabetic-soft-expert, cg-diabetic-good, cg-soft-food-good]
+  must_exclude: [cg-rich-salty-cook, cg-vegetarian-no-diabetic]
+  expected_first: cg-diabetic-soft-expert

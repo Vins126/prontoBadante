@@ -1,0 +1,8 @@
+{
+  "prompt_version": "example@1",
+  "model": "hand-written example",
+  "response": {
+    "score": 3,
+    "reason": "Example recording used by tests/test_llm_client.py"
+  }
+}

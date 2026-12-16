@@ -1,0 +1,132 @@
+id: end-of-life-companionship-01
+title: End-of-life companionship, vegetarian meals
+covers: [end_of_life, diet_vegetarian]
+why: Companionship, gentle personal care and vegetarian cooking matter most; household-only strength and
+  no personal-care experience should not lead.
+request:
+  requester:
+    first_name: Famiglia
+    last_name: Esempio16
+    email: famiglia-eval-16@example.org
+    phone: "+39 000 1000106"
+    relationship_to_recipient: child
+    prefers_phone_call: false
+  care_recipient:
+    first_name: Persona
+    birth_year: 1941
+    municipality_code: "037006"
+    functional_needs: [companionship, personal_hygiene, cooking]
+    languages: [it]
+    diet: [vegetarian]
+    cooking_habits: pasti vegetariani leggeri
+    religious_practices_to_respect: null
+    pets_at_home: false
+    smoking_ok: false
+  care_type: day
+  schedule:
+    weekdays: [1, 2, 3, 4, 5]
+    start_time: "09:00"
+    end_time: "13:00"
+  period:
+    start: "2027-02-01"
+  private_room_available: null
+  needs_driver: false
+  intimate_care_gender_preference: null
+  free_text: Serve presenza calma, compagnia e pasti vegetariani leggeri.
+  consent_health_data: true
+
+caregivers:
+  - &base
+    id: cg-end-of-life-expert
+    first_name: Nadia
+    last_name: Esempio
+    birth_date: "1982-04-12"
+    gender: female
+    email: cg-end-of-life-expert@example.org
+    phone: "+39 000 1000107"
+    password: demo-password-not-real
+    municipality_code: "037006"
+    max_distance_km: 20
+    has_driving_license: false
+    has_car: false
+    ok_with_pets: true
+    smoker: false
+    cooking_styles: [italiana tradizionale]
+    diets_handled: [vegetarian]
+    bio: Dieci anni di assistenza domiciliare nel fine vita, presenza calma e cucina vegetariana leggera.
+    languages: [{language: it, level: fluent}]
+    skills: [{skill: end_of_life, years_experience: 10}, {skill: companionship, years_experience: 10}, {
+        skill: personal_care, years_experience: 8}, {skill: nutrition, years_experience: 7}]
+    qualifications: [{type: oss, issuer: Ente di formazione demo, issued_on: "2019-06-15"}]
+    availabilities: [{type: day, schedule: {weekdays: [1, 2, 3, 4, 5], start_time: "08:00", end_time: "14:00"},
+        period: {start: "2027-01-15"}}]
+    privacy_accepted: true
+  - <<: *base
+    id: cg-companionship-good-eol
+    first_name: Olga
+    last_name: Esempio
+    gender: female
+    email: cg-companionship-good-eol@example.org
+    phone: "+39 000 1000108"
+    municipality_code: "037006"
+    bio: Otto anni di compagnia e cura personale, cucino vegetariano.
+    skills: [{skill: companionship, years_experience: 8}, {skill: personal_care, years_experience: 6}, {
+        skill: nutrition, years_experience: 6}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+  - <<: *base
+    id: cg-companionship-solid-eol
+    first_name: Paula
+    last_name: Esempio
+    gender: female
+    email: cg-companionship-solid-eol@example.org
+    phone: "+39 000 1000109"
+    municipality_code: "037011"
+    diets_handled: [vegetarian, vegan]
+    bio: Sei anni di compagnia e igiene personale, pasti vegetariani e vegani.
+    skills: [{skill: companionship, years_experience: 6}, {skill: personal_care, years_experience: 5}, {
+        skill: nutrition, years_experience: 5}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+  - <<: *base
+    id: cg-household-only-eol
+    first_name: Rosa
+    last_name: Esempio
+    gender: female
+    email: cg-household-only-eol@example.org
+    phone: "+39 000 1000110"
+    municipality_code: "037006"
+    diets_handled: []
+    bio: Dodici anni di pulizie e cura della casa, poca compagnia.
+    skills: [{skill: household, years_experience: 12}, {skill: companionship, years_experience: 1}, {skill: personal_care,
+        years_experience: 1}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+  - <<: *base
+    id: cg-eol-no-personal-care
+    first_name: Sana
+    last_name: Esempio
+    gender: female
+    email: cg-eol-no-personal-care@example.org
+    phone: "+39 000 1000111"
+    municipality_code: "037006"
+    diets_handled: []
+    bio: Nove anni di compagnia nel fine vita, non faccio igiene personale.
+    skills: [{skill: end_of_life, years_experience: 9}, {skill: companionship, years_experience: 7}, {skill: household,
+        years_experience: 5}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+  - <<: *base
+    id: cg-companionship-basic-eol
+    first_name: Tara
+    last_name: Esempio
+    gender: female
+    email: cg-companionship-basic-eol@example.org
+    phone: "+39 000 1000112"
+    municipality_code: "037006"
+    diets_handled: []
+    bio: Due anni di compagnia a domicilio.
+    skills: [{skill: companionship, years_experience: 2}, {skill: personal_care, years_experience: 2}, {
+        skill: nutrition, years_experience: 2}]
+    qualifications: []
+
+expected:
+  must_include_top3: [cg-end-of-life-expert, cg-companionship-good-eol, cg-companionship-solid-eol]
+  must_exclude: [cg-household-only-eol, cg-eol-no-personal-care]
+  expected_first: cg-end-of-life-expert

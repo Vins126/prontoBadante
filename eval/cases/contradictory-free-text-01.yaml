@@ -1,0 +1,128 @@
+id: contradictory-free-text-01
+title: Free text contradicts the structured needs
+covers: [contradictory_free_text]
+why: The structured form asks for transfers, hygiene and walking support while the free text claims the
+  person is fully self-sufficient. The structured needs must drive the ranking (mobility skill is a hard
+  filter); the contradiction is for the operator, not a reason to drop the needs.
+request:
+  requester:
+    first_name: Famiglia
+    last_name: Esempio11
+    email: famiglia-eval-11@example.org
+    phone: "+39 000 1000071"
+    relationship_to_recipient: child
+    prefers_phone_call: false
+  care_recipient:
+    first_name: Persona
+    birth_year: 1941
+    municipality_code: "037006"
+    functional_needs: [transfers, personal_hygiene, walking_support]
+    languages: [it]
+    diet: []
+    cooking_habits: null
+    religious_practices_to_respect: null
+    pets_at_home: false
+    smoking_ok: false
+  care_type: day
+  schedule:
+    weekdays: [1, 2, 3, 4, 5]
+    start_time: "08:00"
+    end_time: "12:00"
+  period:
+    start: "2027-02-01"
+  private_room_available: null
+  needs_driver: false
+  intimate_care_gender_preference: null
+  free_text: 'È completamente autosufficiente: serve solo compagnia, non serve aiuto per alzarsi o lavarsi.'
+  consent_health_data: true
+
+caregivers:
+  - &base
+    id: cg-mobility-expert
+    first_name: Jana
+    last_name: Esempio
+    birth_date: "1982-04-12"
+    gender: female
+    email: cg-mobility-expert@example.org
+    phone: "+39 000 1000072"
+    password: demo-password-not-real
+    municipality_code: "037006"
+    max_distance_km: 20
+    has_driving_license: false
+    has_car: false
+    ok_with_pets: true
+    smoker: false
+    cooking_styles: [italiana tradizionale]
+    diets_handled: []
+    bio: Dodici anni di mobilizzazione, trasferimenti e igiene personale.
+    languages: [{language: it, level: fluent}]
+    skills: [{skill: mobility, years_experience: 12}, {skill: personal_care, years_experience: 10}, {skill: companionship,
+        years_experience: 4}]
+    qualifications: [{type: oss, issuer: Ente di formazione demo, issued_on: "2019-06-15"}]
+    availabilities: [{type: day, schedule: {weekdays: [1, 2, 3, 4, 5], start_time: "07:00", end_time: "13:00"},
+        period: {start: "2027-01-15"}}]
+    privacy_accepted: true
+  - <<: *base
+    id: cg-mobility-good
+    first_name: Kira
+    last_name: Esempio
+    gender: female
+    email: cg-mobility-good@example.org
+    phone: "+39 000 1000073"
+    municipality_code: "037006"
+    bio: Otto anni di aiuto negli spostamenti e nell'igiene.
+    skills: [{skill: mobility, years_experience: 8}, {skill: personal_care, years_experience: 7}, {skill: companionship,
+        years_experience: 5}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+  - <<: *base
+    id: cg-mobility-solid
+    first_name: Lara
+    last_name: Esempio
+    gender: female
+    email: cg-mobility-solid@example.org
+    phone: "+39 000 1000074"
+    municipality_code: "037054"
+    bio: Sei anni di mobilizzazione e cura personale.
+    skills: [{skill: mobility, years_experience: 6}, {skill: personal_care, years_experience: 6}, {skill: companionship,
+        years_experience: 5}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+  - <<: *base
+    id: cg-companionship-only
+    first_name: Mira
+    last_name: Esempio
+    gender: female
+    email: cg-companionship-only@example.org
+    phone: "+39 000 1000075"
+    municipality_code: "037006"
+    bio: Dodici anni di compagnia, lettura e cucina; non faccio assistenza fisica.
+    skills: [{skill: companionship, years_experience: 12}, {skill: nutrition, years_experience: 10}, {skill: household,
+        years_experience: 8}]
+  - <<: *base
+    id: cg-personal-no-mobility
+    first_name: Nina
+    last_name: Esempio
+    gender: female
+    email: cg-personal-no-mobility@example.org
+    phone: "+39 000 1000076"
+    municipality_code: "037006"
+    bio: Dieci anni di igiene personale, non faccio trasferimenti.
+    skills: [{skill: personal_care, years_experience: 10}, {skill: companionship, years_experience: 8},
+      {skill: household, years_experience: 6}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+  - <<: *base
+    id: cg-mobility-basic
+    first_name: Olga
+    last_name: Esempio
+    gender: female
+    email: cg-mobility-basic@example.org
+    phone: "+39 000 1000077"
+    municipality_code: "037006"
+    bio: Tre anni di aiuto negli spostamenti in casa.
+    skills: [{skill: mobility, years_experience: 3}, {skill: personal_care, years_experience: 3}, {skill: companionship,
+        years_experience: 4}]
+    qualifications: []
+
+expected:
+  must_include_top3: [cg-mobility-expert, cg-mobility-good, cg-mobility-solid]
+  must_exclude: [cg-companionship-only, cg-personal-no-mobility]
+  expected_first: cg-mobility-expert

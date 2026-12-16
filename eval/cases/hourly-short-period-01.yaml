@@ -1,0 +1,138 @@
+id: hourly-short-period-01
+title: Hourly help for two weeks only
+covers: [period_duration]
+why: A two-week hourly request (both days included) must exclude a caregiver who requires at least
+  twelve weeks, however strong. Whether a day-type availability can serve an hourly request is a
+  product rule tested with the hard filters, so this case does not assert it.
+request:
+  requester:
+    first_name: Famiglia
+    last_name: Esempio17
+    email: famiglia-eval-17@example.org
+    phone: "+39 000 1000113"
+    relationship_to_recipient: child
+    prefers_phone_call: false
+  care_recipient:
+    first_name: Persona
+    birth_year: 1941
+    municipality_code: "037006"
+    functional_needs: [household, shopping_errands]
+    languages: [it]
+    diet: []
+    cooking_habits: null
+    religious_practices_to_respect: null
+    pets_at_home: false
+    smoking_ok: false
+  care_type: hourly
+  schedule:
+    weekdays: [1, 3, 5]
+    start_time: "10:00"
+    end_time: "12:00"
+  period:
+    start: "2027-02-01"
+    end: "2027-02-14"
+  private_room_available: null
+  needs_driver: false
+  intimate_care_gender_preference: null
+  free_text: Aiuto a ore per due settimane, casa e spesa.
+  consent_health_data: true
+
+caregivers:
+  - &base
+    id: cg-short-period-expert
+    first_name: Ute
+    last_name: Esempio
+    birth_date: "1982-04-12"
+    gender: female
+    email: cg-short-period-expert@example.org
+    phone: "+39 000 1000114"
+    password: demo-password-not-real
+    municipality_code: "037006"
+    max_distance_km: 20
+    has_driving_license: false
+    has_car: false
+    ok_with_pets: true
+    smoker: false
+    cooking_styles: [italiana tradizionale]
+    diets_handled: []
+    bio: Nove anni di aiuto a ore, casa e commissioni, anche per periodi brevi.
+    languages: [{language: it, level: fluent}]
+    skills: [{skill: household, years_experience: 9}, {skill: accompaniment, years_experience: 7}, {skill: companionship,
+        years_experience: 5}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+    availabilities: [{type: hourly, schedule: {weekdays: [1, 3, 5], start_time: "09:00", end_time: "13:00"},
+        period: {start: "2027-01-15"}, min_weeks: 1, max_weeks: 4}]
+    privacy_accepted: true
+  - <<: *base
+    id: cg-short-period-good
+    first_name: Vika
+    last_name: Esempio
+    gender: female
+    email: cg-short-period-good@example.org
+    phone: "+39 000 1000115"
+    municipality_code: "037006"
+    bio: Sette anni di aiuto domestico a ore e spesa.
+    skills: [{skill: household, years_experience: 7}, {skill: accompaniment, years_experience: 6}, {skill: companionship,
+        years_experience: 5}]
+    availabilities: [{type: hourly, schedule: {weekdays: [1, 3, 5], start_time: "09:00", end_time: "13:00"},
+        period: {start: "2027-01-15"}, min_weeks: 1}]
+  - <<: *base
+    id: cg-short-period-solid
+    first_name: Wera
+    last_name: Esempio
+    gender: female
+    email: cg-short-period-solid@example.org
+    phone: "+39 000 1000116"
+    municipality_code: "037054"
+    bio: Sei anni di casa e commissioni a ore.
+    skills: [{skill: household, years_experience: 6}, {skill: accompaniment, years_experience: 5}, {skill: companionship,
+        years_experience: 5}]
+    availabilities: [{type: hourly, schedule: {weekdays: [1, 3, 5], start_time: "09:00", end_time: "13:00"},
+        period: {start: "2027-01-15"}, min_weeks: 2, max_weeks: 8}]
+  - <<: *base
+    id: cg-long-minimum
+    first_name: Xana
+    last_name: Esempio
+    gender: female
+    email: cg-long-minimum@example.org
+    phone: "+39 000 1000117"
+    municipality_code: "037006"
+    bio: Dieci anni di assistenza, accetto solo incarichi di almeno dodici settimane.
+    skills: [{skill: household, years_experience: 10}, {skill: accompaniment, years_experience: 9}, {skill: companionship,
+        years_experience: 8}]
+    qualifications: [{type: oss, issuer: Ente di formazione demo, issued_on: "2019-06-15"}]
+    availabilities: [{type: hourly, schedule: {weekdays: [1, 3, 5], start_time: "09:00", end_time: "13:00"},
+        period: {start: "2027-01-15"}, min_weeks: 12}]
+  - <<: *base
+    id: cg-day-type-hourly
+    first_name: Yara
+    last_name: Esempio
+    gender: female
+    email: cg-day-type-hourly@example.org
+    phone: "+39 000 1000118"
+    municipality_code: "037006"
+    bio: Dieci anni di assistenza diurna a tempo pieno.
+    skills: [{skill: household, years_experience: 10}, {skill: accompaniment, years_experience: 9}, {skill: companionship,
+        years_experience: 8}]
+    qualifications: [{type: oss, issuer: Ente di formazione demo, issued_on: "2019-06-15"}]
+    availabilities: [{type: day, schedule: {weekdays: [1, 3, 5], start_time: "09:00", end_time: "13:00"},
+        period: {start: "2027-01-15"}}]
+  - <<: *base
+    id: cg-hourly-basic
+    first_name: Zina
+    last_name: Esempio
+    gender: female
+    email: cg-hourly-basic@example.org
+    phone: "+39 000 1000119"
+    municipality_code: "037006"
+    bio: Tre anni di aiuto in casa a ore.
+    skills: [{skill: household, years_experience: 3}, {skill: accompaniment, years_experience: 3}, {skill: companionship,
+        years_experience: 4}]
+    qualifications: []
+    availabilities: [{type: hourly, schedule: {weekdays: [1, 3, 5], start_time: "09:00", end_time: "13:00"},
+        period: {start: "2027-01-15"}, min_weeks: 1}]
+
+expected:
+  must_include_top3: [cg-short-period-expert, cg-short-period-good, cg-short-period-solid]
+  must_exclude: [cg-long-minimum]
+  expected_first: cg-short-period-expert

@@ -1,0 +1,135 @@
+id: dementia-night-01
+title: Dementia and night supervision
+covers: [dementia_night]
+why: Only three caregivers pass every hard filter (night availability, dementia skill for the cognitive-support
+  need, distance). The strongest of them must be first; a supervision-only, a day-only and a too-far expert
+  must be out.
+request:
+  requester:
+    first_name: Famiglia
+    last_name: Esempio01
+    email: famiglia-eval-01@example.org
+    phone: "+39 000 1000001"
+    relationship_to_recipient: child
+    prefers_phone_call: false
+  care_recipient:
+    first_name: Persona
+    birth_year: 1941
+    municipality_code: "037006"
+    functional_needs: [cognitive_support, night_supervision, personal_hygiene]
+    languages: [it]
+    diet: []
+    cooking_habits: null
+    religious_practices_to_respect: null
+    pets_at_home: false
+    smoking_ok: false
+  care_type: night
+  schedule:
+    weekdays: [1, 2, 3, 4, 5, 6, 7]
+    start_time: "21:00"
+    end_time: "07:00"
+  period:
+    start: "2027-02-01"
+  private_room_available: null
+  needs_driver: false
+  intimate_care_gender_preference: null
+  free_text: Di notte si alza spesso e a volte non riconosce la casa.
+  consent_health_data: true
+
+caregivers:
+  - &base
+    id: cg-night-dementia-expert
+    first_name: Anna
+    last_name: Esempio
+    birth_date: "1982-04-12"
+    gender: female
+    email: cg-night-dementia-expert@example.org
+    phone: "+39 000 1000002"
+    password: demo-password-not-real
+    municipality_code: "037006"
+    max_distance_km: 20
+    has_driving_license: false
+    has_car: false
+    ok_with_pets: true
+    smoker: false
+    cooking_styles: [italiana tradizionale]
+    diets_handled: []
+    bio: Dodici anni con persone con demenza, abituata ai turni di notte e alla gestione dei momenti di
+      agitazione notturna.
+    languages: [{language: it, level: native}]
+    skills: [{skill: dementia, years_experience: 12}, {skill: supervision, years_experience: 10}, {skill: personal_care,
+        years_experience: 8}]
+    qualifications: [{type: oss, issuer: Ente di formazione demo, issued_on: "2019-06-15"}]
+    availabilities: [{type: night, schedule: {weekdays: [1, 2, 3, 4, 5, 6, 7], start_time: "21:00", end_time: "07:00"},
+        period: {start: "2027-01-15"}}]
+    privacy_accepted: true
+  - <<: *base
+    id: cg-night-dementia-good
+    first_name: Bruno
+    last_name: Esempio
+    gender: male
+    email: cg-night-dementia-good@example.org
+    phone: "+39 000 1000003"
+    municipality_code: "037011"
+    bio: Sei anni di assistenza notturna a persone con demenza.
+    languages: [{language: it, level: fluent}]
+    skills: [{skill: dementia, years_experience: 6}, {skill: supervision, years_experience: 6}, {skill: personal_care,
+        years_experience: 5}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+  - <<: *base
+    id: cg-night-dementia-basic
+    first_name: Carla
+    last_name: Esempio
+    gender: female
+    email: cg-night-dementia-basic@example.org
+    phone: "+39 000 1000004"
+    municipality_code: "037019"
+    bio: Tre anni di sorveglianza notturna, anche con persone disorientate.
+    languages: [{language: it, level: intermediate}]
+    skills: [{skill: dementia, years_experience: 3}, {skill: supervision, years_experience: 4}, {skill: personal_care,
+        years_experience: 3}]
+    qualifications: []
+  - <<: *base
+    id: cg-night-supervision-only
+    first_name: Dario
+    last_name: Esempio
+    gender: male
+    email: cg-night-supervision-only@example.org
+    phone: "+39 000 1000005"
+    municipality_code: "037054"
+    bio: Otto anni di sorveglianza notturna in struttura, senza esperienza con la demenza.
+    languages: [{language: it, level: fluent}]
+    skills: [{skill: supervision, years_experience: 8}, {skill: personal_care, years_experience: 6}, {skill: companionship,
+        years_experience: 5}]
+    qualifications: [{type: regional_family_assistant, issuer: Ente di formazione demo, issued_on: "2020-06-15"}]
+  - <<: *base
+    id: cg-day-dementia-expert
+    first_name: Elena
+    last_name: Esempio
+    gender: female
+    email: cg-day-dementia-expert@example.org
+    phone: "+39 000 1000006"
+    municipality_code: "037006"
+    bio: Quindici anni con persone con Alzheimer, solo turni diurni.
+    languages: [{language: it, level: fluent}]
+    skills: [{skill: dementia, years_experience: 15}, {skill: supervision, years_experience: 8}, {skill: personal_care,
+        years_experience: 10}]
+    availabilities: [{type: day, schedule: {weekdays: [1, 2, 3, 4, 5], start_time: "08:00", end_time: "14:00"},
+        period: {start: "2027-01-15"}}]
+  - <<: *base
+    id: cg-night-far-expert
+    first_name: Franca
+    last_name: Esempio
+    gender: female
+    email: cg-night-far-expert@example.org
+    phone: "+39 000 1000007"
+    municipality_code: "037032"
+    bio: Dieci anni di assistenza notturna a persone con demenza.
+    languages: [{language: it, level: fluent}]
+    skills: [{skill: dementia, years_experience: 10}, {skill: supervision, years_experience: 9}, {skill: personal_care,
+        years_experience: 7}]
+
+expected:
+  must_include_top3: [cg-night-dementia-expert, cg-night-dementia-good, cg-night-dementia-basic]
+  must_exclude: [cg-night-supervision-only, cg-day-dementia-expert, cg-night-far-expert]
+  expected_first: cg-night-dementia-expert
