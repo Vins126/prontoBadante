@@ -1,0 +1,202 @@
+// @vitest-environment jsdom
+import "@testing-library/jest-dom/vitest";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import axe from "axe-core";
+import { renderToString } from "react-dom/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { FamilyRequestWizard } from "./family-request-wizard";
+import { FAMILY_DRAFT_STORAGE_KEY, saveFamilyDraft } from "./storage";
+import { DEFAULT_DRAFT, type FamilyFormDraft, type StepId } from "./types";
+import { getActiveSteps } from "./validation";
+
+const BOLOGNA = { istat_code: "037006", name: "Bologna", province: "BO", cap: "40121" };
+
+const COMPLETE: FamilyFormDraft = {
+  ...DEFAULT_DRAFT,
+  relationship: "child",
+  recipientFirstName: "Anna",
+  recipientBirthYear: "1942",
+  municipality: BOLOGNA,
+  functionalNeeds: ["cooking"],
+  careType: "live_in",
+  weekdays: [1, 2],
+  periodStart: "2099-01-10",
+  privateRoomAvailable: true,
+  requesterFirstName: "Giulia",
+  requesterLastName: "Rossi",
+  requesterEmail: "giulia@example.org",
+  consentHealthData: true,
+};
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+function openAt(step: StepId, draft: FamilyFormDraft = COMPLETE) {
+  saveFamilyDraft({ version: 1, step, draft });
+  return render(<FamilyRequestWizard />);
+}
+
+async function seriousViolations(container: Element): Promise<string[]> {
+  const { violations } = await axe.run(container, {
+    // jsdom has no layout: contrast is checked in a real browser.
+    rules: { "color-contrast": { enabled: false }, region: { enabled: false } },
+  });
+  return violations
+    .filter((v) => v.impact === "serious" || v.impact === "critical")
+    .map((v) => `${v.id}: ${v.nodes[0]?.html}`);
+}
+
+afterEach(() => {
+  cleanup();
+  window.sessionStorage.clear();
+  vi.unstubAllGlobals();
+});
+
+describe("FamilyRequestWizard", () => {
+  it.each(getActiveSteps(COMPLETE))(
+    "step %s: one question, labelled fields, no serious axe violation",
+    async (step) => {
+      const { container } = openAt(step);
+      expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(1);
+      if (step !== "summary") {
+        expect(container.querySelectorAll("fieldset, h2 > label")).toHaveLength(1);
+      }
+      for (const field of container.querySelectorAll("input, textarea")) {
+        expect(field).toHaveAccessibleName();
+      }
+      expect(
+        screen.getByRole("button", { name: "Preferisco essere chiamato" }),
+      ).toBeInTheDocument();
+      expect(await seriousViolations(container)).toEqual([]);
+    },
+  );
+
+  it("shows errors accessibly and does not move on without an answer", async () => {
+    const user = userEvent.setup();
+    const { container } = openAt("recipient_identity", DEFAULT_DRAFT);
+    await user.click(screen.getByRole("button", { name: "Avanti" }));
+    expect(screen.getByLabelText(/Nome della persona/)).toHaveAccessibleDescription(
+      "Inserisci il nome della persona da assistere.",
+    );
+    expect(screen.getAllByRole("alert")).toHaveLength(2);
+    expect(await seriousViolations(container)).toEqual([]);
+  });
+
+  it("keeps the answers after a reload and when going back", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<FamilyRequestWizard />);
+    await user.click(screen.getByLabelText("Per un genitore (sono figlio/a)"));
+    await user.click(screen.getByRole("button", { name: "Avanti" }));
+    await user.type(screen.getByLabelText(/Nome della persona/), "Anna");
+
+    unmount();
+    render(<FamilyRequestWizard />);
+    expect(screen.getByLabelText(/Nome della persona/)).toHaveValue("Anna");
+
+    await user.click(screen.getByRole("button", { name: "Indietro" }));
+    expect(screen.getByLabelText("Per un genitore (sono figlio/a)")).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Avanti" }));
+    expect(screen.getByLabelText(/Nome della persona/)).toHaveValue("Anna");
+  });
+
+  it("survives corrupted saved data and renders without the browser storage", () => {
+    window.sessionStorage.setItem(
+      FAMILY_DRAFT_STORAGE_KEY,
+      '{"version":1,"draft":{"weekdays":"x"}}',
+    );
+    render(<FamilyRequestWizard />);
+    expect(screen.getByText("Domanda 1 di 18")).toBeInTheDocument();
+    expect(renderToString(<FamilyRequestWizard />)).toContain("Prepariamo le domande");
+  });
+
+  it("chooses the municipality with the keyboard", async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => jsonResponse([BOLOGNA])),
+    );
+    const { container } = openAt("municipality", { ...COMPLETE, municipality: null });
+    const box = screen.getByRole("combobox");
+    await user.type(box, "bolo");
+    expect(await screen.findByRole("option", { name: /Bologna/ })).toBeInTheDocument();
+    expect(await seriousViolations(container)).toEqual([]);
+    await user.keyboard("{Enter}");
+    expect(screen.getByText("Comune selezionato")).toBeInTheDocument();
+    expect(screen.queryByRole("option")).not.toBeInTheDocument();
+  });
+
+  it("saves the phone preference and says that nothing was sent", async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const { container } = openAt("needs", {
+      ...COMPLETE,
+      requesterFirstName: "",
+      requesterPhone: "",
+    });
+    await user.click(screen.getByRole("button", { name: "Preferisco essere chiamato" }));
+    expect(screen.getByText("La richiesta non è ancora stata inviata.")).toBeInTheDocument();
+    expect(await seriousViolations(container)).toEqual([]);
+    await user.type(screen.getByLabelText(/Il tuo nome/), "Giulia");
+    await user.type(screen.getByLabelText(/numero di telefono/), "+39 000 1234567");
+    await user.click(screen.getByRole("button", { name: "Salva e prosegui con le domande" }));
+
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Di cosa ha bisogno");
+    expect(screen.getByRole("note")).toHaveTextContent("non è ancora stata inviata");
+    const stored = JSON.parse(window.sessionStorage.getItem(FAMILY_DRAFT_STORAGE_KEY)!);
+    expect(stored.draft).toMatchObject({ requesterFirstName: "Giulia", prefersPhoneCall: true });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("edits an answer from the summary, then sends once and clears the saved data", async () => {
+    const user = userEvent.setup();
+    const bodies: unknown[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (req: Request) => {
+        bodies.push(await req.json());
+        return jsonResponse(
+          { id: "x", status: "submitted", message_it: "Richiesta ricevuta." },
+          201,
+        );
+      }),
+    );
+    openAt("summary");
+    await user.click(screen.getByRole("button", { name: "Modifica: Persona assistita" }));
+    await user.clear(screen.getByLabelText(/Nome della persona/));
+    await user.type(screen.getByLabelText(/Nome della persona/), "Rosa");
+    await user.click(screen.getByRole("button", { name: "Salva e torna al riepilogo" }));
+    expect(screen.getByText(/Rosa, nato\/a nel 1942/)).toBeInTheDocument();
+
+    await user.dblClick(screen.getByRole("button", { name: "Invia richiesta" }));
+    expect(await screen.findByRole("heading", { name: "Richiesta inviata" })).toBeInTheDocument();
+    expect(bodies).toHaveLength(1);
+    expect(bodies[0]).toMatchObject({ care_recipient: { first_name: "Rosa" } });
+    expect(window.sessionStorage.getItem(FAMILY_DRAFT_STORAGE_KEY)).toBeNull();
+  });
+
+  it("keeps every answer when sending fails and links to the wrong one", async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        jsonResponse(
+          { detail: [{ loc: ["body", "requester", "email"], msg: "x", type: "value_error" }] },
+          422,
+        ),
+      ),
+    );
+    openAt("summary");
+    await user.click(screen.getByRole("button", { name: "Invia richiesta" }));
+    await user.click(await screen.findByRole("button", { name: /^Correggi/ }));
+    await waitFor(() =>
+      expect(screen.getByLabelText(/La tua email/)).toHaveValue("giulia@example.org"),
+    );
+  });
+});

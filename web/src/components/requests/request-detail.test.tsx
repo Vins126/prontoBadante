@@ -25,6 +25,7 @@ function makeFixture(overrides: Partial<CareRequestOut> = {}): CareRequestOut {
   return {
     id: REQUEST_ID,
     status: "submitted",
+    municipality_name: "Bologna",
     requester: {
       first_name: "Laura",
       last_name: "Bianchi",
@@ -85,6 +86,8 @@ describe("RequestDetail", () => {
           status: "in_review",
           care_type: "day",
           municipality_code: "037006",
+          municipality_name: "Bologna",
+          prefers_phone_call: true,
           created_at: "2026-12-15T10:00:00Z",
           assigned_operator_id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
         });
@@ -113,7 +116,10 @@ describe("RequestDetail", () => {
 
     // Punti salienti, schedule, preferences and quoted free text
     expect(screen.getByRole("heading", { name: "Punti salienti" })).toBeInTheDocument();
-    expect(screen.getByText(/Persona assistita: Giovanni/)).toBeInTheDocument();
+    expect(screen.getByText(/Persona assistita: Giovanni/)).toHaveTextContent("Comune: Bologna");
+    expect(screen.getByText("Comune")).toBeInTheDocument();
+    expect(screen.getByText("Bologna")).toBeInTheDocument();
+    expect(screen.getByRole("main")).not.toHaveTextContent(/ISTAT|037006/);
     expect(screen.getByText("Lun–Ven")).toBeInTheDocument();
     expect(screen.getByText("08:30 – 13:30")).toBeInTheDocument();
     expect(screen.getByText("Igiene personale")).toBeInTheDocument();
@@ -187,6 +193,17 @@ describe("RequestDetail", () => {
       "href",
       `/operatore/richieste/${REQUEST_ID}/match/${expected}`,
     );
+  });
+
+  it("handles a blank municipality in both the detail and highlights", async () => {
+    vi.stubGlobal("fetch", async () => jsonResponse(makeFixture({ municipality_name: "  " })));
+    render(<RequestDetail requestId={REQUEST_ID} />);
+
+    expect(await screen.findByText("Non disponibile")).toBeInTheDocument();
+    expect(screen.getByText(/Persona assistita: Giovanni/)).toHaveTextContent(
+      "Comune: Non disponibile",
+    );
+    expect(screen.getByRole("main")).not.toHaveTextContent(/ISTAT|037006/);
   });
 
   it("shows a 404 Italian state when the request does not exist", async () => {

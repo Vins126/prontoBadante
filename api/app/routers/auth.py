@@ -9,6 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
 from sqlalchemy.orm import Session
 
+from app.audit import request_ip
 from app.auth import totp
 from app.auth.passwords import authenticate, requires_totp
 from app.auth.tokens import COOKIE, issue_token, session_identity, set_session_cookie
@@ -71,9 +72,12 @@ def login(body: LoginIn, request: Request, response: Response, session: DbSessio
 
 
 @router.post("/totp/verify", status_code=204)
-def verify_totp(body: TotpVerifyIn, response: Response, session: DbSession) -> None:
+def verify_totp(
+    body: TotpVerifyIn, request: Request, response: Response, session: DbSession
+) -> None:
     """Second factor for staff; sets the session cookie."""
-    user, version = totp.verify(session, body.challenge_token, body.code)
+    host = request.client.host if request.client else None
+    user, version = totp.verify(session, body.challenge_token, body.code, host)
     set_session_cookie(response, user, version)
     session.commit()
 
@@ -98,6 +102,7 @@ def logout(request: Request, response: Response, session: DbSession) -> None:
                 action="auth.logout",
                 entity_type="session",
                 entity_id=str(version),
+                ip=request_ip(request),
             )
         )
         session.commit()

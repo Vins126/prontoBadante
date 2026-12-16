@@ -798,6 +798,8 @@ export interface components {
             status: components["schemas"]["RequestStatus"];
             requester: components["schemas"]["RequesterIn"];
             care_recipient: components["schemas"]["CareRecipientIn"];
+            /** Municipality Name */
+            municipality_name: string;
             care_type: components["schemas"]["AvailabilityType"];
             schedule: components["schemas"]["Schedule"];
             period: components["schemas"]["Period"];
@@ -835,6 +837,10 @@ export interface components {
              * @example 037006
              */
             municipality_code: string;
+            /** Municipality Name */
+            municipality_name: string;
+            /** Prefers Phone Call */
+            prefers_phone_call: boolean;
             /**
              * Created At
              * Format: date-time

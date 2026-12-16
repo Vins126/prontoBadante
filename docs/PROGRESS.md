@@ -2,6 +2,44 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: R6 client IP in every audit row (#47)
+- Login (success, failure, rate limited), TOTP attempts, logout and caregiver application
+  rows now store the client IP in `audit_logs.ip`, like the family and admin rows. Never in
+  `details`. `app.audit.ip_or_none()` and `request_ip()` are the shared helpers.
+- **Not verified:** real client IPs behind nginx (#32): until then the API sees the proxy.
+## 2026-12-16: R7 operator queue municipality names and phone preference (#57)
+- The queue shows municipality names and a “Chiamare” badge when the requester prefers
+  a call. The detail page and “Punti salienti” also show the name. Blank names display
+  “Non disponibile”.
+- The API reads each nonempty queue page in two queries (count and summary fields).
+  Consent returns the same summary. Family form inputs are unchanged.
+- Verified with PostgreSQL 16, the API, eval and web suites, a production build and a
+  live browser session comparing all 30 seeded requests with their details.
+- **Not verified** with a screen reader or behind the production proxy. Uvicorn access
+  logs include request paths and query strings.
+## 2026-12-16: E4 admin dashboard, weights and LLM costs (issue #17)
+- Added status counts, 30-day match volume and LLM spend, acceptance among explicit
+  replies and average duration of completed matches. The Italian admin page includes
+  a paginated call log and eight scoring sliders with a live total and validation.
+- Weight changes serialize in PostgreSQL. Each save records the admin in the audit
+  log and activates a new version while existing matches retain their original weights.
+  History uses publication events because the API only returns the active weights.
+- Checked seed 42, cost precision, concurrent saves, invalid inputs and role restrictions.
+  Exercised the editor and pagination in Chromium against Next.js, Uvicorn and PostgreSQL 16.
+- **Not verified** with a live LLM, production proxy or screen reader. After first-time
+  TOTP verification I opened `/admin` directly because the login page remained visible.
+## 2026-12-16: C3 guided family form and status page (#6)
+- `/richiesta`: one question per screen (18, or 19 for live-in care), editable summary, answers kept
+  in `sessionStorage` and cleared after sending. `/richiesta/stato`: opens the session from the
+  emailed link, removes the token from the address, shows the status, sends a new link.
+- "Preferisco essere chiamato" saves name, phone and `prefers_phone_call`, and says that nothing
+  was sent yet: the API has no callback endpoint (#59).
+- The consent text says that an AI service compares the needs without names, emails or phones.
+- axe-core (new dev dependency) runs on every step in the tests; in a real browser it found no
+  violation, contrast included. Full flow tried against the real API with a local mail server.
+- **Not verified:** a real screen reader, a real phone, tests with elderly users, a legal check of the
+  consent text. The 12-month erasure it promises has no job yet. The status page does not use the OTP:
+  the API has nothing to show behind it.
 ## 2026-12-16: E3 match card (#16)
 - `POST /matches/{id}/decision`, `/send`, `/outcome` and `/follow-up` move a completed match
   through choose, notify the family (email or phone), record the answer and the one-month check.

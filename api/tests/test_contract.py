@@ -3,9 +3,13 @@
 import json
 from pathlib import Path
 
+import pytest
+from fastapi import HTTPException
+
 from app.main import app
 from app.models import Base
 from app.models.enums import Role
+from app.routers import pending
 
 OPENAPI = Path(__file__).resolve().parents[1] / "openapi.json"
 FORBIDDEN = ("nationality", "nazionalit", "religion", "religione", "ethnic", "etnia", "race")
@@ -37,11 +41,12 @@ def test_no_forbidden_fields_in_caregiver_api_schemas() -> None:
             assert not any(f in prop.lower() for f in FORBIDDEN), f"{name}.{prop}"
 
 
-def test_pending_endpoints_answer_501_with_spec(client, as_role) -> None:
-    as_role(Role.ADMIN)
-    r = client.get("/admin/weights")
-    assert r.status_code == 501
-    assert "docs/specs/E4-admin-dashboard-weights.md" in r.json()["detail"]
+def test_pending_helper_answers_501_with_spec() -> None:
+    # E3 implemented the last 501 endpoint; the helper stays for future contract stubs.
+    with pytest.raises(HTTPException) as caught:
+        pending("X1-example.md")
+    assert caught.value.status_code == 501
+    assert caught.value.detail == "Not implemented yet: docs/specs/X1-example.md"
 
 
 def test_staff_endpoints_require_auth(client) -> None:
