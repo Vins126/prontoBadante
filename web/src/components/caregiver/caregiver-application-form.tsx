@@ -1549,7 +1549,7 @@ export function CaregiverApplicationForm() {
                             variant="ghost"
                             size="sm"
                             onClick={() => updateAvailability(idx, { weekdays: [1, 2, 3, 4, 5] })}
-                            aria-label={`Seleziona da lunedì a venerdì per disponibilità ${idx + 1}`}
+                            aria-label={`Lun–Ven, da lunedì a venerdì, per disponibilità ${idx + 1}`}
                             className="min-h-9 text-xs"
                           >
                             Lun–Ven
@@ -1561,7 +1561,7 @@ export function CaregiverApplicationForm() {
                             onClick={() =>
                               updateAvailability(idx, { weekdays: [1, 2, 3, 4, 5, 6, 7] })
                             }
-                            aria-label={`Seleziona tutti i giorni per disponibilità ${idx + 1}`}
+                            aria-label={`Tutti i giorni per disponibilità ${idx + 1}`}
                             className="min-h-9 text-xs"
                           >
                             Tutti i giorni

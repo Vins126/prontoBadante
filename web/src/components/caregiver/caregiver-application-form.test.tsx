@@ -307,7 +307,7 @@ describe("CaregiverApplicationForm", () => {
     expect(screen.getByRole("heading", { name: /6\. Disponibilità/i })).toBeInTheDocument();
 
     await user.click(screen.getByLabelText(/^Convivenza/i));
-    await user.click(screen.getByRole("button", { name: /Seleziona tutti i giorni/i }));
+    await user.click(screen.getByRole("button", { name: /Tutti i giorni/i }));
     await user.type(screen.getByLabelText(/Disponibile dal/i), "2027-02-01");
     await user.click(screen.getByRole("button", { name: /Avanti/i }));
 
