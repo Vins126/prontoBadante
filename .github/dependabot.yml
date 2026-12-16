@@ -8,9 +8,18 @@ updates:
     directory: /web
     schedule: { interval: weekly }
     groups: { web: { patterns: ["*"] } }
+    ignore:
+      # eslint-config-next does not accept TypeScript 7 yet: npm ci fails.
+      - { dependency-name: typescript, update-types: ["version-update:semver-major"] }
+      # Same major as the Node version in web/Dockerfile and ci.yml: upgrade them together.
+      - { dependency-name: "@types/node", update-types: ["version-update:semver-major"] }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
   - package-ecosystem: docker
     directories: [/api, /web]
     schedule: { interval: weekly }
+    ignore:
+      # Python 3.12 is a project decision (AGENTS.md, section 3): 3.12.x patches only.
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
