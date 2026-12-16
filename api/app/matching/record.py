@@ -9,21 +9,33 @@ recipient's age and the valid qualifications, so they depend on the date.
 
 It loads the seed-42 synthetic data into DATABASE_URL (wiping it), runs every request through
 the pipeline and saves each reply under api/tests/llm_recordings/<prompt>/<sha256>.json.
+It also records request 0 again with `E2E_WEIGHTS` active: the I1 end-to-end test changes the
+weights that way and matches that request, and the new ranking changes the explain prompt.
 Commit the new files. Recordings contain no personal data: prompts are anonymised.
 """
 
+import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.db import get_engine
+from app.matching.criteria import DEFAULT_WEIGHTS
 from app.matching.pipeline import run_match
-from app.models import CareRequest
+from app.models import CareRequest, ScoringWeights
 from app.models.enums import RequestStatus
 from app.synthetic.generate import _municipalities, generate
-from app.synthetic.load import load_all
+from app.synthetic.load import SYNTHETIC_NAMESPACE, load_all
+
+# The weights the I1 end-to-end test saves before matching request 0 (web/e2e/mvp.spec.ts).
+E2E_WEIGHTS = {
+    **{c.value: w for c, w in DEFAULT_WEIGHTS.items()},
+    "skills_fit": 0.30,
+    "experience": 0.10,
+}
+E2E_REQUEST_ID = uuid.uuid5(SYNTHETIC_NAMESPACE, "request-0")
 
 
 def main() -> None:
@@ -42,6 +54,14 @@ def main() -> None:
             session.commit()
             match_id = run_match(session, request_id)
             print(f"{i}/{len(ids)} request {request_id} -> match {match_id}")
+
+        # Same as the admin saving new weights in the end-to-end test.
+        session.execute(update(ScoringWeights).values(is_active=False))
+        version = (session.scalar(select(func.max(ScoringWeights.version))) or 0) + 1
+        session.add(ScoringWeights(version=version, weights=E2E_WEIGHTS, is_active=True))
+        session.commit()
+        match_id = run_match(session, E2E_REQUEST_ID)
+        print(f"e2e weights: request {E2E_REQUEST_ID} -> match {match_id}")
 
 
 if __name__ == "__main__":

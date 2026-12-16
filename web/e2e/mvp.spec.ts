@@ -1,0 +1,211 @@
+/**
+ * The MVP end to end (spec I1), against the running stack with seed-42 data and replayed LLM
+ * answers. Scenarios share the database, so they run in order: the matching ones use requests
+ * whose replayed prompts assume the seeded caregivers, so the new caregiver is approved last.
+ */
+import { expect, test, type Page } from "@playwright/test";
+
+import {
+  API_URL,
+  REQUEST_FOR_PLACEMENT,
+  REQUEST_FOR_WEIGHTS,
+  expectNoSeriousA11yViolations,
+  staffLogin,
+  tick,
+  waitForEmail,
+} from "./helpers";
+
+test.describe.configure({ mode: "serial" });
+
+const FAMILY_EMAIL = "e2e.famiglia@example.org";
+const CAREGIVER_EMAIL = "e2e.badante@example.org";
+
+async function next(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Avanti" }).click();
+}
+
+test("1. a family fills in the form, gets the email and opens the status page", async ({
+  page,
+}) => {
+  await page.goto("/richiesta");
+  const main = page.locator("main:visible");
+  await expect(main.getByText("Domanda 1 di 18")).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "family form, first question");
+
+  await tick(page, "Per un genitore (sono figlio/a)");
+  await next(page);
+  await main.getByLabel(/Nome della persona/).fill("Teresa");
+  await main.getByLabel(/Anno di nascita/).fill("1940");
+  await next(page);
+  await main.getByRole("combobox").fill("Bolo");
+  await main.getByRole("option", { name: /Bologna \(BO\)/ }).click();
+  await next(page);
+  await tick(page, /Preparare i pasti/);
+  await tick(page, /Compagnia e ascolto/);
+  await next(page);
+  await tick(page, /Di giorno/);
+  await next(page);
+  for (const day of ["Lunedì", "Mercoledì", "Venerdì"]) await tick(page, day);
+  await main.getByLabel(/Orario di inizio/).fill("09:00");
+  await main.getByLabel(/Orario di fine/).fill("13:00");
+  await next(page);
+  await main.getByLabel(/Data di inizio/).fill("2027-02-01");
+  await next(page);
+  await tick(page, "Italiano");
+  await next(page);
+  await tick(page, "Povera di sale");
+  await next(page);
+  await next(page); // religious practices: optional
+  await tick(page, "No, non ci sono animali");
+  await next(page);
+  await tick(page, "No, preferiamo chi non fuma");
+  await next(page);
+  await tick(page, "No, non serve la patente");
+  await next(page);
+  await next(page); // intimate care preference: optional
+  await next(page); // free text: optional
+  await main.getByLabel(/Il tuo nome/).fill("Giulia");
+  await main.getByLabel(/Il tuo cognome/).fill("Prova");
+  await main.getByLabel(/La tua email/).fill(FAMILY_EMAIL);
+  await next(page);
+  await tick(page, /Acconsento al trattamento/);
+  await next(page);
+
+  await expect(main.getByRole("heading", { name: /Controlla le tue risposte/ })).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "family form, summary");
+  await main.getByRole("button", { name: "Invia richiesta" }).click();
+  await expect(main.getByRole("heading", { name: "Richiesta inviata" })).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "family form, sent");
+
+  const text = await waitForEmail(page, FAMILY_EMAIL, /link personale/);
+  const link = text.match(/https?:\/\/\S+\/richiesta\/stato\?token=\S+/)?.[0];
+  expect(link, "personal link in the email").toBeTruthy();
+  await page.goto(link!);
+  await expect(page.locator("main:visible")).toContainText("Ricevuta");
+  await expectNoSeriousA11yViolations(page, "family status page");
+});
+
+test("4. the admin changes the weights and the next match uses the new version", async ({
+  browser,
+}) => {
+  const admin = await staffLogin(browser, "admin@example.org");
+  await admin.goto("/admin");
+  const main = admin.locator("main:visible");
+  await main.getByLabel("Competenze").fill("0.3");
+  await main.getByLabel("Esperienza").fill("0.1");
+  await main.getByRole("button", { name: "Salva nuova versione" }).click();
+  await expect
+    .poll(async () => (await (await admin.request.get(`${API_URL}/admin/weights`)).json()).version)
+    .toBe(2);
+
+  const operator = await staffLogin(browser, "operatore@example.org");
+  const matchId = await startMatch(operator, REQUEST_FOR_WEIGHTS);
+  const match = await (await operator.request.get(`${API_URL}/matches/${matchId}`)).json();
+  expect(match.weights_version).toBe(2);
+  expect(match.candidates).toHaveLength(3);
+});
+
+test("3. the operator confirms consent, runs the match, sends the proposal and records the answer", async ({
+  browser,
+}) => {
+  const operator = await staffLogin(browser, "operatore@example.org");
+  await startMatch(operator, REQUEST_FOR_PLACEMENT);
+  const main = operator.locator("main:visible");
+
+  await expect(
+    main.getByText("Proposta generata con AI: verifica prima di inviare."),
+  ).toBeVisible();
+  const choices = main.getByRole("radio", { name: /^Scegli / });
+  await expect(choices).toHaveCount(3);
+  await expect(main.getByText(/1ª proposta/)).toBeVisible();
+
+  const chosen = ((await choices.first().getAttribute("aria-label")) ??
+    (await main
+      .getByText(/^Scegli /)
+      .first()
+      .innerText()))!.replace(/^Scegli /, "");
+  expect(chosen).toMatch(/^\S+ \S+/);
+  await choices.first().check();
+  await main.getByLabel(/Nota per la famiglia/).fill("Disponibile da febbraio, colloquio in sede.");
+  await main.getByRole("button", { name: "Conferma la scelta" }).click();
+  await main.getByRole("button", { name: /Invia alla famiglia per email/ }).click();
+  await expect(main.getByText(/Cosa ha risposto la famiglia/)).toBeVisible();
+
+  const request = await (
+    await operator.request.get(`${API_URL}/requests/${REQUEST_FOR_PLACEMENT}`)
+  ).json();
+  const email = await waitForEmail(operator, request.requester.email, /Proposta di assistenza/);
+  expect(email).toContain(chosen.split(" ")[0]);
+  expect(email).toContain("Disponibile da febbraio");
+  expect(email).not.toContain(chosen); // first name only, never the surname
+
+  await main.getByRole("button", { name: "La famiglia ha accettato" }).click();
+  await expect(main.getByRole("button", { name: "Va tutto bene" })).toBeVisible();
+});
+
+test("2. a caregiver applies and the operator approves the application", async ({
+  page,
+  browser,
+}) => {
+  await page.goto("/candidatura");
+  const main = page.locator("main:visible");
+  await main.getByLabel(/^Nome/).fill("Elena");
+  await main.getByLabel(/^Cognome/).fill("Provadati");
+  await main.getByLabel(/Data di nascita/).fill("1980-05-04");
+  await tick(page, "Donna");
+  await main.getByLabel(/^Email/).fill(CAREGIVER_EMAIL);
+  await main.getByLabel(/^Telefono/).fill("+39 000 7654321");
+  await main.getByLabel(/^Password/).fill("badante-e2e-password-1");
+  await next(page);
+  await main.getByLabel(/Comune di residenza/).fill("Imola");
+  await main.getByRole("option", { name: /Imola/ }).click();
+  await main.getByLabel(/Raggio massimo/).fill("15");
+  await next(page);
+  await main.getByLabel(/^Lingua/).selectOption({ label: "Italiano" });
+  await main.getByLabel(/^Livello/).selectOption({ label: "Madrelingua" });
+  await next(page);
+  for (const skill of ["Igiene e cura della persona", "Compagnia e relazione", "Cura della casa"]) {
+    await tick(page, skill);
+  }
+  await next(page);
+  await next(page); // qualifications: optional
+  await tick(page, "Giorno");
+  await main.getByRole("button", { name: /Lun–Ven/ }).click();
+  await main.getByLabel(/Orario di inizio/).fill("08:00");
+  await main.getByLabel(/Orario di fine/).fill("14:00");
+  await main.getByLabel(/Disponibile dal/).fill("2027-01-15");
+  await next(page);
+  await tick(page, /Ho letto e accetto l'informativa/);
+  await next(page);
+  await main.getByRole("button", { name: "Invia candidatura" }).click();
+  await expect(main.getByRole("heading", { name: /Grazie, Elena/ })).toBeVisible();
+
+  const operator = await staffLogin(browser, "operatore@example.org");
+  await operator.goto("/operatore/badanti");
+  const list = operator.locator("main:visible");
+  await list.getByRole("link", { name: /Elena Provadati/ }).click();
+  const detail = operator.locator("main:visible");
+  await expect(detail.getByRole("heading", { name: "Elena Provadati" })).toBeVisible();
+  await detail.getByRole("button", { name: "Approva" }).click();
+  await detail.getByLabel(/Livello CCNL/).selectOption({ label: "CS" });
+  await detail.getByRole("button", { name: "Conferma decisione" }).click();
+  await expect(detail.getByText("Attiva", { exact: true }).first()).toBeVisible();
+});
+
+/** From the request page: confirm consent if needed, start the match, open its card. */
+async function startMatch(operator: Page, requestId: string): Promise<string> {
+  await operator.goto(`/operatore/richieste/${requestId}`);
+  const main = operator.locator("main:visible");
+  const find = main.getByRole("button", { name: "Trova badanti" });
+  await expect(find).toBeVisible();
+  const consent = main.getByRole("button", { name: "Confermo il consenso raccolto al telefono" });
+  if (await consent.isVisible()) await consent.click();
+  await expect(find).toBeEnabled();
+  await find.click();
+  await main.getByRole("link", { name: "Apri scheda proposta" }).click();
+  await operator.waitForURL(/\/match\/[0-9a-f-]{36}/);
+  await expect(
+    operator.locator("main:visible").getByRole("radio", { name: /^Scegli / }),
+  ).toHaveCount(3, { timeout: 60_000 });
+  return operator.url().split("/match/")[1].split("?")[0];
+}
