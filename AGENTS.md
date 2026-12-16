@@ -18,12 +18,14 @@ Full design (Italian): [docs/design.md](docs/design.md). Diagrams: [docs/diagram
 
 | Area | Status | Spec |
 |---|---|---|
-| Skeleton, DB schema, OpenAPI contract, synthetic data, CI | done (day 1) | - |
-| Auth: login, TOTP 2FA, roles, audit | todo | A1-A3 |
-| Caregivers: application, operator review, web form | todo | B1-B3 |
-| Families: form API, magic link + OTP, guided web form | todo | C1-C3 |
-| Matching: LLM client, filters + decision model, pipeline, evals | todo | D1-D4 |
-| Operator and admin web | todo | E1-E4 |
+| Skeleton, DB schema, OpenAPI contract, synthetic data, CI | done | - |
+| Auth: login, TOTP 2FA, roles, audit | done | A1-A3 |
+| Caregivers: application, operator review, web form | done | B1-B3 |
+| Families: form API, magic link, guided web form | done (OTP not used yet) | C1-C3 |
+| Matching: LLM client, filters + decision model, pipeline, evals | done | D1-D4 |
+| Operator and admin web | done | E1-E4 |
+| End-to-end MVP: Playwright scenarios, e2e CI job | done | I1 |
+| Deploy, backups, data retention jobs | todo | deploy issue, #67 |
 
 Live progress: [docs/PROGRESS.md](docs/PROGRESS.md). Update it in every PR.
 
