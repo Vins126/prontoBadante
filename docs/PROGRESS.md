@@ -2,6 +2,27 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: E2 operator request queue (issue #15)
+- Implemented `GET /requests` (filtered by status, paginated, oldest `submitted` first, overflow-safe),
+  `GET /requests/{id}` (full request detail + `request.viewed` audit row with no PII/health data in
+  `details`), and `POST /requests/{id}/consent-confirmation` (row-locked `submitted` → `in_review`
+  transition setting `consent_confirmed_at/by` and `assigned_operator_id`, `request.consent_confirmed`
+  audit row, 409 on all other states). Validation errors drop submitted inputs and unexpected bodies
+  return 413.
+- Built `/operatore` (`RequestQueue`: status filter buttons, accessible table with `requestStatusLabel`
+  badges, care type, ISTAT code, Italian request age, assignment status, pagination) and
+  `/operatore/richieste/[id]` (`RequestDetail`: plain-Italian "Punti salienti", schedule/period,
+  requester/recipient details, "Chiamare" badge when `prefers_phone_call`, quoted free-text box,
+  consent confirmation button, and D3 "Trova badanti" button disabled until `in_review`).
+- Verified with PostgreSQL 16 (18 new API tests including concurrent consent confirmation, full API
+  suite), 8 new Vitest UI tests (46 total), `next build`, and a live Uvicorn + Next.js run over the
+  30 seeded synthetic requests.
+- **Not verified:** real browser/screen-reader walkthrough of the operator UI; the "Chiamare" badge
+  in the `/operatore` table (frozen `CareRequestSummary` in OpenAPI does not yet expose
+  `prefers_phone_call`, so the badge renders in the detail view and is wired to display in the queue
+  if a future contract issue adds the field); navigating to the E3 match page after clicking "Trova
+  badanti" (E3 route not implemented yet).
+
 ## 2026-12-16: limit on two-factor guesses
 - Wrong TOTP codes were limited to 5 per challenge, but each login opens a new challenge: who
   knew the password could keep guessing. Now 10 wrong codes in 15 minutes block the user's
