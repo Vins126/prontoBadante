@@ -15,11 +15,12 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, create_engine, select, text
+from sqlalchemy import Engine, create_engine, event, select, text
 from sqlalchemy.orm import Session
 
 from app.auth.tokens import COOKIE as STAFF_COOKIE
 from app.auth.tokens import issue_token
+from app.db import get_engine
 from app.families.tokens import FAMILY_COOKIE, issue_family_session
 from app.main import app
 from app.models import AuditLog, Base, CareRecipient, CareRequest, Municipality, Requester, User
@@ -146,6 +147,7 @@ def make_request(
     care_type: AvailabilityType = AvailabilityType.LIVE_IN,
     created_at: datetime | None = None,
     prefers_phone_call: bool = False,
+    municipality_code: str = MUNICIPALITY_CODE,
     free_text: str | None = "Preferisce ritmi tranquilli e passeggiate al mattino.",
     assigned_operator_id: uuid.UUID | None = None,
     consent_confirmed_at: datetime | None = None,
@@ -170,7 +172,7 @@ def make_request(
         requester_id=requester.id,
         first_name="Giovanni",
         birth_year=1938,
-        municipality_code=MUNICIPALITY_CODE,
+        municipality_code=municipality_code,
         functional_needs=[FunctionalNeed.PERSONAL_HYGIENE, FunctionalNeed.COOKING],
         languages=["it"],
         diet=[Diet.LOW_SALT],
@@ -283,6 +285,49 @@ def test_list_requests_empty_and_oldest_submitted_first(
     assert audit_rows == []
 
 
+def test_queue_resolves_names_and_call_preferences_in_constant_queries(
+    client: TestClient, session: Session, staff: User
+) -> None:
+    session.add(
+        Municipality(
+            istat_code="036023",
+            name="Modena",
+            province="MO",
+            region="Emilia-Romagna",
+            cap="41121",
+            lat=44.6471,
+            lon=10.9252,
+        )
+    )
+    bologna = make_request(session, prefers_phone_call=True)
+    modena = make_request(session, municipality_code="036023")
+
+    engine = get_engine()
+    statements: list[str] = []
+
+    def record_sql(conn, cursor, statement, parameters, context, executemany):
+        statements.append(statement)
+
+    event.listen(engine, "before_cursor_execute", record_sql)
+    try:
+        for size in (1, 2):
+            statements.clear()
+            response = client.get("/requests", params={"size": size})
+            assert response.status_code == 200
+            items = response.json()["items"]
+            assert len(items) == size
+            assert len(statements) == 2  # count and page, regardless of page size
+    finally:
+        event.remove(engine, "before_cursor_execute", record_sql)
+
+    assert {
+        item["id"]: (item["municipality_name"], item["prefers_phone_call"]) for item in items
+    } == {str(bologna.id): ("Bologna", True), str(modena.id): ("Modena", False)}
+    assert "@example.org" not in response.text
+    assert "+39 000" not in response.text
+    assert "personal_hygiene" not in response.text
+
+
 def test_list_requests_filters_and_pagination(
     client: TestClient, session: Session, staff: User
 ) -> None:
@@ -370,6 +415,7 @@ def test_get_request_returns_detail_and_writes_audit_without_pii(
     assert body["requester"]["prefers_phone_call"] is True
     assert body["requester"]["email"].endswith("@example.org")
     assert body["care_recipient"]["municipality_code"] == MUNICIPALITY_CODE
+    assert body["municipality_name"] == "Bologna"
     assert body["care_recipient"]["functional_needs"] == ["personal_hygiene", "cooking"]
     assert body["schedule"] == {
         "weekdays": [1, 2, 3, 4, 5],
@@ -425,7 +471,7 @@ def test_get_request_404_and_invalid_id(
 def test_confirm_consent_transitions_submitted_to_in_review(
     client: TestClient, session: Session, staff: User
 ) -> None:
-    req = make_request(session, status=RequestStatus.SUBMITTED)
+    req = make_request(session, status=RequestStatus.SUBMITTED, prefers_phone_call=True)
     before = datetime.now(UTC)
 
     resp = client.post(f"/requests/{req.id}/consent-confirmation")
@@ -436,6 +482,8 @@ def test_confirm_consent_transitions_submitted_to_in_review(
     assert body["status"] == "in_review"
     assert body["assigned_operator_id"] == str(staff.id)
     assert body["municipality_code"] == MUNICIPALITY_CODE
+    assert body["municipality_name"] == "Bologna"
+    assert body["prefers_phone_call"] is True
 
     session.expire_all()
     updated = session.get(CareRequest, req.id)
