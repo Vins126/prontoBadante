@@ -10,7 +10,7 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
-from app.auth.tokens import COOKIE, verify_token
+from app.auth.tokens import COOKIE, session_identity
 from app.db import get_session
 from app.models import CareRequest, User
 from app.models.enums import Role
@@ -18,7 +18,7 @@ from app.models.enums import Role
 
 def current_user(request: Request, session: Annotated[Session, Depends(get_session)]) -> User:
     """Staff or caregiver from the session cookie (2FA completed for staff)."""
-    identity = verify_token(session, request.cookies.get(COOKIE), "session")
+    identity = session_identity(session, request.cookies.get(COOKIE))
     if identity is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated")
     return identity[0]

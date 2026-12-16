@@ -2,8 +2,9 @@
 
 import ipaddress
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -73,7 +74,7 @@ def request_from_form(form: CareRequestIn, now: datetime) -> CareRequest:
     )
 
 
-def validate_family_request(session: Session, form: CareRequestIn) -> None:
+def validate_family_request(session: Session, form: CareRequestIn, *, today: date) -> None:
     """Apply the C1 form rules that need more than schema validation."""
     if not form.consent_health_data:
         raise FamilyRequestValidationError("consent_health_data must be true")
@@ -93,6 +94,8 @@ def validate_family_request(session: Session, form: CareRequestIn) -> None:
             raise FamilyRequestValidationError("start_time and end_time must differ")
     if is_live_in and form.private_room_available is None:
         raise FamilyRequestValidationError("private_room_available is required for live-in care")
+    if form.period.start < today:
+        raise FamilyRequestValidationError("period.start must be today or later")
     if form.period.end is not None and form.period.end < form.period.start:
         raise FamilyRequestValidationError("period end must not be before period start")
 
@@ -114,8 +117,10 @@ def create_family_request(
     now: datetime | None = None,
 ) -> CareRequest:
     """Validate, save and audit a family request, then commit it."""
-    validate_family_request(session, form)
     submitted_at = now or datetime.now(UTC)
+    validate_family_request(
+        session, form, today=submitted_at.astimezone(ZoneInfo("Europe/Rome")).date()
+    )
     care_request = request_from_form(form, submitted_at)
     session.add(care_request)
     session.flush()

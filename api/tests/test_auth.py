@@ -7,6 +7,7 @@ from time import time
 from unittest.mock import patch
 from uuid import uuid4
 
+import pyotp
 import pytest
 from alembic import command
 from alembic.config import Config
@@ -61,6 +62,20 @@ def login(browser: TestClient, email: str, password: str = PASSWORD):
     return browser.post("/auth/login", json={"email": email, "password": password})
 
 
+def complete_enrollment(browser, result):
+    assert result.json()["requires_totp"] is True
+    uri = browser.post("/auth/totp/setup").json()["otpauth_uri"]
+    verified = browser.post(
+        "/auth/totp/verify",
+        json={
+            "challenge_token": result.json()["challenge_token"],
+            "code": pyotp.parse_uri(uri).now(),
+        },
+    )
+    assert verified.status_code == 204
+    return verified
+
+
 @pytest.mark.parametrize("role", [Role.CAREGIVER, Role.OPERATOR, Role.ADMIN])
 def test_login_me_and_logout(browser, db, user, role):
     user.role = role
@@ -68,7 +83,11 @@ def test_login_me_and_logout(browser, db, user, role):
     assert browser.get("/auth/me").status_code == 401
     result = login(browser, user.email)
     assert result.status_code == 200
-    assert result.json() == {"requires_totp": False, "challenge_token": None}
+    staff = role != Role.CAREGIVER
+    if staff:
+        result = complete_enrollment(browser, result)
+    else:
+        assert result.json() == {"requires_totp": False, "challenge_token": None}
     cookie = result.headers["set-cookie"].lower()
     assert cookie.startswith("pb_session=")
     for attribute in ("httponly", "secure", "samesite=lax", "max-age=28800", "path=/"):
@@ -82,13 +101,16 @@ def test_login_me_and_logout(browser, db, user, role):
         "email": user.email,
         "full_name": user.full_name,
         "role": role.value,
-        "totp_enabled": False,
+        "totp_enabled": staff,
     }
     db.refresh(user)
     assert user.last_login_at is not None
-    audit = db.scalars(select(AuditLog).where(AuditLog.actor_user_id == user.id)).one()
-    assert audit.action == "auth.login"
-    assert audit.details["outcome"] == "success"
+    audit = db.scalars(
+        select(AuditLog).where(AuditLog.actor_user_id == user.id).order_by(AuditLog.id)
+    ).all()
+    expected = ["auth.login", "auth.totp_enabled"] if staff else ["auth.login"]
+    assert [entry.action for entry in audit] == expected
+    assert audit[0].details["outcome"] == ("challenge" if staff else "success")
 
     assert browser.post("/auth/logout").status_code == 204
     assert "pb_session" not in browser.cookies
@@ -100,7 +122,10 @@ def test_login_me_and_logout(browser, db, user, role):
 def test_operator_cannot_access_admin_route(browser, db, user):
     user.role = Role.OPERATOR
     db.commit()
-    assert login(browser, user.email).status_code == 200
+    result = login(browser, user.email)
+    assert result.status_code == 200
+    complete_enrollment(browser, result)
+    assert browser.get("/auth/me").status_code == 200
     assert browser.get("/admin/weights").status_code == 403
 
 
