@@ -2,6 +2,13 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: R4 LLM call log in eval runs (#38)
+- `DbCallLogger(engine)` writes to the given database; `run_match()` without a client logs
+  where its session lives. The eval runner logs pipeline and judge calls in the scratch
+  schema: no `ForeignKeyViolation`, nothing in the application's `llm_calls`, and the run
+  reports pipeline and judge cost.
+- CI runs the PostgreSQL eval tests (`EVAL_TEST_DATABASE_URL`).
+- **Not verified:** a live eval with the real model (no API key here).
 ## 2026-12-16: R5 validation errors without submitted values (#46)
 - The API now omits `input` from every request validation error, including missing-field
   errors that could return the entire form. Field paths and constraints remain available.

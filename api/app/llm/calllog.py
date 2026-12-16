@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Protocol
 
+from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
 from app.db import get_engine
@@ -32,10 +33,17 @@ class CallLogger(Protocol):
 
 
 class DbCallLogger:
-    """Writes each call with its own session and commit: never inside the caller's transaction."""
+    """Writes each call with its own session and commit: never inside the caller's transaction.
+
+    `engine` defaults to the application database. The eval runner passes its scratch
+    engine, so eval calls stay out of the application's `llm_calls`.
+    """
+
+    def __init__(self, engine: Engine | None = None) -> None:
+        self._engine = engine
 
     def log(self, record: CallRecord) -> None:
-        with Session(get_engine()) as session, session.begin():
+        with Session(self._engine or get_engine()) as session, session.begin():
             session.add(
                 LlmCall(
                     match_id=record.match_id,
