@@ -7,6 +7,16 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   rows now store the client IP in `audit_logs.ip`, like the family and admin rows. Never in
   `details`. `app.audit.ip_or_none()` and `request_ip()` are the shared helpers.
 - **Not verified:** real client IPs behind nginx (#32): until then the API sees the proxy.
+## 2026-12-16: R7 operator queue municipality names and phone preference (#57)
+- The queue shows municipality names and a “Chiamare” badge when the requester prefers
+  a call. The detail page and “Punti salienti” also show the name. Blank names display
+  “Non disponibile”.
+- The API reads each nonempty queue page in two queries (count and summary fields).
+  Consent returns the same summary. Family form inputs are unchanged.
+- Verified with PostgreSQL 16, the API, eval and web suites, a production build and a
+  live browser session comparing all 30 seeded requests with their details.
+- **Not verified** with a screen reader or behind the production proxy. Uvicorn access
+  logs include request paths and query strings.
 
 ## 2026-12-16: R3 login lockout (#33)
 - Five password failures in 15 minutes now block only the same email and client IP.

@@ -33,27 +33,15 @@ import {
   availabilityTypeLabel,
   formatDateTimeIt,
   formatRequestAge,
+  municipalityLabel,
   shortRequestCode,
   statusBadgeClassName,
-  type CareRequestSummary,
   type RequestStatus,
 } from "./labels";
 
 type CareRequestPage = components["schemas"]["Page_CareRequestSummary_"];
 
 const DEFAULT_PAGE_SIZE = 25;
-
-/**
- * Checks whether a summary item carries `prefers_phone_call=true`.
- * The frozen MVP OpenAPI `CareRequestSummary` schema does not include this field yet;
- * when a future contract adds it, the "Chiamare" badge renders automatically in the queue.
- */
-function prefersPhoneCall(item: CareRequestSummary): boolean {
-  return (
-    "prefers_phone_call" in item &&
-    (item as CareRequestSummary & { prefers_phone_call?: unknown }).prefers_phone_call === true
-  );
-}
 
 export interface RequestQueueProps {
   pageSize?: number;
@@ -222,7 +210,7 @@ export function RequestQueue({ pageSize = DEFAULT_PAGE_SIZE }: RequestQueueProps
                       Assistenza
                     </TableHead>
                     <TableHead scope="col" className="px-4 py-3">
-                      Comune (ISTAT)
+                      Comune
                     </TableHead>
                     <TableHead scope="col" className="px-4 py-3">
                       In coda da
@@ -238,7 +226,6 @@ export function RequestQueue({ pageSize = DEFAULT_PAGE_SIZE }: RequestQueueProps
                 <TableBody>
                   {items.map((item) => {
                     const code = shortRequestCode(item.id);
-                    const callPreferred = prefersPhoneCall(item);
                     const assignedToMe =
                       currentUser !== null && item.assigned_operator_id === currentUser.id;
                     const assignmentText = assignedToMe
@@ -255,7 +242,7 @@ export function RequestQueue({ pageSize = DEFAULT_PAGE_SIZE }: RequestQueueProps
                         >
                           <div className="flex flex-wrap items-center gap-2">
                             <span>#{code}</span>
-                            {callPreferred ? (
+                            {item.prefers_phone_call ? (
                               <Badge
                                 variant="outline"
                                 className="border-amber-400 bg-amber-50 font-sans text-amber-950"
@@ -277,8 +264,8 @@ export function RequestQueue({ pageSize = DEFAULT_PAGE_SIZE }: RequestQueueProps
                         <TableCell className="px-4 py-3">
                           {availabilityTypeLabel[item.care_type]}
                         </TableCell>
-                        <TableCell className="px-4 py-3 font-mono">
-                          {item.municipality_code}
+                        <TableCell className="max-w-56 px-4 py-3 whitespace-normal wrap-anywhere">
+                          {municipalityLabel(item.municipality_name)}
                         </TableCell>
                         <TableCell className="px-4 py-3">
                           <time

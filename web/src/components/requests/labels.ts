@@ -125,6 +125,10 @@ export function shortRequestCode(id: string): string {
   return id.slice(0, 8).toUpperCase();
 }
 
+export function municipalityLabel(name: string): string {
+  return name?.trim() || "Non disponibile";
+}
+
 export function languageLabel(code: string): string {
   const normalized = code.trim().toLowerCase();
   if (LANGUAGE_FALLBACK[normalized]) {
@@ -255,7 +259,7 @@ export function buildRequestHighlights(request: CareRequestOut, now: Date = new 
       : `nato/a nel ${recipient.birth_year}`;
 
   const highlights: string[] = [
-    `Persona assistita: ${recipient.first_name}, ${agePart}, comune ISTAT ${recipient.municipality_code}.`,
+    `Persona assistita: ${recipient.first_name}, ${agePart}. Comune: ${municipalityLabel(request.municipality_name)}.`,
   ];
 
   const timeRange = formatTimeRange(request.schedule.start_time, request.schedule.end_time);

@@ -31,6 +31,7 @@ import {
   functionalNeedLabel,
   genderLabel,
   languageLabel,
+  municipalityLabel,
   relationshipLabel,
   shortRequestCode,
   statusBadgeClassName,
@@ -371,7 +372,7 @@ export function RequestDetail({ requestId }: RequestDetailProps) {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-foreground">
+          <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed wrap-anywhere text-foreground">
             {highlights.map((item) => (
               <li key={item}>{item}</li>
             ))}
@@ -494,9 +495,9 @@ export function RequestDetail({ requestId }: RequestDetailProps) {
               <dd className="mt-0.5 font-medium">{request.care_recipient.birth_year}</dd>
             </div>
             <div>
-              <dt className="text-muted-foreground">Comune (codice ISTAT)</dt>
-              <dd className="mt-0.5 font-mono font-medium">
-                {request.care_recipient.municipality_code}
+              <dt className="text-muted-foreground">Comune</dt>
+              <dd className="mt-0.5 font-medium wrap-anywhere">
+                {municipalityLabel(request.municipality_name)}
               </dd>
             </div>
           </dl>
