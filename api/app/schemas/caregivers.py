@@ -53,9 +53,7 @@ class QualificationIn(QualificationBase):
     def _check_expiry(cls, value: date | None, info: ValidationInfo) -> date | None:
         issued = info.data.get("issued_on")
         if value is not None and issued is not None and value < issued:
-            raise PydanticCustomError(
-                "invalid_expiry", "La scadenza non può precedere la data di rilascio."
-            )
+            raise PydanticCustomError("invalid_expiry", "expires_on must not be before issued_on")
         return value
 
 

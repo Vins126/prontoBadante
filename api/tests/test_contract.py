@@ -85,3 +85,10 @@ def test_invalid_login_does_not_echo_password(client, caplog) -> None:
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"] == ["body", "email"]
     assert "synthetic-password" not in response.text
+
+    # Text in ctx (an email validator reason) can quote the input: only numeric limits stay.
+    response = client.post(
+        "/auth/login", json={"email": "someone@private-domain", "password": "x" * 12}
+    )
+    assert response.status_code == 422
+    assert "private-domain" not in response.text

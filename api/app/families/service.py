@@ -95,7 +95,7 @@ def validate_family_request(session: Session, form: CareRequestIn, *, today: dat
     if is_live_in and form.private_room_available is None:
         raise FamilyRequestValidationError("private_room_available is required for live-in care")
     if form.period.start < today:
-        raise FamilyRequestValidationError("period.start deve essere oggi o una data futura.")
+        raise FamilyRequestValidationError("period.start must be today or later")
     if form.period.end is not None and form.period.end < form.period.start:
         raise FamilyRequestValidationError("period end must not be before period start")
 

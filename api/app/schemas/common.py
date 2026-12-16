@@ -37,16 +37,23 @@ def _form_error(error: ErrorDetails) -> InitErrorDetails:
     kind = error["type"]
     context = error.get("ctx") or {}
     if kind == "string_too_long":
-        message = f"Inserisci al massimo {context['max_length']} caratteri."
+        message = f"at most {context['max_length']} characters"
     elif kind == "string_too_short":
-        message = f"Lunghezza minima richiesta: {context['min_length']}."
+        message = f"at least {context['min_length']} characters"
     elif kind in {"duplicate_weekday", "invalid_expiry"}:
         message = error["msg"]
     elif kind == "missing":
-        message = "Campo obbligatorio."
+        message = "field required"
     else:
-        message = "Valore non valido."
-    return {"loc": error["loc"], "type": PydanticCustomError(kind, message), "input": None}
+        message = "invalid value"
+    # Keep only numeric limits from ctx: text there (an email reason, a pattern) can quote input.
+    return {
+        "loc": error["loc"],
+        "type": PydanticCustomError(
+            kind, message, {k: v for k, v in context.items() if isinstance(v, int | float)}
+        ),
+        "input": None,
+    }
 
 
 class FormInput(ApiModel):
@@ -78,7 +85,7 @@ class Schedule(ApiModel):
     @classmethod
     def _unique_weekdays(cls, days: list[int]) -> list[int]:
         if len(set(days)) != len(days):
-            raise PydanticCustomError("duplicate_weekday", "Seleziona ogni giorno una sola volta.")
+            raise PydanticCustomError("duplicate_weekday", "weekdays must not repeat")
         return days
 
 
