@@ -40,6 +40,9 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   (newest first).
 - **Not verified:** no admin web page yet; real client IPs behind nginx (#32); FastAPI's
   default 422 body echoes the rejected input, password included, to the caller.
+## 2026-12-16: no recipient in email error logs
+- When the SMTP server refused a message, the log contained the family's email address. Now
+  `send_email` raises `MailError` with only the kind of error.
 ## 2026-12-16: R2 Italian messages for API errors (#34)
 - `web/src/lib/api/errors.ts` maps API errors to Italian: known English `detail` strings,
   FastAPI/Pydantic 422 items by field and type, then a fallback per HTTP status. The English
