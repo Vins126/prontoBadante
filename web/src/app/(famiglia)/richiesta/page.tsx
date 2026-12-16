@@ -1,8 +1,40 @@
-export default function Page() {
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { FamilyRequestWizard } from "@/components/family/family-request-wizard";
+
+export const metadata: Metadata = {
+  title: "Cerco una badante | prontoBadante",
+  description:
+    "Compila il questionario guidato una domanda alla volta per trovare la badante giusta con l'aiuto di un operatore.",
+};
+
+export default function FamilyRequestPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 py-16">
-      <h1 className="text-3xl font-bold">Cerco una badante</h1>
-      <p className="mt-4 text-lg">In costruzione: vedi docs/specs/C3-family-form-web.md.</p>
-    </main>
+    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center text-lg font-bold text-brand underline-offset-4 hover:underline"
+          >
+            prontoBadante
+          </Link>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+            Richiesta di assistenza
+          </h1>
+        </div>
+        <Link
+          href="/richiesta/stato"
+          className="inline-flex min-h-11 items-center rounded-lg px-2 text-base font-bold text-brand underline underline-offset-4 hover:bg-accent"
+        >
+          Controlla lo stato
+        </Link>
+      </header>
+
+      <main className="flex flex-1 flex-col">
+        <FamilyRequestWizard />
+      </main>
+    </div>
   );
 }

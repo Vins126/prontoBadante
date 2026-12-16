@@ -9,7 +9,7 @@ from datetime import datetime
 from typing import Any
 
 from argon2 import PasswordHasher
-from sqlalchemy import delete
+from sqlalchemy import delete, update
 from sqlalchemy.orm import Session
 
 from app.caregivers.service import caregiver_from_application
@@ -61,6 +61,8 @@ def load_all(
     ph = PasswordHasher()
     demo_password = os.environ.get("DEMO_PASSWORD", "demo-password-123")
     with Session(get_engine()) as s, s.begin():
+        # matches.selected_candidate_id points back to match_candidates (E3): clear it first.
+        s.execute(update(Match).values(selected_candidate_id=None))
         for model in WIPE_ORDER:
             s.execute(delete(model))
         s.add_all(

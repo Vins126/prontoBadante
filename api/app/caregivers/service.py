@@ -13,6 +13,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
+from app.audit import ip_or_none
 from app.models import (
     AuditLog,
     Availability,
@@ -172,7 +173,9 @@ def _email_taken(session: Session, email: str) -> bool:
     return session.scalar(stmt) is not None
 
 
-def create_application(session: Session, application: CaregiverApplicationIn) -> Caregiver:
+def create_application(
+    session: Session, application: CaregiverApplicationIn, client_ip: str | None = None
+) -> Caregiver:
     validate_application(application)
     email = str(application.email).lower()
     if _email_taken(session, email):
@@ -206,6 +209,7 @@ def create_application(session: Session, application: CaregiverApplicationIn) ->
                 action="caregiver.applied",
                 entity_type="caregiver",
                 entity_id=str(caregiver.id),
+                ip=ip_or_none(client_ip),
             )
         )
         session.commit()
