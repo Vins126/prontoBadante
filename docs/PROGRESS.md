@@ -2,6 +2,17 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: R3 login lockout (#33)
+- Five password failures in 15 minutes now block only the same email and client IP.
+  After 20 failures across IPs, other clients wait one second and can still sign in.
+  The API releases the database connection during the delay and checks the pair again.
+- An IPv6 client counts as its /64 prefix, so rotating addresses does not reset the count.
+- Failed and rate-limited `auth.login` events identify the pair with a keyed digest.
+  Earlier failures without a pair key count only toward the email-wide delay.
+- Verified with PostgreSQL and live IPv4 and IPv6 Uvicorn requests, including concurrent
+  attempts, a successful staff challenge from a second IP and the one-second delay.
+- **Not verified:** client IP forwarding behind production nginx (#32), the browser flow
+  and the E4 dashboard. Uvicorn's default access log still includes the peer IP.
 ## 2026-12-16: E2 operator request queue (issue #15)
 - Implemented `GET /requests` (filtered by status, paginated, oldest `submitted` first, overflow-safe),
   `GET /requests/{id}` (full request detail + `request.viewed` audit row with no PII/health data in
@@ -32,6 +43,13 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   reports pipeline and judge cost.
 - CI runs the PostgreSQL eval tests (`EVAL_TEST_DATABASE_URL`).
 - **Not verified:** a live eval with the real model (no API key here).
+## 2026-12-16: R5 validation errors without submitted values (#46)
+- The API now omits `input` from every request validation error, including missing-field
+  errors that could return the entire form. Field paths and constraints remain available.
+  Rejected keys and text quoted by email and UUID validators are redacted.
+- Checked login, admin user creation, caregiver applications and family requests against
+  Uvicorn and PostgreSQL, including concurrent submissions and server logs. OpenAPI is unchanged.
+- **Not verified:** browser error display, production HTTPS and proxy logging.
 
 ## 2026-12-16: limit on two-factor guesses
 - Wrong TOTP codes were limited to 5 per challenge, but each login opens a new challenge: who

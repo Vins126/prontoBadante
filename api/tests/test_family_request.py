@@ -506,7 +506,7 @@ def test_family_form_reports_invalid_field(client, family_db, sent_emails, secti
     assert response.status_code == 422
     error = response.json()["detail"][0]
     assert error["loc"] == ["body", section, field]
-    assert error["input"] is None
+    assert "input" not in error
     assert sent_emails == []
 
 

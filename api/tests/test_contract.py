@@ -76,7 +76,7 @@ def test_invalid_login_does_not_echo_password(client, caplog) -> None:
         )
         assert response.status_code == 422
         assert response.json()["detail"][0]["loc"] == ["body", "password"]
-        assert response.json()["detail"][0]["input"] is None
+        assert "input" not in response.json()["detail"][0]
         assert len(response.content) < 500
         if password:
             assert password not in caplog.text
