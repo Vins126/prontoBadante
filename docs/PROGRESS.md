@@ -22,6 +22,12 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   code right after the password for staff who have not set up 2FA yet.
 - **Not verified:** QR scanning on a physical device, production HTTPS. A new `SECRET_KEY`
   makes the stored TOTP secrets unreadable: staff would have to enrol again.
+## 2026-12-16: anonymisation and worker retries after the D3 review
+- Cooking styles (free text of the public form) reached the prompts as written: now they are
+  scrubbed and wrapped like the bio. Compound names are hidden also in part ("Maria" of "Maria
+  Elena"); year ranges such as "2015-2020" are no longer taken for phone numbers.
+- A job whose worker dies at every attempt now fails after 3 attempts and frees the request;
+  before, it was claimed again forever.
 ## 2026-12-16: A3 roles, audit log, admin users (#12)
 - `app/audit.py`: `audit(session, actor, action, entity_type, entity_id, request, **details)`
   adds a row to the caller's session (committed with the change). IP from the socket peer only.
