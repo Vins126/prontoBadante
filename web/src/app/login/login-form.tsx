@@ -226,7 +226,17 @@ export function LoginForm() {
         setChallengeToken(loginData.challenge_token ?? "");
         setTotpCode("");
         setCodeError(null);
-        setStep("totp");
+        // First-time staff get a setup cookie with the challenge (A2): show the QR code
+        // straight away. For enrolled staff the setup call is refused: ask for the code.
+        try {
+          const setupData = unwrap(await api.POST("/auth/totp/setup"));
+          const dataUrl = await generateQrDataUrl(setupData.otpauth_uri);
+          setOtpauthUri(setupData.otpauth_uri);
+          setQrDataUrl(dataUrl);
+          setStep("totp-setup");
+        } catch {
+          setStep("totp");
+        }
         return;
       }
 
