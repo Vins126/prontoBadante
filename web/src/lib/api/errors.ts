@@ -262,6 +262,34 @@ const DETAIL_422_EXACT: ReadonlyMap<string, DetailMapping> = new Map([
     },
   ],
   [
+    "only operator and admin accounts can be created here",
+    {
+      field: "role",
+      message: "Da qui puoi creare solo operatori e amministratori.",
+    },
+  ],
+  [
+    "password must not be blank",
+    {
+      field: "password",
+      message: "La password non può essere fatta solo di spazi.",
+    },
+  ],
+  [
+    "password must be at most 1024 characters",
+    {
+      field: "password",
+      message: "La password può contenere al massimo 1024 caratteri.",
+    },
+  ],
+  [
+    "full_name must be 1 to 120 characters",
+    {
+      field: "full_name",
+      message: "Il nome deve contenere da 1 a 120 caratteri.",
+    },
+  ],
+  [
     "private_room_available is required for live-in care",
     {
       field: "private_room_available",
@@ -565,6 +593,11 @@ function matchStringDetail(rawDetail: string, status: number): DetailMapping | n
   }
 
   if (status === 409) {
+    if (normalized.includes("matching needs in_review or proposed")) {
+      return {
+        message: "Il matching si può avviare solo su una richiesta in revisione o già proposta.",
+      };
+    }
     if (
       normalized === "email already registered" ||
       (normalized.includes("email") && normalized.includes("already"))

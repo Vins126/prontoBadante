@@ -90,6 +90,29 @@ describe("API error helpers", () => {
       );
     });
 
+    it("maps admin user creation (A3) and match start (D3) errors to Italian", () => {
+      const rules: Array<[string, string]> = [
+        ["only operator and admin accounts can be created here", "role"],
+        ["password must not be blank", "password"],
+        ["password must be at most 1024 characters", "password"],
+        ["full_name must be 1 to 120 characters", "full_name"],
+      ];
+      for (const [englishDetail, field] of rules) {
+        const apiError = toApiError({ detail: englishDetail }, new Response(null, { status: 422 }));
+        expect(apiError.message).not.toMatch(/[a-z]_[a-z]|must/);
+        expect(Object.keys(apiError.fieldErrors)).toEqual([field]);
+      }
+      expect(extractProblemMessage({ detail: "email already registered" }, 409)).toBe(
+        "Questo indirizzo email è già registrato.",
+      );
+      expect(
+        extractProblemMessage(
+          { detail: "request is submitted: matching needs in_review or proposed" },
+          409,
+        ),
+      ).toBe("Il matching si può avviare solo su una richiesta in revisione o già proposta.");
+    });
+
     it("maps admin weights Pydantic 422 errors with Italian criterion labels", () => {
       const body = {
         detail: [
