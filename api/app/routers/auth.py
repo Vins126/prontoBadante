@@ -28,9 +28,18 @@ class AuthRoute(APIRoute):
         async def handle(request: Request) -> Response:
             try:
                 return await handler(request)
-            except RequestValidationError:
+            except RequestValidationError as exc:
+                # Keep where and why (the web shows it per field), drop the submitted values.
                 raise RequestValidationError(
-                    [{"loc": ["body"], "msg": "invalid login data", "type": "value_error"}]
+                    [
+                        {
+                            "loc": error.get("loc", ["body"]),
+                            "msg": "invalid login data",
+                            "type": error.get("type", "value_error"),
+                            "input": None,
+                        }
+                        for error in exc.errors()
+                    ]
                 ) from None
 
         return handle
