@@ -3,7 +3,7 @@
 import hmac
 import secrets
 from datetime import UTC, datetime, timedelta
-from ipaddress import IPv6Address, ip_address
+from ipaddress import IPv6Address, IPv6Network, ip_address
 from time import sleep
 
 from argon2 import PasswordHasher
@@ -29,8 +29,12 @@ def _peer(host: str | None) -> str:
         address = ip_address(host or "")
     except ValueError:
         return "unknown"
-    if isinstance(address, IPv6Address) and address.ipv4_mapped:
-        return str(address.ipv4_mapped)
+    if isinstance(address, IPv6Address):
+        if address.ipv4_mapped:
+            return str(address.ipv4_mapped)
+        # One client usually holds a whole /64: count it as one peer, or each of its
+        # addresses would get five fresh attempts.
+        return str(IPv6Network((address, 64), strict=False))
     return str(address)
 
 

@@ -6,6 +6,7 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
 - Five password failures in 15 minutes now block only the same email and client IP.
   After 20 failures across IPs, other clients wait one second and can still sign in.
   The API releases the database connection during the delay and checks the pair again.
+- An IPv6 client counts as its /64 prefix, so rotating addresses does not reset the count.
 - Failed and rate-limited `auth.login` events identify the pair with a keyed digest.
   Earlier failures without a pair key count only toward the email-wide delay.
 - Verified with PostgreSQL and live IPv4 and IPv6 Uvicorn requests, including concurrent

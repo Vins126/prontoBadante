@@ -225,12 +225,12 @@ def test_login_limit_is_local_to_the_email_and_peer(db, user, role):
 def test_distributed_failures_delay_but_do_not_lock_the_account(user):
     with patch("app.auth.passwords.sleep") as delay:
         for i in range(4):
-            with TestClient(app, client=(f"2001:db8::{i + 1}", 5000)) as peer:
+            with TestClient(app, client=(f"2001:db8:0:{i + 1}::1", 5000)) as peer:
                 for _ in range(5):
                     assert login(peer, user.email, "wrong-password").status_code == 401
                 assert login(peer, user.email).status_code == 429
         delay.assert_not_called()
-        with TestClient(app, client=("2001:db8::5", 5000)) as other:
+        with TestClient(app, client=("2001:db8:0:5::1", 5000)) as other:
             assert login(other, user.email.upper(), "wrong-password").status_code == 401
             delay.assert_called_once_with(1)
             delay.reset_mock()
@@ -241,6 +241,17 @@ def test_distributed_failures_delay_but_do_not_lock_the_account(user):
                 clock.now.return_value = datetime.now(UTC) + timedelta(minutes=16)
                 assert login(other, user.email).status_code == 200
                 delay.assert_not_called()
+
+
+def test_ipv6_addresses_of_one_prefix_share_the_limit(user):
+    # Rotating the low 64 bits of an IPv6 address must not reset the count.
+    for i in range(5):
+        with TestClient(app, client=(f"2001:db8:0:9::{i + 1}", 5000)) as peer:
+            assert login(peer, user.email, "wrong-password").status_code == 401
+    with TestClient(app, client=("2001:db8:0:9::ffff", 5000)) as peer:
+        assert login(peer, user.email).status_code == 429
+    with TestClient(app, client=("2001:db8:0:a::1", 5000)) as other:
+        assert login(other, user.email).status_code == 200
 
 
 def test_parallel_attempts_share_the_limit(browser, user):
