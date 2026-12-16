@@ -30,6 +30,13 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   (newest first).
 - **Not verified:** no admin web page yet; real client IPs behind nginx (#32); FastAPI's
   default 422 body echoes the rejected input, password included, to the caller.
+## 2026-12-16: R2 Italian messages for API errors (#34)
+- `web/src/lib/api/errors.ts` maps API errors to Italian: known English `detail` strings,
+  FastAPI/Pydantic 422 items by field and type, then a fallback per HTTP status. The English
+  detail stays on `ApiError` for logs only; Pydantic `input` values are never logged.
+- Convention: API `detail` strings stay in English; a new user-facing error needs a mapping
+  here, otherwise the UI shows the generic Italian message for its status.
+- **Not verified:** pages B3, C3, E2-E4 are still placeholders.
 
 ## 2026-12-16: web dependencies and Node 26
 - Node 22 -> 26 (LTS) in `web/Dockerfile`, CI and `@types/node`; Tailwind 4.3.3 -> 4.3.5.

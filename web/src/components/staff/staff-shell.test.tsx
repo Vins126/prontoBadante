@@ -147,4 +147,25 @@ describe("StaffShell", () => {
     expect(await screen.findByText("Accesso non autorizzato")).toBeInTheDocument();
     expect(screen.queryByText("Pannello segreto admin")).not.toBeInTheDocument();
   });
+
+  it("shows an Italian error message instead of English API detail when GET /auth/me fails", async () => {
+    mockPathname = "/operatore";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        jsonResponse({ title: "Internal Server Error", detail: "Database connection failed" }, 500),
+      ),
+    );
+
+    render(
+      <StaffShell requiredRole="staff">
+        <p>Contenuto riservato</p>
+      </StaffShell>,
+    );
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Errore interno del server. Riprova tra qualche istante.");
+    expect(alert).not.toHaveTextContent("Database connection failed");
+    expect(alert).not.toHaveTextContent("Internal Server Error");
+  });
 });
