@@ -91,6 +91,10 @@ export function containsNul(value: string): boolean {
   return value.includes("\0");
 }
 
+export function isValidEmail(raw: string): boolean {
+  return !containsNul(raw) && raw.length <= 254 && EMAIL_RE.test(raw);
+}
+
 export function normalizePhone(raw: string): string {
   return raw.trim().replace(/\s+/g, " ");
 }
@@ -253,8 +257,7 @@ export function validateStep(
 
     case "private_room": {
       if (draft.careType === "live_in" && draft.privateRoomAvailable === null) {
-        errors.privateRoomAvailable =
-          "Indica se è disponibile una stanza privata per la badante.";
+        errors.privateRoomAvailable = "Indica se è disponibile una stanza privata per la badante.";
       }
       break;
     }
@@ -324,7 +327,7 @@ export function validateStep(
 
       if (!email) {
         errors.requesterEmail = "Inserisci la tua email per ricevere il link di stato.";
-      } else if (containsNul(email) || !EMAIL_RE.test(email)) {
+      } else if (!isValidEmail(email)) {
         errors.requesterEmail = "Inserisci un indirizzo email valido.";
       }
 

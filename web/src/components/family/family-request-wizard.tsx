@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -67,10 +67,29 @@ function formatIsoDateItalian(isoDate: string): string {
   return `${day}/${month}/${year}`;
 }
 
+const subscribeToNothing = () => () => {};
+
+/** The saved answers live in sessionStorage, so the questions render only in the browser. */
 export function FamilyRequestWizard() {
-  const [draft, setDraft] = useState<FamilyFormDraft>(DEFAULT_DRAFT);
-  const [step, setStep] = useState<StepId>("relationship");
-  const [isHydrated, setIsHydrated] = useState(false);
+  const isBrowser = useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  );
+  if (!isBrowser) {
+    return (
+      <p role="status" className="text-lg text-foreground">
+        Prepariamo le domande...
+      </p>
+    );
+  }
+  return <WizardForm />;
+}
+
+function WizardForm() {
+  const [saved] = useState(loadFamilyDraft);
+  const [draft, setDraft] = useState<FamilyFormDraft>(saved?.draft ?? DEFAULT_DRAFT);
+  const [step, setStep] = useState<StepId>(saved?.step ?? "relationship");
   const [showPhoneCallback, setShowPhoneCallback] = useState(false);
   const [returnToSummary, setReturnToSummary] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -95,21 +114,11 @@ export function FamilyRequestWizard() {
   const totalSteps = activeSteps.length;
   const todayIso = todayInRomeIso();
 
-  // Hydrate saved draft from sessionStorage on the client (safe for SSR).
+  // Persist draft and current step on every change.
   useEffect(() => {
-    const saved = loadFamilyDraft();
-    if (saved) {
-      setDraft(saved.draft);
-      setStep(saved.step);
-    }
-    setIsHydrated(true);
-  }, []);
-
-  // Persist draft and current step on every change once hydrated.
-  useEffect(() => {
-    if (!isHydrated || submitted) return;
+    if (submitted) return;
     saveFamilyDraft({ version: 1, step, draft });
-  }, [draft, step, isHydrated, submitted]);
+  }, [draft, step, submitted]);
 
   // Move focus to the new question heading when switching steps (not on initial load).
   useEffect(() => {
@@ -254,7 +263,11 @@ export function FamilyRequestWizard() {
 
     if (returnToSummary) {
       // If user edited careType to live_in and hasn't answered private_room yet, ask it first.
-      if (step === "care_type" && draft.careType === "live_in" && draft.privateRoomAvailable === null) {
+      if (
+        step === "care_type" &&
+        draft.careType === "live_in" &&
+        draft.privateRoomAvailable === null
+      ) {
         setStep("private_room");
         return;
       }
@@ -442,7 +455,7 @@ export function FamilyRequestWizard() {
                   ? `Riepilogo finale (${totalSteps} di ${totalSteps})`
                   : `Domanda ${currentStepIndex + 1} di ${totalSteps}`}
             </p>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-base text-muted-foreground">
               Le risposte restano salvate anche se ricarichi la pagina.
             </p>
           </div>
@@ -538,28 +551,25 @@ export function FamilyRequestWizard() {
                 {activeSteps
                   .filter((id) => id !== "summary")
                   .map((stepId) => (
-                    <div
-                      key={stepId}
-                      className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-start"
-                    >
-                      <div className="flex flex-col gap-1">
-                        <dt className="text-base font-bold text-foreground">
-                          {STEP_SUMMARY_TITLE[stepId]}
-                        </dt>
-                        <dd className="text-base leading-relaxed text-muted-foreground">
-                          {renderSummaryValue(stepId, draft)}
-                        </dd>
-                      </div>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => handleEditFromSummary(stepId)}
-                        className="min-h-12 shrink-0 self-start px-4 text-base font-bold"
-                      >
-                        <Pencil className="size-4" aria-hidden="true" />
-                        Modifica
-                        <span className="sr-only">: {STEP_SUMMARY_TITLE[stepId]}</span>
-                      </Button>
+                    <div key={stepId} className="grid gap-x-4 gap-y-1 p-4 sm:grid-cols-[1fr_auto]">
+                      <dt className="text-base font-bold text-foreground">
+                        {STEP_SUMMARY_TITLE[stepId]}
+                      </dt>
+                      <dd className="text-base leading-relaxed text-muted-foreground">
+                        {renderSummaryValue(stepId, draft)}
+                      </dd>
+                      <dd className="mt-2 sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:mt-0">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => handleEditFromSummary(stepId)}
+                          className="min-h-12 px-4 text-base font-bold"
+                        >
+                          <Pencil className="size-4" aria-hidden="true" />
+                          Modifica
+                          <span className="sr-only">: {STEP_SUMMARY_TITLE[stepId]}</span>
+                        </Button>
+                      </dd>
                     </div>
                   ))}
               </dl>
@@ -807,19 +817,13 @@ function renderQuestionStep({
               }}
               aria-invalid={errors.recipientBirthYear ? "true" : "false"}
               aria-describedby={
-                errors.recipientBirthYear
-                  ? "birth-year-hint birth-year-error"
-                  : "birth-year-hint"
+                errors.recipientBirthYear ? "birth-year-hint birth-year-error" : "birth-year-hint"
               }
               placeholder="1942"
               className="min-h-14 max-w-48 px-4 text-lg"
             />
             {errors.recipientBirthYear && (
-              <p
-                id="birth-year-error"
-                role="alert"
-                className="text-base font-medium text-red-800"
-              >
+              <p id="birth-year-error" role="alert" className="text-base font-medium text-red-800">
                 {errors.recipientBirthYear}
               </p>
             )}
@@ -838,8 +842,8 @@ function renderQuestionStep({
             <label htmlFor="municipality-input">In quale comune vive la persona assistita?</label>
           </h2>
           <p id="municipality-hint" className="text-base text-muted-foreground">
-            Scrivi almeno 2 lettere del nome del comune e selezionalo dall&apos;elenco. Non chiediamo
-            l&apos;indirizzo esatto di casa.
+            Scrivi almeno 2 lettere del nome del comune e selezionalo dall&apos;elenco. Non
+            chiediamo l&apos;indirizzo esatto di casa.
           </p>
 
           <MunicipalityCombobox
@@ -923,7 +927,7 @@ function renderQuestionStep({
                     </span>
                     <span className="flex flex-1 flex-col gap-1">
                       <span className="text-lg font-bold leading-snug">{need.label}</span>
-                      <span className="text-sm leading-snug text-muted-foreground">
+                      <span className="text-base leading-snug text-muted-foreground">
                         {need.description}
                       </span>
                     </span>
@@ -1102,7 +1106,11 @@ function renderQuestionStep({
                   className="min-h-14 px-4 text-lg"
                 />
                 {errors.startTime && (
-                  <p id="start-time-error" role="alert" className="text-base font-medium text-red-800">
+                  <p
+                    id="start-time-error"
+                    role="alert"
+                    className="text-base font-medium text-red-800"
+                  >
                     {errors.startTime}
                   </p>
                 )}
@@ -1125,7 +1133,11 @@ function renderQuestionStep({
                   className="min-h-14 px-4 text-lg"
                 />
                 {errors.endTime && (
-                  <p id="end-time-error" role="alert" className="text-base font-medium text-red-800">
+                  <p
+                    id="end-time-error"
+                    role="alert"
+                    className="text-base font-medium text-red-800"
+                  >
                     {errors.endTime}
                   </p>
                 )}
@@ -1172,7 +1184,11 @@ function renderQuestionStep({
                 className="min-h-14 px-4 text-lg"
               />
               {errors.periodStart && (
-                <p id="period-start-error" role="alert" className="text-base font-medium text-red-800">
+                <p
+                  id="period-start-error"
+                  role="alert"
+                  className="text-base font-medium text-red-800"
+                >
                   {errors.periodStart}
                 </p>
               )}
@@ -1195,7 +1211,11 @@ function renderQuestionStep({
                 className="min-h-14 px-4 text-lg"
               />
               {errors.periodEnd && (
-                <p id="period-end-error" role="alert" className="text-base font-medium text-red-800">
+                <p
+                  id="period-end-error"
+                  role="alert"
+                  className="text-base font-medium text-red-800"
+                >
                   {errors.periodEnd}
                 </p>
               )}
@@ -1417,7 +1437,7 @@ function renderQuestionStep({
               }
               className="min-h-28 w-full rounded-xl border border-input bg-transparent px-4 py-3 text-lg text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             />
-            <p className="text-sm text-muted-foreground" aria-live="off">
+            <p className="text-base text-muted-foreground" aria-live="off">
               {draft.cookingHabits.length} / {MAX_COOKING_LENGTH} caratteri
             </p>
             {errors.cookingHabits && (
@@ -1463,7 +1483,7 @@ function renderQuestionStep({
             placeholder="Es. Va a messa la domenica mattina..."
             className="min-h-32 w-full rounded-xl border border-input bg-transparent px-4 py-3 text-lg text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
-          <p className="text-sm text-muted-foreground" aria-live="off">
+          <p className="text-base text-muted-foreground" aria-live="off">
             {draft.religiousPracticesToRespect.length} / {MAX_RELIGIOUS_LENGTH} caratteri
           </p>
           {errors.religiousPracticesToRespect && (
@@ -1597,7 +1617,7 @@ function renderQuestionStep({
             placeholder="Es. Ama passeggiare al mattino e guardare il telegiornale dopo pranzo..."
             className="min-h-36 w-full rounded-xl border border-input bg-transparent px-4 py-3 text-lg text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
-          <p className="text-sm text-muted-foreground" aria-live="off">
+          <p className="text-base text-muted-foreground" aria-live="off">
             {draft.freeText.length} / {MAX_FREE_TEXT_LENGTH} caratteri
           </p>
           {errors.freeText && (
@@ -1621,8 +1641,8 @@ function renderQuestionStep({
             </h2>
           </legend>
           <p className="text-base text-muted-foreground">
-            Usiamo questi dati per inviarti il link personale via email e permettere all&apos;operatore
-            di contattarti.
+            Usiamo questi dati per inviarti il link personale via email e permettere
+            all&apos;operatore di contattarti.
           </p>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -1834,8 +1854,12 @@ function renderQuestionStep({
                 con te questo consenso al primo contatto.
               </li>
               <li>
-                I dati della richiesta non vengono ceduti a terzi per pubblicità e vengono cancellati
-                dopo 12 mesi dalla chiusura.
+                Per confrontare la richiesta con le badanti disponibili usiamo anche un servizio di
+                intelligenza artificiale, che non riceve nomi, email o numeri di telefono.
+              </li>
+              <li>
+                I dati della richiesta non vengono ceduti a terzi per pubblicità e vengono
+                cancellati dopo 12 mesi dalla chiusura.
               </li>
             </ul>
           </div>
@@ -2026,7 +2050,8 @@ function renderSummaryValue(stepId: StepId, draft: FamilyFormDraft): string {
     case "free_text":
       return draft.freeText.trim() || "Nessuna nota aggiuntiva";
     case "contact": {
-      const fullName = `${draft.requesterFirstName.trim()} ${draft.requesterLastName.trim()}`.trim();
+      const fullName =
+        `${draft.requesterFirstName.trim()} ${draft.requesterLastName.trim()}`.trim();
       const phonePart = draft.requesterPhone.trim() ? ` · Tel: ${draft.requesterPhone.trim()}` : "";
       const callPart = draft.prefersPhoneCall ? " (preferisce telefonata)" : "";
       return `${fullName || "—"} · ${draft.requesterEmail.trim() || "—"}${phonePart}${callPart}`;

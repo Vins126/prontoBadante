@@ -159,7 +159,9 @@ export function PhoneCallbackScreen({
               }}
               aria-invalid={errors.requesterPhone ? "true" : "false"}
               aria-describedby={
-                errors.requesterPhone ? "callback-phone-hint callback-phone-error" : "callback-phone-hint"
+                errors.requesterPhone
+                  ? "callback-phone-hint callback-phone-error"
+                  : "callback-phone-hint"
               }
               placeholder="Es. +39 000 1234567"
               className="min-h-14 px-4 text-lg"

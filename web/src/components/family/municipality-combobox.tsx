@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useState, type KeyboardEvent } from "react";
 import { Check, MapPin, Search, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,12 @@ interface MunicipalityComboboxProps {
   hintId: string;
   onSelect: (municipality: SelectedMunicipality | null) => void;
   inputRef?: React.RefObject<HTMLInputElement | null>;
+}
+
+interface SearchResult {
+  query: string;
+  items: MunicipalityOut[];
+  error: string | null;
 }
 
 const DEBOUNCE_MS = 200;
@@ -37,81 +43,49 @@ export function MunicipalityCombobox({
 }: MunicipalityComboboxProps) {
   const listboxId = useId();
   const [query, setQuery] = useState(selected ? selected.name : "");
-  const [results, setResults] = useState<MunicipalityOut[]>([]);
-  const [isOpen, setIsOpen] = useState(false);
-  const [isSearching, setIsSearching] = useState(false);
-  const [searchError, setSearchError] = useState<string | null>(null);
+  // The last finished search. It counts only while it matches the text in the box.
+  const [search, setSearch] = useState<SearchResult | null>(null);
+  const [isDismissed, setIsDismissed] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
-  const [hasSearched, setHasSearched] = useState(false);
-  const lastQueryRef = useRef<string>("");
 
   const trimmedQuery = query.replace(/\0/g, "").trim().slice(0, MAX_QUERY_LENGTH);
+  const matchesSelection =
+    selected !== null && trimmedQuery.toLowerCase() === selected.name.toLowerCase();
+  const shouldSearch = trimmedQuery.length >= 2 && !matchesSelection;
 
   useEffect(() => {
-    if (selected && query === "") {
-      setQuery(selected.name);
-    }
-  }, [selected, query]);
-
-  useEffect(() => {
-    // Do not auto-open dropdown if the text already matches the selected municipality.
-    if (selected && trimmedQuery.toLowerCase() === selected.name.toLowerCase()) {
-      setResults([]);
-      setIsOpen(false);
-      setIsSearching(false);
-      setSearchError(null);
-      setHasSearched(false);
-      return;
-    }
-
-    if (trimmedQuery.length < 2) {
-      setResults([]);
-      setIsOpen(false);
-      setIsSearching(false);
-      setSearchError(null);
-      setHasSearched(false);
-      setActiveIndex(-1);
-      return;
-    }
-
+    if (!shouldSearch) return;
     const controller = new AbortController();
-    const currentQuery = trimmedQuery;
-    lastQueryRef.current = currentQuery;
-
     const timer = window.setTimeout(async () => {
-      setIsSearching(true);
-      setSearchError(null);
+      let result: SearchResult;
       try {
         const items = unwrap(
           await api.GET("/reference/municipalities", {
-            params: { query: { q: currentQuery, limit: 10 } },
+            params: { query: { q: trimmedQuery, limit: 10 } },
             signal: controller.signal,
           }),
         );
-        if (controller.signal.aborted || lastQueryRef.current !== currentQuery) return;
-        setResults(items);
-        setIsOpen(true);
-        setHasSearched(true);
-        setActiveIndex(items.length > 0 ? 0 : -1);
+        result = { query: trimmedQuery, items, error: null };
       } catch (err: unknown) {
-        if (controller.signal.aborted) return;
-        const apiError = toApiError(err);
-        setSearchError(apiError.message);
-        setResults([]);
-        setIsOpen(false);
-        setHasSearched(true);
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsSearching(false);
-        }
+        result = { query: trimmedQuery, items: [], error: toApiError(err).message };
       }
+      if (controller.signal.aborted) return;
+      setSearch(result);
+      setIsDismissed(false);
+      setActiveIndex(0);
     }, DEBOUNCE_MS);
 
     return () => {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [trimmedQuery, selected]);
+  }, [trimmedQuery, shouldSearch]);
+
+  const current = shouldSearch && search?.query === trimmedQuery ? search : null;
+  const results = current?.items ?? [];
+  const searchError = current?.error ?? null;
+  const isSearching = shouldSearch && current === null;
+  const isOpen = results.length > 0 && !isDismissed;
 
   function chooseMunicipality(item: MunicipalityOut) {
     onSelect({
@@ -121,21 +95,13 @@ export function MunicipalityCombobox({
       cap: item.cap,
     });
     setQuery(item.name);
-    setResults([]);
-    setIsOpen(false);
     setActiveIndex(-1);
-    setHasSearched(false);
-    setSearchError(null);
   }
 
   function handleClearSelection() {
     onSelect(null);
     setQuery("");
-    setResults([]);
-    setIsOpen(false);
     setActiveIndex(-1);
-    setHasSearched(false);
-    setSearchError(null);
     window.setTimeout(() => inputRef?.current?.focus(), 0);
   }
 
@@ -145,13 +111,13 @@ export function MunicipalityCombobox({
     if (event.key === "ArrowDown") {
       if (results.length > 0) {
         event.preventDefault();
-        setIsOpen(true);
+        setIsDismissed(false);
         setActiveIndex((prev) => (prev + 1) % results.length);
       }
     } else if (event.key === "ArrowUp") {
       if (results.length > 0) {
         event.preventDefault();
-        setIsOpen(true);
+        setIsDismissed(false);
         setActiveIndex((prev) => (prev <= 0 ? results.length - 1 : prev - 1));
       }
     } else if (event.key === "Enter" && isOpen && activeIndex >= 0 && results[activeIndex]) {
@@ -160,7 +126,7 @@ export function MunicipalityCombobox({
     } else if (event.key === "Escape") {
       if (isOpen) {
         event.preventDefault();
-        setIsOpen(false);
+        setIsDismissed(true);
         setActiveIndex(-1);
       }
     }
@@ -190,7 +156,7 @@ export function MunicipalityCombobox({
           maxLength={MAX_QUERY_LENGTH}
           enterKeyHint="search"
           aria-autocomplete="list"
-          aria-expanded={isOpen && results.length > 0}
+          aria-expanded={isOpen}
           aria-controls={listboxId}
           aria-activedescendant={activeOptionId}
           aria-invalid={error ? "true" : "false"}
@@ -224,7 +190,7 @@ export function MunicipalityCombobox({
         </p>
       )}
 
-      {isOpen && results.length > 0 && (
+      {isOpen && (
         <div
           id={listboxId}
           role="listbox"
@@ -260,23 +226,18 @@ export function MunicipalityCombobox({
         </div>
       )}
 
-      {!isSearching &&
-        hasSearched &&
-        !searchError &&
-        results.length === 0 &&
-        !selected &&
-        trimmedQuery.length >= 2 && (
-          <p className="text-base text-muted-foreground" role="status" aria-live="polite">
-            Nessun comune trovato per &ldquo;{trimmedQuery}&rdquo;. Controlla il nome e riprova.
-          </p>
-        )}
+      {current && !searchError && results.length === 0 && (
+        <p className="text-base text-muted-foreground" role="status" aria-live="polite">
+          Nessun comune trovato per &ldquo;{trimmedQuery}&rdquo;. Controlla il nome e riprova.
+        </p>
+      )}
 
       {selected && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-brand bg-accent/60 px-4 py-3.5">
           <div className="flex items-center gap-3">
             <Check className="size-6 shrink-0 text-brand" aria-hidden="true" />
             <div>
-              <p className="text-sm font-bold uppercase tracking-wide text-brand">
+              <p className="text-base font-bold uppercase tracking-wide text-brand">
                 Comune selezionato
               </p>
               <p className="text-lg font-bold text-foreground">{formatMunicipality(selected)}</p>
