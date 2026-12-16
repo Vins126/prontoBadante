@@ -258,3 +258,27 @@ def test_unreadable_secret_fails_closed(browser, staff, db, clock):
     assert verify(browser, token, otp.at(clock())).status_code == 401
     db.refresh(staff)
     assert not staff.totp_enabled
+
+
+def test_wrong_codes_are_limited_across_challenges(browser, db, staff, clock):
+    """Knowing the password must not give unlimited guesses: each login opens a new challenge."""
+    token = challenge(browser, staff)
+    otp = setup(browser)
+    assert verify(browser, token, otp.at(clock())).status_code == 204
+    clock(90)
+    wrong = "000000" if otp.at(clock()) != "000000" else "111111"
+    for _ in range(2):
+        token = challenge(browser, staff)
+        assert [verify(browser, token, wrong).status_code for _ in range(5)] == [401] * 5
+
+    token = challenge(browser, staff)
+    browser.cookies.clear()
+    blocked = verify(browser, token, otp.at(clock()))
+    assert blocked.status_code == 429
+    assert tokens.COOKIE not in browser.cookies
+
+    # The window slides: once those attempts are old, the right code works again.
+    for row in db.scalars(select(AuditLog).where(AuditLog.action == "auth.totp_failed")):
+        row.at -= totp._WINDOW
+    db.commit()
+    assert verify(browser, token, otp.at(clock())).status_code == 204

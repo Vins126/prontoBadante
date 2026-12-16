@@ -18,15 +18,36 @@ from app.models import Caregiver, CareRequest
 
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
 _PHONE = re.compile(r"\+?\d[\d\s./-]{6,}\d")
+_YEARS = re.compile(r"(19|20)\d\d\s*[-/]\s*(19|20)\d\d")  # "2015-2020": experience, not a phone
+# Parts of surnames that are also common words: "De Luca" hides "Luca", never every "de".
+_PARTICLES = {"dal", "dalla", "degli", "dei", "del", "della", "delle", "dello", "van", "von"}
+
+
+def _hide_phone(match: re.Match[str]) -> str:
+    return match.group() if _YEARS.fullmatch(match.group()) else "[telefono]"
+
+
+def _name_parts(names: Iterable[str]) -> list[str]:
+    """Whole names and, for compound ones, each part ("Maria Elena" is often just "Maria")."""
+    found: set[str] = set()
+    for name in (n.strip() for n in names if n):
+        if len(name) >= 2:
+            found.add(name)
+        found.update(
+            part
+            for part in re.split(r"[\s-]+", name)
+            if len(part) >= 3 and part.lower() not in _PARTICLES
+        )
+    return sorted(found, key=lambda n: (-len(n), n))  # longest first
 
 
 def scrub(text: str | None, names: Iterable[str] = ()) -> str | None:
-    """Remove emails, phone numbers and the given names (whole words, any case)."""
+    """Remove emails, phone numbers and the given names, also in part (whole words, any case)."""
     if not text:
         return None
     out = _EMAIL.sub("[email]", text)
-    out = _PHONE.sub("[telefono]", out)
-    for name in {n.strip() for n in names if n and len(n.strip()) >= 2}:
+    out = _PHONE.sub(_hide_phone, out)
+    for name in _name_parts(names):
         out = re.sub(rf"\b{re.escape(name)}\b", "[nome]", out, flags=re.IGNORECASE)
     return out
 
@@ -105,7 +126,8 @@ def caregiver_profile(
         "qualifiche_non_verificate": sorted(
             q.type.value for q in caregiver.qualifications if not is_valid_qualification(q, today)
         ),
-        "cucina": sorted(caregiver.cooking_styles),
+        # Free text from the public form, like the bio: scrubbed and wrapped as data.
+        "cucina": _wrapped(", ".join(sorted(caregiver.cooking_styles)), names),
         "diete_gestite": sorted(str(d) for d in caregiver.diets_handled),
         "ok_animali": caregiver.ok_with_pets,
         "patente_e_auto": caregiver.has_driving_license and caregiver.has_car,

@@ -54,6 +54,16 @@ def claim(session: Session, worker_id: str) -> uuid.UUID | None:
     if job is None:
         session.rollback()
         return None
+    if job.attempts >= MAX_ATTEMPTS:
+        # Its worker died on the last attempt, so `run_job` never got to give up on it.
+        error = f"worker stopped during attempt {job.attempts}"
+        job.status = JobStatus.FAILED
+        job.last_error = error
+        job.finished_at = now
+        match_id = service.job_match_id(job)
+        session.commit()
+        service.fail_match(session, match_id, error)
+        return claim(session, worker_id)
     job.status = JobStatus.RUNNING
     job.locked_at = now
     job.locked_by = worker_id
