@@ -21,6 +21,13 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   reports pipeline and judge cost.
 - CI runs the PostgreSQL eval tests (`EVAL_TEST_DATABASE_URL`).
 - **Not verified:** a live eval with the real model (no API key here).
+## 2026-12-16: R5 validation errors without submitted values (#46)
+- The API now omits `input` from every request validation error, including missing-field
+  errors that could return the entire form. Field paths and constraints remain available.
+  Rejected keys and text quoted by email and UUID validators are redacted.
+- Checked login, admin user creation, caregiver applications and family requests against
+  Uvicorn and PostgreSQL, including concurrent submissions and server logs. OpenAPI is unchanged.
+- **Not verified:** browser error display, production HTTPS and proxy logging.
 
 ## 2026-12-16: limit on two-factor guesses
 - Wrong TOTP codes were limited to 5 per challenge, but each login opens a new challenge: who
