@@ -2,6 +2,25 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: B3 caregiver application web form (issue #4)
+- Implemented the 8-step Italian caregiver application wizard at `/candidatura`
+  (`web/src/app/(badante)/candidatura/page.tsx` and `web/src/components/caregiver/`),
+  typed strictly against `components["schemas"]["CaregiverApplicationIn"]` from
+  `@/lib/api/schema` with no nationality, religion or ethnicity fields.
+- Built client-side step validation mirroring B1 schema/service rules (including Europe/Rome
+  18+ age check, NUL rejection, length/range bounds, overnight shifts, live-in schedule rules,
+  and expiry >= issue date), debounced/abortable keyboard-accessible municipality combobox
+  (`GET /reference/municipalities`), dynamic skills selection (`GET /reference/skills`),
+  revisable summary, synchronous double-submit guard, server 409/422 field-level Italian
+  error mapping, and interview confirmation ("Ti contatteremo per un colloquio").
+- Added 10 Vitest unit/component tests (56 total passing), including validation of the built
+  payload against `api/openapi.json` and automated `axe-core` checks (`axe-core` added as a
+  web devDependency). Verified `format:check`, `lint`, `typecheck`, `test`, `build`, plus a
+  live Next.js + Uvicorn + PostgreSQL 16 run confirming candidate creation in the DB, 409
+  duplicate handling, concurrent identical POSTs, 422 adversarial inputs, and no PII in logs.
+- **Not verified:** interactive visual/mobile walkthrough and screen-reader testing in a real
+  browser (jsdom does not compute CSS `color-contrast`), and production HTTPS/nginx deployment.
+
 ## 2026-12-16: R3 login lockout (#33)
 - Five password failures in 15 minutes now block only the same email and client IP.
   After 20 failures across IPs, other clients wait one second and can still sign in.
