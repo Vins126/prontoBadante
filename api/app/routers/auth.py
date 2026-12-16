@@ -30,7 +30,7 @@ class AuthRoute(APIRoute):
                 return await handler(request)
             except RequestValidationError:
                 raise RequestValidationError(
-                    [{"loc": ["body"], "msg": "Dati di accesso non validi", "type": "value_error"}]
+                    [{"loc": ["body"], "msg": "invalid login data", "type": "value_error"}]
                 ) from None
 
         return handle

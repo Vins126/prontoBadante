@@ -47,7 +47,7 @@ def authenticate(session: Session, email: str, password: str) -> tuple[User, int
         audit.details = {"email_key": email_key.hex(), "outcome": "rate_limited"}
         session.add(audit)
         session.commit()
-        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Troppi tentativi di accesso")
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many login attempts")
 
     # The DB enforces case-sensitive uniqueness. Fail closed on ambiguous addresses.
     users = session.scalars(
@@ -66,7 +66,7 @@ def authenticate(session: Session, email: str, password: str) -> tuple[User, int
         audit.details = {"email_key": email_key.hex(), "outcome": "failure"}
         session.add(audit)
         session.commit()
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Email o password non validi")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid email or password")
 
     if _hasher.check_needs_rehash(user.password_hash):
         user.password_hash = _hasher.hash(password)

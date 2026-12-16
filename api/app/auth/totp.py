@@ -28,7 +28,7 @@ def _cipher(user: User) -> Fernet:
 
 
 def _invalid() -> HTTPException:
-    return HTTPException(401, "Codice non valido o richiesta scaduta")
+    return HTTPException(401, "Invalid TOTP code or expired challenge")
 
 
 def _check_challenge(session: Session, user: User, version: int) -> None:
@@ -58,11 +58,11 @@ def setup(session: Session, cookie: str | None) -> str:
     identity = tokens.verify_token(session, cookie, "totp_pending")
     if identity is None:
         if tokens.verify_token(session, cookie, "session"):
-            raise HTTPException(403, "Configurazione non consentita")
+            raise HTTPException(403, "setup not allowed")
         raise _invalid()
     user, version = identity
     if not requires_totp(user) or user.totp_enabled:
-        raise HTTPException(403, "Configurazione non consentita")
+        raise HTTPException(403, "setup not allowed")
     _check_challenge(session, user, version)
     cipher = _cipher(user)
     if user.totp_secret_encrypted is None:

@@ -20,14 +20,14 @@ def current_user(request: Request, session: Annotated[Session, Depends(get_sessi
     """Staff or caregiver from the session cookie (2FA completed for staff)."""
     identity = session_identity(session, request.cookies.get(COOKIE))
     if identity is None:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Accesso richiesto")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated")
     return identity[0]
 
 
 def require_role(*roles: Role) -> Callable[[User], User]:
     def checker(user: Annotated[User, Depends(current_user)]) -> User:
         if user.role not in roles:
-            raise HTTPException(status.HTTP_403_FORBIDDEN, "Accesso negato")
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Forbidden")
         return user
 
     return checker

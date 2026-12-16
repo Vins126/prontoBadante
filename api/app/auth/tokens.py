@@ -84,5 +84,5 @@ def verify_token(session: Session, token: str | None, purpose: Purpose) -> tuple
 def session_identity(session: Session, token: str | None) -> tuple[User, int] | None:
     identity = verify_token(session, token, "session")
     if identity is None and verify_token(session, token, "totp_pending"):
-        raise HTTPException(403, "Completa la configurazione della verifica in due passaggi")
+        raise HTTPException(403, "TOTP setup required")
     return identity
