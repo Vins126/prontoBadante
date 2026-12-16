@@ -2,6 +2,17 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: R3 login lockout (#33)
+- Five password failures in 15 minutes now block only the same email and client IP.
+  After 20 failures across IPs, other clients wait one second and can still sign in.
+  The API releases the database connection during the delay and checks the pair again.
+- Failed and rate-limited `auth.login` events identify the pair with a keyed digest.
+  Earlier failures without a pair key count only toward the email-wide delay.
+- Verified with PostgreSQL and live IPv4 and IPv6 Uvicorn requests, including concurrent
+  attempts, a successful staff challenge from a second IP and the one-second delay.
+- **Not verified:** client IP forwarding behind production nginx (#32), the browser flow
+  and the E4 dashboard. Uvicorn's default access log still includes the peer IP.
+
 ## 2026-12-16: R4 LLM call log in eval runs (#38)
 - `DbCallLogger(engine)` writes to the given database; `run_match()` without a client logs
   where its session lives. The eval runner logs pipeline and judge calls in the scratch

@@ -3,6 +3,7 @@
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
+from threading import Barrier
 from time import time
 from unittest.mock import patch
 from uuid import uuid4
@@ -173,10 +174,93 @@ def test_rate_limit_per_email_and_rolling_window(browser, user, known):
         assert login(browser, email, "wrong-password").status_code == 401
 
 
+@pytest.mark.parametrize("role", [Role.CAREGIVER, Role.OPERATOR, Role.ADMIN])
+def test_login_limit_is_local_to_the_email_and_peer(db, user, role):
+    user.role = role
+    db.commit()
+    peer = "192.0.2.1"
+    with TestClient(app, client=(peer, 5000)) as first:
+        for _ in range(5):
+            assert login(first, user.email, "wrong-password").status_code == 401
+
+    # A new connection and client-supplied forwarding headers must not reset the count.
+    with TestClient(app, client=(peer, 5001)) as same:
+        same.headers["X-Forwarded-For"] = "192.0.2.2"
+        blocked = login(same, user.email.upper(), "wrong-password")
+        assert blocked.status_code == 429
+        assert "set-cookie" not in blocked.headers
+        assert user.email not in blocked.text.lower()
+        assert "wrong-password" not in blocked.text
+        assert login(same, f"{uuid4()}@example.org").status_code == 401
+
+    with TestClient(app, base_url="https://testserver", client=("192.0.2.2", 5000)) as other:
+        result = login(other, user.email)
+        assert result.status_code == 200
+        if role != Role.CAREGIVER:
+            complete_enrollment(other, result)
+        assert other.get("/auth/me").json()["id"] == str(user.id)
+
+    failure = db.scalars(
+        select(AuditLog).where(
+            AuditLog.entity_id == str(user.id), AuditLog.details["outcome"].as_string() == "failure"
+        )
+    ).first()
+    assert failure is not None
+    limited = db.scalars(
+        select(AuditLog).where(
+            AuditLog.action == "auth.login",
+            AuditLog.details["email_key"].as_string() == failure.details["email_key"],
+            AuditLog.details["outcome"].as_string() == "rate_limited",
+        )
+    ).one()
+    assert limited.actor_user_id is None
+    assert limited.ip is None
+    assert limited.details == {**failure.details, "outcome": "rate_limited"}
+    for value in (peer, user.email, "wrong-password"):
+        assert value not in str(limited.details)
+    with TestClient(app, client=(f"::ffff:{peer}", 5002)) as mapped:
+        assert login(mapped, user.email).status_code == 429
+
+
+def test_distributed_failures_delay_but_do_not_lock_the_account(user):
+    with patch("app.auth.passwords.sleep") as delay:
+        for i in range(4):
+            with TestClient(app, client=(f"2001:db8::{i + 1}", 5000)) as peer:
+                for _ in range(5):
+                    assert login(peer, user.email, "wrong-password").status_code == 401
+                assert login(peer, user.email).status_code == 429
+        delay.assert_not_called()
+        with TestClient(app, client=("2001:db8::5", 5000)) as other:
+            assert login(other, user.email.upper(), "wrong-password").status_code == 401
+            delay.assert_called_once_with(1)
+            delay.reset_mock()
+            assert login(other, user.email).status_code == 200
+            delay.assert_called_once_with(1)
+            delay.reset_mock()
+            with patch("app.auth.passwords.datetime") as clock:
+                clock.now.return_value = datetime.now(UTC) + timedelta(minutes=16)
+                assert login(other, user.email).status_code == 200
+                delay.assert_not_called()
+
+
 def test_parallel_attempts_share_the_limit(browser, user):
     for _ in range(4):
         assert login(browser, user.email, "wrong-password").status_code == 401
     with ThreadPoolExecutor(max_workers=2) as pool:
+        attempts = [pool.submit(login, browser, user.email, "wrong-password") for _ in range(2)]
+        assert sorted(attempt.result().status_code for attempt in attempts) == [401, 429]
+
+
+def test_parallel_attempts_recheck_the_limit_after_delay(browser, user):
+    for _ in range(4):
+        assert login(browser, user.email, "wrong-password").status_code == 401
+    # Both requests see four failures before waiting. Only one can become failure five.
+    waiting = Barrier(2, timeout=5)
+    with (
+        patch("app.auth.passwords._DELAY_AFTER_FAILURES", 4),
+        patch("app.auth.passwords.sleep", side_effect=lambda _: waiting.wait()),
+        ThreadPoolExecutor(max_workers=2) as pool,
+    ):
         attempts = [pool.submit(login, browser, user.email, "wrong-password") for _ in range(2)]
         assert sorted(attempt.result().status_code for attempt in attempts) == [401, 429]
 
