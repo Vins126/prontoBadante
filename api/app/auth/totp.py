@@ -2,7 +2,7 @@
 
 import base64
 import hmac
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from time import time
 
 import pyotp
@@ -17,7 +17,10 @@ from app.auth.passwords import requires_totp
 from app.config import get_settings
 from app.models import AuditLog, User
 
-_MAX_FAILURES = 5
+_MAX_FAILURES = 5  # per challenge
+# Across challenges: who knows the password can open new ones and keep guessing codes.
+_MAX_USER_FAILURES = 10
+_WINDOW = timedelta(minutes=15)
 _SUCCESS = ("auth.totp_enabled", "auth.totp_verified")
 
 
@@ -54,6 +57,17 @@ def _check_challenge(session: Session, user: User, version: int) -> None:
         raise _invalid()
 
 
+def _check_user_limit(session: Session, user: User) -> None:
+    """Rolling limit per user. The caller holds the user's row lock, so it cannot be raced."""
+    failures = select(AuditLog.id).where(
+        AuditLog.actor_user_id == user.id,
+        AuditLog.action == "auth.totp_failed",
+        AuditLog.at > datetime.now(UTC) - _WINDOW,
+    )
+    if session.scalar(failures.offset(_MAX_USER_FAILURES - 1).limit(1)) is not None:
+        raise HTTPException(429, "Too many login attempts")
+
+
 def setup(session: Session, cookie: str | None) -> str:
     identity = tokens.verify_token(session, cookie, "totp_pending")
     if identity is None:
@@ -86,6 +100,7 @@ def verify(session: Session, challenge: str, code: str) -> tuple[User, int]:
     if not requires_totp(user):
         raise _invalid()
     _check_challenge(session, user, version)
+    _check_user_limit(session, user)
 
     event = AuditLog(
         actor_user_id=user.id,

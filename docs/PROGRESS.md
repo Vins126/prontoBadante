@@ -2,6 +2,10 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: limit on two-factor guesses
+- Wrong TOTP codes were limited to 5 per challenge, but each login opens a new challenge: who
+  knew the password could keep guessing. Now 10 wrong codes in 15 minutes block the user's
+  second factor (429) until the window slides.
 ## 2026-12-16: R1 public form validation (#39)
 - Published qualification, cooking style and password limits in OpenAPI. Rejected blank names,
   repeated weekdays, expiry before issue and care starting before today in Europe/Rome.
