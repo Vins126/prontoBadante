@@ -2,6 +2,41 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: R1 public form validation (#39)
+- Published qualification, cooking style and password limits in OpenAPI. Rejected blank names,
+  repeated weekdays, expiry before issue and care starting before today in Europe/Rome.
+- Removed submitted values from validation errors for sign-up, login and family requests.
+  Error messages and details stay in English (the web maps them, #34); `ctx` keeps only
+  numeric limits.
+- Verified with PostgreSQL, live Uvicorn requests and a local SMTP sink.
+- **Not verified:** browser form flows, external email delivery or accounts with pre-existing
+  passwords over 128 characters.
+## 2026-12-16: A2 staff two-factor authentication (issue #11)
+- Operators and admins now receive a five-minute TOTP challenge. First-time staff can
+  set up an authenticator and verify a code before gaining access to staff routes.
+- Setup encrypts the secret with Fernet. Verification locks the user row and records
+  attempts and accepted time steps in the audit log to prevent reuse across workers.
+  Five failed codes invalidate the challenge.
+- Verified both roles against Uvicorn and PostgreSQL, including logout and replay rejection.
+- API error details stay in English (the web maps them, #34). The login page shows the QR
+  code right after the password for staff who have not set up 2FA yet.
+- **Not verified:** QR scanning on a physical device, production HTTPS. A new `SECRET_KEY`
+  makes the stored TOTP secrets unreadable: staff would have to enrol again.
+## 2026-12-16: A3 roles, audit log, admin users (#12)
+- `app/audit.py`: `audit(session, actor, action, entity_type, entity_id, request, **details)`
+  adds a row to the caller's session (committed with the change). IP from the socket peer only.
+- `GET/POST /admin/users` (staff only, emails stored lower-cased, advisory lock against
+  concurrent duplicates, caregiver role refused, blank passwords refused) and `GET /admin/audit`
+  (newest first).
+- **Not verified:** no admin web page yet; real client IPs behind nginx (#32); FastAPI's
+  default 422 body echoes the rejected input, password included, to the caller.
+## 2026-12-16: R2 Italian messages for API errors (#34)
+- `web/src/lib/api/errors.ts` maps API errors to Italian: known English `detail` strings,
+  FastAPI/Pydantic 422 items by field and type, then a fallback per HTTP status. The English
+  detail stays on `ApiError` for logs only; Pydantic `input` values are never logged.
+- Convention: API `detail` strings stay in English; a new user-facing error needs a mapping
+  here, otherwise the UI shows the generic Italian message for its status.
+- **Not verified:** pages B3, C3, E2-E4 are still placeholders.
 ## 2026-12-16: D3 matching pipeline (#14)
 - `app/matching/service.py`: `create_match` (request must be `in_review`/`proposed`, else 409;
   match + `run_match` job; request -> `matching`) and `execute_match`: anonymised inputs ->
