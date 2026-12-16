@@ -28,6 +28,18 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   Exercised the editor and pagination in Chromium against Next.js, Uvicorn and PostgreSQL 16.
 - **Not verified** with a live LLM, production proxy or screen reader. After first-time
   TOTP verification I opened `/admin` directly because the login page remained visible.
+## 2026-12-16: C3 guided family form and status page (#6)
+- `/richiesta`: one question per screen (18, or 19 for live-in care), editable summary, answers kept
+  in `sessionStorage` and cleared after sending. `/richiesta/stato`: opens the session from the
+  emailed link, removes the token from the address, shows the status, sends a new link.
+- "Preferisco essere chiamato" saves name, phone and `prefers_phone_call`, and says that nothing
+  was sent yet: the API has no callback endpoint (#59).
+- The consent text says that an AI service compares the needs without names, emails or phones.
+- axe-core (new dev dependency) runs on every step in the tests; in a real browser it found no
+  violation, contrast included. Full flow tried against the real API with a local mail server.
+- **Not verified:** a real screen reader, a real phone, tests with elderly users, a legal check of the
+  consent text. The 12-month erasure it promises has no job yet. The status page does not use the OTP:
+  the API has nothing to show behind it.
 
 ## 2026-12-16: R3 login lockout (#33)
 - Five password failures in 15 minutes now block only the same email and client IP.
