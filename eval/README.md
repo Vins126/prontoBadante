@@ -71,7 +71,8 @@ For each case the runner:
    request_id)`, the adapter contract defined in `run_eval.py`);
 4. judges the strengths/weaknesses for faithfulness with the versioned prompt
    `eval_faithfulness@1` through the D1 LLM client, which logs the call in
-   `llm_calls` with purpose `eval_judge`;
+   `llm_calls` with purpose `eval_judge`. Pipeline and judge calls are logged in
+   the scratch schema's `llm_calls`, never in the application's table;
 5. drops the scratch schema (unless `--keep-scratch`) and appends one JSON
    line to `results.jsonl` (unless `--no-append`).
 

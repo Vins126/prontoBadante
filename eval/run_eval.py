@@ -807,11 +807,16 @@ def _live_pipeline_callable() -> Callable[..., Any]:
     )
 
 
-def _live_llm_client() -> LlmClientLike:
-    """The D1 client for the configured LLM_MODE; it logs every call to llm_calls."""
-    from app.llm import get_llm_client
+def _live_llm_client(engine: Any = None) -> LlmClientLike:
+    """The D1 client for the configured LLM_MODE.
 
-    client: LlmClientLike = get_llm_client()
+    It logs every call to ``llm_calls`` through ``engine`` (the scratch schema), never to
+    the application's table.
+    """
+    from app.llm import get_llm_client
+    from app.llm.calllog import DbCallLogger
+
+    client: LlmClientLike = get_llm_client(DbCallLogger(engine))
     return client
 
 
@@ -966,8 +971,8 @@ def run_cases(
                 "scratch schema; nothing was run or appended"
             )
         run_pipeline = pipeline_callable or _live_pipeline_callable()
-        client = judge_client or _live_llm_client()
-        judge_model = str(getattr(client, "model", judge_model))
+        if judge_client is not None:
+            judge_model = str(getattr(judge_client, "model", judge_model))
         active = _active_weights(database_url)
         weights_version, weights = active if active else (1, None)
         for case in cases:
@@ -976,9 +981,12 @@ def run_cases(
                     session, case, weights_version=weights_version, weights=weights
                 )
                 session.commit()
+                # The pipeline logs its calls where `session` lives: the scratch schema.
                 match = run_pipeline(session, loaded.request_id)
                 session.commit()
                 outcome = _outcome_from_match(session, loaded, match)
+                client = judge_client or _live_llm_client(session.get_bind())
+                judge_model = str(getattr(client, "model", judge_model))
                 faithfulness = judge_faithfulness(client, case, outcome)
                 if outcome.ranked:
                     judge_calls += 1

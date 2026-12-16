@@ -6,6 +6,7 @@ runs only when EVAL_TEST_DATABASE_URL is set.
 
 import json
 import os
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -345,3 +346,88 @@ def test_scratch_schema_loads_case_and_is_dropped() -> None:
 
 def test_active_weights_fallback_when_tables_missing() -> None:
     assert run_eval._active_weights("sqlite://") is None
+
+
+@pytest.mark.skipif(
+    not os.environ.get("EVAL_TEST_DATABASE_URL"),
+    reason="EVAL_TEST_DATABASE_URL not set (needs PostgreSQL)",
+)
+def test_live_run_logs_llm_calls_in_the_scratch_schema_only(monkeypatch) -> None:
+    """#38: pipeline and judge calls go to the scratch llm_calls, linked to the match."""
+    from sqlalchemy import create_engine, func, text
+    from sqlalchemy import select as sa_select
+    from sqlalchemy.orm import Session
+
+    import app.llm
+    from app.llm.calllog import CallRecord
+    from app.matching.pipeline import run_match
+    from app.models import LlmCall
+    from tests.test_matching_pipeline import FakeLlm
+
+    url = os.environ["EVAL_TEST_DATABASE_URL"]
+    app_engine = create_engine(url)
+
+    def app_llm_calls() -> int:
+        with app_engine.connect() as connection:
+            exists = connection.scalar(text("SELECT to_regclass('public.llm_calls')"))
+            if exists is None:
+                return 0
+            return connection.scalar(text("SELECT count(*) FROM public.llm_calls")) or 0
+
+    class PipelineAndJudge(FakeLlm):
+        """FakeLlm answers for extract/judge/explain; the eval judge supports every claim."""
+
+        def complete_json(self, prompt, schema, *, purpose, match_id=None):  # type: ignore[no-untyped-def]
+            self.prompts.append(prompt)
+            self._logger.log(
+                CallRecord(
+                    purpose=purpose,
+                    model="fake",
+                    prompt_version=prompt.version,
+                    attempt=1,
+                    success=True,
+                    cost_usd=Decimal("0.001"),
+                    match_id=match_id,
+                )
+            )
+            if schema is not run_eval.FaithfulnessVerdict:
+                return schema.model_validate(self._answer(prompt, schema))
+            claims = [
+                {"candidate_rank": rank, "claim": claim, "supported": True, "evidence": "profilo"}
+                for rank in (1, 2, 3)
+                for claim in ("Vicina", "Esperta", "Da verificare")
+            ]
+            return schema.model_validate({"claims": claims})
+
+    loggers = []
+
+    def fake_get_llm_client(logger=None):  # type: ignore[no-untyped-def]
+        loggers.append(logger)
+        return PipelineAndJudge(logger)
+
+    monkeypatch.setattr(app.llm, "get_llm_client", fake_get_llm_client)
+    matches = []
+
+    def pipeline(session: Session, request_id):  # type: ignore[no-untyped-def]
+        match_id = run_match(session, request_id)
+        linked = session.scalar(
+            sa_select(func.count()).select_from(LlmCall).where(LlmCall.match_id == match_id)
+        )
+        matches.append((match_id, linked))
+        return match_id
+
+    before = app_llm_calls()
+    try:
+        summary = run_eval.run_cases(
+            [_case()], mode="live", database_url=url, pipeline_callable=pipeline
+        )
+    finally:
+        after = app_llm_calls()
+        app_engine.dispose()
+
+    assert after == before  # nothing written to the application's llm_calls
+    assert len(loggers) == 2 and all(logger is not None for logger in loggers)
+    [(_, linked)] = matches
+    assert linked and linked >= 3  # extract + judge(s) + explain, linked to the match
+    assert summary.judge_llm_calls == 1
+    assert summary.cost_usd is not None  # judge cost read from the scratch schema

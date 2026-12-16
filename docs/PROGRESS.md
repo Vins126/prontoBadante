@@ -2,6 +2,14 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: R4 LLM call log in eval runs (#38)
+- `DbCallLogger(engine)` writes to the given database; `run_match()` without a client logs
+  where its session lives. The eval runner logs pipeline and judge calls in the scratch
+  schema: no `ForeignKeyViolation`, nothing in the application's `llm_calls`, and the run
+  reports pipeline and judge cost.
+- CI runs the PostgreSQL eval tests (`EVAL_TEST_DATABASE_URL`).
+- **Not verified:** a live eval with the real model (no API key here).
+
 ## 2026-12-16: limit on two-factor guesses
 - Wrong TOTP codes were limited to 5 per challenge, but each login opens a new challenge: who
   knew the password could keep guessing. Now 10 wrong codes in 15 minutes block the user's
