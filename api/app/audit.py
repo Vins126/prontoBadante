@@ -11,7 +11,15 @@ from app.models import AuditLog, User
 _LIMITS = {"action": 60, "entity_type": 40, "entity_id": 64}
 
 
-def _client_ip(request: Request | None) -> str | None:
+def ip_or_none(host: str | None) -> str | None:
+    """`host` as stored in `audit_logs.ip` (INET), or None when it is not an IP address."""
+    try:
+        return str(ipaddress.ip_address(host or ""))
+    except ValueError:
+        return None
+
+
+def request_ip(request: Request | None) -> str | None:
     """The socket peer, or None when it is not an IP address (the column is INET).
 
     X-Forwarded-For is not read: any client can forge it. Behind the proxy, run uvicorn with
@@ -19,10 +27,7 @@ def _client_ip(request: Request | None) -> str | None:
     """
     if request is None or request.client is None:
         return None
-    try:
-        return str(ipaddress.ip_address(request.client.host))
-    except ValueError:
-        return None
+    return ip_or_none(request.client.host)
 
 
 def audit(
@@ -56,7 +61,7 @@ def audit(
             action=action,
             entity_type=entity_type,
             entity_id=entity_id,
-            ip=_client_ip(request),
+            ip=request_ip(request),
             details=json.loads(payload) if details else None,
         )
     )

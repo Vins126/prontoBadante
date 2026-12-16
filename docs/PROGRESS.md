@@ -2,6 +2,12 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: R6 client IP in every audit row (#47)
+- Login (success, failure, rate limited), TOTP attempts, logout and caregiver application
+  rows now store the client IP in `audit_logs.ip`, like the family and admin rows. Never in
+  `details`. `app.audit.ip_or_none()` and `request_ip()` are the shared helpers.
+- **Not verified:** real client IPs behind nginx (#32): until then the API sees the proxy.
+
 ## 2026-12-16: R3 login lockout (#33)
 - Five password failures in 15 minutes now block only the same email and client IP.
   After 20 failures across IPs, other clients wait one second and can still sign in.
