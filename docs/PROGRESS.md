@@ -2,6 +2,18 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: R8 operator caregiver review (issue #65)
+- Added the Italian caregiver list and full profile under `/operatore/badanti`. Returning
+  from a profile restores the name search, status and page in memory. Search rejects
+  email addresses and phone numbers before sending the B2 query.
+- Staff can verify qualifications, approve or reject candidates, suspend and reactivate
+  caregivers, and add notes. Activation requires a CCNL level. A conflict reloads the profile.
+- Verified with 16 new component tests, the web checks, B2 PostgreSQL tests and a live
+  seed-42 Chromium run at 390 px and desktop width, including a two-tab review conflict.
+- **Not verified:** screen readers, production proxy logs or other browsers. Opening a
+  protected link while signed out returned to login once after successful first-time
+  2FA in development. Reopening the link worked. The shared login and staff shell are unchanged.
+
 ## 2026-12-16: R3 login lockout (#33)
 - Five password failures in 15 minutes now block only the same email and client IP.
   After 20 failures across IPs, other clients wait one second and can still sign in.

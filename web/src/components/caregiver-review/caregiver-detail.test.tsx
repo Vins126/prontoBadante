@@ -1,0 +1,282 @@
+// @vitest-environment jsdom
+import "@testing-library/jest-dom/vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, expect, it, vi } from "vitest";
+
+import { CaregiverDetail } from "./caregiver-detail";
+import type { Caregiver } from "./labels";
+
+const id = "11111111-1111-1111-1111-111111111111";
+const path = "/caregivers/" + id;
+const qualification = {
+  id: "22222222-2222-2222-2222-222222222222",
+  type: "first_aid",
+  issuer: "Ente demo",
+  issued_on: "2025-01-03",
+  verified_at: null,
+} as const;
+const profile: Caregiver = {
+  id,
+  first_name: "Anna",
+  last_name: "Demo",
+  birth_date: "1980-04-04",
+  gender: "female",
+  email: "anna@example.org",
+  phone: "+39 000 111111",
+  status: "candidate",
+  created_at: "2026-01-01T10:00:00Z",
+  municipality_code: "037006",
+  max_distance_km: 15,
+  ccnl_level: null,
+  review_note: null,
+  has_car: false,
+  has_driving_license: true,
+  smoker: false,
+  ok_with_pets: true,
+  cooking_styles: ["Locale"],
+  diets_handled: ["low_salt"],
+  bio: "<b>Presentazione</b>",
+  skills: [{ skill: "mobility", years_experience: 1 }],
+  languages: [{ language: "it", level: "native" }],
+  qualifications: [
+    qualification,
+    {
+      ...qualification,
+      id: "33333333-3333-3333-3333-333333333333",
+      type: "oss",
+      verified_at: "2026-01-05T10:00:00Z",
+    },
+  ],
+  availabilities: [
+    {
+      id: "a",
+      type: "day",
+      schedule: { weekdays: [1, 2, 3], start_time: "09:00", end_time: "12:00" },
+      period: { start: "2026-11-02" },
+      min_weeks: 2,
+    },
+  ],
+};
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+const button = (name: string) => screen.getByRole("button", { name });
+const confirm = () => button("Conferma decisione");
+
+it("shows the full profile, verifies only pending qualifications once and keeps the draft", async () => {
+  const user = userEvent.setup();
+  const pending = Promise.withResolvers<Response>();
+  const fetcher = vi
+    .fn<(req: Request) => Promise<Response>>()
+    .mockResolvedValueOnce(Response.json(profile))
+    .mockReturnValueOnce(pending.promise);
+  vi.stubGlobal("fetch", fetcher);
+  render(<CaregiverDetail id={id} />);
+  expect(screen.getByRole("status")).toHaveTextContent("Caricamento profilo");
+  await screen.findByText("Anna Demo");
+  for (const text of [
+    profile.bio!,
+    profile.email,
+    profile.phone,
+    "Mobilizzazione e trasferimenti",
+    "1 anno",
+    "Italiano (Madrelingua)",
+    "Lun–Mer",
+    "09:00 – 12:00",
+    "2 novembre 2026",
+    "Settimane minime: 2",
+    "Auto propria: no",
+    "Povera di sale",
+    "Ente demo",
+    "Verificata il 5 gennaio 2026",
+  ]) {
+    expect(screen.getByRole("main")).toHaveTextContent(text);
+  }
+  expect(screen.getByRole("link")).toHaveAttribute("href", "/operatore/badanti");
+  await user.click(button("Approva"));
+  await user.type(screen.getByRole("textbox"), "Nota");
+  const verify = screen.getByRole("button", { name: /^Verifica/ });
+  await user.dblClick(verify);
+  expect(verify).toBeDisabled();
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  const request = fetcher.mock.calls[1][0];
+  expect(request.method).toBe("POST");
+  expect(new URL(request.url).pathname).toBe(
+    path + "/qualifications/" + qualification.id + "/verify",
+  );
+  pending.resolve(Response.json({ ...qualification, verified_at: "2026-01-06T10:00:00Z" }));
+  expect(await screen.findByText("Verificata il 6 gennaio 2026")).toBeVisible();
+  expect(screen.queryByRole("button", { name: /^Verifica/ })).toBeNull();
+  expect(screen.getByRole("textbox")).toHaveValue("Nota");
+});
+
+it("requires a CCNL level for each activation and supports the whole keyboard review cycle", async () => {
+  const user = userEvent.setup();
+  const bodies: unknown[] = [];
+  let current = profile;
+  vi.stubGlobal("fetch", async (req: Request) => {
+    const url = new URL(req.url);
+    if (req.method === "GET" && url.pathname === path) return Response.json(current);
+    if (req.method !== "POST" || url.pathname !== path + "/review")
+      return Response.json({}, { status: 404 });
+    const body = await req.json();
+    bodies.push(body);
+    current = {
+      ...current,
+      status: body.decision,
+      ccnl_level: body.ccnl_level ?? current.ccnl_level,
+      review_note: body.note,
+    };
+    return Response.json(current);
+  });
+  render(<CaregiverDetail id={id} />);
+  for (const [label, level, status] of [
+    ["Approva", "CS", "Attiva"],
+    ["Sospendi", "", "Sospesa"],
+    ["Riattiva", "DS", "Attiva"],
+  ]) {
+    const action = await screen.findByRole("button", { name: label });
+    action.focus();
+    await user.keyboard("{Enter}");
+    if (level) {
+      expect(confirm()).toBeDisabled();
+      await user.selectOptions(screen.getByRole("combobox", { name: /Livello CCNL/ }), level);
+    } else {
+      expect(screen.queryByRole("combobox")).toBeNull();
+    }
+    await user.type(screen.getByRole("textbox"), " controllato ");
+    await user.tab();
+    expect(confirm()).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(await screen.findByText(status)).toBeVisible();
+    expect(screen.getByText("Decisione salvata.")).toHaveFocus();
+    expect(screen.getByText(/Ultima nota/).parentElement).toHaveTextContent("controllato");
+  }
+  expect(bodies).toEqual([
+    { decision: "active", ccnl_level: "CS", note: "controllato" },
+    { decision: "suspended", note: "controllato" },
+    { decision: "active", ccnl_level: "DS", note: "controllato" },
+  ]);
+});
+
+it("blocks invalid notes, omits the level on rejection, prevents repeated writes and reloads on 409", async () => {
+  const user = userEvent.setup();
+  const pending = Promise.withResolvers<Response>();
+  const fetcher = vi
+    .fn<(req: Request) => Promise<Response>>()
+    .mockResolvedValueOnce(Response.json(profile))
+    .mockReturnValueOnce(pending.promise)
+    .mockResolvedValueOnce(Response.json({ ...profile, status: "active", ccnl_level: "DS" }));
+  vi.stubGlobal("fetch", fetcher);
+  render(<CaregiverDetail id={id} />);
+  await user.click(await screen.findByRole("button", { name: "Approva" }));
+  await user.selectOptions(screen.getByRole("combobox"), "CS");
+  await user.click(button("Rifiuta"));
+  const note = screen.getByRole("textbox");
+  for (const value of ["a\0b", "a".repeat(2001)]) {
+    fireEvent.change(note, { target: { value } });
+    expect(confirm()).toBeDisabled();
+  }
+  fireEvent.change(note, { target: { value: "  " } });
+  await user.dblClick(confirm());
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  expect(await fetcher.mock.calls[1][0].json()).toEqual({ decision: "rejected" });
+  pending.resolve(Response.json({ detail: "cannot move caregiver" }, { status: 409 }));
+  expect(await screen.findByText(/Lo stato è cambiato/)).toBeVisible();
+  expect(button("Sospendi")).toBeEnabled();
+  expect(screen.queryByText("Rifiuta")).toBeNull();
+  expect(fetcher.mock.calls[2][0].method).toBe("GET");
+});
+
+it("shows a safe Italian 422, keeping contacts out of URLs, errors and console", async () => {
+  const user = userEvent.setup();
+  const logs = (["log", "warn", "error", "info", "debug"] as const).map((method) =>
+    vi.spyOn(console, method),
+  );
+  const fetcher = vi
+    .fn<(req: Request) => Promise<Response>>()
+    .mockResolvedValueOnce(Response.json(profile))
+    .mockResolvedValueOnce(
+      Response.json(
+        {
+          detail: [
+            {
+              loc: ["body", "note"],
+              type: "value_error",
+              msg: profile.phone,
+              input: profile.email,
+            },
+          ],
+        },
+        { status: 422 },
+      ),
+    );
+  vi.stubGlobal("fetch", fetcher);
+  render(<CaregiverDetail id={id} />);
+  await user.click(await screen.findByRole("button", { name: "Rifiuta" }));
+  await user.type(screen.getByRole("textbox"), profile.phone);
+  await user.click(confirm());
+  expect(await screen.findByRole("alert")).toHaveTextContent("Note: Valore non valido.");
+  expect(confirm()).toBeEnabled();
+  const output = JSON.stringify([
+    screen.getByRole("alert").textContent,
+    location.href,
+    fetcher.mock.calls.map(([r]) => decodeURIComponent(r.url)),
+    logs.map((log) => log.mock.calls),
+  ]);
+  expect(output).not.toContain(profile.phone);
+  expect(output).not.toContain(profile.email);
+});
+
+it.each(["busy", "rejected"])(
+  "offers no review for %s and handles empty sections",
+  async (status) => {
+    vi.stubGlobal("fetch", async () =>
+      Response.json({
+        ...profile,
+        status,
+        qualifications: [],
+        skills: [],
+        availabilities: [],
+        languages: [],
+        bio: null,
+      }),
+    );
+    render(<CaregiverDetail id={id} />);
+    await screen.findByText("Nessuna qualifica indicata.");
+    expect(screen.getByText("Nessuna competenza indicata.")).toBeVisible();
+    expect(screen.queryByRole("button")).toBeNull();
+  },
+);
+
+it("reports forbidden access, retries, and distinguishes an unknown id", async () => {
+  const user = userEvent.setup();
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValueOnce(Response.json({}, { status: 403 }))
+      .mockResolvedValueOnce(Response.json({}, { status: 404 })),
+  );
+  render(<CaregiverDetail id={id} />);
+  expect(await screen.findByRole("alert")).toHaveTextContent("Non hai i permessi");
+  await user.click(button("Riprova"));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Profilo badante non trovato.");
+  expect(screen.queryByRole("button")).toBeNull();
+});
+
+it.each(["", "me", "bad\0id", profile.email, "x".repeat(100)])(
+  "rejects malformed profile paths locally (%#)",
+  (value) => {
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
+    render(<CaregiverDetail id={value} />);
+    expect(screen.getByRole("alert")).toHaveTextContent("Profilo badante non trovato.");
+    expect(fetcher).not.toHaveBeenCalled();
+  },
+);
