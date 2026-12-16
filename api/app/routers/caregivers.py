@@ -1,11 +1,32 @@
 """Lane B: caregiver applications and operator review."""
 
 import uuid
-from typing import Annotated
+from collections.abc import Callable, Coroutine
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi import status as http_status
+from fastapi.exceptions import RequestValidationError
+from fastapi.routing import APIRoute
 from sqlalchemy.orm import Session
 
+from app.caregivers.review import (
+    CaregiverReviewConflictError,
+    CaregiverReviewNotFoundError,
+    CaregiverReviewValidationError,
+)
+from app.caregivers.review import (
+    get_caregiver as get_caregiver_for_review,
+)
+from app.caregivers.review import (
+    list_caregivers as list_caregivers_for_review,
+)
+from app.caregivers.review import (
+    review_caregiver as review_caregiver_record,
+)
+from app.caregivers.review import (
+    verify_qualification as verify_caregiver_qualification,
+)
 from app.caregivers.service import (
     CaregiverConflictError,
     CaregiverNotFoundError,
@@ -19,7 +40,7 @@ from app.caregivers.service import (
 from app.db import get_session
 from app.families.rate_limit import SlidingWindowRateLimiter
 from app.models.enums import CaregiverStatus
-from app.routers import PENDING, pending
+from app.routers import PENDING
 from app.schemas.caregivers import (
     AvailabilityIn,
     CaregiverApplicationIn,
@@ -30,6 +51,60 @@ from app.schemas.caregivers import (
 )
 from app.schemas.common import Page
 from app.security import CaregiverUser, StaffUser
+
+_SAFE_VALIDATION_LOCATIONS = {
+    "body",
+    "query",
+    "path",
+    "decision",
+    "ccnl_level",
+    "note",
+    "status",
+    "q",
+    "page",
+    "size",
+    "caregiver_id",
+    "qualification_id",
+}
+
+
+class CaregiverReviewRoute(APIRoute):
+    """Keep submitted caregiver data out of B2 validation errors."""
+
+    def get_route_handler(self) -> Callable[[Request], Coroutine[Any, Any, Response]]:
+        handler = super().get_route_handler()
+
+        async def handle(request: Request) -> Response:
+            try:
+                return await handler(request)
+            except RequestValidationError as exc:
+                errors = []
+                for error in exc.errors():
+                    loc = [
+                        part
+                        if isinstance(part, int) or part in _SAFE_VALIDATION_LOCATIONS
+                        else "field"
+                        for part in error.get("loc", [])
+                    ]
+                    sanitized: dict[str, Any] = {
+                        "loc": loc,
+                        "msg": "invalid caregiver review data",
+                        "type": error.get("type", "value_error"),
+                        "input": None,
+                    }
+                    # Text in ctx can quote the submitted value; numeric limits cannot.
+                    ctx = {
+                        key: value
+                        for key, value in (error.get("ctx") or {}).items()
+                        if isinstance(value, int | float)
+                    }
+                    if ctx:
+                        sanitized["ctx"] = ctx
+                    errors.append(sanitized)
+                raise RequestValidationError(errors) from None
+
+        return handle
+
 
 router = APIRouter(prefix="/caregivers", tags=["caregivers"], responses=PENDING)
 
@@ -42,7 +117,7 @@ def rate_limit_applications(request: Request) -> None:
     ip = request.client.host if request.client is not None else "unknown"
     if not application_limiter.allow(ip):
         raise HTTPException(
-            status.HTTP_429_TOO_MANY_REQUESTS,
+            http_status.HTTP_429_TOO_MANY_REQUESTS,
             "Too many applications, please try again later",
             headers={"Retry-After": str(application_limiter.retry_after_seconds(ip))},
         )
@@ -57,9 +132,9 @@ def apply(
     try:
         caregiver = create_application(session, body)
     except CaregiverValidationError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+        raise HTTPException(http_status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
     except CaregiverConflictError as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+        raise HTTPException(http_status.HTTP_409_CONFLICT, str(exc)) from exc
     return caregiver_summary(caregiver)
 
 
@@ -71,7 +146,7 @@ def my_profile(
     try:
         caregiver = get_own_caregiver(session, user)
     except CaregiverNotFoundError as exc:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, str(exc)) from exc
     return caregiver_out(caregiver)
 
 
@@ -84,36 +159,108 @@ def update_my_availabilities(
     try:
         return replace_availabilities(session, user, body)
     except CaregiverValidationError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+        raise HTTPException(http_status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
     except CaregiverNotFoundError as exc:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, str(exc)) from exc
 
 
-@router.get("")
+def _reject_request_body(request: Request) -> None:
+    """B2 read/verify endpoints take no body; reject one before any side effect."""
+    try:
+        content_length = int(request.headers.get("content-length") or 0)
+    except ValueError:
+        content_length = 1
+    if content_length > 0 or request.headers.get("transfer-encoding"):
+        raise HTTPException(http_status.HTTP_413_CONTENT_TOO_LARGE, "request body not allowed")
+
+
 def list_caregivers(
+    request: Request,
     user: StaffUser,
+    session: Annotated[Session, Depends(get_session)],
     status: CaregiverStatus | None = None,
     q: Annotated[str | None, Query(max_length=80)] = None,
     page: Annotated[int, Query(ge=1)] = 1,
     size: Annotated[int, Query(ge=1, le=100)] = 25,
 ) -> Page[CaregiverSummary]:
-    pending("B2-caregiver-review-api.md")
+    _reject_request_body(request)
+    try:
+        return list_caregivers_for_review(session, status=status, q=q, page=page, size=size)
+    except CaregiverReviewValidationError as exc:
+        raise HTTPException(http_status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
 
 
-@router.get("/{caregiver_id}")
-def get_caregiver(caregiver_id: uuid.UUID, user: StaffUser) -> CaregiverOut:
-    pending("B2-caregiver-review-api.md")
+def get_caregiver(
+    request: Request,
+    caregiver_id: uuid.UUID,
+    user: StaffUser,
+    session: Annotated[Session, Depends(get_session)],
+) -> CaregiverOut:
+    _reject_request_body(request)
+    try:
+        return get_caregiver_for_review(session, caregiver_id, user, request)
+    except CaregiverReviewNotFoundError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, str(exc)) from exc
 
 
-@router.post("/{caregiver_id}/review")
 def review_caregiver(
-    caregiver_id: uuid.UUID, body: CaregiverReviewIn, user: StaffUser
+    request: Request,
+    caregiver_id: uuid.UUID,
+    body: CaregiverReviewIn,
+    user: StaffUser,
+    session: Annotated[Session, Depends(get_session)],
 ) -> CaregiverSummary:
-    pending("B2-caregiver-review-api.md")
+    try:
+        return review_caregiver_record(session, caregiver_id, body, user, request)
+    except CaregiverReviewNotFoundError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except CaregiverReviewConflictError as exc:
+        raise HTTPException(http_status.HTTP_409_CONFLICT, str(exc)) from exc
+    except CaregiverReviewValidationError as exc:
+        raise HTTPException(http_status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
 
 
-@router.post("/{caregiver_id}/qualifications/{qualification_id}/verify")
 def verify_qualification(
-    caregiver_id: uuid.UUID, qualification_id: uuid.UUID, user: StaffUser
+    request: Request,
+    caregiver_id: uuid.UUID,
+    qualification_id: uuid.UUID,
+    user: StaffUser,
+    session: Annotated[Session, Depends(get_session)],
 ) -> QualificationOut:
-    pending("B2-caregiver-review-api.md")
+    _reject_request_body(request)
+    try:
+        return verify_caregiver_qualification(
+            session, caregiver_id, qualification_id, user, request
+        )
+    except CaregiverReviewNotFoundError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, str(exc)) from exc
+
+
+# add_api_route is used only here so the B2 validation-error route class does
+# not change the B1 endpoints that share this router.
+router.add_api_route(
+    "",
+    list_caregivers,
+    methods=["GET"],
+    route_class_override=CaregiverReviewRoute,
+)
+router.add_api_route(
+    "/{caregiver_id}",
+    get_caregiver,
+    methods=["GET"],
+    route_class_override=CaregiverReviewRoute,
+)
+router.add_api_route(
+    "/{caregiver_id}/review",
+    review_caregiver,
+    methods=["POST"],
+    route_class_override=CaregiverReviewRoute,
+    # Enough for a 2,000-character note even when JSON escapes every character.
+    max_body_size=32_768,
+)
+router.add_api_route(
+    "/{caregiver_id}/qualifications/{qualification_id}/verify",
+    verify_qualification,
+    methods=["POST"],
+    route_class_override=CaregiverReviewRoute,
+)

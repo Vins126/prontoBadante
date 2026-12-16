@@ -2,6 +2,21 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: B2 caregiver review API (issue #3)
+- Operators and admins can list caregivers by status and name search with pagination,
+  view a full profile with a `caregiver.viewed` audit row, apply the B2 status
+  transitions with `caregiver.reviewed` audit, and verify qualifications idempotently
+  with `qualification.verified` audit.
+- Approving to `active` requires a CCNL level in the request. Review and verification
+  lock the target row, so concurrent operators cannot apply the same change twice.
+  Validation errors on these endpoints do not echo submitted values.
+- Verified against PostgreSQL with the B2 test suite, including concurrent review and
+  verification requests.
+- **Not verified:** the operator web UI for these endpoints (separate E-lane work),
+  Italian web mappings for the new B2 error details (the generic status message is shown
+  until then), and production access-log handling for search terms and caregiver IDs in
+  request URLs.
+
 ## 2026-12-16: R1 public form validation (#39)
 - Published qualification, cooking style and password limits in OpenAPI. Rejected blank names,
   repeated weekdays, expiry before issue and care starting before today in Europe/Rome.
