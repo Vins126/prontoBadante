@@ -89,6 +89,7 @@ export function Dashboard() {
   ];
   return (
     <section aria-label="Riepilogo" className="space-y-4">
+      <h2 className="sr-only">Riepilogo</h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {metrics.map(({ label, icon: Icon, value, note }) => (
           <article className="rounded-xl bg-secondary p-4" key={label}>
