@@ -9,11 +9,12 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.admin.service import dashboard_stats, publish_weights, validated_weights
 from app.audit import audit
 from app.db import get_session
-from app.models import AuditLog, User
+from app.models import AuditLog, LlmCall, ScoringWeights, User
 from app.models.enums import Role
-from app.routers import PENDING, pending
+from app.routers import PENDING
 from app.schemas.admin import (
     AuditEntryOut,
     DashboardOut,
@@ -124,25 +125,44 @@ def list_audit(
 
 
 @router.get("/weights")
-def get_weights(user: AdminUser) -> WeightsOut:
-    pending("E4-admin-dashboard-weights.md")
+def get_weights(user: AdminUser, session: DbSession) -> WeightsOut:
+    row = session.scalar(select(ScoringWeights).where(ScoringWeights.is_active))
+    if row is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "no active weights")
+    return WeightsOut.model_validate(row)
 
 
 @router.put("/weights")
-def set_weights(body: WeightsIn, user: AdminUser) -> WeightsOut:
+def set_weights(
+    user: AdminUser,
+    body: Annotated[WeightsIn, Depends(validated_weights)],
+    session: DbSession,
+    request: Request,
+) -> WeightsOut:
     """Creates a new version; previous matches keep the version they used."""
-    pending("E4-admin-dashboard-weights.md")
+    return publish_weights(session, body, user, request)
 
 
 @router.get("/dashboard")
-def dashboard(user: AdminUser) -> DashboardOut:
-    pending("E4-admin-dashboard-weights.md")
+def dashboard(user: AdminUser, session: DbSession) -> DashboardOut:
+    return dashboard_stats(session)
 
 
 @router.get("/llm-calls")
 def list_llm_calls(
     user: AdminUser,
+    session: DbSession,
     page: Annotated[int, Query(ge=1)] = 1,
     size: Annotated[int, Query(ge=1, le=200)] = 50,
 ) -> Page[LlmCallOut]:
-    pending("E4-admin-dashboard-weights.md")
+    total = session.scalar(select(func.count()).select_from(LlmCall)) or 0
+    offset = (page - 1) * size
+    if offset >= total:
+        return Page[LlmCallOut](items=[], total=total)
+    rows = session.scalars(
+        select(LlmCall)
+        .order_by(LlmCall.created_at.desc(), LlmCall.id.desc())
+        .offset(offset)
+        .limit(size)
+    )
+    return Page[LlmCallOut](items=[LlmCallOut.model_validate(row) for row in rows], total=total)

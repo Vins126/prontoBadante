@@ -2,6 +2,18 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: E4 admin dashboard, weights and LLM costs (issue #17)
+- Added status counts, 30-day match volume and LLM spend, acceptance among explicit
+  replies and average duration of completed matches. The Italian admin page includes
+  a paginated call log and eight scoring sliders with a live total and validation.
+- Weight changes serialize in PostgreSQL. Each save records the admin in the audit
+  log and activates a new version while existing matches retain their original weights.
+  History uses publication events because the API only returns the active weights.
+- Checked seed 42, cost precision, concurrent saves, invalid inputs and role restrictions.
+  Exercised the editor and pagination in Chromium against Next.js, Uvicorn and PostgreSQL 16.
+- **Not verified** with a live LLM, production proxy or screen reader. After first-time
+  TOTP verification I opened `/admin` directly because the login page remained visible.
+
 ## 2026-12-16: R3 login lockout (#33)
 - Five password failures in 15 minutes now block only the same email and client IP.
   After 20 failures across IPs, other clients wait one second and can still sign in.
