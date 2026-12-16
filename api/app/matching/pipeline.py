@@ -5,6 +5,8 @@ import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 
+from sqlalchemy.orm import Session
+
 from app.matching.criteria import MAX_SCORE, MIN_SCORE, TOP_K, SoftCriterion
 
 
@@ -69,3 +71,16 @@ def decide(
     rated = [replace(c, percent=weighted_percent(c.scores, weights)) for c in candidates]
     rated.sort(key=lambda c: (-c.percent, c.distance_km, c.caregiver_id))
     return rated[:TOP_K]
+
+
+def run_match(session: Session, request_id: uuid.UUID) -> uuid.UUID:
+    """Create and run a match synchronously (no job), with the configured LLM client.
+
+    Entry point for scripts and the eval runner; the API goes through the worker instead.
+    Returns the completed match id.
+    """
+    from app.llm import get_llm_client
+    from app.matching.service import create_match, execute_match
+
+    match, _ = create_match(session, request_id, enqueue=False)
+    return execute_match(session, match.id, get_llm_client()).id

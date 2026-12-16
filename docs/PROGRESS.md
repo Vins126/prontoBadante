@@ -2,6 +2,24 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-16: D3 matching pipeline (#14)
+- `app/matching/service.py`: `create_match` (request must be `in_review`/`proposed`, else 409;
+  match + `run_match` job; request -> `matching`) and `execute_match`: anonymised inputs ->
+  extract -> hard filters (D2) -> judge (max 12 candidates, pre-ranked by code) -> `decide` ->
+  explain top 3 -> save. The match row is committed before any LLM call; no LLM call inside a
+  transaction; a retry deletes the match's candidates first.
+- Prompts `extract@1`, `judge@1`, `explain@1` in `app/matching/prompts/`, Pydantic outputs.
+- `app/matching/anonymise.py`: no names, contacts, birth dates, caregiver age or gender in
+  prompts; free text scrubbed (known names, emails, phones) and wrapped with `wrap_user_text`.
+- `app/worker.py`: `FOR UPDATE SKIP LOCKED`, Italian progress messages, stale-lock reclaim,
+  3 attempts with backoff, then match failed and request back to `in_review`.
+- Endpoints: start match, job progress, match detail, matches of a request.
+- `run_match(session, request_id)` in `pipeline.py` for the eval runner;
+  `python -m app.matching.record` records real answers for the 30 synthetic requests.
+- **Not verified:** no call to the real model yet: tests use a deterministic fake LLM. The
+  replay recordings (spec step 5) need a run with a key. The eval runner's live mode will hit
+  `DbCallLogger` writing to the public schema while matches live in its scratch schema.
+
 ## 2026-12-16: web dependencies and Node 26
 - Node 22 -> 26 (LTS) in `web/Dockerfile`, CI and `@types/node`; Tailwind 4.3.3 -> 4.3.5.
 - TypeScript stays on 5 until `eslint-config-next` accepts 7; Python stays on 3.12 (section 3 of
