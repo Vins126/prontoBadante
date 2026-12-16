@@ -20,7 +20,7 @@ services:
 
   migrate:
     build: ./api
-    command: sh -c "alembic upgrade head && python -m app.synthetic.generate --seed 42 --load"
+    command: sh -c "alembic upgrade head && python -m app.synthetic.generate --seed 42 --load --no-fixtures"
     env_file: [.env]
     environment:
       DATABASE_URL: postgresql+psycopg://pb:${POSTGRES_PASSWORD:-pb}@db:5432/prontobadante

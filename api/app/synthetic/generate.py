@@ -302,9 +302,15 @@ def main() -> None:
     parser.add_argument("--caregivers", type=int, default=200)
     parser.add_argument("--requests", type=int, default=30)
     parser.add_argument("--load", action="store_true", help="also load into DATABASE_URL")
+    parser.add_argument(
+        "--no-fixtures",
+        action="store_true",
+        help="do not rewrite ../fixtures (containers: read-only source, same data anyway)",
+    )
     args = parser.parse_args()
     data = generate(args.seed, args.caregivers, args.requests)
-    write_fixtures(data)
+    if not args.no_fixtures:
+        write_fixtures(data)
     if args.load:
         from app.synthetic.load import load_all
 
