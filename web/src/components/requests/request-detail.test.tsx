@@ -152,7 +152,7 @@ describe("RequestDetail", () => {
     expect(matchButton).toBeDisabled();
     expect(screen.getByRole("link", { name: "Apri scheda proposta" })).toHaveAttribute(
       "href",
-      `/operatore/richieste/${REQUEST_ID}/match/99999999-9999-9999-9999-999999999999`,
+      `/operatore/richieste/${REQUEST_ID}/match/99999999-9999-9999-9999-999999999999?job=88888888-8888-8888-8888-888888888888`,
     );
   });
 
