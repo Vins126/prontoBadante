@@ -5,7 +5,11 @@ spiega, un operatore decide.**
 
 [English](README.md) · [Diagrammi](docs/diagrams/) · [Avanzamento](docs/PROGRESS.md)
 
-> Stato: **in sviluppo** (progetto di stage, dicembre 2026).
+> Stato: **MVP completo** (progetto di stage, dicembre 2026): i quattro flussi girano da capo a
+> fondo e sono provati nel browser a ogni pull request. Non ancora per dati personali veri:
+> manca la cancellazione automatica allo scadere della conservazione.
+
+![L'operatore avvia l'abbinamento e valuta le tre proposte](docs/screenshots/match.gif)
 
 ## Cosa fa
 

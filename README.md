@@ -15,8 +15,9 @@ itself and a human who decides.**
 
 </div>
 
-> Status: **work in progress** (internship project, December 2026). Day 1 contracts are in
-> place; the MVP is being built in five parallel lanes. Demo link and screenshots coming soon.
+> Status: **MVP complete** (internship project, December 2026): the four flows below run end
+> to end and are tested in the browser on every pull request. Not for real personal data yet:
+> automatic deletion after the retention period is still to do. Online demo coming soon.
 
 ## What it does
 
@@ -28,6 +29,19 @@ itself and a human who decides.**
    percentage, per-criterion scores, **strengths and weaknesses**.
 4. An **operator** reviews, decides and sends the proposal; outcomes and a 30-day follow-up
    are tracked to measure match quality.
+
+## Screenshots
+
+The operator runs the match on a request and gets the top 3 caregivers (synthetic data,
+answers recorded from the real model):
+
+![The operator runs a match and reviews the three proposals](docs/screenshots/match.gif)
+
+| Match card: scores, strengths and weaknesses | Family form on a phone |
+| --- | --- |
+| [![Match card](docs/screenshots/match-card.png)](docs/screenshots/match-card.png) | [![Family form](docs/screenshots/family-form-mobile.png)](docs/screenshots/family-form-mobile.png) |
+| **Operator queue** | **Admin dashboard and criteria weights** |
+| [![Operator queue](docs/screenshots/operator-queue.png)](docs/screenshots/operator-queue.png) | [![Admin dashboard](docs/screenshots/admin-dashboard.png)](docs/screenshots/admin-dashboard.png) |
 
 ## How the matching works
 
