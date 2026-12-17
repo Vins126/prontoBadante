@@ -1,6 +1,6 @@
 """Record real model answers for the synthetic requests, so tests and CI can replay them.
 
-Run ONCE, by a human, with a key (free with the default GLM 5.3 endpoint, slow: hours):
+Run ONCE, by a human, with a key (about 35 cents with Muse Ember 1.1, ADR 0006):
 
     LLM_MODE=record MATCHING_TODAY=2026-12-16 LLM_API_KEY=... uv run python -m app.matching.record
 

@@ -35,8 +35,8 @@ Live progress: [docs/PROGRESS.md](docs/PROGRESS.md). Update it in every PR.
   `web/` (Next.js 16, TypeScript, Tailwind), `eval/`, `docs/`, `infra/`, `fixtures/`.
 - PostgreSQL only: jobs in a `jobs` table (no Redis), distances from ISTAT municipality
   centroids (no PostGIS, no exact addresses).
-- LLM: GLM 5.3 (published weights, free tier) via OpenRouter behind `api/app/llm/`;
-  model = one string in `.env` (ADR 0006). Only synthetic data may reach it.
+- LLM: Muse Ember 1.1 via OpenRouter behind `api/app/llm/`; model = one string in `.env`
+  (ADR 0002, 0006). The only non open-source component, declared and isolated.
 - Auth written in the API: argon2, TOTP (pyotp) for staff, signed magic links for families.
 - Decision model phase 1: explicit weighted MCDA, weights versioned and editable by admin.
 - Proxy nginx + certbot; demo on Oracle Cloud Always Free (arm64).
