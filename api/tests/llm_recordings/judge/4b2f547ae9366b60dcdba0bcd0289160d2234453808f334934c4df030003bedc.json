@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 14 anni di supervisione, 3 di nutrizione e 1 di mobilità, ma non risultano competenze esplicite per vestizione e igiene personale richieste."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 11 anni con persone allettate, 9 post-ictus e 14 di supervisione, ma solo 1 anno di mobilità a fronte del supporto alla deambulazione richiesto."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito richiede l'italiano e la candidata dichiara italiano di livello base, con inglese intermedio e portoghese madrelingua non pertinenti."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "Dichiara cucina italiana tradizionale, vicina alla cucina emiliana richiesta, ma tra le diete gestite ci sono halal e iposodica e non la kosher richiesta."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Nella presentazione dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia, e ha gestito diete halal."
+    }
+  }
+}

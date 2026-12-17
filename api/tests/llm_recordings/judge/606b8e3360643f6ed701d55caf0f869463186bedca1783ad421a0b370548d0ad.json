@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Copre companionship con 8 anni e nutrition con 9 anni per il supporto all'alimentazione, ma ha 0 anni in mobility per il supporto alla deambulazione richiesto."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 8 anni in companionship e 9 anni in nutrition e ha lavorato in RSA come OSS, ma ha 0 anni in mobility e nessuna esperienza specifica dichiarata per la deambulazione."
+    },
+    "language": {
+      "score": 5,
+      "reason": "L'assistito richiede l'italiano e la candidata dichiara italiano fluente, oltre a spagnolo madrelingua."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La richiesta prevede dieta vegana e tanta verdura, mentre la candidata dichiara cucina italiana tradizionale e diete gestite diabetic e gluten_free senza indicare la vegana."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "La richiesta non indica pratiche religiose specifiche e la candidata dichiara esplicitamente di rispettare le pratiche religiose della famiglia."
+    }
+  }
+}

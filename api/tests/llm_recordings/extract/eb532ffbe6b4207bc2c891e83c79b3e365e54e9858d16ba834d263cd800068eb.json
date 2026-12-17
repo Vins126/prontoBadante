@@ -1,0 +1,24 @@
+{
+  "prompt_version": "extract@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistito di 76 anni con assistenza live_in dal 4 febbraio 2027 al 5 agosto 2027, nei giorni 1-6. Necessita di aiuto per alimentazione e igiene personale e segue una dieta a basso contenuto di sale.",
+    "needs": [
+      "Aiuto per l'alimentazione",
+      "Aiuto per l'igiene personale",
+      "Accompagnamento alla messa la domenica mattina"
+    ],
+    "must_haves": [
+      "Dieta a basso contenuto di sale",
+      "Rispetto della partecipazione alla messa domenicale",
+      "Ambiente senza fumo"
+    ],
+    "nice_to_haves": [
+      "Preparare pasti con molta verdura"
+    ],
+    "free_text_signals": [
+      "Va a messa la domenica mattina",
+      "Vorrebbe essere accompagnata alla messa"
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "prompt_version": "explain@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha 11 anni di esperienza in demenza, utile per il supporto cognitivo richiesto.",
+          "Ha 11 anni di esperienza in nutrizione e dichiara cucina vegetariana, compatibile con l'assenza di carne di maiale.",
+          "Dichiara di aver assistito per anni una signora con Alzheimer gestendo i momenti di agitazione.",
+          "Risulta ok con la presenza di animali in casa."
+        ],
+        "weaknesses": [
+          "Dichiara italiano di livello basic, con lingua comune limitata rispetto all'assistito.",
+          "La dieta per diabetici non risulta tra le diete gestite, dichiarata solo la vegetariana.",
+          "Distanza di 35.4 km, la maggiore tra le candidate proposte."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Ha 11 anni di esperienza in demenza, utile per il supporto cognitivo richiesto.",
+          "Ha gestito la dieta no_pork, coerente con il divieto di carne di maiale.",
+          "Distanza di 14.9 km, la minore tra le candidate proposte.",
+          "Dichiara precisione con i farmaci e diario della giornata per la famiglia, ed è ok con gli animali in casa."
+        ],
+        "weaknesses": [
+          "Dichiara italiano di livello basic, quindi lingua comune solo elementare.",
+          "Non risulta esperienza dichiarata nella dieta per diabetici e ha 1 anno di esperienza in household.",
+          "Nessuna qualifica verificata risulta nel profilo, solo first_aid non verificata."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Ha 20 anni di esperienza in nutrizione, utile per la preparazione dei pasti.",
+          "Ha 4 anni di esperienza in demenza, pertinente al supporto cognitivo richiesto.",
+          "Ha patente e auto e distanza di 17.6 km, ed è ok con gli animali in casa.",
+          "Dichiara cucina vegetariana, compatibile con l'assenza di carne di maiale."
+        ],
+        "weaknesses": [
+          "Dichiara italiano di livello basic, quindi lingua comune solo elementare.",
+          "Tra le diete gestite risulta solo la vegan, senza dieta per diabetici dichiarata.",
+          "Nessuna qualifica verificata risulta nel profilo, solo oss non verificata."
+        ]
+      }
+    ]
+  }
+}

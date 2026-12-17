@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Copre il supporto cognitivo con 15 anni in dementia, la deambulazione con 19 anni in mobility, la supervisione notturna e la guida con patente e auto, ma non è documentata esperienza nei promemoria per i farmaci."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 15 anni in dementia, 19 anni in mobility e 17 anni in supervision, esperienza lunga e specifica per supporto cognitivo e deambulazione."
+    },
+    "language": {
+      "score": 2,
+      "reason": "Parla italiano a livello basic e spagnolo madrelingua, mentre l'assistito parla italiano e inglese, quindi la lingua comune è solo basica."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Ha gestito le diete low_salt e no_pork richieste, ma la sua cucina è mediterranea e non emiliana come richiesto."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Nessun dato nel profilo indica disponibilità a rispettare la messa domenicale richiesta, quindi manca l'informazione necessaria per una valutazione positiva."
+    }
+  }
+}

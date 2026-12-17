@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Copre il supporto cognitivo con 19 anni in dementia, l'igiene personale con 3 anni in personal_care e i trasferimenti con 2 anni in mobility, ma non risultano esperienze dichiarate per la dieta senza maiale."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 19 anni di esperienza in dementia, esperienza lunga e specifica per il supporto cognitivo richiesto."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Ha l'italiano come lingua madrelingua, corrispondente alla comunicazione in italiano richiesta."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "Dichiara una cucina dell'Est Europa invece della cucina emiliana richiesta e non elenca diete gestite, pur avendo 3 anni in nutrition."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Non è indicata alcuna pratica religiosa da rispettare nei dati forniti, quindi il criterio è neutrale."
+    }
+  }
+}

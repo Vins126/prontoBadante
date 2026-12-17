@@ -1,0 +1,50 @@
+{
+  "prompt_version": "explain@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha 20 anni in companionship e 12 anni in accompaniment, pertinenti alla compagnia richiesta.",
+          "Ha 11 anni in dementia, pertinenti al supporto cognitivo richiesto.",
+          "Ha gestito diete vegan e no_pork, utili per la dieta vegetariana richiesta.",
+          "Dista 17.7 km e dichiara precisione con i farmaci e diario della giornata."
+        ],
+        "weaknesses": [
+          "Dichiara italiano basic, mentre è preferita una buona conoscenza dell'italiano parlato.",
+          "Nelle diete gestite non risulta esperienza halal esplicita.",
+          "Non risulta disponibilità a rispettare la messa domenicale richiesta."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Ha gestito diete halal e vegan, compatibili con dieta halal e vegetariana richiesta.",
+          "Ha 12 anni in dementia, pertinenti al supporto cognitivo richiesto.",
+          "Dichiara italiano intermediate e ha patente e auto disponibili.",
+          "Dichiara precisione con i farmaci, diario della giornata e lavoro in RSA come OSS."
+        ],
+        "weaknesses": [
+          "Ha 0 anni in accompaniment, a fronte del bisogno di compagnia.",
+          "Non risulta disponibilità a rispettare la messa domenicale richiesta.",
+          "Non ha qualifiche verificate nel profilo."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Ha 12 anni in companionship, pertinenti alla compagnia richiesta.",
+          "Ha 20 anni in nutrition e ha gestito dieta vegan, pertinenti alla dieta vegetariana.",
+          "Ha patente e auto disponibili e dichiara cucina vegetariana.",
+          "Si descrive come paziente e attenta, con piacere per cucinare e passeggiate."
+        ],
+        "weaknesses": [
+          "Dichiara italiano basic, mentre è preferita una buona conoscenza dell'italiano parlato.",
+          "Nelle diete gestite risulta solo vegan, senza esperienza halal esplicita.",
+          "Dista 23.7 km e non ha qualifiche verificate nel profilo."
+        ]
+      }
+    ]
+  }
+}

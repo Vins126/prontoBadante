@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 13 anni in personal_care, 5 anni in mobility e 3 anni in dementia per igiene personale, trasferimenti e supporto cognitivo, ma 0 anni in companionship."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 13 anni di esperienza in personal_care, 5 anni in mobility e 3 anni in dementia, pertinenti ai bisogni di igiene, trasferimenti e supporto cognitivo richiesti."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Dichiara italiano a livello fluente, corrispondente alla lingua it dell'assistito."
+    },
+    "habits": {
+      "score": 5,
+      "reason": "Dichiara cucina emiliana come richiesto e ha gestito diete vegan e soft_food, compatibili con la dieta senza carne di maiale."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "La richiesta non indica pratiche religiose da rispettare, quindi il criterio è neutrale e non pertinente."
+    }
+  }
+}

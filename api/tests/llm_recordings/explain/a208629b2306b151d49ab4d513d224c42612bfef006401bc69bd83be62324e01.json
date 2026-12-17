@@ -1,0 +1,50 @@
+{
+  "prompt_version": "explain@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Parla italiano fluente.",
+          "Ha 10 anni di esperienza in supervision e 9 anni in personal_care.",
+          "Dista 6.1 km dall'assistito.",
+          "Dichiara cucina vegetariana, compatibile con l'abitudine a tanta verdura indicata nei voti."
+        ],
+        "weaknesses": [
+          "Non risultano diete diabetiche o kosher gestite nel profilo.",
+          "Mancano competenze esplicite in cooking, dressing e night_supervision nei voti.",
+          "Non risultano qualifiche verificate nel profilo."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Parla italiano madrelingua.",
+          "Ha 18 anni in accompaniment, 17 anni in supervision e 11 anni in household.",
+          "Ha gestito la dieta kosher, tra le diete elencate nel profilo.",
+          "Dichiara di essere abituata ai turni di notte nella presentazione."
+        ],
+        "weaknesses": [
+          "Dista 16.4 km dall'assistito.",
+          "Non risulta la dieta diabetica tra le diete gestite.",
+          "La vestizione non è elencata tra le competenze e la nutrizione è di 1 anno."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Parla italiano madrelingua.",
+          "Ha 20 anni in personal_care, 17 anni in nutrition e 10 anni in supervision.",
+          "Ha gestito la dieta kosher, tra le diete elencate nel profilo.",
+          "Dichiara disponibilità con animali domestici nel profilo."
+        ],
+        "weaknesses": [
+          "Dista 16.5 km dall'assistito.",
+          "Non risulta la dieta diabetica tra le diete gestite.",
+          "Mancano competenze esplicite in cooking, dressing e night_supervision nei voti."
+        ]
+      }
+    ]
+  }
+}

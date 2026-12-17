@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Copre household da 7 anni, mobility da 11 anni, accompaniment da 15 anni e ha patente e auto, ma personal_care è a 0 anni e non è dichiarata la disponibilità live-in richiesta."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 15 anni di accompaniment, 11 anni di mobility e 17 anni di nutrition, ma la richiesta non indica una condizione specifica e personal_care è a 0 anni."
+    },
+    "language": {
+      "score": 2,
+      "reason": "La candidata dichiara italiano di livello basic mentre la lingua dell'assistito è l'italiano, quindi la lingua comune è solo di base."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La candidata cucina emiliana e ha gestito diete halal e soft_food, ma non dichiara esperienza con la dieta vegetariana e i pasti leggeri richiesti."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "La richiesta non indica pratiche religiose da rispettare e la candidata non fornisce una dichiarazione esplicita al riguardo."
+    }
+  }
+}

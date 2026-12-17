@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 5 anni in accompaniment, 17 in household e 7 in mobility, ma nessuna competenza cooking elencata nonostante i bisogni includano preparazione dei pasti e cucina."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha esperienza lunga in household (17 anni), personal_care (18 anni) e mobility (7 anni), ma non è indicata esperienza specifica con un assistito di 95 anni."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla italiano a livello fluente, una delle due lingue dell'assistito indicate come en e it."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La sua cucina è dell'Est Europa e ha gestito diete vegan e vegetarian, senza indicazione di esperienza con dieta halal, cibi morbidi e cucina emiliana richieste."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Nella presentazione dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia, come la messa la domenica richiesta."
+    }
+  }
+}

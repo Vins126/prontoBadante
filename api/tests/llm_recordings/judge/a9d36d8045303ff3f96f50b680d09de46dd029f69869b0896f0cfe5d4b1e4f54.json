@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "La candidata ha 6 anni in accompaniment, 8 anni in household e 9 anni in mobility, ma la competenza cooking non è elencata tra le competenze formali pur dichiarando di amare cucinare."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "La candidata dichiara 9 anni di esperienza in mobility, 8 anni in disability e household e 6 anni in accompaniment, coerenti con il supporto alla deambulazione e l'accompagnamento richiesti."
+    },
+    "language": {
+      "score": 5,
+      "reason": "La candidata dichiara italiano fluente e l'assistito parla italiano, quindi la lingua comune è fluente."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La candidata cucina italiana tradizionale ed est-europea e ama cucinare, ma diete_gestite è vuoto e non risultano esperienze con dieta halal, cibi morbidi o pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Nel profilo non è menzionata alcuna disponibilità a rispettare la messa la domenica richiesta per l'assistito."
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "prompt_version": "extract@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "La persona assistita ha 93 anni e richiede assistenza diurna dal lunedì al venerdì dalle 09:00 alle 12:00 a partire dall'11 febbraio 2027. Sono richiesti accompagnamento, cucina, vestizione, aiuto domestico e supervisione notturna, con dieta diabetica e kosher, divieto di fumo e animali in casa.",
+    "needs": [
+      "Accompagnamento",
+      "Cucina",
+      "Vestizione",
+      "Aiuto nei lavori domestici",
+      "Supervisione notturna"
+    ],
+    "must_haves": [
+      "Disponibilità dal lunedì al venerdì dalle 09:00 alle 12:00",
+      "Rispetto della dieta diabetica e kosher",
+      "Divieto di fumo in casa",
+      "Disponibilità a lavorare in presenza di animali domestici"
+    ],
+    "nice_to_haves": [
+      "Buona conoscenza della lingua italiana parlata"
+    ],
+    "free_text_signals": [
+      "Persona assistita un po' sorda",
+      "Abitudine alimentare: tanta verdura"
+    ]
+  }
+}

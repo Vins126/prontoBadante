@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Copre trasferimenti con 15 anni in mobility, vestizione con 8 anni in personal_care e pasti con 9 anni in nutrition, ma le diete gestite indicate sono solo diabetic e non risulta esperienza con cibi morbidi."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha esperienza lunga in mobility per 15 anni, in personal_care per 8 anni e in nutrition per 9 anni, ma non è indicata esperienza specifica con dieta a cibi morbidi."
+    },
+    "language": {
+      "score": 5,
+      "reason": "La candidata ha l'italiano come lingua nativa e l'assistito parla italiano, quindi hanno una lingua comune fluente."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La candidata dichiara cucina mediterranea mentre la richiesta è cucina emiliana, quindi l'abitudine è compatibile solo con qualche adattamento."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "La candidata dichiara di rispettare le pratiche religiose della famiglia, come richiesto per la preghiera quotidiana dell'assistito."
+    }
+  }
+}

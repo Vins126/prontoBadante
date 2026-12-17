@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "La candidata copre accompagnamento con 3 anni e supporto alla deambulazione con 14 anni di mobility, ma ha 0 anni in household e non risultano esperienze di dieta halal o cibi morbidi."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 14 anni di esperienza in mobility e 3 anni in accompaniment, oltre al lavoro in RSA come OSS dichiarato nella presentazione."
+    },
+    "language": {
+      "score": 5,
+      "reason": "La candidata dichiara italiano fluente e l'assistito parla italiano e inglese, quindi esiste una lingua comune fluente."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La sua cucina emiliana coincide con il gradimento dell'assistito, ma le diete gestite sono solo diabetic e gluten_free, senza halal né cibi morbidi richiesti."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Nel profilo non vi è alcuna indicazione sulla possibilità di rispettare la messa la domenica richiesta, quindi il dato è mancante e la valutazione è prudente."
+    }
+  }
+}

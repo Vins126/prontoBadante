@@ -1,0 +1,28 @@
+{
+  "prompt_version": "extract@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistito di 84 anni con richiesta di assistenza convivente dal 26 gennaio 2027 per sei giorni a settimana. In casa sono presenti animali, il fumo non è consentito e la dieta richiesta è vegana con cibi a consistenza morbida.",
+    "needs": [
+      "Aiuto nella vestizione",
+      "Aiuto negli spostamenti e nei trasferimenti",
+      "Promemoria per l'assunzione dei farmaci",
+      "Accompagnamento",
+      "Compagnia e supporto relazionale",
+      "Aiuto nelle faccende domestiche"
+    ],
+    "must_haves": [
+      "Assistenza convivente",
+      "Preparazione di pasti vegani a consistenza morbida",
+      "Comunicazione in italiano",
+      "Rispetto del divieto di fumo in casa",
+      "Disponibilità a lavorare in presenza di animali domestici"
+    ],
+    "nice_to_haves": [],
+    "free_text_signals": [
+      "È molto socievole",
+      "Diffida delle persone nuove all'inizio",
+      "Abitudine alimentare indicata: cucina emiliana"
+    ]
+  }
+}

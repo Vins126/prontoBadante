@@ -1,0 +1,47 @@
+{
+  "prompt_version": "explain@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha 18 anni in dementia, 14 in mobility, 10 in personal_care e 7 in companionship, a copertura di supporto cognitivo, trasferimenti, igiene e compagnia.",
+          "Dichiara italiano fluente e cucina emiliana, in linea con comunicazione e preferenza indicate.",
+          "Dichiara lavoro in RSA come OSS e uso del sollevatore, con patente e auto disponibili."
+        ],
+        "weaknesses": [
+          "Distanza di 24.3 km, con voto proximity 3.",
+          "Nessuna qualifica verificata, solo uni_11766 non verificata, con voto qualifications 1.",
+          "Ha 0 anni in household e le diete gestite indicate sono diabetic e gluten_free, senza menzione della dieta senza carne di maiale."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Distanza di 0.0 km, con voto proximity 5.",
+          "Ha 18 anni in personal_care, 12 in dementia e 7 in mobility, per igiene, supporto cognitivo e trasferimenti.",
+          "Dichiara italiano fluente e ha 17 anni in household e 8 in nutrition."
+        ],
+        "weaknesses": [
+          "Ha solo 2 anni in companionship rispetto ai bisogni di compagnia indicati.",
+          "Nessuna qualifica verificata, solo first_aid e uni_11766 non verificate, con voto qualifications 1.",
+          "Patente e auto non disponibili e cucina dichiarata diversa da quella emiliana, con voto habits 3."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Ha 18 anni in dementia, 9 in personal_care e 8 in companionship, per supporto cognitivo, igiene e compagnia.",
+          "Dichiara italiano fluente e distanza di 11.1 km, con voto proximity 4.",
+          "Dichiara lavoro in RSA come OSS e uso del sollevatore, con patente e auto disponibili."
+        ],
+        "weaknesses": [
+          "Ha 0 anni in mobility pur dichiarando uso del sollevatore, da verificare per i trasferimenti.",
+          "Nessuna qualifica verificata e nessuna non verificata indicata, con voto qualifications 1.",
+          "Cucina italiana tradizionale e diete diabetic e gluten_free, senza menzione di cucina emiliana o dieta senza carne di maiale."
+        ]
+      }
+    ]
+  }
+}

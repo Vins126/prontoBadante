@@ -1,0 +1,49 @@
+{
+  "prompt_version": "explain@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha 13 anni di esperienza in demenza e ha assistito una signora con Alzheimer gestendo i momenti di agitazione.",
+          "Parla italiano fluente, una delle lingue parlate dall'assistito.",
+          "Dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia.",
+          "Ha 5 anni in cura personale, 10 in gestione domestica, 5 in mobilità e 4 in accompagnamento."
+        ],
+        "weaknesses": [
+          "Non ha diete gestite dichiarate e non risulta esperienza con la dieta halal.",
+          "Non ha qualifiche verificate, solo uni_11766 non verificata.",
+          "Non risulta patente o auto per commissioni e spesa."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Ha gestito la dieta halal, ha 10 anni in nutrizione e cucina mediterranea.",
+          "Ha 18 anni in mobilità, 6 in demenza, 5 in cura personale, 8 in gestione domestica e 4 in compagnia.",
+          "Dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia.",
+          "Ha patente e auto dichiarate e dista 18.2 km."
+        ],
+        "weaknesses": [
+          "Ha italiano a livello intermedio e non dichiara l'inglese, parlato dall'assistito.",
+          "Non ha qualifiche verificate, solo first_aid e uni_11766 non verificate."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Parla italiano fluente, una delle lingue parlate dall'assistito.",
+          "Ha gestito la dieta halal e ha 13 anni di esperienza in nutrizione.",
+          "Ha 11 anni in compagnia e 9 in supervisione, con lavoro in RSA come OSS e uso del sollevatore dichiarato.",
+          "Ha patente e auto dichiarate e dista 15.3 km."
+        ],
+        "weaknesses": [
+          "Ha solo 2 anni in demenza e 4 in mobilità per supporto cognitivo, trasferimenti e deambulazione.",
+          "Non vi è indicazione esplicita sul rispetto della preghiera quotidiana nella presentazione.",
+          "Non ha qualifiche verificate, solo first_aid e regional_family_assistant non verificate."
+        ]
+      }
+    ]
+  }
+}

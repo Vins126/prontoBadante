@@ -1,0 +1,48 @@
+{
+  "prompt_version": "explain@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha l'italiano come lingua madre, come richiesto per la comunicazione.",
+          "Ha 20 anni in personal_care, 17 in nutrition, 10 in supervision e 5 in mobility, a copertura dei bisogni indicati.",
+          "Ha gestito la dieta kosher richiesta per la preparazione dei pasti.",
+          "Distanza 0.0 km e ok_animali indicato, con animali presenti in casa."
+        ],
+        "weaknesses": [
+          "La sua cucina è mediterranea, mentre è preferita la cucina emiliana.",
+          "Non risultano qualifiche verificate, solo uni_11766 tra quelle non verificate."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Ha 18 anni in supervision, 14 in nutrition e personal_care e 7 in mobility, a copertura dei bisogni indicati.",
+          "Distanza 0.0 km e ok_animali indicato, con animali presenti in casa.",
+          "Dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia."
+        ],
+        "weaknesses": [
+          "Ha l'italiano a livello intermediate, non madrelingua, a fronte della comunicazione richiesta in italiano.",
+          "Tra le diete gestite risulta solo no_pork, senza esperienza documentata con la dieta kosher richiesta.",
+          "Non risultano qualifiche verificate, solo uni_11766 tra quelle non verificate."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Ha l'italiano come lingua madre, come richiesto per la comunicazione.",
+          "Ha gestito la dieta kosher richiesta, oltre a gluten_free e no_pork.",
+          "Ha 17 anni in supervision e dichiara di essere abituata ai turni di notte, per la supervisione notturna richiesta.",
+          "Ha 6 anni in personal_care per igiene personale e vestizione e ok_animali indicato."
+        ],
+        "weaknesses": [
+          "Ha solo 1 anno in mobility e 1 anno in nutrition, per deambulazione e preparazione dei pasti.",
+          "Distanza 13.2 km.",
+          "Non risultano qualifiche verificate, solo first_aid e oss tra quelle non verificate."
+        ]
+      }
+    ]
+  }
+}

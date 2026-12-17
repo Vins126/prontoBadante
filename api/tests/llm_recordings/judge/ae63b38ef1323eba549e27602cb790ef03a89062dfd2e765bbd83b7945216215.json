@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Copre accompagnamento con 11 anni, mobilità con 18 anni e personal_care con 6 anni per vestizione e trasferimenti, ma household ha solo 1 anno e non risultano competenze esplicite per promemoria farmaci, compagnia e preparazione vegana morbida."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 18 anni di mobility, 11 anni di accompaniment, esperienza in RSA come OSS con sollevatore e assistenza per anni a una signora con Alzheimer, ma la condizione specifica dell'assistito non è indicata."
+    },
+    "language": {
+      "score": 5,
+      "reason": "L'assistito richiede comunicazione in italiano e la candidata dichiara italiano di livello fluente."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La candidata cucina mediterranea a fronte della cucina emiliana richiesta e ha gestito diete diabetic e no_pork, senza esperienza documentata nella dieta vegana a consistenza morbida, quindi è necessario un adattamento."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "La richiesta non indica pratiche religiose da rispettare, quindi il criterio risulta neutrale o non pertinente."
+    }
+  }
+}

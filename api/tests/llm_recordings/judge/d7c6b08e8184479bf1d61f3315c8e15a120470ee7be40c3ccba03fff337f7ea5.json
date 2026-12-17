@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "La candidata ha 19 anni in personal_care e 17 anni in accompaniment, pertinenti per igiene personale e accompagnamento alla messa, ma la competenza feeding non è elencata tra le competenze dichiarate."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "La candidata dichiara 19 anni in personal_care, 17 anni in accompaniment e 17 anni in mobility, ma non è indicata esperienza specifica nella dieta a basso contenuto di sale richiesta."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito parla italiano e la candidata dichiara italiano a livello basic e portoghese madrelingua, quindi la lingua comune è presente ma solo a livello base."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La candidata dichiara cucina emiliana e diete gestite soft_food, senza indicazione di esperienza con dieta a basso contenuto di sale o con molta verdura come richiesto, quindi serve adattamento."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "La candidata dichiara nella presentazione di rispettare le abitudini della casa e le pratiche religiose della famiglia, in linea con la richiesta di messa la domenica."
+    }
+  }
+}

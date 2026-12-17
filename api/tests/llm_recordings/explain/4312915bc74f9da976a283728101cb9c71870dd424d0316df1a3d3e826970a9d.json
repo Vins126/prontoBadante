@@ -1,0 +1,22 @@
+{
+  "prompt_version": "explain@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha 16 anni di esperienza in companionship e 17 anni in mobility per compagnia e accompagnamento.",
+          "Ha patente e auto, come richiesto per la disponibilità a fare da autista.",
+          "Il profilo indica ok per gli animali, presenti in casa secondo la richiesta.",
+          "È vegetariana, in linea con l'abitudine in cucina a tanta verdura."
+        ],
+        "weaknesses": [
+          "Ha italiano di livello basic, mentre è richiesta la conoscenza della lingua italiana.",
+          "La distanza è di 26,4 km.",
+          "Nel profilo non risulta alcuna qualifica verificata."
+        ]
+      }
+    ]
+  }
+}

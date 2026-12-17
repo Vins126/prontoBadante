@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 17 anni in nutrition e 15 anni in accompaniment, pertinenti per aiuto nell'alimentazione e per spesa e commissioni, ma non è dichiarata la disponibilità live-in sei giorni a settimana."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 17 anni in nutrition e 15 anni in accompaniment e ha assistito per anni una signora con Alzheimer, esperienza lunga ma non specifica per una condizione dell'assistito non indicata nella richiesta."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito ha come lingua l'italiano e la candidata dichiara italiano di livello basic e rumeno madrelingua, quindi la lingua comune è presente solo a livello base."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La candidata dichiara cucina emiliana e di aver gestito diete halal e soft_food, mentre la richiesta prevede pasti leggeri, quindi la compatibilità richiede qualche adattamento."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "La candidata ha gestito diete halal, ma non dichiara esplicitamente di poter rispettare il digiuno nel Ramadan richiesto né di accompagnare alla messa domenicale."
+    }
+  }
+}

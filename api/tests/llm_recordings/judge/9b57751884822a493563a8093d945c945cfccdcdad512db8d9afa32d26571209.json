@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 16 anni in dementia, 15 in supervision e 4 in mobility e ha patente e auto, ma nei dati non è documentata la competenza nei promemoria per i farmaci."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 16 anni di esperienza in dementia e ha assistito per anni una signora con Alzheimer, con 15 anni in supervision e 4 in mobility."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla italiano fluente, una delle lingue dell'assistito indicate come italiano e inglese."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è dell'Est Europa e vegetariana, diversa da quella emiliana richiesta, ma ha gestito diete a basso contenuto di sale e la scelta vegetariana rispetta l'assenza di carne di maiale."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Nel profilo non vi è alcuna indicazione sulla disponibilità a rispettare la partecipazione alla messa domenicale richiesta."
+    }
+  }
+}

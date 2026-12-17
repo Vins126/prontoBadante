@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Copre tutti i bisogni dichiarati con 17 anni in nutrition, 20 anni in personal_care, 10 anni in supervision e 5 anni in mobility."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha esperienza lunga in personal_care (20 anni), post_stroke (11 anni) e disability (7 anni), ma non è indicata esperienza specifica con la stessa condizione dell'assistito di 88 anni."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Ha l'italiano come lingua madre (native) e l'assistito richiede comunicazione in lingua italiana."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è mediterranea mentre è richiesta cucina emiliana, quindi serve adattamento pur avendo gestito la dieta kosher."
+    },
+    "religious_respect": {
+      "score": 4,
+      "reason": "Ha gestito la dieta kosher richiesta, ma non sono indicate altre pratiche religiose da rispettare nella richiesta."
+    }
+  }
+}

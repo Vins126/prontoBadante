@@ -1,0 +1,24 @@
+{
+  "prompt_version": "extract@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistito di 78 anni richiede assistenza live-in dal 27 gennaio 2027, sei giorni a settimana. Necessita di aiuto per alimentazione e per spesa e commissioni, preferisce pasti leggeri, osserva il digiuno nel Ramadan e va a messa la domenica mattina.",
+    "needs": [
+      "Aiuto nell'alimentazione",
+      "Aiuto per spesa e commissioni",
+      "Preparazione di pasti leggeri"
+    ],
+    "must_haves": [
+      "Disponibilità per assistenza live-in",
+      "Disponibilità sei giorni a settimana",
+      "Rispetto del digiuno nel Ramadan"
+    ],
+    "nice_to_haves": [
+      "Accompagnamento alla messa la domenica mattina"
+    ],
+    "free_text_signals": [
+      "Va a messa la domenica mattina",
+      "Vorrebbe essere accompagnata alla messa"
+    ]
+  }
+}

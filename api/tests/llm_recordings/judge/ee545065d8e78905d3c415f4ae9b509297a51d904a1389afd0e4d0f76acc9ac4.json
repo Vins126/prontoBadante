@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "La candidata copre accompaniment con 6 anni, mobility con 14 anni e nutrition con 13 anni oltre a cucina emiliana e dieta halal gestita, ma non è documentata esperienza nelle faccende domestiche richieste."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "La candidata ha 14 anni di mobility, 13 anni di nutrition e parkinson e 6 anni di accompaniment, ma non è documentata esperienza specifica con un assistito di 95 anni."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito parla italiano e inglese, mentre la candidata dichiara italiano di livello basic e polacco madrelingua senza inglese documentato."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La candidata dichiara cucina emiliana e ha gestito la dieta halal, in linea con la cucina emiliana gradita e la dieta halal richiesta, ma non sono documentati cibi morbidi e pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 1,
+      "reason": "La richiesta prevede di rispettare la messa la domenica, ma nel profilo della candidata non vi è alcuna indicazione sul rispetto delle pratiche religiose richieste."
+    }
+  }
+}

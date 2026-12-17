@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Copre con 17 anni di mobility, 18 di personal_care, 17 di supervision e 20 di nutrition i bisogni di deambulazione, igiene, supervisione e cucina, ma dressing e supervisione notturna non sono esplicitati come competenze specifiche."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 17 anni di mobility, 18 di personal_care e 17 di supervision e ha assistito per anni una signora con Alzheimer, ma non risulta esperienza specifica con un assistito di 88 anni con gli stessi bisogni."
+    },
+    "language": {
+      "score": 2,
+      "reason": "Ha l'italiano a livello basic mentre l'assistito ha come lingua l'italiano e la richiesta richiede comunicazione in italiano."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è emiliana come preferito nella richiesta, ma tra le diete gestite risultano solo no_pork e soft_food e non la dieta kosher richiesta."
+    },
+    "religious_respect": {
+      "score": 1,
+      "reason": "Non risulta alcuna indicazione esplicita che possa rispettare la dieta kosher richiesta, poiché le diete gestite elencate sono solo no_pork e soft_food."
+    }
+  }
+}

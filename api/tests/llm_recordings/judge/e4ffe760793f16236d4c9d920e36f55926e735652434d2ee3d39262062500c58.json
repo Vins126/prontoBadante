@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 17 anni in accompaniment e 11 in personal_care ed è precisa con i farmaci, ma non risultano competenze esplicite per spesa e dieta a cibi morbidi."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha lunga esperienza in accompaniment (17 anni), mobility (19 anni) e personal_care (11 anni), ma nessuna esperienza specifica documentata con perdita uditiva o dieta a cibi morbidi."
+    },
+    "language": {
+      "score": 5,
+      "reason": "L'assistito parla italiano e la candidata dichiara italiano madrelingua."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La richiesta prevede cucina emiliana e cibi morbidi, mentre la candidata dichiara cucina vegetariana e tra le diete gestite solo halal."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "La richiesta prevede la messa la domenica, ma nel profilo non ci sono informazioni esplicite sul rispetto di questa pratica."
+    }
+  }
+}

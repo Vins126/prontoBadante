@@ -1,0 +1,24 @@
+{
+  "prompt_version": "extract@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistito di 80 anni richiede assistenza live-in dal 19 gennaio al 16 febbraio 2027, sei giorni a settimana. Necessita di accompagnamento, supporto cognitivo, supervisione notturna e aiuto per l'igiene personale.",
+    "needs": [
+      "Accompagnamento",
+      "Supporto cognitivo",
+      "Supervisione notturna",
+      "Aiuto per l'igiene personale"
+    ],
+    "must_haves": [
+      "Disponibilità per assistenza live-in"
+    ],
+    "nice_to_haves": [
+      "Persona che parli bene italiano"
+    ],
+    "free_text_signals": [
+      "Difficoltà uditiva lieve",
+      "Preferisce pasti leggeri",
+      "Va a messa la domenica"
+    ]
+  }
+}

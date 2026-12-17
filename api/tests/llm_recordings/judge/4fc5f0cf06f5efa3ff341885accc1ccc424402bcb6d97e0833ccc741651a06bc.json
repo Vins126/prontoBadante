@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "La candidata dichiara accompaniment per 5 anni, personal_care per 18 anni e supervision per 8 anni, ma non dichiara esplicitamente cognitive_support né night_supervision."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "La candidata dichiara 18 anni in personal_care, 12 anni in dementia, 8 anni in supervision e 5 anni in accompaniment, esperienze lunghe ma non specificamente documentate per la stessa condizione dell'assistito."
+    },
+    "language": {
+      "score": 5,
+      "reason": "La candidata dichiara italiano fluente e l'assistito ha come lingua l'italiano."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La candidata dichiara cucina dell'Est Europa e diete vegan e vegetarian gestite, senza dichiarare esperienza specifica con pasti leggeri, pur affermando di rispettare le abitudini della casa."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "La candidata afferma nella presentazione di rispettare le abitudini della casa e le pratiche religiose della famiglia, a fronte della richiesta della messa la domenica."
+    }
+  }
+}

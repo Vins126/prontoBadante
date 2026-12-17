@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Copre il supporto cognitivo con 20 anni in dementia, la deambulazione con 7 anni in mobility, la supervisione con 7 anni e la guida con patente e auto, ma manca una competenza esplicita per i promemoria dei farmaci."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 20 anni di esperienza in dementia, 15 anni in personal_care e ha lavorato in RSA come OSS, con esperienza lunga e specifica per il supporto cognitivo richiesto."
+    },
+    "language": {
+      "score": 3,
+      "reason": "Ha l'italiano a livello intermedio, lingua comune con l'assistito che parla italiano e inglese, ma nel profilo non risulta la conoscenza dell'inglese."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Dichiara cucina emiliana come richiesto e ha gestito diete vegan compatibili con l'assenza di carne di maiale, ma non risulta esperienza specifica con la dieta a basso contenuto di sale."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Nel profilo non vi è alcun dato che indichi il rispetto o il sostegno alla partecipazione alla messa domenicale richiesta."
+    }
+  }
+}

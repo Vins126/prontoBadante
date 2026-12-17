@@ -1,0 +1,22 @@
+{
+  "prompt_version": "extract@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistenza diurna per persona di 83 anni dal 2 febbraio al 2 marzo 2027, dal lunedì al venerdì dalle 09:00 alle 17:00. Sono richiesti accompagnamento e compagnia, con disponibilità a fare da autista; in casa sono presenti animali e non è consentito fumare.",
+    "needs": [
+      "Accompagnamento",
+      "Compagnia"
+    ],
+    "must_haves": [
+      "Disponibilità a fare da autista",
+      "Non fumare in casa",
+      "Conoscenza della lingua italiana"
+    ],
+    "nice_to_haves": [],
+    "free_text_signals": [
+      "Molto socievole",
+      "All'inizio diffida delle persone nuove",
+      "Abitudine in cucina: tanta verdura"
+    ]
+  }
+}

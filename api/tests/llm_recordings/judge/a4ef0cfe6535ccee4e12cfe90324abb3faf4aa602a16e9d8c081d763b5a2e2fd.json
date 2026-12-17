@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Copre l'accompagnamento con 19 anni di esperienza e la nutrizione con 19 anni, è abituata ai turni di notte e accetta gli animali, ma non dichiara preparazione halal e vegetariana."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 19 anni di accompagnamento e 18 di supervisione, ha lavorato in RSA come OSS ed è abituata ai turni di notte, ma non dichiara esperienza con una persona un po' sorda."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Dichiara italiano fluente, lingua dell'assistito indicata come italiano."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La cucina dichiarata è dell'Est Europa e le diete gestite sono diabetic e gluten_free, senza esperienza dichiarata per halal, vegetariano e pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Non vi è alcuna indicazione nel profilo sul rispetto del digiuno nel Ramadan richiesto per la persona assistita."
+    }
+  }
+}

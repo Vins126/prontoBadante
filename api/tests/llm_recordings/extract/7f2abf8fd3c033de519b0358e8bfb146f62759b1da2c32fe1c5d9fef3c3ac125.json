@@ -1,0 +1,18 @@
+{
+  "prompt_version": "extract@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "L'assistito ha 81 anni e richiede assistenza notturna dalle 22:00 alle 06:00, cinque giorni a settimana a partire dal 19 gennaio 2027. In casa sono presenti animali, non è consentito fumare e l'assistito parla italiano e inglese.",
+    "needs": [
+      "Aiuto nella vestizione",
+      "Promemoria per l'assunzione dei farmaci",
+      "Assistenza notturna dalle 22:00 alle 06:00"
+    ],
+    "must_haves": [
+      "Rispetto della dieta diabetica e halal",
+      "Ambiente senza fumo in casa"
+    ],
+    "nice_to_haves": [],
+    "free_text_signals": []
+  }
+}

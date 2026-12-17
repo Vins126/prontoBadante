@@ -1,0 +1,50 @@
+{
+  "prompt_version": "explain@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Distanza di 0,0 km, la più vicina alla richiesta.",
+          "Dichiara cucina emiliana e italiana tradizionale, come richiesto.",
+          "Ha 17 anni di esperienza in household e 18 anni in post_stroke.",
+          "Dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia."
+        ],
+        "weaknesses": [
+          "Italiano dichiarato a livello basic, sotto il livello intermedio desiderato.",
+          "Non dichiara promemoria per i farmaci e le diete gestite sono vuote per la dieta a cibi morbidi.",
+          "Ha 1 anno in accompaniment e non ha patente/auto dichiarata per spesa e commissioni."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Dichiara italiano madrelingua, lingua richiesta per l'assistito.",
+          "Dichiara cucina emiliana e italiana tradizionale, come richiesto.",
+          "Ha 7 anni in personal_care, 13 anni in household e dichiara precisione con i farmaci.",
+          "Ha patente e auto dichiarate."
+        ],
+        "weaknesses": [
+          "Distanza di 40,9 km, la più lontana tra le proposte.",
+          "Diete gestite solo halal e vegan, senza la dieta a cibi morbidi richiesta.",
+          "Nessun dato nel profilo sulla messa domenicale da rispettare e nessuna competenza esplicita in spesa e commissioni."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Dichiara italiano madrelingua, lingua richiesta per l'assistito.",
+          "Ha 17 anni in accompaniment, 19 anni in mobility e 11 anni in personal_care.",
+          "Dichiara precisione con i farmaci e tiene un diario della giornata per la famiglia.",
+          "Ha patente e auto dichiarate."
+        ],
+        "weaknesses": [
+          "Dichiara cucina vegetariana e diete gestite solo halal, non cucina emiliana né dieta a cibi morbidi.",
+          "Nessuna esperienza specifica documentata con perdita uditiva o dieta a cibi morbidi.",
+          "Nessuna informazione esplicita nel profilo sul rispetto della messa domenicale e distanza di 26,5 km."
+        ]
+      }
+    ]
+  }
+}

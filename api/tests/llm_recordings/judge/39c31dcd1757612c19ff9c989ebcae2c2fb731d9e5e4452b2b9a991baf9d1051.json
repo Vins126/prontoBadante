@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 2 anni in accompaniment e 12 anni in personal_care ed è precisa con i farmaci secondo la presentazione, ma non risultano competenze per shopping_errands né la dieta soft_food tra le diete gestite."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha esperienze lunghe in personal_care per 12 anni, mobility per 13 anni e supervision per 16 anni, ma solo 2 anni in accompaniment e nessuna esperienza specifica dichiarata con persone sorde o dieta soft_food."
+    },
+    "language": {
+      "score": 2,
+      "reason": "La candidata dichiara italiano di livello basic e rumeno madrelingua, mentre la persona assistita parla italiano ed è un po' sorda, quindi la lingua comune è limitata."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La candidata dichiara cucina emiliana come richiesto, ma tra le diete gestite risultano gluten_free, no_pork e vegan e non la dieta soft_food richiesta."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nel profilo non vi è alcuna indicazione sulla disponibilità a rispettare la messa domenicale richiesta, quindi il dato religioso è neutrale e mancante."
+    }
+  }
+}

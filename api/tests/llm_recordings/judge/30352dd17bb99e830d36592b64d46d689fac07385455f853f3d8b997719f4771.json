@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 5 anni in personal_care e mobility e 16 anni in nutrition, coprendo vestizione, trasferimenti e preparazione dei pasti, ma manca una competenza esplicita per cibi morbidi."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 12 anni di esperienza con disability, 5 con mobility e 16 con nutrition, pertinenti all'assistenza a un assistito di 86 anni con trasferimenti e dieta morbida."
+    },
+    "language": {
+      "score": 2,
+      "reason": "Ha l'italiano a livello basic mentre l'assistito parla italiano e inglese, quindi la lingua comune esiste ma è solo di base."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La sua cucina è vegetariana e ha gestito solo diete halal, mentre la richiesta è cucina emiliana con cibi morbidi, quindi manca esperienza specifica pur con possibile adattamento."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Non è indicata disponibilità esplicita per la preghiera quotidiana, ma l'esperienza con diete halal suggerisce una certa familiarità con pratiche religiose alimentari."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 19 anni in nutrition, 4 in household e 6 in accompaniment a fronte dei bisogni di alimentazione, spesa e accompagnamento, ma la disponibilità live-in per sei giorni non è dichiarata nel profilo."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha esperienze lunghe in nutrition (19 anni), personal_care (12 anni) e supervision (13 anni), pertinenti all'aiuto nell'alimentazione di un assistito di 78 anni, senza una condizione specifica dichiarata nella richiesta."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito ha come lingua l'italiano e la candidata dichiara italiano di livello basic (e portoghese madrelingua), quindi la lingua comune è solo di base."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La candidata dichiara cucina emiliana e italiana tradizionale e diete halal gestite, ma non dichiara esperienza specifica con pasti leggeri richiesti, quindi serve un adattamento."
+    },
+    "religious_respect": {
+      "score": 4,
+      "reason": "Nella presentazione dichiara in generale di rispettare le abitudini della casa e le pratiche religiose della famiglia e ha gestito diete halal, a fronte della richiesta di rispetto del digiuno nel Ramadan e dell'accompagnamento alla messa."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Copre accompagnamento, compagnia, faccende domestiche, mobilità e cura personale, ma non risultano una competenza esplicita per i promemoria farmaci né la gestione della dieta vegana."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 18 anni in accompagnamento e compagnia, 15 in cura personale e ha lavorato in RSA come OSS con il sollevatore, ma solo 3 anni in nutrizione."
+    },
+    "language": {
+      "score": 3,
+      "reason": "L'assistito richiede comunicazione in italiano e la candidata dichiara italiano a livello intermedio."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La cucina dichiarata è dell'Est Europa rispetto alla cucina emiliana richiesta e le diete gestite includono soft_food e vegetarian ma non la vegana."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nei dati non è indicata alcuna pratica religiosa da rispettare per l'assistito."
+    }
+  }
+}

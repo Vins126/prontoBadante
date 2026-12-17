@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Copre il supporto cognitivo con 11 anni di esperienza in demenza e la nutrizione con 11 anni, ed è ok con gli animali in casa, ma le diete gestite dichiarate sono solo vegetariane e non quella diabetica richiesta."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 11 anni di esperienza in demenza e dichiara di aver assistito per anni una signora con Alzheimer gestendo i momenti di agitazione."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito parla italiano e la candidata dichiara italiano di livello basic, quindi la lingua comune è limitata."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è vegetariana e ha gestito solo diete vegetariane, compatibile con niente maiale e pasti leggeri ma senza esperienza dichiarata nella dieta diabetica."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nei dati non è indicata alcuna pratica religiosa da rispettare, quindi il criterio è neutrale."
+    }
+  }
+}

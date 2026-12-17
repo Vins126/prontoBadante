@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "La candidata copre accompagnamento (11 anni), compagnia (13 anni) e mobilità per i trasferimenti (13 anni), ma non risultano competenze per le faccende domestiche né per la dieta vegana a consistenza morbida richiesta."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "La candidata ha 11 anni di esperienza in accompagnamento, 13 in compagnia e mobilità e 7 post-ictus, ma non è documentata esperienza specifica per la stessa condizione dell'assistito di 84 anni."
+    },
+    "language": {
+      "score": 5,
+      "reason": "La candidata dichiara italiano madrelingua e l'assistito richiede comunicazione in italiano."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La candidata cucina mediterraneo e ha gestito diete vegetariana e diabetica, mentre la richiesta è cucina emiliana vegana a consistenza morbida, compatibile solo con adattamento."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "La richiesta non indica pratiche religiose da rispettare, quindi il criterio è non pertinente pur dichiarando la candidata di rispettare le pratiche religiose della famiglia."
+    }
+  }
+}

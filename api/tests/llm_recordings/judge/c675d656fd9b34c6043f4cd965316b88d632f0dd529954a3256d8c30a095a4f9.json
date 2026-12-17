@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 10 anni in household, 5 in mobility e 4 in supervision, ma diete_gestite è vuoto e manca conferma della disponibilità notturna dalle 22:00 alle 06:00."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 18 anni in nutrition, 13 in dementia e 10 in household e ha assistito per anni una signora con Alzheimer, ma non risulta esperienza specifica con dieta diabetica."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Dichiara italiano a livello fluent, mentre l'assistito ha come lingua l'italiano."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La sua cucina è dell'Est Europa e mediterranea, diversa dalla cucina emiliana richiesta, e non dichiara diete gestite per la dieta diabetica."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia, come la messa domenicale richiesta."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 4 anni di esperienza in dementia e 20 in nutrition, utili per supporto cognitivo e cucina, ma tra le diete gestite risulta solo vegan e non la dieta per diabetici richiesta."
+    },
+    "experience": {
+      "score": 3,
+      "reason": "Ha 4 anni di esperienza in dementia, situazione simile al supporto cognitivo richiesto, ma non risulta esperienza specifica nella dieta per diabetici dell'assistito di 91 anni."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito parla italiano e la candidata dichiara italiano di livello basic, quindi una lingua comune solo elementare e non intermedia."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è italiana tradizionale e vegetariana, compatibile con niente carne di maiale e pasti leggeri, ma richiede adattamento alla dieta per diabetici non dichiarata tra le diete gestite."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non sono indicate pratiche religiose da rispettare, quindi il criterio è neutrale e non pertinente."
+    }
+  }
+}

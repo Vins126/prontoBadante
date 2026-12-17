@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 11 anni di accompagnamento e 18 anni di mobilità, ma solo 1 anno di aiuto domestico e nessuna competenza di cucina dichiarata."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 18 anni di esperienza in mobilità e 11 anni in accompagnamento e ha lavorato in RSA come OSS usando il sollevatore."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla italiano fluente, una delle lingue dell'assistito che parla italiano e inglese."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "Cucina mediterranea e ha gestito diete diabetiche e senza maiale, ma non risultano dieta halal, cibi morbidi o cucina emiliana."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Il profilo non fornisce informazioni sulla disponibilità a rispettare la messa domenicale richiesta."
+    }
+  }
+}

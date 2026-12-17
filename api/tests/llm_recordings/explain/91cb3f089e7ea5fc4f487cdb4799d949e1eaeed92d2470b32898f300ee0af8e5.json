@@ -1,0 +1,50 @@
+{
+  "prompt_version": "explain@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha 15 anni di esperienza in mobility per i trasferimenti e 8 anni in personal_care per la vestizione.",
+          "Ha 9 anni di esperienza in nutrition per l'aiuto nella preparazione dei pasti.",
+          "Ha l'italiano come lingua nativa, lingua parlata dall'assistito, e dista 0,0 km.",
+          "Dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia."
+        ],
+        "weaknesses": [
+          "Non risulta esperienza specifica con cibi morbidi: le diete gestite indicate sono solo diabetic.",
+          "Dichiara cucina mediterranea, non cucina emiliana come richiesto.",
+          "Non ha qualifiche verificate nel profilo; first_aid e oss risultano non verificate."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Dichiara cucina emiliana e italiana tradizionale, corrispondente alla richiesta.",
+          "Ha 15 anni in mobility e 10 anni in personal_care per trasferimenti e vestizione.",
+          "Dichiara di aver lavorato in RSA come OSS e di sapere usare il sollevatore.",
+          "Parla italiano fluente e dista 5,8 km."
+        ],
+        "weaknesses": [
+          "Ha solo 2 anni in nutrition e nessuna dieta gestita indicata, quindi i cibi morbidi non sono documentati.",
+          "Nel profilo non c'è informazione sul rispetto della preghiera quotidiana richiesta.",
+          "Non ha qualifiche verificate nel profilo; first_aid risulta non verificata."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Ha 11 anni in mobility e 8 anni in personal_care per trasferimenti e vestizione.",
+          "Ha 20 anni di esperienza in post_stroke.",
+          "Parla italiano fluente, ha patente e auto e dista 0,0 km.",
+          "Ha gestito diete gluten_free, low_salt e vegetarian."
+        ],
+        "weaknesses": [
+          "Ha 0 anni in nutrition e nessuna esperienza dichiarata con cibi morbidi.",
+          "Nel profilo non c'è indicazione sulla preghiera quotidiana richiesta.",
+          "Non ha qualifiche verificate nel profilo; oss risulta non verificata."
+        ]
+      }
+    ]
+  }
+}

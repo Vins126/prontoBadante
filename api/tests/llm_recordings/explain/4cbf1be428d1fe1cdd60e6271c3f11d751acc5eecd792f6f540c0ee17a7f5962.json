@@ -1,0 +1,50 @@
+{
+  "prompt_version": "explain@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Dichiara italiano fluente, come richiesto per la comunicazione.",
+          "Ha 18 anni di esperienza in mobilità, 11 in accompagnamento e 6 in cura personale.",
+          "Ha lavorato in RSA come OSS, sa usare il sollevatore e ha assistito per anni una signora con Alzheimer.",
+          "Dichiara disponibilità con animali domestici e dista 17,3 km."
+        ],
+        "weaknesses": [
+          "Ha solo 1 anno di esperienza nelle faccende domestiche.",
+          "Non risulta esperienza documentata nella dieta vegana a consistenza morbida; ha gestito diete diabetic e no_pork.",
+          "Non risultano competenze esplicite per promemoria farmaci e non ha patente con auto."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Dichiara italiano madrelingua, come richiesto per la comunicazione.",
+          "Ha 11 anni in accompagnamento, 13 in compagnia e 13 in mobilità.",
+          "Dichiara disponibilità con animali domestici e ha patente con auto.",
+          "Si descrive paziente e attenta, ama cucinare e fare passeggiate."
+        ],
+        "weaknesses": [
+          "Non risultano competenze nelle faccende domestiche e ha solo 3 anni in cura personale.",
+          "Non risulta esperienza nella dieta vegana a consistenza morbida; ha gestito diete diabetic e vegetarian e cucina mediterranea.",
+          "Non ha qualifiche verificate, solo first_aid e oss non verificate."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Dichiara italiano fluente, come richiesto per la comunicazione.",
+          "Ha 16 anni in accompagnamento e nutrizione, 14 nelle faccende domestiche e 15 in supervisione.",
+          "Ha gestito la dieta soft_food e dichiara disponibilità con animali domestici.",
+          "Ha assistito per anni una signora con Alzheimer e ama leggere ad alta voce e giocare a carte con gli anziani."
+        ],
+        "weaknesses": [
+          "Ha solo 4 anni in mobilità e 4 in cura personale per vestizione e trasferimenti.",
+          "Non risulta dieta vegana dichiarata; dichiara cucina vegetariana e diete gluten_free e low_salt oltre a soft_food.",
+          "Dista 25,7 km, la distanza maggiore tra le candidate, e non risulta competenza esplicita per promemoria farmaci."
+        ]
+      }
+    ]
+  }
+}

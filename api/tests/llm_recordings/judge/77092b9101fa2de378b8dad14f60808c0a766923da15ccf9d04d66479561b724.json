@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Copre accompaniment con 19 anni, personal_care con 15 anni e mobility con 7 anni per trasferimenti e deambulazione, ma non risulta competenza in medication_reminders."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 19 anni di accompaniment e 15 anni di personal_care, ha lavorato in RSA come OSS e sa usare il sollevatore."
+    },
+    "language": {
+      "score": 3,
+      "reason": "L'assistita parla italiano e la candidata dichiara italiano di livello intermediate."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La richiesta prevede tanta verdura e dieta morbida, la candidata dichiara cucina emiliana e diete gestite vegan senza evidenza di esperienza con dieta morbida."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non sono indicate pratiche religiose da rispettare, quindi il criterio è neutrale."
+    }
+  }
+}

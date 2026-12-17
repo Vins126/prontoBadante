@@ -1,0 +1,50 @@
+{
+  "prompt_version": "explain@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha 17 anni di esperienza in personal_care e 15 anni in accompaniment e household.",
+          "Ha 14 anni in nutrition e dichiara cucina tradizionale e vegetariana.",
+          "Dichiara italiano fluente.",
+          "La distanza è di 18,3 km."
+        ],
+        "weaknesses": [
+          "Non è indicata una competenza dichiarata per i promemoria farmaci.",
+          "Nel profilo non ci sono indicazioni sul rispetto della preghiera quotidiana.",
+          "Non ha patente e auto, da verificare per spesa e commissioni."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "La distanza è di 0,0 km.",
+          "Ha 13 anni in accompaniment, 10 anni in household e 5 anni in personal_care.",
+          "Dichiara precisione con i farmaci e uso di un diario della giornata per la famiglia.",
+          "Ha patente e auto, utile per spesa e commissioni."
+        ],
+        "weaknesses": [
+          "Dichiara italiano solo di livello basic, mentre è desiderato un buon italiano.",
+          "Non risultano diete gestite indicate per i pasti leggeri richiesti.",
+          "Nel profilo non ci sono indicazioni sul rispetto della preghiera quotidiana."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "La distanza è di 0,0 km.",
+          "Ha 18 anni in accompaniment, 19 anni in post_stroke e 10 anni in dementia.",
+          "Dichiara precisione con i farmaci.",
+          "Ha gestito la dieta vegetariana, indicata tra le diete gestite."
+        ],
+        "weaknesses": [
+          "Ha solo 1 anno in personal_care e 1 anno in nutrition per igiene, vestizione e pasti leggeri.",
+          "Dichiara italiano solo di livello basic, mentre è desiderato un buon italiano.",
+          "Nel profilo non ci sono indicazioni sul rispetto della preghiera quotidiana."
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Copre companionship con 15 anni di accompaniment, feeding con 17 anni di nutrition e walking_support con 11 anni di mobility, ma la disponibilità live-in non è indicata."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 15 anni di accompaniment, 17 anni di nutrition e 11 anni di mobility e ha assistito per anni una signora con Alzheimer, ma la condizione specifica dell'assistito non è indicata."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito parla italiano e la candidata dichiara italiano a livello basic, quindi la lingua comune è solo elementare."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La candidata dichiara cucina emiliana e diete gestite halal e soft_food, senza esperienza vegana indicata per la dieta vegana con tanta verdura richiesta."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non è indicata alcuna pratica religiosa da rispettare."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 16 anni di accompagnamento, 4 anni di supervisione con turni di notte dichiarati, dieta diabetica gestita e patente con auto, ma il supporto cognitivo non è elencato come competenza diretta."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 16 anni di accompagnamento, 9 anni di demenza e 11 anni di assistenza alla persona, esperienze lunghe e pertinenti ai bisogni dell'assistito."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito parla italiano e inglese, mentre la candidata dichiara italiano di livello base e non dichiara conoscenza dell'inglese."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Dichiara cucina emiliana e italiana tradizionale, 20 anni di nutrizione e gestione della dieta diabetica richiesta."
+    },
+    "religious_respect": {
+      "score": 1,
+      "reason": "Nel profilo non vi è alcuna indicazione sul rispetto del digiuno nel Ramadan richiesto dall'assistito."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Accompaniment da 11 anni, lavoro in RSA come OSS e piacere nel cucinare coprono alcuni bisogni, ma non sono dichiarate competenze esplicite per vestizione, igiene personale e promemoria farmaci."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 19 anni di companionship, 17 di supervision, 11 di accompaniment e lavoro in RSA come OSS, ma nessuna esperienza specifica dichiarata con una persona di 98 anni sorda o con pasti leggeri."
+    },
+    "language": {
+      "score": 5,
+      "reason": "La candidata dichiara italiano madrelingua e l'assistito parla italiano, mentre l'inglese è solo a livello base."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La cucina dichiarata è emiliana e le diete gestite sono vuote, senza indicazione di esperienza con pasti leggeri richiesti, pur dichiarando piacere nel cucinare."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Nel profilo non vi è alcuna indicazione sulla capacità di rispettare la preghiera quotidiana richiesta."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "La candidata ha 20 anni di personal_care per l'aiuto nella vestizione, ma non sono indicate competenze esplicite per i promemoria farmaci né disponibilità per l'assistenza notturna 22:00-06:00."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "La candidata dichiara 20 anni di personal_care, 12 anni di bedridden e lavoro in RSA come OSS, ma non è indicata esperienza specifica nell'assistenza notturna o nei promemoria farmaci."
+    },
+    "language": {
+      "score": 5,
+      "reason": "L'assistito parla italiano e la candidata dichiara italiano fluente."
+    },
+    "habits": {
+      "score": 5,
+      "reason": "La candidata dichiara cucina mediterranea e diete gestite diabetic e halal, come richiesto per l'assistito."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non sono indicate pratiche religiose da rispettare, quindi il criterio è neutrale e non pertinente."
+    }
+  }
+}
