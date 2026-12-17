@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Copre accompaniment con 3 anni, companionship con 7 anni, mobility con 14 anni e personal_care con 10 anni, ma household ha 0 anni e non risulta esperienza in medication_reminders."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 14 anni in mobility, 10 anni in personal_care e 7 anni in companionship, oltre al lavoro in RSA come OSS dichiarato nella presentazione."
+    },
+    "language": {
+      "score": 5,
+      "reason": "La candidata dichiara italiano fluente e l'assistito richiede comunicazione in italiano."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La candidata dichiara cucina emiliana come richiesto, ma le diete gestite sono diabetic e gluten_free senza evidenza di esperienza vegana a consistenza morbida."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta le pratiche religiose da rispettare sono indicate come null e non vi sono indicazioni contrarie nel profilo."
+    }
+  }
+}

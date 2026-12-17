@@ -6,7 +6,7 @@ name: prontobadante
 
 services:
   db:
-    image: postgres:16-alpine
+    image: public.ecr.aws/docker/library/postgres:16-alpine
     environment:
       POSTGRES_USER: pb
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pb}
@@ -20,7 +20,7 @@ services:
 
   migrate:
     build: ./api
-    command: sh -c "alembic upgrade head && python -m app.synthetic.generate --seed 42 --load"
+    command: sh -c "alembic upgrade head && python -m app.synthetic.generate --seed 42 --load --no-fixtures"
     env_file: [.env]
     environment:
       DATABASE_URL: postgresql+psycopg://pb:${POSTGRES_PASSWORD:-pb}@db:5432/prontobadante
@@ -56,7 +56,7 @@ services:
     depends_on: [api]
 
   mailpit:
-    image: axllent/mailpit:latest
+    image: ghcr.io/axllent/mailpit:latest
     ports: ["8025:8025", "1025:1025"]
 
 volumes:

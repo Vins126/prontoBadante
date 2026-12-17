@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 12 anni di companionship e 4 anni di dementia, che coprono i bisogni principali di compagnia e supporto cognitivo richiesti."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 12 anni di esperienza in companionship e 4 anni in dementia e supervision, quindi esperienza lunga in compagnia e di alcuni anni in ambito cognitivo."
+    },
+    "language": {
+      "score": 2,
+      "reason": "La persona assistita parla italiano e la candidata dichiara italiano basic, inferiore al livello intermedio e alla buona conoscenza preferita."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Dichiara cucina italiana tradizionale vegetariana e diete gestite vegan, compatibili con dieta vegetariana e tanta verdura, ma non dichiara esperienza halal."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Il profilo non menziona la messa domenicale né pratiche religiose, quindi non indica esplicitamente rispetto né incompatibilità."
+    }
+  }
+}

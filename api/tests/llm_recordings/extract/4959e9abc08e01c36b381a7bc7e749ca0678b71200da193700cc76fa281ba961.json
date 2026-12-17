@@ -1,0 +1,25 @@
+{
+  "prompt_version": "extract@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Persona assistita di 98 anni richiede assistenza diurna dal lunedì al venerdì dalle 08:00 alle 13:00, dal 28 gennaio 2027 al 25 marzo 2027. Necessita di supporto per pasti leggeri, vestizione, igiene personale, promemoria farmaci e commissioni, con preghiera quotidiana da rispettare.",
+    "needs": [
+      "Preparazione di pasti leggeri",
+      "Aiuto nella vestizione",
+      "Promemoria per l'assunzione dei farmaci",
+      "Aiuto nell'igiene personale",
+      "Supporto per spesa e commissioni"
+    ],
+    "must_haves": [
+      "Rispettare la preghiera quotidiana della persona assistita"
+    ],
+    "nice_to_haves": [
+      "Persona che parli bene italiano"
+    ],
+    "free_text_signals": [
+      "È un po' sorda",
+      "Abitudine a pasti leggeri",
+      "Preghiera quotidiana come routine"
+    ]
+  }
+}

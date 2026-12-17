@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Ha 15 anni in nutrition e 10 anni in accompaniment, con patente e auto, a copertura di alimentazione, spesa e commissioni e accompagnamento alla messa."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 15 anni in nutrition e 16 anni in personal_care, esperienza lunga e specifica per l'aiuto nell'alimentazione a un assistito di 78 anni."
+    },
+    "language": {
+      "score": 3,
+      "reason": "L'assistito parla italiano e la candidata dichiara italiano a livello intermediate, quindi una lingua comune di livello intermedio."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La richiesta prevede pasti leggeri, la candidata dichiara cucina dell'Est Europa e nessuna dieta gestita, senza dati specifici sui pasti leggeri quindi compatibilità con adattamento."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Dichiara nella presentazione di rispettare le abitudini della casa e le pratiche religiose della famiglia, a copertura del digiuno nel Ramadan e della messa domenicale."
+    }
+  }
+}

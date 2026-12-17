@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Copre companionship, nutrition per l'alimentazione e mobility per la deambulazione, ma nel profilo non è dichiarata la disponibilità live-in richiesta."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 9 anni in mobility, 8 anni in disability, 6 anni in accompaniment e 4 anni in nutrition, pertinenti a deambulazione, alimentazione e compagnia."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Dichiara italiano a livello fluente, che è la lingua indicata per l'assistito."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La cucina è descritta come dell'Est Europa e italiana tradizionale e le diete gestite sono vuote, senza evidenza di esperienza con la dieta vegana richiesta."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "La richiesta non indica pratiche religiose da rispettare, quindi il criterio è neutrale e non pertinente."
+    }
+  }
+}

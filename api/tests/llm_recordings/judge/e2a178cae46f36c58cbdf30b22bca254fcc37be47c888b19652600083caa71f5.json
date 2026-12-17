@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 15 anni di esperienza in household, 18 in supervision e 14 in personal_care, ma 0 anni in accompaniment tra i bisogni richiesti."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha lunga esperienza con 18 anni in supervision, 15 in household e 14 in nutrition, ma le diete gestite indicate sono solo no_pork e non risultano esperienze specifiche per diabete, kosher o sordità."
+    },
+    "language": {
+      "score": 3,
+      "reason": "Parla italiano a livello intermediate, una delle lingue dell'assistito indicate come en e it, senza inglese dichiarato."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La sua cucina è italiana tradizionale e ha gestito solo la dieta no_pork, senza evidenza per la dieta diabetica e kosher e per l'abitudine a tanta verdura richieste."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Nella presentazione dichiara esplicitamente di rispettare le abitudini della casa e le pratiche religiose della famiglia."
+    }
+  }
+}

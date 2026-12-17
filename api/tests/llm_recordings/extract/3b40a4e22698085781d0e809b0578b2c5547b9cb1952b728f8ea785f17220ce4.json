@@ -1,0 +1,25 @@
+{
+  "prompt_version": "extract@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistito di 100 anni, con animali in casa, richiede assistenza diurna sei giorni a settimana dalle 09:00 alle 13:00 a partire dal 5 febbraio 2027. Necessita di supporto cognitivo, aiuto nella vestizione, nelle attività domestiche e nella preparazione dei pasti con dieta diabetica e cibi morbidi.",
+    "needs": [
+      "Supporto cognitivo",
+      "Aiuto nella preparazione dei pasti",
+      "Aiuto nella vestizione",
+      "Aiuto nelle attività domestiche"
+    ],
+    "must_haves": [
+      "Preparazione di pasti adatti a dieta diabetica e cibi morbidi",
+      "Rispettare il digiuno nel Ramadan",
+      "Comunicazione in lingua italiana"
+    ],
+    "nice_to_haves": [
+      "Cucina con tanta verdura"
+    ],
+    "free_text_signals": [
+      "Di notte si alza spesso",
+      "A volte non riconosce la casa"
+    ]
+  }
+}

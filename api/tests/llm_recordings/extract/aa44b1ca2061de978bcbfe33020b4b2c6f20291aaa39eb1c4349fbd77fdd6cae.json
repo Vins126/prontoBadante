@@ -1,0 +1,26 @@
+{
+  "prompt_version": "extract@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistito di 81 anni con richiesta di assistenza convivente dal 17 gennaio al 14 febbraio 2027 per sei giorni a settimana. Necessita di supporto cognitivo, compagnia, assistenza per l'igiene personale e nei trasferimenti, con dieta senza carne di maiale e ambiente senza fumo.",
+    "needs": [
+      "Supporto cognitivo",
+      "Compagnia",
+      "Assistenza per l'igiene personale",
+      "Assistenza nei trasferimenti"
+    ],
+    "must_haves": [
+      "Assistenza convivente",
+      "Dieta senza carne di maiale",
+      "Ambiente senza fumo",
+      "Comunicazione in italiano"
+    ],
+    "nice_to_haves": [
+      "Conoscenza della cucina emiliana"
+    ],
+    "free_text_signals": [
+      "Ama la cucina emiliana",
+      "Guarda il calcio la domenica"
+    ]
+  }
+}

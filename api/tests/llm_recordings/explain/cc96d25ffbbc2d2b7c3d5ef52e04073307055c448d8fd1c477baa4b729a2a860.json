@@ -1,0 +1,49 @@
+{
+  "prompt_version": "explain@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha l'italiano come lingua madre, lingua comune fluente con l'assistito che parla italiano.",
+          "Ha 11 anni di esperienza in accompagnamento e 13 anni in mobilità per il supporto alla deambulazione.",
+          "La distanza è di 0.0 km.",
+          "Dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia, inclusa la messa domenicale richiesta."
+        ],
+        "weaknesses": [
+          "La cucina dichiarata è mediterranea e le diete gestite sono diabetiche e vegetariane, senza esperienza halal o in cibi morbidi documentata.",
+          "Non risultano anni di esperienza dichiarati per la cucina e le faccende domestiche richieste.",
+          "Nel profilo non risultano qualifiche verificate, ma solo first_aid e oss non verificate."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Dichiara cucina emiliana e ha gestito la dieta halal, entrambe richieste.",
+          "Ha 14 anni di esperienza in mobilità, 13 anni in nutrizione e 6 anni in accompagnamento.",
+          "La distanza è di 0.0 km e risulta ok con gli animali presenti in casa."
+        ],
+        "weaknesses": [
+          "Dichiara italiano di livello basic e nessun inglese documentato, mentre l'assistito parla italiano e inglese.",
+          "Nel profilo non vi è indicazione sul rispetto della messa domenicale richiesta.",
+          "Non sono documentati cibi morbidi, pasti leggeri ed esperienza nelle faccende domestiche richieste."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Dichiara italiano fluente, lingua comune con l'assistito che parla italiano.",
+          "Ha 16 anni di esperienza in accompagnamento, 14 anni in aiuto domestico e 16 anni in nutrizione.",
+          "Ha gestito la dieta soft_food, corrispondente ai cibi morbidi richiesti.",
+          "La distanza è di 9.7 km e risulta ok con gli animali."
+        ],
+        "weaknesses": [
+          "Ha solo 4 anni di esperienza in mobilità per il supporto alla deambulazione richiesto.",
+          "Non risulta esperienza nella dieta halal né nella cucina emiliana gradita; la cucina dichiarata è vegetariana.",
+          "Nel profilo non vi è indicazione sulla disponibilità a rispettare la messa domenicale richiesta e non risultano qualifiche verificate."
+        ]
+      }
+    ]
+  }
+}

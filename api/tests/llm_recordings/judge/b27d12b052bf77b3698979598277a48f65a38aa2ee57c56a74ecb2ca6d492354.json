@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "La candidata copre tutti i bisogni dichiarati con competenze in companionship da 4 anni, dementia da 6 anni per il supporto cognitivo, personal_care da 5 anni, household da 8 anni e mobility da 18 anni per trasferimenti e deambulazione."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "La candidata ha esperienza lunga e specifica con mobility da 18 anni, disability da 9 anni e dementia da 6 anni, situazioni simili ai bisogni di mobilità e supporto cognitivo dell'assistito."
+    },
+    "language": {
+      "score": 3,
+      "reason": "L'assistito parla italiano e inglese e la candidata dichiara italiano intermedio senza dichiarare l'inglese, quindi la lingua comune è a livello intermedio."
+    },
+    "habits": {
+      "score": 5,
+      "reason": "La candidata cucina mediterranea, ha gestito diete halal e ha 10 anni di esperienza in nutrition, in linea con la dieta halal e i pasti leggeri richiesti."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Nella presentazione la candidata afferma esplicitamente di rispettare le abitudini della casa e le pratiche religiose della famiglia, come la preghiera quotidiana richiesta."
+    }
+  }
+}

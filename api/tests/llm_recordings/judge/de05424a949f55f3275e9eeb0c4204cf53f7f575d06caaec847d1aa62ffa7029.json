@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 11 anni in mobility e 8 in personal_care per trasferimenti e vestizione, ma 0 anni in nutrition e nessuna esperienza dichiarata con cibi morbidi."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 20 anni in post_stroke, 11 in mobility e 8 in personal_care, esperienze lunghe e pertinenti per un assistito di 86 anni che necessita di trasferimenti e vestizione."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla italiano fluente, lingua dell'assistito che parla italiano e inglese."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Dichiara cucina italiana tradizionale e mediterranea, compatibile con la cucina emiliana richiesta ma non dichiarata specificamente emiliana."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Nel profilo non vi è alcuna indicazione sulla preghiera quotidiana da rispettare, quindi il dato manca e il voto è prudente."
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "prompt_version": "explain@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha 11 anni di esperienza in personal_care e 13 anni in nutrition, pertinenti per igiene personale e alimentazione.",
+          "Ha 2 anni di esperienza in accompaniment, utile per l'accompagnamento richiesto.",
+          "Dichiara italiano fluente, lingua indicata per l'assistito.",
+          "Ha patente e auto dichiarate e dichiara che le piace cucinare."
+        ],
+        "weaknesses": [
+          "Non risulta esperienza specifica nella dieta a basso contenuto di sale, pur avendo gestito diete vegetarian.",
+          "Non sono presenti informazioni esplicite sul rispetto della partecipazione alla messa domenicale.",
+          "La distanza è di 16.1 km."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Ha 18 anni di esperienza in personal_care e 8 anni in nutrition, pertinenti per igiene personale e alimentazione.",
+          "Ha 5 anni di esperienza in accompaniment, utile per l'accompagnamento alla messa domenicale.",
+          "Dichiara italiano fluente e di rispettare le abitudini della casa e le pratiche della famiglia.",
+          "Dichiara che le piace cucinare e ha gestito diete vegan e vegetarian."
+        ],
+        "weaknesses": [
+          "Non risulta esperienza dichiarata nella dieta a basso contenuto di sale richiesta.",
+          "La distanza è di 24.1 km.",
+          "Non ha patente né auto dichiarate, da verificare per gli spostamenti."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Ha 19 anni di esperienza in nutrition e 10 anni in personal_care, pertinenti per alimentazione e igiene personale.",
+          "Dichiara italiano madrelingua, lingua indicata per l'assistito.",
+          "La distanza è di 0.0 km e ha patente e auto dichiarate.",
+          "Dichiara di rispettare le abitudini della casa e le pratiche della famiglia, inclusa la messa domenicale."
+        ],
+        "weaknesses": [
+          "Ha 0 anni di esperienza in mobility, da verificare per l'accompagnamento alla messa.",
+          "Non risulta esperienza dichiarata nella dieta a basso contenuto di sale o in pasti con molta verdura.",
+          "Non risulta esperienza in accompaniment nel profilo per l'accompagnamento alla messa domenicale."
+        ]
+      }
+    ]
+  }
+}

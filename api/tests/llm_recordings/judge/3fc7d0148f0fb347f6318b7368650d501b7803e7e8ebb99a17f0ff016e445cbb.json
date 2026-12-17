@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "La candidata ha 12 anni in household, 5 in mobility e 7 in supervision, ma nel profilo non sono elencate competenze esplicite in cooking e feeding né la disponibilità notturna 22:00-06:00."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "La candidata dichiara 20 anni in personal_care, 12 anni in household e lavoro in RSA come OSS, con 7 anni in supervision e 5 in mobility."
+    },
+    "language": {
+      "score": 5,
+      "reason": "La candidata dichiara italiano fluente e l'assistito richiede conoscenza della lingua italiana."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La candidata cucina mediterranea mentre è richiesta cucina emiliana, ma dichiara di gestire diete diabetic."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Nel profilo non vi è alcuna indicazione esplicita sulla disponibilità a rispettare la messa domenicale, solo la gestione passata di diete halal."
+    }
+  }
+}

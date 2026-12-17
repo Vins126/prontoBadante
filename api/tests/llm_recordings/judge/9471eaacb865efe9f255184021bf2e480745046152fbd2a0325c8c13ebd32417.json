@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "La candidata dichiara 13 anni in accompaniment, 10 in household e 18 in supervision, ma non risultano competenze dichiarate in cooking e dressing tra i bisogni richiesti."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "La candidata dichiara 13 anni di accompaniment e anni di assistenza a una signora con Alzheimer, ma non risulta esperienza specifica con una persona di 93 anni un po' sorda con dieta diabetica e kosher."
+    },
+    "language": {
+      "score": 2,
+      "reason": "La persona assistita parla inglese e italiano mentre la candidata ha solo italiano di livello basic e nessuna conoscenza dichiarata dell'inglese."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La persona assistita richiede tanta verdura e dieta diabetica e kosher mentre la candidata dichiara cucina emiliana e nessuna dieta gestita, quindi la compatibilità non è dimostrata."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Le pratiche religiose da rispettare sono indicate come null e la candidata non fornisce indicazioni esplicite al riguardo, quindi il criterio è neutrale e non pertinente."
+    }
+  }
+}

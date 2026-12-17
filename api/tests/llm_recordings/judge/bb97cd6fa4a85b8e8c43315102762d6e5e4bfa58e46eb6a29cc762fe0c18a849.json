@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 18 anni in personal_care, 7 in mobility e 8 in nutrition per vestizione, trasferimenti e pasti, ma tra le diete gestite non risulta la soft_food richiesta."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 13 anni in disability, 18 in personal_care e 7 in mobility, esperienze lunghe e pertinenti per vestizione e trasferimenti, senza specifica indicazione dell'età degli assistiti precedenti."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Dichiara italiano fluente e l'assistito parla italiano e inglese, quindi dispone di una lingua comune fluente."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "Dichiara cucina dell'Est Europa e diete gestite vegan e vegetarian, mentre sono richiesti cucina emiliana e cibi morbidi, pur dichiarando di rispettare le abitudini della casa."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Nella presentazione dichiara esplicitamente di rispettare le pratiche religiose della famiglia, tra cui la preghiera quotidiana richiesta."
+    }
+  }
+}

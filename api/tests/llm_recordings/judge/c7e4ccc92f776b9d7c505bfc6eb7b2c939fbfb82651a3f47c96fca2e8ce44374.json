@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Copre accompagnamento con 18 anni, aiuto domestico con 11 anni e supervisione con 17 anni e turni di notte dichiarati, ma vestizione non è elencata, la nutrizione è di 1 anno e manca l'indicazione di disponibilità lunedì-venerdì 09:00-12:00."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 18 anni in accompagnamento, 17 in supervisione e 11 in aiuto domestico, ma non risulta esperienza specifica con una persona di 93 anni diabetica e un po' sorda."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Dichiara italiano madrelingua e la persona assistita parla italiano, quindi la lingua comune è quella dell'assistito a livello fluente."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "Dichiara cucina italiana tradizionale e diete gestite kosher, gluten_free e no_pork, ma non risultano la dieta diabetica né l'abitudine a tanta verdura richieste."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "La richiesta non indica pratiche religiose da rispettare, quindi il criterio è neutrale o non pertinente."
+    }
+  }
+}

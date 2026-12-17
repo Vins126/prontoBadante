@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 3 anni in accompaniment, 18 anni in personal_care, 9 anni in supervision e 17 anni in dementia, ma non è dichiarata specificamente la supervisione notturna."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 18 anni in personal_care e companionship, 17 anni in dementia e ha assistito per anni una signora con Alzheimer lavorando in RSA come OSS."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Dichiara italiano fluente, che è la lingua dell'assistito indicata nella richiesta."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Cucina mediterranea, ha 3 anni in nutrition e ha gestito diete diabetic, soft_food e vegan, ma non dichiara esplicitamente pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nel profilo non c'è alcuna informazione sulla disponibilità a rispettare la messa domenicale richiesta."
+    }
+  }
+}

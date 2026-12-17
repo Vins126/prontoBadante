@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 11 anni in personal_care, 7 in accompaniment e 9 in household e dichiara esperienza nei turni di notte, ma non dichiara esplicitamente la competenza per i promemoria farmaci richiesta."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Dichiara di aver assistito per anni una signora con Alzheimer e di essere abituata ai turni di notte, con 11 anni in personal_care e 12 in supervision."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito richiede comunicazione in italiano e la candidata dichiara l'italiano solo a livello basic."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La richiesta indica cucina emiliana e la candidata dichiara cucina italiana tradizionale, senza specificare quella emiliana."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nei dati non è indicata alcuna pratica religiosa da rispettare, quindi il criterio è neutrale."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Copre accompagnamento con 16 anni, nutrizione con 20 anni e trasporto avendo patente e auto, ma ha solo 2 anni in mobility per il supporto alla deambulazione."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 16 anni in accompaniment, 11 anni in disability e personal_care e 9 anni in dementia, esperienze lunghe e simili per un assistito di 94 anni che a volte non riconosce la casa."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito parla italiano e la candidata dichiara italiano di livello basic, sotto il livello intermedio."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Dichiara cucina emiliana e italiana tradizionale ma ha gestito diete soft_food e diabetic e 20 anni in nutrition, elementi compatibili con i pasti leggeri richiesti."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Il profilo non fornisce informazioni sul rispetto del digiuno nel Ramadan richiesto, quindi manca un'indicazione esplicita."
+    }
+  }
+}

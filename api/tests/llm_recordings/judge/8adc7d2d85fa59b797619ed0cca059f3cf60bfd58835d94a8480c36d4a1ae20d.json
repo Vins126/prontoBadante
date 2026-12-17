@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Ha 11 anni di esperienza in personal_care, 13 anni in nutrition e 2 anni in accompaniment, coprendo alimentazione, igiene personale e accompagnamento richiesti."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 11 anni in personal_care e 13 anni in nutrition, esperienza lunga e pertinente per aiuto nell'alimentazione e nell'igiene personale."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Dichiara italiano fluente, che è la lingua indicata per l'assistito."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Ha gestito diete halal, kosher e vegetarian, dichiara cucina dell'Est Europa e italiana tradizionale e le piace cucinare, ma non risulta esperienza specifica con dieta a basso contenuto di sale."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Non sono presenti informazioni esplicite sul rispetto della messa domenicale, pur avendo 2 anni di esperienza in accompaniment."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 12 anni in nutrition, 16 in household e 11 in accompaniment, competenze pertinenti per alimentazione, spesa e accompagnamento, ma la competenza shopping_errands non è esplicitamente elencata."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 13 anni in personal_care, 12 in nutrition e 11 in accompaniment, quindi esperienza lunga in assistenza ad anziani, senza indicazione specifica della stessa condizione dell'assistito di 78 anni."
+    },
+    "language": {
+      "score": 5,
+      "reason": "L'assistito richiede italiano e la candidata dichiara italiano fluente."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La richiesta prevede pasti leggeri, la candidata dichiara cucina emiliana e diete gestite soft_food e vegan, senza indicazione esplicita di pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "La richiesta prevede rispetto del digiuno nel Ramadan e accompagnamento alla messa, ma nel profilo non vi è alcuna indicazione esplicita al riguardo."
+    }
+  }
+}

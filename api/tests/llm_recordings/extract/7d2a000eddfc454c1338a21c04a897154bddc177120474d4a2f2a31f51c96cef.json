@@ -1,0 +1,22 @@
+{
+  "prompt_version": "extract@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistito di 82 anni con richiesta di assistenza live-in a partire dal 2027-02-11, per sei giorni a settimana. Necessita di compagnia, supporto all'alimentazione e supporto alla deambulazione, segue una dieta vegana e in casa sono presenti animali.",
+    "needs": [
+      "Compagnia e supporto relazionale",
+      "Supporto all'alimentazione",
+      "Supporto alla deambulazione"
+    ],
+    "must_haves": [
+      "Assistenza live-in",
+      "Rispetto della dieta vegana",
+      "Ambiente senza fumo",
+      "Disponibilità a convivere con animali in casa"
+    ],
+    "nice_to_haves": [],
+    "free_text_signals": [
+      "Abitudine alimentare: tanta verdura"
+    ]
+  }
+}

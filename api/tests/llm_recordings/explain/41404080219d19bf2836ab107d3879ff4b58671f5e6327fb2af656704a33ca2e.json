@@ -1,0 +1,50 @@
+{
+  "prompt_version": "explain@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha 17 anni di accompagnamento e patente con auto, utili per l'accompagnamento in auto richiesto.",
+          "Ha 11 anni di cura personale e dichiara precisione con i farmaci, per igiene personale e promemoria farmaci.",
+          "Dichiara italiano madrelingua, corrispondente alla comunicazione in italiano richiesta.",
+          "Dichiara cucina vegetariana e ha 13 anni di nutrizione, vicini alla dieta vegana richiesta."
+        ],
+        "weaknesses": [
+          "Non dichiara esperienza vegana specifica, pur avendo cucina vegetariana e 13 anni di nutrizione.",
+          "Il profilo non indica disponibilità per la messa domenicale né per l'accompagnamento alla messa.",
+          "La distanza dichiarata è di 26.4 km."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Tra le diete gestite risulta vegan, coerente con la dieta vegana richiesta.",
+          "Ha 12 anni di compagnia e 7 anni di cura personale, per compagnia e igiene personale richieste.",
+          "Dichiara precisione con i farmaci e ha patente con auto, per promemoria farmaci e accompagnamento in auto.",
+          "Dichiara italiano madrelingua, corrispondente alla comunicazione in italiano richiesta."
+        ],
+        "weaknesses": [
+          "Il profilo non contiene indicazioni esplicite sulla messa domenicale.",
+          "Acquisti e commissioni non risultano elencati come competenza specifica.",
+          "La distanza dichiarata è di 34.8 km."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Ha 15 anni di compagnia e 14 anni di cura personale, per compagnia e igiene personale richieste.",
+          "Dichiara precisione con i farmaci e rispetto delle pratiche religiose della famiglia.",
+          "Ha 18 anni di supervisione e 14 anni di nutrizione dichiarati nel profilo.",
+          "La distanza dichiarata è di 21.0 km."
+        ],
+        "weaknesses": [
+          "Ha 0 anni di esperienza in accompagnamento, pur avendo patente con auto.",
+          "Tra le diete gestite risulta solo no_pork, senza esperienza vegana dichiarata.",
+          "Dichiara italiano a livello intermedio e non risulta competenza esplicita per acquisti e commissioni."
+        ]
+      }
+    ]
+  }
+}

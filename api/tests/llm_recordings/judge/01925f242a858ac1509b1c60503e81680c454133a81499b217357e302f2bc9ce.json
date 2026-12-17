@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "La candidata ha 7 anni in companionship, 10 anni in personal_care, 14 anni in mobility e 18 anni in dementia, coprendo compagnia, igiene personale, trasferimenti e supporto cognitivo richiesti."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "La candidata dichiara 18 anni in dementia, 14 anni in mobility, 10 anni in personal_care e lavoro in RSA come OSS, con esperienza lunga nelle situazioni richieste."
+    },
+    "language": {
+      "score": 5,
+      "reason": "La candidata dichiara italiano a livello fluent, corrispondente alla lingua dell'assistito indicata come it."
+    },
+    "habits": {
+      "score": 5,
+      "reason": "La candidata dichiara cucina emiliana e mediterranea, corrispondente alla cucina emiliana richiesta per l'assistito."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non sono indicate pratiche religiose da rispettare, quindi il criterio è neutrale e non pertinente."
+    }
+  }
+}

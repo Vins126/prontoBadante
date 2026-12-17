@@ -1,0 +1,50 @@
+{
+  "prompt_version": "explain@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Dichiara italiano a livello fluente, come richiesto per l'assistito.",
+          "Ha 8 anni in nutrition, 17 anni in household e 5 anni in accompaniment per alimentazione, spesa e accompagnamento.",
+          "Dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia.",
+          "Distanza di 5.9 km, la minore tra le candidate proposte."
+        ],
+        "weaknesses": [
+          "Patente e auto non risultano disponibili nel profilo, da verificare per spesa e commissioni.",
+          "Non è dichiarata la disponibilità live-in sei giorni a settimana.",
+          "Nessuna qualifica verificata risulta nel profilo."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Ha 15 anni in nutrition e 10 anni in accompaniment per alimentazione e accompagnamento.",
+          "Ha patente e auto disponibili per spesa, commissioni e accompagnamento alla messa.",
+          "Dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia.",
+          "Dichiara precisione con i farmaci e uso di un diario della giornata per la famiglia."
+        ],
+        "weaknesses": [
+          "Dichiara italiano a livello intermediate, da verificare nella comunicazione quotidiana.",
+          "Nessuna dieta gestita è dichiarata e non risulta esperienza specifica nei pasti leggeri.",
+          "Nessuna qualifica verificata risulta nel profilo."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Dichiara italiano a livello fluente, come richiesto per l'assistito.",
+          "Ha 13 anni in nutrition e 11 anni in personal_care per l'aiuto nell'alimentazione.",
+          "Dichiara diete gestite halal, kosher e vegetarian.",
+          "Ha patente e auto disponibili per spesa e commissioni."
+        ],
+        "weaknesses": [
+          "Distanza di 19.7 km, la maggiore tra le candidate proposte.",
+          "Non dichiara esplicitamente rispetto del digiuno nel Ramadan né accompagnamento alla messa domenicale.",
+          "Non è dichiarata la disponibilità live-in sei giorni a settimana e ha 2 anni in accompaniment."
+        ]
+      }
+    ]
+  }
+}

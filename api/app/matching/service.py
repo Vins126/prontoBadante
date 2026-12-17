@@ -215,6 +215,12 @@ def _load_pool(session: Session, match: Match, today: date) -> _Pool:
     )
 
 
+def _pinned_today() -> date | None:
+    """MATCHING_TODAY, only where prompts must match recordings: never with a live model."""
+    settings = get_settings()
+    return settings.matching_today if settings.llm_mode in ("replay", "record") else None
+
+
 def execute_match(
     session: Session,
     match_id: uuid.UUID,
@@ -224,7 +230,7 @@ def execute_match(
     today: date | None = None,
 ) -> Match:
     """Run one match. Safe to retry: previous candidates of the match are deleted first."""
-    today = today or datetime.now(UTC).date()
+    today = today or _pinned_today() or datetime.now(UTC).date()
 
     # 1. One short transaction: reset, mark running, capture everything the LLM steps need.
     match = session.get(Match, match_id, with_for_update=True)

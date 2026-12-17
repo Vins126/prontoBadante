@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 12 anni di personal_care e 2 anni di household, ma non risultano competenze dichiarate per promemoria farmaci e spesa e commissioni."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 18 anni di esperienza in bedridden e post_stroke, 12 anni in personal_care e ha lavorato in RSA come OSS assistendo per anni una signora con Alzheimer."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla italiano fluente, una delle lingue dell'assistito indicate come en e it, e ciò soddisfa anche la richiesta di parlare bene italiano."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La richiesta prevede pasti leggeri mentre la candidata dichiara cucina emiliana e di aver gestito diete halal e vegetarian, senza esperienza dichiarata di pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Non vi è alcuna indicazione esplicita sul rispetto della preghiera quotidiana richiesta, a parte l'esperienza con diete halal, quindi il profilo resta neutrale."
+    }
+  }
+}

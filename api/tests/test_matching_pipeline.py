@@ -10,7 +10,7 @@ import json
 import re
 import uuid
 from collections.abc import Iterator
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
 import pytest
@@ -21,6 +21,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, selectinload
 
 from app import worker
+from app.config import get_settings
 from app.db import get_engine
 from app.llm import DbCallLogger, LlmOutputError, Prompt
 from app.llm.calllog import CallLogger, CallRecord
@@ -464,3 +465,52 @@ def test_job_whose_worker_always_dies_fails_instead_of_looping(session) -> None:
     assert session.get(Job, job_id).status is JobStatus.FAILED
     assert session.get(Match, match_id).status is MatchStatus.FAILED
     assert session.get(CareRequest, request.id).status is RequestStatus.IN_REVIEW
+
+
+def test_matching_today_setting_fixes_the_date_in_prompts(session, monkeypatch) -> None:
+    """Replayed recordings stay valid after the recording day: MATCHING_TODAY pins the date."""
+    request = _request_with(session, lambda n: n >= 3)
+    birth_year = request.care_recipient.birth_year
+    monkeypatch.setenv("MATCHING_TODAY", "2030-06-01")
+    get_settings.cache_clear()
+    try:
+        client = FakeLlm()
+        _run(session, request.id, client)
+    finally:
+        monkeypatch.delenv("MATCHING_TODAY")
+        get_settings.cache_clear()
+    extract_prompt = next(p for p in client.prompts if p.name == "extract")
+    assert f'"eta_assistito": {2030 - birth_year}' in extract_prompt.user
+
+
+def test_reloading_the_seed_gives_the_same_prompts(session) -> None:
+    """Replay needs identical prompts: synthetic ids (score tie-breaks) are stable across loads."""
+    when = date(2026, 12, 16)
+
+    def prompts_for_first_request() -> list[tuple[str, str]]:
+        load_all(generate(42, 200, 30), _municipalities(), now=datetime.now(UTC))
+        session.expire_all()
+        request = _request_with(session, lambda n: n >= 3)
+        client = FakeLlm()
+        match, _ = service.create_match(session, request.id, enqueue=False)
+        service.execute_match(session, match.id, client, today=when)
+        return [(p.name, p.system + p.user) for p in client.prompts]
+
+    assert prompts_for_first_request() == prompts_for_first_request()
+
+
+def test_matching_today_is_ignored_with_a_live_model(session, monkeypatch) -> None:
+    request = _request_with(session, lambda n: n >= 3)
+    monkeypatch.setenv("MATCHING_TODAY", "2030-06-01")
+    monkeypatch.setenv("LLM_MODE", "live")
+    get_settings.cache_clear()
+    try:
+        client = FakeLlm()
+        _run(session, request.id, client)
+    finally:
+        monkeypatch.delenv("MATCHING_TODAY")
+        monkeypatch.delenv("LLM_MODE")
+        get_settings.cache_clear()
+    extract_prompt = next(p for p in client.prompts if p.name == "extract")
+    age = datetime.now(UTC).year - request.care_recipient.birth_year
+    assert f'"eta_assistito": {age}' in extract_prompt.user

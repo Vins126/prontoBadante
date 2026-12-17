@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 15 anni in nutrition, 6 in accompaniment e 5 in personal_care, ma non dichiara esplicitamente la competenza shopping_errands né la disponibilità live-in sei giorni a settimana."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha assistito per anni una signora con Alzheimer e dichiara 6 anni in supervision, 5 in personal_care e 3 in disability, esperienza lunga ma non specifica per la sola assistenza alimentare richiesta."
+    },
+    "language": {
+      "score": 3,
+      "reason": "L'assistito parla italiano e la candidata dichiara italiano a livello intermediate."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Dichiara cucina mediterranea, 15 anni in nutrition e che le piace cucinare, elementi compatibili con i pasti leggeri richiesti ma senza diete gestite dichiarate."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Non dichiara nulla sul rispetto del digiuno nel Ramadan né sull'accompagnamento alla messa domenicale richiesti, quindi il dato è mancante e il voto è prudente."
+    }
+  }
+}

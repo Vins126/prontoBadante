@@ -2,6 +2,21 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-17: I1 MVP integration, end-to-end tests and real model recordings (#18, #32)
+- Playwright runs the four MVP flows against `docker compose` on every PR (family form and
+  status page with axe, caregiver application and approval, operator match and proposal
+  email, admin weights used by the next match). Mailpit catches the emails.
+- Replay recordings for the 30 seed-42 requests, plus the E2E weights variant, now come
+  from Muse Ember 1.1 (242 answers, 41 minutes, USD 0.38). Ids are uuid5 and
+  `MATCHING_TODAY` pins the date in replay and record mode only, so prompts are stable.
+- ADR 0006: the paid Ember endpoint stays the model; GLM 5.3 free refused about 5 calls in 6.
+- The API trusts `X-Forwarded-For` only from `FORWARDED_ALLOW_IPS` (#32): checked that a
+  header from 127.0.0.1 lands in `audit_logs.ip` and one from another address is ignored.
+- Images come from public ECR and GHCR mirrors (Docker Hub rate limits); README screenshots.
+- **Not verified:** the stack behind the production nginx, a live model in the browser,
+  a screen reader. Explanations mix Italian and internal codes (#72). Data deletion after
+  the retention period (#67) is needed before any real data.
+
 ## 2026-12-16: R9 caregiver municipality names (#69)
 - Caregiver summaries and profiles include the municipality name. The operator list and
   profile display it, with “Non disponibile” for blank or missing names. Each nonempty

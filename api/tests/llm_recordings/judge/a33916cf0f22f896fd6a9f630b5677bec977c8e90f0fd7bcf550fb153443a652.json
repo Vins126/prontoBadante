@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Copre compagnia e supporto alla deambulazione con 13 anni in companionship e mobility, ma non risultano una competenza in feeding né una disponibilità live-in dichiarata."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 13 anni in companionship e mobility e 11 anni in accompaniment, esperienze lunghe e pertinenti ai bisogni, senza esperienza specifica dichiarata in feeding."
+    },
+    "language": {
+      "score": 5,
+      "reason": "L'assistito richiede italiano e la candidata dichiara italiano a livello native."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La dieta richiesta è vegana con tanta verdura, mentre la candidata cucina mediterranea e ha gestito diete vegetarian e diabetic, quindi è necessario un adattamento."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "La richiesta non indica pratiche religiose da rispettare, quindi il criterio è non pertinente nonostante la candidata dichiari di rispettare le pratiche della famiglia."
+    }
+  }
+}

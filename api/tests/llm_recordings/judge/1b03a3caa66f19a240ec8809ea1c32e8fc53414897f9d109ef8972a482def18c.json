@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 11 anni in accompagnamento, 6 in lavori domestici e 11 in supervisione, ma manca una competenza esplicita in cucina e vestizione tra i bisogni richiesti."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 11 anni di accompagnamento e supervisione e lavoro in RSA come OSS, ma non risulta esperienza specifica con persona di 93 anni sorda con dieta diabetica e kosher."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito parla italiano e inglese, mentre la candidata dichiara italiano di livello base e nessuna conoscenza dell'inglese elencata."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La cucina dichiarata è italiana tradizionale e le diete gestite sono vuote, senza evidenza di esperienza con dieta diabetica, kosher e ricca di verdura richiesta."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Nella presentazione dichiara esplicitamente di rispettare le abitudini della casa e le pratiche religiose della famiglia."
+    }
+  }
+}

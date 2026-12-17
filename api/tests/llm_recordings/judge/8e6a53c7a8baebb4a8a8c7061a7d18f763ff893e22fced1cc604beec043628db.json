@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Copre accompagnamento (11 anni) e mobilità per la deambulazione (13 anni), ma non risultano anni di esperienza dichiarati per la cucina e le faccende domestiche richieste."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 11 anni di accompagnamento e 13 anni di mobilità, esperienza lunga in bisogni simili ma senza indicazione specifica della stessa condizione dell'assistito di 95 anni."
+    },
+    "language": {
+      "score": 5,
+      "reason": "La candidata ha l'italiano come lingua madre e l'assistito parla italiano, quindi la lingua comune è fluente."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La sua cucina è mediterranea e ha gestito diete diabetiche e vegetariane, ma non risultano esperienza halal o cibi morbidi richiesti né cucina emiliana."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Nella presentazione dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia, come la messa domenicale richiesta."
+    }
+  }
+}

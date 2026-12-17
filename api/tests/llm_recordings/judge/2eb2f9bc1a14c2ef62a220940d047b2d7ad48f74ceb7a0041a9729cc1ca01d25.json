@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Copre supervisione con 17 anni, personal_care con 6 anni per igiene e vestizione e turni di notte dichiarati, ma mobility e nutrition hanno solo 1 anno per deambulazione e cucina."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 18 anni in accompaniment, 17 anni in disability e supervision e 11 anni in post_stroke, ma solo 1 anno in mobility e nutrition."
+    },
+    "language": {
+      "score": 5,
+      "reason": "La candidata ha italiano madrelingua e l'assistito richiede comunicazione in lingua italiana."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La candidata cucina italiana tradizionale e ha gestito la dieta kosher richiesta, ma non dichiara specificamente la cucina emiliana preferita."
+    },
+    "religious_respect": {
+      "score": 4,
+      "reason": "Non sono indicate pratiche religiose da rispettare, ma la candidata ha gestito la dieta kosher indicata come da rispettare nella preparazione dei pasti."
+    }
+  }
+}

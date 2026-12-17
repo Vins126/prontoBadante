@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Copre promemoria farmaci dichiarandosi precisa e accompagnamento con 18 anni, ma ha solo 1 anno in personal_care e nutrition a fronte dei bisogni di igiene, vestizione e pasti leggeri."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 19 anni in post_stroke, 18 in accompaniment e 10 in dementia, esperienze lunghe con situazioni simili di assistenza a persone fragili."
+    },
+    "language": {
+      "score": 2,
+      "reason": "Ha italiano di livello basic mentre l'assistita parla italiano e inglese, quindi la lingua comune è solo di base e non intermedia."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "Dichiara cucina emiliana e gestione di diete vegetarian con 1 anno in nutrition, senza evidenza specifica di esperienza con pasti leggeri richiesti."
+    },
+    "religious_respect": {
+      "score": 1,
+      "reason": "Nel profilo non c'è alcuna indicazione sulla possibilità di rispettare la preghiera quotidiana richiesta."
+    }
+  }
+}

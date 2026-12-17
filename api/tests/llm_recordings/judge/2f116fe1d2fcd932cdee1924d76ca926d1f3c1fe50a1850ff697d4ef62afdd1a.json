@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "La candidata ha 8 anni in nutrition, 17 anni in household e 5 anni in accompaniment a copertura di alimentazione, spesa e accompagnamento, ma manca il dato sulla disponibilità live-in sei giorni a settimana."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 18 anni in personal_care, 17 anni in household e 8 anni in nutrition, esperienza lunga e generica senza una condizione specifica dichiarata per l'assistito di 78 anni."
+    },
+    "language": {
+      "score": 5,
+      "reason": "L'assistito richiede l'italiano e la candidata dichiara italiano fluente."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La candidata dichiara diete vegan e vegetarian gestite e di rispettare le abitudini della casa, ma non dichiara esperienza specifica nei pasti leggeri richiesti."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "La candidata dichiara esplicitamente di rispettare le pratiche religiose della famiglia, come il digiuno nel Ramadan richiesto."
+    }
+  }
+}

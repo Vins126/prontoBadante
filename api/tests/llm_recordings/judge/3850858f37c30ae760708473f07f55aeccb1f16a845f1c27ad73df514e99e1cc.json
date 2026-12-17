@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha competenze in accompaniment per 2 anni, household per 4 anni e supervision per 10 anni, ma non risultano competenze esplicite in cooking, dressing e night_supervision richieste."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha lunga esperienza in personal_care per 20 anni, supervision per 10 anni e companionship per 8 anni, ma non è indicata esperienza specifica con persona sorda o con dieta diabetica."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla italiano a livello native, lingua indicata tra quelle dell'assistita insieme all'inglese."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è mediterranea e ha gestito la dieta kosher, ma non risulta la dieta diabetica tra quelle gestite e l'abitudine richiesta è tanta verdura."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Le pratiche religiose da rispettare sono indicate come null, quindi il criterio risulta neutrale e non pertinente."
+    }
+  }
+}

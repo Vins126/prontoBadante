@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Copre l'igiene personale con 20 anni di personal_care e le commissioni con 12 anni di household e ok_animali true, ma non sono dichiarate esperienza in promemoria farmaci né disponibilità notturna 22:00-06:00."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 20 anni di esperienza in personal_care, 12 anni in bedridden e companionship e ha lavorato in RSA come OSS, con esperienza lunga per l'assistenza a una persona di 92 anni."
+    },
+    "language": {
+      "score": 5,
+      "reason": "La candidata dichiara italiano fluente e l'assistito richiede comunicazione in lingua italiana."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La candidata dichiara cucina mediterranea mentre la richiesta indica cucina emiliana, compatibile solo con adattamento e senza esperienza dichiarata in cucina emiliana."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "La richiesta non indica pratiche religiose da rispettare, quindi il criterio è neutrale e non pertinente."
+    }
+  }
+}

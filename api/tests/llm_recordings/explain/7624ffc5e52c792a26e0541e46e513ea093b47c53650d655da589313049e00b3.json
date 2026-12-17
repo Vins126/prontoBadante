@@ -1,0 +1,49 @@
+{
+  "prompt_version": "explain@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha 7 anni di esperienza in mobility per il supporto alla deambulazione.",
+          "Ha 8 anni in nutrition e ha gestito diete vegan e vegetarian.",
+          "Dichiara italiano a livello fluente.",
+          "La distanza è di 5.9 km e ok_animali risulta true."
+        ],
+        "weaknesses": [
+          "Nessuna qualifica verificata risulta nel profilo.",
+          "Ha solo 2 anni di esperienza in companionship.",
+          "Non risulta specifica esperienza documentata con un assistito di 82 anni in regime live-in."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Ha 9 anni in mobility e 4 anni in nutrition.",
+          "Dichiara italiano a livello fluente.",
+          "Ok_animali risulta true e patente_e_auto risulta true."
+        ],
+        "weaknesses": [
+          "Nessuna dieta gestita risulta nel profilo, senza evidenza di esperienza con la dieta vegana.",
+          "Ha solo 1 anno di esperienza in companionship.",
+          "Non è dichiarata nel profilo la disponibilità live-in richiesta."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Ha 5 anni in companionship e 8 anni in accompaniment.",
+          "Dichiara italiano a livello fluente.",
+          "La distanza è di 5.9 km e ok_animali risulta true.",
+          "Ha gestito diete vegetarian nel profilo."
+        ],
+        "weaknesses": [
+          "Ha solo 1 anno di esperienza in nutrition.",
+          "Risultano solo diete vegetarian gestite, senza evidenza di dieta vegana.",
+          "Non è dichiarata nel profilo la disponibilità live-in richiesta."
+        ]
+      }
+    ]
+  }
+}

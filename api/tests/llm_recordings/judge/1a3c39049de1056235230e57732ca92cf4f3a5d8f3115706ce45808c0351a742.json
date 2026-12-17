@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Copre cucina, igiene e vestizione con personal_care da 10 anni, deambulazione con mobility da 15 anni e supervisione con supervision da 6 anni, ma non risulta esperienza kosher avendo gestito solo halal."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha esperienza lunga in mobility da 15 anni, accompaniment e household da 12 anni e personal_care da 10 anni, oltre al lavoro in RSA come OSS dichiarato in presentazione."
+    },
+    "language": {
+      "score": 3,
+      "reason": "L'assistito richiede italiano e la candidata dichiara italiano a livello intermediate, quindi la lingua comune è intermedia e non fluente."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La richiesta indica cucina emiliana e dieta kosher, mentre la candidata dichiara cucina italiana tradizionale e diete gestite halal, quindi serve adattamento."
+    },
+    "religious_respect": {
+      "score": 4,
+      "reason": "Ha gestito la dieta halal, il che indica familiarità con diete religiose, ma non dichiara esplicitamente di poter rispettare la dieta kosher richiesta."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Copre l'accompagnamento con 4 anni di esperienza e la nutrizione con 18 anni ed è disponibile con animali, ma mancano informazioni su turno notturno, divieto di fumo e diete halal e vegetariane."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 4 anni di esperienza in accompagnamento e 18 anni in nutrizione, ma non risulta esperienza specifica in assistenza notturna a persone di 92 anni."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Ha l'italiano a livello fluente, corrispondente alla lingua dell'assistito."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La sua cucina è dell'Est Europa e mediterranea e non risultano diete gestite, quindi manca evidenza per pasti leggeri halal e vegetariani richiesti."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Dichiara nella presentazione di rispettare le abitudini della casa e le pratiche religiose della famiglia, come richiesto per il digiuno nel Ramadan."
+    }
+  }
+}

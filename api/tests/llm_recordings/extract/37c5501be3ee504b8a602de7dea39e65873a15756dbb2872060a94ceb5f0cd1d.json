@@ -1,0 +1,25 @@
+{
+  "prompt_version": "extract@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistito di 88 anni richiede assistenza oraria dal 17 gennaio al 14 febbraio 2027, sei giorni a settimana dalle 09:00 alle 13:00, con conoscenza della lingua italiana. Necessita di aiuto per cucina, vestizione, igiene personale, deambulazione e supervisione notturna; in casa sono presenti animali e la dieta indicata è kosher.",
+    "needs": [
+      "Aiuto nella preparazione dei pasti",
+      "Aiuto nella vestizione",
+      "Supervisione notturna",
+      "Aiuto nell'igiene personale",
+      "Supporto nella deambulazione"
+    ],
+    "must_haves": [
+      "Rispetto della dieta kosher nella preparazione dei pasti",
+      "Comunicazione in lingua italiana"
+    ],
+    "nice_to_haves": [
+      "Preferenza per la cucina emiliana"
+    ],
+    "free_text_signals": [
+      "Ama la cucina emiliana",
+      "Guarda il calcio la domenica"
+    ]
+  }
+}

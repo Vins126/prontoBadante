@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 1 anno in accompaniment, 5 anni in personal_care e 17 anni in household, ma non dichiara medication_reminders e le diete_gestite sono vuote per la dieta soft_food richiesta."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 18 anni in post_stroke, 14 anni in bedridden e 17 anni in household e ha assistito per anni una signora con Alzheimer, ma non risulta esperienza specifica con una persona di 90 anni un po' sorda con dieta soft_food."
+    },
+    "language": {
+      "score": 2,
+      "reason": "La lingua dell'assistito è it e la candidata dichiara italiano basic e portoghese madrelingua, quindi non raggiunge il livello intermedio di italiano."
+    },
+    "habits": {
+      "score": 5,
+      "reason": "La richiesta indica cucina emiliana e la candidata dichiara cucina emiliana e italiana tradizionale."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "La pratica richiesta è la messa la domenica e la candidata dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia."
+    }
+  }
+}

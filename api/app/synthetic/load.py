@@ -5,6 +5,7 @@ Demo staff accounts: admin@example.org / operatore@example.org, password from DE
 """
 
 import os
+import uuid
 from datetime import datetime
 from typing import Any
 
@@ -55,6 +56,10 @@ WIPE_ORDER = [
 ]
 
 
+# Namespace of the synthetic ids (uuid5): same seed, same ids on every load.
+SYNTHETIC_NAMESPACE = uuid.UUID("6f1c2a3e-8a52-4f0b-9d0e-5b7a1c2d3e4f")
+
+
 def load_all(
     data: dict[str, list[dict[str, Any]]], municipalities: list[dict[str, str]], now: datetime
 ) -> None:
@@ -94,16 +99,20 @@ def load_all(
                 ),
             ]
         )
-        for row in data["caregivers"]:
+        for i, row in enumerate(data["caregivers"]):
             cg = caregiver_from_application(
                 CaregiverApplicationIn.model_validate(row["application"])
             )
+            # Stable ids: matching breaks score ties by caregiver id, and replayed LLM
+            # recordings only match the prompts they were recorded from.
+            cg.id = uuid.uuid5(SYNTHETIC_NAMESPACE, f"caregiver-{i}")
             cg.status = row["status"]
             cg.privacy_accepted_at = now
             cg.ccnl_level = row["ccnl_level"]
             s.add(cg)
-        for form in data["requests"]:
+        for i, form in enumerate(data["requests"]):
             req = request_from_form(CareRequestIn.model_validate(form), now)
+            req.id = uuid.uuid5(SYNTHETIC_NAMESPACE, f"request-{i}")
             s.add(req)
     print(
         f"loaded {len(data['caregivers'])} caregivers, {len(data['requests'])} requests "

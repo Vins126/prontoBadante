@@ -1,6 +1,6 @@
 # AGENTS.md: how to work on prontoBadante
 
-This file is for every AI agent (Claude, ChatGPT, Muse Ember, Copilot...) and every human
+This file is for every AI agent (Claude, ChatGPT, Muse Ember, Codex, Copilot...) and every human
 working on the repo. `CLAUDE.md` imports it. Read it in full before your first change.
 
 ## 1. What we are building
@@ -18,12 +18,14 @@ Full design (Italian): [docs/design.md](docs/design.md). Diagrams: [docs/diagram
 
 | Area | Status | Spec |
 |---|---|---|
-| Skeleton, DB schema, OpenAPI contract, synthetic data, CI | done (day 1) | - |
-| Auth: login, TOTP 2FA, roles, audit | todo | A1-A3 |
-| Caregivers: application, operator review, web form | todo | B1-B3 |
-| Families: form API, magic link + OTP, guided web form | todo | C1-C3 |
-| Matching: LLM client, filters + decision model, pipeline, evals | todo | D1-D4 |
-| Operator and admin web | todo | E1-E4 |
+| Skeleton, DB schema, OpenAPI contract, synthetic data, CI | done | - |
+| Auth: login, TOTP 2FA, roles, audit | done | A1-A3 |
+| Caregivers: application, operator review, web form | done | B1-B3 |
+| Families: form API, magic link, guided web form | done (OTP not used yet) | C1-C3 |
+| Matching: LLM client, filters + decision model, pipeline, evals | done | D1-D4 |
+| Operator and admin web | done | E1-E4 |
+| End-to-end MVP: Playwright scenarios, e2e CI job | done | I1 |
+| Deploy, backups, data retention jobs | todo | deploy issue, #67 |
 
 Live progress: [docs/PROGRESS.md](docs/PROGRESS.md). Update it in every PR.
 
@@ -33,8 +35,8 @@ Live progress: [docs/PROGRESS.md](docs/PROGRESS.md). Update it in every PR.
   `web/` (Next.js 16, TypeScript, Tailwind), `eval/`, `docs/`, `infra/`, `fixtures/`.
 - PostgreSQL only: jobs in a `jobs` table (no Redis), distances from ISTAT municipality
   centroids (no PostGIS, no exact addresses).
-- LLM: Muse Ember 1.1 via OpenRouter behind `api/app/llm/`; model = one string in `.env`.
-  This is the project's only non open-source component, declared and isolated.
+- LLM: Muse Ember 1.1 via OpenRouter behind `api/app/llm/`; model = one string in `.env`
+  (ADR 0002, 0006). The only non open-source component, declared and isolated.
 - Auth written in the API: argon2, TOTP (pyotp) for staff, signed magic links for families.
 - Decision model phase 1: explicit weighted MCDA, weights versioned and editable by admin.
 - Proxy nginx + certbot; demo on Oracle Cloud Always Free (arm64).
@@ -103,6 +105,10 @@ npm ci
 npm run dev                            # http://localhost:3000
 npm run lint && npm run typecheck && npm test && npm run build
 npm run api:types                      # after any API contract change
+
+# End-to-end, against the running stack (docker compose up --build)
+npx playwright install chromium        # once
+npm run e2e
 ```
 
 Demo staff accounts after seeding: `admin@example.org`, `operatore@example.org`,

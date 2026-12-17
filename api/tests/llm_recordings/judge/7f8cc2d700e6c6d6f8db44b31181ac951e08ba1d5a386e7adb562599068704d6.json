@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 11 anni di accompagnamento e 7 anni di lavori domestici, ma 0 anni in nutrizione a fronte del bisogno di aiuto nell'alimentazione."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha lunga esperienza con 20 anni in post_stroke, 11 anni in mobility e 8 anni in personal_care, pur senza una condizione specifica dichiarata per l'assistito."
+    },
+    "language": {
+      "score": 5,
+      "reason": "L'assistito richiede l'italiano e la candidata dichiara italiano fluente."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La candidata cucina italiana tradizionale e mediterranea e ha gestito diete low_salt e vegetarian, compatibili con i pasti leggeri richiesti ma senza esperienza esplicita in pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Nel profilo non vi è alcuna indicazione sul rispetto del digiuno nel Ramadan o dell'accompagnamento alla messa domenicale, quindi il voto è prudente."
+    }
+  }
+}

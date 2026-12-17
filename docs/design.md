@@ -41,7 +41,8 @@ human operator stays in charge.
 Phase 2: learning-to-rank (e.g. LightGBM) trained on real outcomes (family acceptance,
 30-day follow-up), compared on the same cases before replacing the explicit model.
 
-LLM: Muse Ember 1.1 via OpenRouter, behind a replaceable layer (model = one `.env` string),
+LLM: Muse Ember 1.1 via OpenRouter (paid endpoint, ADR 0006), behind a replaceable layer
+(model = one `.env` string),
 synthetic data only until a self-hosted model or an EU provider with a GDPR agreement.
 
 ## Privacy, GDPR, AI Act

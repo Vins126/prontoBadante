@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 11 anni in personal_care e dichiara esperienza nei turni di notte, ma nessuna competenza esplicita per i promemoria dei farmaci è elencata."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Dichiara di aver assistito per anni una signora con Alzheimer e di essere abituata ai turni di notte, con 11 anni in personal_care e 12 in supervision."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito parla italiano e inglese, mentre la candidata dichiara italiano a livello basic e non dichiara conoscenza dell'inglese."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La cucina è descritta come dell'Est Europa e italiana tradizionale e diete_gestite è vuoto, senza evidenza di gestione della dieta diabetica e halal richiesta."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Le pratiche religiose da rispettare sono indicate come null e nel profilo non vi è alcuna indicazione contraria."
+    }
+  }
+}

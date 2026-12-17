@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 4 anni in accompaniment e 13 anni in nutrition e risulta ok_animali true, ma non risultano la disponibilità notturna 22:00-06:00 né la gestione della dieta vegetariana."
+    },
+    "experience": {
+      "score": 3,
+      "reason": "Ha 4 anni in accompaniment e ha lavorato in RSA come OSS, ma non risulta esperienza specifica in assistenza notturna a una persona di 92 anni."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Dichiara italiano a livello fluent, corrispondente alla lingua it della persona assistita."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "Ha gestito la dieta halal, ma non risulta la gestione della dieta vegetariana richiesta insieme a pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Non risulta alcuna indicazione esplicita sul rispetto del digiuno nel Ramadan, quindi il dato è neutrale nonostante la gestione di diete halal."
+    }
+  }
+}

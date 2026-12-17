@@ -1,0 +1,26 @@
+{
+  "prompt_version": "extract@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistito di 79 anni con assistenza diurna dal lunedì al venerdì dalle 09:00 alle 17:00 a partire dal 5 febbraio 2027. Necessita di compagnia, aiuto per alimentazione, igiene personale, promemoria per i farmaci, spesa e commissioni e trasferimenti, seguendo una dieta kosher.",
+    "needs": [
+      "Compagnia",
+      "Aiuto per l'alimentazione",
+      "Promemoria per i farmaci",
+      "Assistenza per l'igiene personale",
+      "Spesa e commissioni",
+      "Aiuto nei trasferimenti"
+    ],
+    "must_haves": [
+      "Rispetto della dieta kosher"
+    ],
+    "nice_to_haves": [
+      "Persona che parli bene italiano"
+    ],
+    "free_text_signals": [
+      "È un po' sorda",
+      "Preferirebbe una persona che parli bene italiano",
+      "Abitudine in cucina: tanta verdura"
+    ]
+  }
+}

@@ -1,31 +1,49 @@
 """Record real model answers for the synthetic requests, so tests and CI can replay them.
 
-Run ONCE, by a human, with a key (costs a few cents with Muse Ember):
+Run ONCE, by a human, with a key (about 35 cents with Muse Ember 1.1, ADR 0006):
 
-    LLM_MODE=record LLM_API_KEY=... uv run python -m app.matching.record
+    LLM_MODE=record MATCHING_TODAY=2026-12-16 LLM_API_KEY=... uv run python -m app.matching.record
+
+MATCHING_TODAY must be the date replay uses (`.env.example`, CI): prompts contain the
+recipient's age and the valid qualifications, so they depend on the date.
 
 It loads the seed-42 synthetic data into DATABASE_URL (wiping it), runs every request through
 the pipeline and saves each reply under api/tests/llm_recordings/<prompt>/<sha256>.json.
+It also records request 0 again with `E2E_WEIGHTS` active: the I1 end-to-end test changes the
+weights that way and matches that request, and the new ranking changes the explain prompt.
 Commit the new files. Recordings contain no personal data: prompts are anonymised.
 """
 
+import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.db import get_engine
+from app.matching.criteria import DEFAULT_WEIGHTS
 from app.matching.pipeline import run_match
-from app.models import CareRequest
+from app.models import CareRequest, ScoringWeights
 from app.models.enums import RequestStatus
 from app.synthetic.generate import _municipalities, generate
-from app.synthetic.load import load_all
+from app.synthetic.load import SYNTHETIC_NAMESPACE, load_all
+
+# The weights the I1 end-to-end test saves before matching request 0 (web/e2e/mvp.spec.ts).
+E2E_WEIGHTS = {
+    **{c.value: w for c, w in DEFAULT_WEIGHTS.items()},
+    "skills_fit": 0.30,
+    "experience": 0.10,
+}
+E2E_REQUEST_ID = uuid.uuid5(SYNTHETIC_NAMESPACE, "request-0")
 
 
 def main() -> None:
-    if get_settings().llm_mode != "record":
+    settings = get_settings()
+    if settings.llm_mode != "record":
         raise SystemExit("set LLM_MODE=record (and LLM_API_KEY) to record real answers")
+    if settings.matching_today is None:
+        raise SystemExit("set MATCHING_TODAY (the date replay will use, see .env.example)")
     load_all(generate(42, 200, 30), _municipalities(), now=datetime.now(UTC))
     with Session(get_engine()) as session:
         ids = session.scalars(select(CareRequest.id).order_by(CareRequest.created_at)).all()
@@ -36,6 +54,14 @@ def main() -> None:
             session.commit()
             match_id = run_match(session, request_id)
             print(f"{i}/{len(ids)} request {request_id} -> match {match_id}")
+
+        # Same as the admin saving new weights in the end-to-end test.
+        session.execute(update(ScoringWeights).values(is_active=False))
+        version = (session.scalar(select(func.max(ScoringWeights.version))) or 0) + 1
+        session.add(ScoringWeights(version=version, weights=E2E_WEIGHTS, is_active=True))
+        session.commit()
+        match_id = run_match(session, E2E_REQUEST_ID)
+        print(f"e2e weights: request {E2E_REQUEST_ID} -> match {match_id}")
 
 
 if __name__ == "__main__":

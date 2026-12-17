@@ -1,0 +1,49 @@
+{
+  "prompt_version": "explain@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Dichiara italiano fluente, lingua dell'assistito.",
+          "Ha gestito diete halal e vegetariana e ha 13 anni di esperienza in nutrition.",
+          "Ha 11 anni di personal_care e 6 anni di household per vestizione, alimentazione e attività domestiche.",
+          "Ha patente e auto per l'accompagnamento come autista richiesto."
+        ],
+        "weaknesses": [
+          "Ha solo 2 anni di mobility per trasferimenti e supporto alla deambulazione.",
+          "La disponibilità live-in non è dichiarata nel profilo.",
+          "Si trova a 28,9 km e non risultano qualifiche verificate nel profilo."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Ha 16 anni di personal_care, 15 di nutrition e 6 di mobility per le attività richieste.",
+          "Ha 10 anni di accompaniment e ha patente e auto per guida, spesa e commissioni.",
+          "Dichiara italiano di livello intermediate.",
+          "Dichiara precisione con i farmaci e diario della giornata per la famiglia."
+        ],
+        "weaknesses": [
+          "L'elenco diete_gestite è vuoto, senza evidenze su halal, vegetariana e pasti leggeri.",
+          "Non risultano competenze household né disponibilità live-in dichiarata.",
+          "Si trova a 32,4 km e non risultano qualifiche verificate nel profilo."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Ha 17 anni di nutrition e ha gestito la dieta halal.",
+          "Ha 11 anni di mobility e 15 di accompaniment, con patente e auto per la guida.",
+          "Ha 7 anni di household per le attività domestiche richieste."
+        ],
+        "weaknesses": [
+          "Ha 0 anni di personal_care, nonostante la richiesta di aiuto in vestizione e alimentazione.",
+          "Dichiara italiano di livello basic, mentre l'assistito parla italiano.",
+          "Non dichiara dieta vegetariana né disponibilità live-in e si trova a 45,4 km."
+        ]
+      }
+    ]
+  }
+}

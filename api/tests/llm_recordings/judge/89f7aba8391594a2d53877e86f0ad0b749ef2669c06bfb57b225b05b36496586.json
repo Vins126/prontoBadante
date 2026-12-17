@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 11 anni di esperienza in accompagnamento e mobilità e 8 anni in personal_care, con patente e auto, ma non risulta esperienza dichiarata per promemoria farmaci."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 11 anni in accompaniment e mobility, 8 anni in personal_care e 20 anni in post_stroke, esperienze pertinenti ai bisogni di trasferimenti e deambulazione dell'assistita di 86 anni."
+    },
+    "language": {
+      "score": 5,
+      "reason": "La lingua dell'assistita è l'italiano e la candidata dichiara italiano a livello fluent."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La candidata cucina italiana tradizionale e mediterranea e ha gestito diete vegetarian, gluten_free e low_salt, ma non dichiara esperienza con dieta morbida e ha 0 anni in nutrition."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non sono indicate pratiche religiose da rispettare, quindi il criterio è neutrale."
+    }
+  }
+}

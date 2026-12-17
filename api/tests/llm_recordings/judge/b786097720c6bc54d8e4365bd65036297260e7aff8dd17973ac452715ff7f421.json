@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 3 anni in nutrition, 2 in mobility e ok_animali true, ma manca una competenza dichiarata in companionship e nessuna dieta vegana gestita."
+    },
+    "experience": {
+      "score": 3,
+      "reason": "Ha 2 anni in mobility, 3 in nutrition e 3 in personal_care, quindi qualche anno in ambiti pertinenti senza lunga esperienza specifica per i bisogni richiesti."
+    },
+    "language": {
+      "score": 5,
+      "reason": "L'assistito ha come lingua l'italiano e la candidata dichiara italiano madrelingua."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "Dichiara cucina dell'Est Europa e diete_gestite vuote, senza evidenza di esperienza con dieta vegana o con abitudine a tanta verdura nonostante le piaccia cucinare."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "La richiesta non indica pratiche religiose da rispettare, quindi il criterio è neutrale e non pertinente."
+    }
+  }
+}

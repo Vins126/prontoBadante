@@ -1,0 +1,50 @@
+{
+  "prompt_version": "explain@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha gestito diete halal e vegetariana, come richiesto.",
+          "Ha 14 anni di esperienza in nutrizione e 4 anni in accompagnamento.",
+          "Dichiara italiano fluente e distanza di 0,0 km.",
+          "Accetta di lavorare in presenza di animali domestici."
+        ],
+        "weaknesses": [
+          "Non è indicata disponibilità esplicita per l'assistenza notturna dalle 22:00 alle 06:00.",
+          "Non è indicata disponibilità esplicita sul rispetto del digiuno nel Ramadan.",
+          "Nel profilo non risultano qualifiche verificate elencate."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Dichiara di essere abituata ai turni di notte.",
+          "Ha 19 anni di esperienza in accompagnamento e 19 anni in nutrizione.",
+          "Dichiara italiano fluente e distanza di 0,0 km.",
+          "Accetta di lavorare in presenza di animali domestici."
+        ],
+        "weaknesses": [
+          "Le diete gestite dichiarate sono diabetic e gluten_free, senza halal e vegetariana.",
+          "Non vi è indicazione nel profilo sul rispetto del digiuno nel Ramadan.",
+          "Non dichiara esperienza specifica con una persona un po' sorda."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Dichiara italiano fluente.",
+          "Dichiara cucina vegetariana, compatibile con la dieta vegetariana richiesta.",
+          "Dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia.",
+          "Accetta animali domestici e ha distanza di 5,9 km."
+        ],
+        "weaknesses": [
+          "Le diete gestite risultano vuote e non è dichiarata esperienza halal.",
+          "Non risulta nel profilo disponibilità notturna dalle 22:00 alle 06:00.",
+          "Non menziona specificamente il digiuno nel Ramadan nella presentazione."
+        ]
+      }
+    ]
+  }
+}

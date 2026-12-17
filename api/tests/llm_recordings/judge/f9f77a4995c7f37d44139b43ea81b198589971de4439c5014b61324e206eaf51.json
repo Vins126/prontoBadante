@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@1",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 7 anni di esperienza in nutrition per l'alimentazione, ma nessuna competenza dichiarata in personal_hygiene e nessuna dieta halal o vegana tra quelle gestite diabetic e gluten_free."
+    },
+    "experience": {
+      "score": 3,
+      "reason": "Ha 7 anni di esperienza in nutrition, ma la presentazione cita anni con una signora con Alzheimer e turni di notte, non la stessa condizione dell'assistito di 91 anni con aiuto per alimentazione e igiene."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito parla italiano e la candidata dichiara italiano di livello basic, quindi la lingua comune è presente ma non intermedia."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La candidata cucina vegetariana e la richiesta prevede tanta verdura con dieta halal e vegana, compatibilità buona ma con adattamento da vegetariano a vegano."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "La richiesta indica pratiche_religiose_da_rispettare null e la candidata non dichiara indicazioni esplicite al riguardo, quindi il criterio è neutrale."
+    }
+  }
+}
