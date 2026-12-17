@@ -7,27 +7,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import get_session
+from app.matching import labels
 from app.models import Municipality
 from app.models.enums import Skill
 from app.schemas.reference import MunicipalityOut, SkillOut
 
 router = APIRouter(prefix="/reference", tags=["reference"])
 
-SKILL_LABELS_IT: dict[Skill, str] = {
-    Skill.PERSONAL_CARE: "Igiene e cura della persona",
-    Skill.MOBILITY: "Mobilizzazione e trasferimenti",
-    Skill.NUTRITION: "Alimentazione e preparazione dei pasti",
-    Skill.HOUSEHOLD: "Cura della casa",
-    Skill.SUPERVISION: "Sorveglianza, anche notturna",
-    Skill.COMPANIONSHIP: "Compagnia e relazione",
-    Skill.ACCOMPANIMENT: "Accompagnamento (visite, commissioni)",
-    Skill.DEMENTIA: "Demenza / Alzheimer",
-    Skill.PARKINSON: "Parkinson",
-    Skill.BEDRIDDEN: "Persona allettata",
-    Skill.POST_STROKE: "Esiti di ictus",
-    Skill.DISABILITY: "Disabilità",
-    Skill.END_OF_LIFE: "Fine vita",
-}
+SKILL_LABELS_IT = labels.SKILL
 
 
 @router.get("/skills")

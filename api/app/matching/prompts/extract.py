@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.llm import Prompt
 
 NAME = "extract"
-VERSION = "extract@1"
+VERSION = "extract@2"  # 2: Italian labels in the form data (#72)
 
 _Item = Field(max_length=160)
 

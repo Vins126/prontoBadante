@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.config import get_settings
 from app.llm import LlmClient, LlmOutputError
-from app.matching import anonymise
+from app.matching import anonymise, labels
 from app.matching.criteria import DEFAULT_WEIGHTS, SoftCriterion
 from app.matching.filters import CaregiverFacts, RequestFacts, apply_hard_filters
 from app.matching.pipeline import CriterionScore, ScoredCandidate, decide
@@ -278,7 +278,8 @@ def execute_match(
                 "distanza_km": round(c.distance_km, 1),
                 "profilo": profiles[c.caregiver_id],
                 "voti": {
-                    k.value: {"voto": v.score, "motivo": v.reason} for k, v in c.scores.items()
+                    labels.CRITERION[k]: {"voto": v.score, "motivo": v.reason}
+                    for k, v in c.scores.items()
                 },
             }
             for ref, c in zip(REFS, top, strict=False)

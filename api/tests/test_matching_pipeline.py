@@ -25,7 +25,8 @@ from app.config import get_settings
 from app.db import get_engine
 from app.llm import DbCallLogger, LlmOutputError, Prompt
 from app.llm.calllog import CallLogger, CallRecord
-from app.matching import anonymise, service
+from app.matching import anonymise, labels, service
+from app.matching.criteria import SoftCriterion
 from app.matching.filters import CaregiverFacts, RequestFacts, apply_hard_filters
 from app.matching.prompts import explain, extract, judge
 from app.models import (
@@ -38,7 +39,19 @@ from app.models import (
     MatchCandidate,
     Municipality,
 )
-from app.models.enums import JobStatus, LlmPurpose, MatchStatus, RequestStatus, Role
+from app.models.enums import (
+    AvailabilityType,
+    Diet,
+    FunctionalNeed,
+    JobStatus,
+    LanguageLevel,
+    LlmPurpose,
+    MatchStatus,
+    QualificationType,
+    RequestStatus,
+    Role,
+    Skill,
+)
 from app.synthetic.generate import _municipalities, generate
 from app.synthetic.load import load_all
 
@@ -165,7 +178,7 @@ def test_run_produces_top_three_with_scores_explanations_and_llm_calls(session) 
     session.expire_all()
     match = session.get(Match, match.id)
     assert match.status is MatchStatus.COMPLETED
-    assert match.prompt_version == "extract@1+judge@1+explain@1"
+    assert match.prompt_version == "extract@2+judge@2+explain@2"
     candidates = sorted(match.candidates, key=lambda c: c.rank)
     assert [c.rank for c in candidates] == [1, 2, 3]
     percents = [c.score_percent for c in candidates]
@@ -219,6 +232,39 @@ def test_prompts_contain_no_names_emails_or_phones(session) -> None:
     assert "[nome]" in text and "[telefono]" in text and "[email]" in text
     judge_users = [p.user for p in client.prompts if p.name == "judge"]
     assert all('"eta"' not in u and "gender" not in u and "genere" not in u for u in judge_users)
+
+
+def test_prompt_inputs_use_italian_labels_not_codes(session) -> None:
+    """#72: the model echoes what it reads, so no enum code may reach a prompt's data."""
+    request = _request_with(session, lambda n: n >= 3)
+    client = FakeLlm()
+    _run(session, request.id, client)
+
+    codes = (
+        {
+            e.value
+            for enum in (Skill, FunctionalNeed, Diet, LanguageLevel, QualificationType)
+            for e in enum
+        }
+        | {c.value for c in SoftCriterion}
+        | {a.value for a in AvailabilityType}
+    )
+    text = "\n".join(p.user for p in client.prompts)
+    assert {p.name for p in client.prompts} == {"extract", "judge", "explain"}
+    found = sorted(c for c in codes if f'"{c}"' in text)
+    assert found == []
+    assert "Igiene e cura della persona" in text or "Cura della casa" in text
+
+
+def test_every_code_has_an_italian_label() -> None:
+    assert set(labels.SKILL) == set(Skill)
+    assert set(labels.NEED) == set(FunctionalNeed)
+    assert set(labels.DIET) == set(Diet)
+    assert set(labels.LANGUAGE_LEVEL) == set(LanguageLevel)
+    assert set(labels.QUALIFICATION) == set(QualificationType)
+    assert set(labels.CARE_TYPE) == set(AvailabilityType)
+    assert set(labels.CRITERION) == set(SoftCriterion)
+    assert labels.language("ro") == "Rumeno" and labels.language("xx") == "xx"
 
 
 def test_run_uses_the_weights_the_match_was_created_with(session) -> None:

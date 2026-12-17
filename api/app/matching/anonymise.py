@@ -13,6 +13,7 @@ from datetime import date
 from typing import Any
 
 from app.llm import wrap_user_text
+from app.matching import labels
 from app.matching.scores import is_valid_qualification
 from app.models import Caregiver, CareRequest
 
@@ -71,17 +72,17 @@ def request_form(request: CareRequest, *, today: date) -> dict[str, Any]:
     names = request_names(request)
     return {
         "eta_assistito": today.year - recipient.birth_year,
-        "bisogni": sorted(str(n) for n in recipient.functional_needs),
-        "lingue_assistito": sorted(recipient.languages),
-        "dieta": sorted(str(d) for d in recipient.diet),
+        "bisogni": labels.labelled(labels.NEED, recipient.functional_needs),
+        "lingue_assistito": sorted(labels.language(code) for code in recipient.languages),
+        "dieta": labels.labelled(labels.DIET, recipient.diet),
         "abitudini_cucina": _wrapped(recipient.cooking_habits, names),
         "pratiche_religiose_da_rispettare": _wrapped(
             recipient.religious_practices_to_respect, names
         ),
         "animali_in_casa": recipient.pets_at_home,
         "fumo_consentito": recipient.smoking_ok,
-        "tipo_assistenza": request.care_type.value,
-        "giorni": sorted(request.weekdays),
+        "tipo_assistenza": labels.CARE_TYPE[request.care_type],
+        "giorni": [labels.WEEKDAY[d] for d in sorted(request.weekdays)],
         "orario": (
             f"{request.start_time:%H:%M}-{request.end_time:%H:%M}"
             if request.start_time and request.end_time
@@ -108,27 +109,32 @@ def caregiver_profile(
         "distanza_km": round(distance_km, 1),
         "lingue": sorted(
             (
-                {"lingua": lang.language, "livello": lang.level.value}
+                {
+                    "lingua": labels.language(lang.language),
+                    "livello": labels.LANGUAGE_LEVEL[lang.level],
+                }
                 for lang in caregiver.languages
             ),
             key=lambda x: x["lingua"],
         ),
         "competenze": sorted(
             (
-                {"competenza": s.skill.value, "anni_esperienza": s.years_experience}
+                {"competenza": labels.SKILL[s.skill], "anni_esperienza": s.years_experience}
                 for s in caregiver.skills
             ),
             key=lambda x: str(x["competenza"]),
         ),
-        "qualifiche_verificate": sorted(
-            q.type.value for q in caregiver.qualifications if is_valid_qualification(q, today)
+        "qualifiche_verificate": labels.labelled(
+            labels.QUALIFICATION,
+            (q.type for q in caregiver.qualifications if is_valid_qualification(q, today)),
         ),
-        "qualifiche_non_verificate": sorted(
-            q.type.value for q in caregiver.qualifications if not is_valid_qualification(q, today)
+        "qualifiche_non_verificate": labels.labelled(
+            labels.QUALIFICATION,
+            (q.type for q in caregiver.qualifications if not is_valid_qualification(q, today)),
         ),
         # Free text from the public form, like the bio: scrubbed and wrapped as data.
         "cucina": _wrapped(", ".join(sorted(caregiver.cooking_styles)), names),
-        "diete_gestite": sorted(str(d) for d in caregiver.diets_handled),
+        "diete_gestite": labels.labelled(labels.DIET, caregiver.diets_handled),
         "ok_animali": caregiver.ok_with_pets,
         "patente_e_auto": caregiver.has_driving_license and caregiver.has_car,
         "presentazione": _wrapped(caregiver.bio, names),
