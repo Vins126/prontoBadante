@@ -11,6 +11,19 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
 - `MatchOut` has two new fields (contract change). Prompts and recordings do not change.
 - **Not verified:** Safari, a screen reader.
 
+## 2026-12-22: U2 every family question fits one screen (#82)
+- "Indietro" and "Avanti" stay at the bottom of the screen (`components/form/form-actions.tsx`)
+  and the header is two short lines, with "Chiamatemi" always there.
+- 15 screens instead of 18: diet, cooking and religious practices together; pets, smoking and
+  driving together. Shorter words for relationships and needs, without descriptions.
+- The data sent to the API is the same. Drafts saved on a question that moved open on its new
+  screen.
+- The questions are in `question-steps.tsx`, the tiles in `components/form/choice-tile.tsx`: the
+  caregiver form (#83) can use both shared parts.
+- New e2e test: on every question the title and the buttons are in view at 390x844 and
+  1280x800, nothing runs off the side, no serious axe violation.
+- **Not verified:** Safari, a real phone with its keyboard open, a screen reader.
+
 ## 2026-12-22: restarts and reloads keep access and data (#117)
 - `docker compose up` loads the demo data only into an empty database: 2FA, requests, caregivers
   and proposals stay. Wiping is explicit (`--reset`). Mailpit keeps its emails; recording LLM

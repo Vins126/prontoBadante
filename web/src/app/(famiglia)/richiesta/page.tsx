@@ -11,16 +11,16 @@ export const metadata: Metadata = {
 
 export default function FamilyRequestPage() {
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-col gap-1">
+    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-1 px-4 pt-1 sm:gap-4 sm:px-6 sm:py-5">
+      <header className="flex items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:gap-4">
           <Link
             href="/"
             className="inline-flex min-h-11 items-center text-lg font-bold text-brand underline-offset-4 hover:underline"
           >
             prontoBadante
           </Link>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="sr-only text-2xl font-bold tracking-tight text-foreground sm:not-sr-only">
             Richiesta di assistenza
           </h1>
         </div>

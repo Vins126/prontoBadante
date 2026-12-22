@@ -146,4 +146,8 @@ body {
   fieldset {
     min-width: 0;
   }
+  /* Keyboard focus scrolls a field above the buttons that stay at the bottom (FormActions). */
+  html:has([data-form-actions]) {
+    scroll-padding-bottom: 7rem;
+  }
 }
