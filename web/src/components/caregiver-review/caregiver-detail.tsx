@@ -112,6 +112,8 @@ function Profile({ profile }: { profile: Caregiver }) {
 export function CaregiverDetail({ id }: { id: string }) {
   const valid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id);
   const [notice, setNotice] = useState("");
+  // Set by a verification made on this page: reloading the profile would lose the draft note.
+  const [certifiedId, setCertifiedId] = useState("");
   // Avoid announcing an old decision when Next restores a hidden profile.
   useLayoutEffect(() => () => setNotice(""), []);
   const {
@@ -192,6 +194,9 @@ export function CaregiverDetail({ id }: { id: string }) {
                             key={item.id}
                             caregiverId={id}
                             item={item}
+                            onVerified={(verified) => {
+                              if (verified.allows_activation) setCertifiedId(id);
+                            }}
                             onRefresh={refreshProfile}
                           />
                         ))}
@@ -202,7 +207,14 @@ export function CaregiverDetail({ id }: { id: string }) {
                   </Section>
                 </Card>
                 <Card className="p-5">
-                  <Review profile={profile} onRefresh={refreshProfile} />
+                  <Review
+                    profile={profile}
+                    certified={
+                      certifiedId === id ||
+                      profile.qualifications.some((item) => item.allows_activation)
+                    }
+                    onRefresh={refreshProfile}
+                  />
                 </Card>
               </div>
             </div>

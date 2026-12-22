@@ -15,6 +15,7 @@ const qualification = {
   issuer: "Ente demo",
   issued_on: "2025-01-03",
   verified_at: null,
+  allows_activation: false,
 } as const;
 const profile: Caregiver = {
   id,
@@ -47,6 +48,7 @@ const profile: Caregiver = {
       id: "33333333-3333-3333-3333-333333333333",
       type: "oss",
       verified_at: "2026-01-05T10:00:00Z",
+      allows_activation: true,
     },
   ],
   availabilities: [
@@ -241,6 +243,44 @@ it("shows a safe Italian 422, keeping contacts out of URLs, errors and console",
   ]);
   expect(output).not.toContain(profile.phone);
   expect(output).not.toContain(profile.email);
+});
+
+it("explains why a caregiver without a valid title cannot be approved, until one is verified", async () => {
+  const user = userEvent.setup();
+  const oss = { ...qualification, type: "oss" } as const;
+  vi.stubGlobal("fetch", async (req: Request) =>
+    req.method === "GET"
+      ? Response.json({ ...profile, qualifications: [oss] })
+      : Response.json({ ...oss, verified_at: "2026-01-06T10:00:00Z", allows_activation: true }),
+  );
+  render(<CaregiverDetail id={id} />);
+  const approve = await screen.findByRole("button", { name: "Approva" });
+  expect(approve).toBeDisabled();
+  expect(approve).toHaveAccessibleDescription(/almeno una qualifica principale/);
+  await user.click(button("Rifiuta"));
+  await user.type(screen.getByRole("textbox"), "Bozza");
+  await user.click(screen.getByRole("button", { name: /^Verifica/ }));
+  expect(await screen.findByText("Verificata il 6 gennaio 2026")).toBeVisible();
+  expect(approve).toBeEnabled();
+  expect(screen.queryByText(/almeno una qualifica principale/)).toBeNull();
+  expect(screen.getByRole("textbox")).toHaveValue("Bozza");
+});
+
+it("shows the certification reason when the API refuses the approval", async () => {
+  const user = userEvent.setup();
+  vi.stubGlobal("fetch", async (req: Request) =>
+    req.method === "GET"
+      ? Response.json(profile)
+      : Response.json(
+          { detail: "caregiver has no main qualification that is verified and not expired" },
+          { status: 409 },
+        ),
+  );
+  render(<CaregiverDetail id={id} />);
+  await user.click(await screen.findByRole("button", { name: "Approva" }));
+  await user.selectOptions(screen.getByRole("combobox"), "CS");
+  await user.click(confirm());
+  expect(await screen.findByText(/qualifica principale verificata e non scaduta/)).toBeVisible();
 });
 
 it.each(["busy", "rejected"])(

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { formatDateIt } from "@/components/requests/labels";
 import { isString } from "@/components/staff/drafts";
@@ -23,14 +23,18 @@ const actions: Record<Status, { decision: Decision; label: string }[]> = {
 
 export function Review({
   profile,
+  certified,
   onRefresh,
 }: {
   profile: Caregiver;
+  /** At least one qualification allows the activation (rule computed by the API). */
+  certified: boolean;
   onRefresh: (message: string) => void;
 }) {
   const [decision, setDecision] = useState<Decision>();
   const [level, setLevel] = useState("");
   const [note, setNote] = useStaffDraft(`review:${profile.id}:note`, "", isString);
+  const missingId = useId();
   const review = useApiMutation(async (body: components["schemas"]["CaregiverReviewIn"]) =>
     unwrap(
       await api.POST("/caregivers/{caregiver_id}/review", {
@@ -42,9 +46,18 @@ export function Review({
   const invalidNote = note.includes("\0") || note.length > 2000;
   const ccnl = decision === "active" && (level === "CS" || level === "DS") ? level : undefined;
   const needsLevel = decision === "active" && !ccnl;
+  const notCertified = !certified;
+  const canActivate = actions[profile.status].some((action) => action.decision === "active");
 
   async function submit() {
-    if (!decision || needsLevel || invalidNote || review.isPending) return;
+    if (
+      !decision ||
+      needsLevel ||
+      (decision === "active" && notCertified) ||
+      invalidNote ||
+      review.isPending
+    )
+      return;
     try {
       await review.mutate({
         decision,
@@ -55,7 +68,11 @@ export function Review({
       onRefresh("Decisione salvata.");
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
-        onRefresh(conflictMessage);
+        onRefresh(
+          error.detail?.startsWith("caregiver has no main qualification")
+            ? error.message
+            : conflictMessage,
+        );
       }
     }
   }
@@ -81,6 +98,12 @@ export function Review({
         >
           <fieldset disabled={review.isPending} className="space-y-3">
             <legend className="sr-only">Scegli una decisione</legend>
+            {canActivate && notCertified && (
+              <p id={missingId} className="rounded-lg border border-input bg-muted p-3">
+                Per attivarla serve almeno una qualifica principale (attestato regionale, OSS o UNI
+                11766) verificata e non scaduta. Verificala nel riquadro Qualifiche.
+              </p>
+            )}
             <div className="flex flex-wrap gap-2">
               {actions[profile.status].map((action) => (
                 <Button
@@ -88,6 +111,10 @@ export function Review({
                   size="lg"
                   key={action.decision}
                   aria-pressed={decision === action.decision}
+                  disabled={action.decision === "active" && notCertified}
+                  aria-describedby={
+                    action.decision === "active" && notCertified ? missingId : undefined
+                  }
                   variant={decision === action.decision ? "default" : "outline"}
                   onClick={() => {
                     setDecision(action.decision);
@@ -155,10 +182,12 @@ export function Review({
 export function Qualification({
   caregiverId,
   item,
+  onVerified,
   onRefresh,
 }: {
   caregiverId: string;
   item: Caregiver["qualifications"][number];
+  onVerified: (item: Caregiver["qualifications"][number]) => void;
   onRefresh: (message: string) => void;
 }) {
   const verify = useApiMutation(async () =>
@@ -170,7 +199,7 @@ export function Qualification({
   );
   async function handleVerify() {
     try {
-      await verify.mutate(undefined);
+      onVerified(await verify.mutate(undefined));
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) onRefresh(conflictMessage);
     }

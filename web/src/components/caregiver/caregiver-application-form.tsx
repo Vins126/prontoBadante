@@ -1294,9 +1294,11 @@ function ApplicationForm() {
 
                 {state.qualifications.length === 0 ? (
                   <p className="rounded-xl border border-dashed border-border bg-muted/30 p-4 text-base text-muted-foreground">
-                    Questo passaggio è facoltativo. Se hai attestati regionali, qualifica OSS, corsi
-                    di primo soccorso o iscrizioni a registri, aggiungili qui; altrimenti puoi
-                    proseguire cliccando su <strong>Avanti</strong>.
+                    Questo passaggio è facoltativo, ma per essere proposta alle famiglie ti servirà
+                    almeno un attestato regionale, una qualifica OSS o UNI 11766, che controlleremo
+                    insieme. Se hai attestati regionali, qualifica OSS, corsi di primo soccorso o
+                    iscrizioni a registri, aggiungili qui; altrimenti puoi proseguire cliccando su{" "}
+                    <strong>Avanti</strong>.
                   </p>
                 ) : (
                   state.qualifications.map((item, idx) => {

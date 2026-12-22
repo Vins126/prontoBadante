@@ -69,6 +69,15 @@ def is_valid_qualification(q: QualificationLike, on: date) -> bool:
     return q.verified_at is not None and (q.expires_on is None or q.expires_on >= on)
 
 
+def is_main_qualification(q: QualificationLike, on: date) -> bool:
+    """A recognised training title, verified and not expired on `on`.
+
+    What "certified" means here: a caregiver without one cannot become active (review.py).
+    Registers and first aid alone are not enough.
+    """
+    return q.type in STRONG_QUALIFICATIONS and is_valid_qualification(q, on)
+
+
 def qualifications_score(
     qualifications: Iterable[QualificationLike], on: date | None = None
 ) -> int:

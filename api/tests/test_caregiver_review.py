@@ -8,9 +8,10 @@ import os
 import uuid
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, date, datetime, time
+from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import pytest
 from alembic import command
@@ -185,15 +186,23 @@ def make_caregiver(
     return caregiver
 
 
-def make_qualification(session: Session, caregiver: Caregiver) -> Qualification:
+def make_qualification(
+    session: Session,
+    caregiver: Caregiver,
+    *,
+    type: QualificationType = QualificationType.OSS,
+    verified: bool = False,
+    expires_on: date | None = date(2099, 1, 15),
+) -> Qualification:
     qualification = Qualification(
         id=uuid.uuid4(),
         caregiver_id=caregiver.id,
-        type=QualificationType.OSS,
+        type=type,
         title="Synthetic OSS certificate",
         issuer="Example Institute",
         issued_on=date(2024, 1, 15),
-        expires_on=date(2029, 1, 15),
+        expires_on=expires_on,
+        verified_at=datetime(2026, 1, 2, tzinfo=UTC) if verified else None,
     )
     session.add(qualification)
     session.commit()
@@ -442,6 +451,7 @@ def test_all_review_endpoints_require_staff(client, session) -> None:
 
 def test_candidate_active_suspended_active_and_rejected(client, session, staff) -> None:
     caregiver = make_caregiver(session)
+    make_qualification(session, caregiver, verified=True)
 
     approved = client.post(
         f"/caregivers/{caregiver.id}/review",
@@ -495,6 +505,90 @@ def test_candidate_active_suspended_active_and_rejected(client, session, staff) 
     )
     assert response.status_code == 200, response.text
     assert reload_caregiver(session, rejected.id).status is CaregiverStatus.REJECTED
+
+
+MAIN_TYPES = {
+    QualificationType.REGIONAL_FAMILY_ASSISTANT,
+    QualificationType.OSS,
+    QualificationType.UNI_11766,
+}
+
+
+@pytest.mark.parametrize("current", [CaregiverStatus.CANDIDATE, CaregiverStatus.SUSPENDED])
+@pytest.mark.parametrize(
+    ("qualifications", "allowed"),
+    [
+        pytest.param([], False, id="none"),
+        *(
+            pytest.param([{"type": t, "verified": True}], t in MAIN_TYPES, id=f"verified-{t}")
+            for t in QualificationType
+        ),
+        pytest.param([{"verified": False}], False, id="unverified"),
+        pytest.param([{"verified": True, "expires_in": -1}], False, id="expired-yesterday"),
+        pytest.param([{"verified": True, "expires_in": 0}], True, id="expires-today"),
+        pytest.param([{"verified": True, "expires_in": None}], True, id="no-expiry"),
+        pytest.param(
+            [{"verified": False}, {"type": QualificationType.FIRST_AID, "verified": True}],
+            False,
+            id="verified-and-main-on-different-titles",
+        ),
+        pytest.param(
+            [{"verified": True, "expires_in": -1}, {"verified": True}], True, id="one-is-enough"
+        ),
+    ],
+)
+def test_activation_needs_a_valid_main_qualification(
+    client, session, staff, current, qualifications, allowed
+) -> None:
+    caregiver = make_caregiver(session, status=current, review_note="Original note")
+    today = datetime.now(ZoneInfo("Europe/Rome")).date()
+    for item in qualifications:
+        days = item.get("expires_in", 365)
+        make_qualification(
+            session,
+            caregiver,
+            type=item.get("type", QualificationType.OSS),
+            verified=item["verified"],
+            expires_on=None if days is None else today + timedelta(days=days),
+        )
+
+    profile = client.get(f"/caregivers/{caregiver.id}").json()
+    assert any(q["allows_activation"] for q in profile["qualifications"]) is allowed
+    response = client.post(
+        f"/caregivers/{caregiver.id}/review", json={"decision": "active", "ccnl_level": "CS"}
+    )
+
+    stored = reload_caregiver(session, caregiver.id)
+    reviews = [log for log in audit_logs(session) if log.action == "caregiver.reviewed"]
+    if allowed:
+        assert response.status_code == 200, response.text
+        assert stored.status is CaregiverStatus.ACTIVE
+        assert len(reviews) == 1
+    else:
+        assert response.status_code == 409
+        assert "main qualification" in response.json()["detail"]
+        assert stored.status is current
+        assert stored.review_note == "Original note"
+        assert reviews == []
+
+
+def test_uncertified_candidate_can_be_rejected_and_active_one_suspended(
+    client, session, staff
+) -> None:
+    for status, decision in (("candidate", "rejected"), ("active", "suspended")):
+        caregiver = make_caregiver(session, status=CaregiverStatus(status))
+        response = client.post(f"/caregivers/{caregiver.id}/review", json={"decision": decision})
+        assert response.status_code == 200, response.text
+
+
+def test_verifying_a_main_qualification_unlocks_the_approval(client, session, staff) -> None:
+    caregiver = make_caregiver(session)
+    qualification = make_qualification(session, caregiver)
+    body = {"decision": "active", "ccnl_level": "CS"}
+    assert client.post(f"/caregivers/{caregiver.id}/review", json=body).status_code == 409
+    verified = client.post(f"/caregivers/{caregiver.id}/qualifications/{qualification.id}/verify")
+    assert verified.json()["allows_activation"] is True
+    assert client.post(f"/caregivers/{caregiver.id}/review", json=body).status_code == 200
 
 
 def test_candidate_to_busy_is_a_conflict(client, session, staff) -> None:
@@ -634,6 +728,7 @@ def test_review_unknown_and_invalid_bodies_do_not_echo_note(client, session, sta
 
 def test_repeated_review_does_not_apply_twice(client, session, staff) -> None:
     caregiver = make_caregiver(session)
+    make_qualification(session, caregiver, verified=True)
     body = {"decision": "active", "ccnl_level": "CS"}
 
     assert client.post(f"/caregivers/{caregiver.id}/review", json=body).status_code == 200
@@ -645,6 +740,7 @@ def test_repeated_review_does_not_apply_twice(client, session, staff) -> None:
 
 def test_concurrent_reviews_apply_only_once(session, staff) -> None:
     caregiver = make_caregiver(session)
+    make_qualification(session, caregiver, verified=True)
 
     def review(body: dict[str, Any]) -> int:
         with TestClient(app) as concurrent_client:

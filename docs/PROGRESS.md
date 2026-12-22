@@ -15,6 +15,18 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
 - Sign-in also works from `127.0.0.1`.
 - **Not verified:** Safari itself, a phone switching to the authenticator app.
 
+## 2026-12-22: K1 only certified caregivers can become active (#79)
+- Approving or reactivating a caregiver needs a main qualification (regional family-assistant
+  certificate, OSS or UNI 11766) verified by an operator and not expired today in Italy.
+  Otherwise `409`. The operator page says what is missing and unlocks after the verification.
+- `QualificationOut.allows_activation` (contract change) carries the rule to the web, so it is
+  written once, on the constant the matching score already uses.
+- Caregivers already active are not touched. None of the 149 active caregivers of the demo
+  data has a verified title: fixing the generator changes the prompts, so it goes with the new
+  LLM recordings of #72.
+- Checked: API, eval and web suites, and the application-to-approval flow in Chromium.
+- **Not verified:** Safari, a screen reader, the other end-to-end flows before CI.
+
 ## 2026-12-22: U1 UI defects found in the review (#80)
 - Text typed in form fields is as large as on phones on every screen (it shrank on computers).
 - Family needs tiles and the operator's consent button no longer run off a phone screen; the

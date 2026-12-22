@@ -11,7 +11,8 @@
 
 ## Rules
 - Allowed transitions: see `docs/diagrams/states.md` (caregiver). Others → 409.
-- Approving (`active`) requires `ccnl_level` in the body. Sets `reviewed_by/at`, `review_note`.
+- Approving (`active`) requires `ccnl_level` in the body and, since #79, a main qualification
+  verified and not expired (`409` otherwise). Sets `reviewed_by/at`, `review_note`.
 - Verify sets `verified_by/at`; verifying twice is idempotent.
 - All endpoints `StaffUser`. Audit `caregiver.reviewed`, `qualification.verified`.
 
