@@ -357,10 +357,7 @@ describe("MatchCard", () => {
       sent_at: "2026-12-16T11:00:00Z",
       family_accepted_at: "2026-12-16T12:30:00Z",
     });
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => jsonResponse(sent)),
-    );
+    stubApi(async () => jsonResponse(sent));
     render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
     expect(await screen.findByText(/ha accettato dalla sua pagina/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "La famiglia ha accettato" })).toBeEnabled();
