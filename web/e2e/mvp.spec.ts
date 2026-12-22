@@ -25,7 +25,7 @@ async function next(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Avanti" }).click();
 }
 
-test("1. a family fills in the form, gets the email and opens the status page", async ({
+test("1. a family fills in the form, opens the status page from the email and cancels", async ({
   page,
 }) => {
   await page.goto("/richiesta");
@@ -84,6 +84,13 @@ test("1. a family fills in the form, gets the email and opens the status page", 
   await page.goto(link!);
   await expect(page.locator("main:visible")).toContainText("Ricevuta");
   await expectNoSeriousA11yViolations(page, "family status page");
+
+  // The family changes its mind: two steps, then nothing is left to cancel.
+  await main.getByRole("button", { name: "Annulla la richiesta" }).click();
+  await expectNoSeriousA11yViolations(page, "family cancellation");
+  await main.getByRole("button", { name: "Sì, annulla la richiesta" }).click();
+  await expect(main.getByRole("heading", { name: "Annullata" })).toBeVisible();
+  await expect(main.getByRole("button", { name: "Annulla la richiesta" })).toHaveCount(0);
 });
 
 test("the family form fits a phone and shows typed text as large as its labels", async ({

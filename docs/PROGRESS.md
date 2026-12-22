@@ -2,6 +2,16 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: K2 a request can be cancelled or closed (#81)
+- The family cancels from its status page while the request is `submitted` or `in_review`, with
+  a confirmation step. Withdrawing the health-data consent is one of the reasons.
+- The operator cancels (`submitted`, `in_review`) or closes (`proposed`, `outcome_sent`) with a
+  reason from a closed list. A running search or a placement answers `409`.
+- New endpoints: `POST /requests/{id}/close`, `POST /family/request/cancel`. No migration: the
+  reason is an enum value in the audit row, no free text.
+- After the search has started the family cannot cancel alone: the operator closes for them.
+- **Not verified:** Safari, a screen reader.
+
 ## 2026-12-22: K1 only certified caregivers can become active (#79)
 - Approving or reactivating a caregiver needs a main qualification (regional family-assistant
   certificate, OSS or UNI 11766) verified by an operator and not expired today in Italy.

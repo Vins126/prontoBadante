@@ -14,6 +14,8 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.db import get_session
 from app.families import otp as family_otp
+from app.families.closing import close_request
+from app.families.follow_up import RequestConflictError
 from app.families.otp import InvalidOtpError, OtpRateLimitError, OtpSender, get_otp_sender
 from app.families.rate_limit import SlidingWindowRateLimiter
 from app.families.service import (
@@ -37,6 +39,7 @@ from app.routers import PENDING
 from app.schemas.requests import (
     CareRequestCreated,
     CareRequestIn,
+    FamilyCancelIn,
     FamilyRequestView,
     FamilySessionIn,
     MagicLinkIn,
@@ -225,6 +228,23 @@ def open_session(body: FamilySessionIn, response: Response, session: DbSession) 
 def my_request(req: FamilyRequest, response: Response) -> FamilyRequestView:
     response.headers["Cache-Control"] = "no-store"
     return family_request_view(req)
+
+
+@router.post("/request/cancel")
+def cancel_my_request(
+    req: FamilyRequest,
+    body: FamilyCancelIn,
+    request: Request,
+    response: Response,
+    session: DbSession,
+) -> FamilyRequestView:
+    """The family gives up or withdraws the consent, before the search starts."""
+    try:
+        cancelled = close_request(session, req.id, body.reason, None, request)
+    except RequestConflictError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+    response.headers["Cache-Control"] = "no-store"
+    return family_request_view(cancelled)
 
 
 @router.post("/otp", status_code=202)

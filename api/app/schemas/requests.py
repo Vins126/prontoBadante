@@ -1,11 +1,13 @@
 import uuid
 from datetime import datetime
+from typing import Literal
 
 from pydantic import EmailStr, Field
 
 from app.matching.criteria import HardFilter
 from app.models.enums import (
     AvailabilityType,
+    CloseReason,
     ContactChannel,
     Diet,
     FunctionalNeed,
@@ -143,6 +145,20 @@ class CareRequestTermsIn(FormInput):
     needs_driver: bool
     pets_at_home: bool
     smoking_ok: bool
+
+
+class CloseRequestIn(FormInput):
+    reason: CloseReason
+
+
+class FamilyCancelIn(FormInput):
+    """The reasons a family can give; the others are for the operator."""
+
+    reason: Literal[
+        CloseReason.NO_LONGER_NEEDED,
+        CloseReason.FOUND_ELSEWHERE,
+        CloseReason.CONSENT_WITHDRAWN,
+    ]
 
 
 class FamilyRequestView(ApiModel):
