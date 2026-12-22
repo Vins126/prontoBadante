@@ -2,6 +2,15 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: K19 a learned ranking, only in the shadow (#104)
+- `app/matching/learning.py`: cases from the answers of the families (seven scores, yes or no), a
+  LightGBM model compared with the explicit weights on answers it has not seen. Under 200 answers, or
+  40 of each kind, it refuses.
+- With `SHADOW_MODEL` the worker logs the order the model would have given, after the proposals are
+  saved. Off by default, never shown, not in the API image. ADR 0009 says what would justify more.
+- **Not verified:** there are no real answers, so nothing is known about its quality. The invented
+  ones only try the code. Two proposals of the same request can end up on both sides of a comparison.
+
 ## 2026-12-22: K17 who fits after a search without results (#102)
 - "Da fare oggi" says "Rifai la ricerca per …" when the last search of a request found nobody and an
   active caregiver now passes the hard filters. One line per request, with the names.

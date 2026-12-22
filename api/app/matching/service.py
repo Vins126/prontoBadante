@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.addresses import caregiver_point, point_of
 from app.config import get_settings
 from app.llm import LlmClient, LlmOutputError
-from app.matching import anonymise
+from app.matching import anonymise, shadow
 from app.matching.commitments import commitments_of
 from app.matching.criteria import DEFAULT_WEIGHTS, SoftCriterion
 from app.matching.declined import declined_caregivers
@@ -349,6 +349,7 @@ def execute_match(
     # Nothing to propose: back to the operator, who contacts the family or edits the request.
     request.status = RequestStatus.PROPOSED if top else RequestStatus.IN_REVIEW
     session.commit()
+    shadow.log_ranking(match_id, candidates, pool.weights)
     progress(100, "Completato")
     return match
 
