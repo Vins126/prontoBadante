@@ -104,7 +104,7 @@ Likelihood and severity are the team's estimate for a real service, with today's
 |---|---|---|---|
 | **Unauthorised access to health data or home addresses** | argon2 passwords, mandatory 2FA for staff, roles checked by the API, signed links and cookies that expire, one family session per request (7 days), a browser remembered for 30 days skips the 2FA code but not the password, audit of staff access to requests, caregiver profiles and matches | Encrypted backups and production setup (#94), list and removal of remembered browsers (#120), access log pages for the admin (#98), encryption at rest | High |
 | **Data sent to the LLM is reused or leaked** | No identifiers, free text cleaned, prompts and answers not stored in the call log, replay mode by default | Agreement with an EU provider or a self-hosted model | High |
-| **Discrimination in the choice of caregivers** (art. 10 D.Lgs. 276/2003) | No protected characteristics (a test enforces it), age and gender hidden from the LLM, fixed rubric, weights visible and versioned, gender only as a preference for intimate care | Measured fairness check (#103), evaluation on the real model (#93) | Medium |
+| **Discrimination in the choice of caregivers** (art. 10 D.Lgs. 276/2003) | No protected characteristics (a test enforces it), age and gender hidden from the LLM, fixed rubric, weights visible and versioned, gender only as a preference for intimate care, a test that another gender or age gives the same score, [selection rates by gender and age](fairness.md) | An acceptable threshold and a check on enough cases, evaluation on the real model (#93) | Medium |
 | **Decisions left to the machine** (art. 22) | Code computes the ranking, the operator chooses and sends, strengths and weaknesses shown with reasons, a notice reminds to check | Caregivers excluded by the filters or ranked fourth are not told why, and have no way to contest (#110 helps the operator only) | Medium |
 | **Wrong or invented explanations** | Schema validation, reasons shown for each score, operator check | Faithfulness never measured on the real model (#93) | Medium |
 | **Manipulation through free text** (prompt injection) | Text passed as delimited data, output validated, percentage computed by code, dedicated eval case | Live evaluation (#93) | Low |
@@ -119,7 +119,8 @@ Likelihood and severity are the team's estimate for a real service, with today's
 3. Automatic deletion (#67), export (#96), complete privacy notices **[legal check]**.
 4. Production setup with HTTPS, encrypted backups and a tested restore (#94).
 5. A retention period for logs.
-6. Live evaluation (#93) and fairness check (#103), with acceptable thresholds decided first.
+6. Live evaluation (#93) and fairness check (`docs/fairness.md`) on enough cases, with acceptable
+   thresholds decided first.
 7. Clarify whether the service is job placement (*intermediazione*), which needs an authorisation
    and registration under D.Lgs. 276/2003 **[legal check]**.
 8. Ask the view of families and caregivers (art. 35(9)), or record why it was not done.
@@ -130,8 +131,8 @@ Likelihood and severity are the team's estimate for a real service, with today's
 A system that ranks candidates for a job is probably high-risk (Annex III, employment)
 **[legal check]**. After Regulation (EU) 2026/1744, those obligations apply from 2 December 2027.
 Already useful for them: human oversight, model, prompt and weights versions on every match,
-technical documentation in `docs/`. Missing: risk management process, accuracy and bias figures,
-instructions for the operators.
+technical documentation in `docs/`. Missing: risk management process, accuracy figures, bias
+figures on enough cases, instructions for the operators.
 
 ## 8. Residual risk and sign-off
 

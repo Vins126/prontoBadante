@@ -578,7 +578,7 @@ def test_radius_zero_still_means_the_whole_municipality(session) -> None:
     request = _request_with(session, lambda n: n >= 3)
     match, _ = service.create_match(session, request.id, enqueue=False)
     today = date(2026, 12, 16)
-    pool = service._load_pool(session, match, today)
+    pool = service.load_pool(session, match, today)
     caregiver = session.get(Caregiver, pool.kept[0][0])
     recipient = request.care_recipient
     town = session.get(Municipality, recipient.municipality_code)
@@ -586,5 +586,5 @@ def test_radius_zero_still_means_the_whole_municipality(session) -> None:
     caregiver.max_distance_km = 0
     caregiver.lat, caregiver.lon = town.lat + 0.02, town.lon
     session.flush()
-    kept = {k[0]: k[1] for k in service._load_pool(session, match, today).kept}
+    kept = {k[0]: k[1] for k in service.load_pool(session, match, today).kept}
     assert kept[caregiver.id] == 0

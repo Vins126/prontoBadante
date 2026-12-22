@@ -2,6 +2,15 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: K18 fairness check on the proposals (#103)
+- `python -m app.matching.fairness`: selection rate and average percentage by gender and age band,
+  from the recorded answers. Results and limits in `docs/fairness.md`; a test keeps it current.
+- Counterfactual tests: another gender or age gives the same prompts and percentages; a stated
+  preference for intimate care moves only its own criterion.
+- `execute_match` now uses `load_pool` and `judge_pool`, shared with the check. Same behaviour.
+- **Not verified:** real people. Few cases for men and for the oldest band, so no conclusion there.
+  Presentations that reveal gender or age are not rewritten by the test.
+
 ## 2026-12-22: K20 the family answers from its page (#105)
 - The status page opens the proposal after a six-digit code sent by email: caregiver's first name,
   availability and the operator's note. Two large buttons, "Accetto" and "Vorrei un'altra
