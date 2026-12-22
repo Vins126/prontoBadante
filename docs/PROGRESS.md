@@ -14,6 +14,7 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   survives a reload; the password is never stored.
 - Sign-in also works from `127.0.0.1`.
 - **Not verified:** Safari itself, a phone switching to the authenticator app.
+
 ## 2026-12-22: U1 UI defects found in the review (#80)
 - Text typed in form fields is as large as on phones on every screen (it shrank on computers).
 - Family needs tiles and the operator's consent button no longer run off a phone screen; the
