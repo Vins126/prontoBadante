@@ -25,6 +25,7 @@ from app.families.service import (
 )
 from app.families.tokens import (
     FAMILY_COOKIE,
+    OTP_SESSION_LIFETIME,
     SESSION_LIFETIME,
     FamilySessionClaims,
     InvalidFamilyTokenError,
@@ -207,7 +208,7 @@ def _session_claims(request: Request, care_request: CareRequest) -> FamilySessio
 
 @router.post("/session", status_code=204)
 def open_session(body: FamilySessionIn, response: Response, session: DbSession) -> None:
-    """Exchanges the magic-link token for a short-lived session cookie."""
+    """Exchanges the magic-link token for a session cookie."""
     # The token stays reusable until it expires (an elderly user may click
     # the link twice); each exchange opens a fresh session bound to that
     # one care request.
@@ -266,7 +267,7 @@ def verify_otp(
 ) -> None:
     # Data beyond the status will require the OTP-verified flag; the MVP
     # contract does not expose such data yet, so for now the flag is only
-    # set on the re-issued cookie, without extending the session.
+    # set on the re-issued cookie, which lasts two hours at most.
     claims = _session_claims(request, req)
     try:
         family_otp.verify_otp(session, req, claims, body.code, client_ip=_client_ip(request))
@@ -277,7 +278,7 @@ def verify_otp(
         session_id=claims.session_id,
         otp_verified=True,
         issued_at=claims.issued_at,
-        expires_at=claims.expires_at,
+        expires_at=min(claims.expires_at, datetime.now(UTC) + OTP_SESSION_LIFETIME),
     )
     remaining = int((renewed.expires_at - datetime.now(UTC)).total_seconds())
     _set_family_cookie(response, token, remaining)

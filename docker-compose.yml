@@ -18,6 +18,8 @@ services:
       interval: 5s
       retries: 10
 
+  # Runs at every start. The demo data goes in only when the database is empty: accounts, 2FA,
+  # requests and caregivers are kept. To start over: see "Start over" in README.md.
   migrate:
     build: ./api
     command: sh -c "alembic upgrade head && python -m app.synthetic.generate --seed 42 --load --no-fixtures"
@@ -57,7 +59,11 @@ services:
 
   mailpit:
     image: ghcr.io/axllent/mailpit:latest
+    environment:
+      MP_DATABASE: /data/mailpit.db # links already sent survive a restart
+    volumes: [mailpit:/data]
     ports: ["8025:8025", "1025:1025"]
 
 volumes:
   pgdata:
+  mailpit:

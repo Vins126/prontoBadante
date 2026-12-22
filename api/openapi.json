@@ -123,7 +123,7 @@
           "auth"
         ],
         "summary": "Login",
-        "description": "Password check (argon2). Staff get a TOTP challenge; caregivers get the session cookie.",
+        "description": "Password check (argon2). Staff get a TOTP challenge; caregivers get the session cookie.\n\nStaff on a browser remembered at the last code get the session cookie too.",
         "operationId": "login_auth_login_post",
         "requestBody": {
           "content": {
@@ -730,7 +730,7 @@
           "family"
         ],
         "summary": "Open Session",
-        "description": "Exchanges the magic-link token for a short-lived session cookie.",
+        "description": "Exchanges the magic-link token for a session cookie.",
         "operationId": "open_session_family_session_post",
         "requestBody": {
           "content": {
@@ -4503,6 +4503,12 @@
             "type": "string",
             "pattern": "^\\d{6}$",
             "title": "Code"
+          },
+          "remember_device": {
+            "type": "boolean",
+            "title": "Remember Device",
+            "description": "Skip the code on this browser for 30 days. The password is always asked",
+            "default": false
           }
         },
         "additionalProperties": false,

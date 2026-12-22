@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/card";
 import { Toaster } from "@/components/ui/sonner";
 import {
+  UNAUTHORIZED_EVENT,
   api,
   isUnauthorizedError,
   toApiError,
@@ -28,6 +29,8 @@ import {
 } from "@/lib/api/client";
 import { roleLabel } from "@/lib/labels";
 import { cn } from "@/lib/utils";
+
+import { clearStaffDrafts } from "./drafts";
 
 type MeOut = components["schemas"]["MeOut"];
 
@@ -73,9 +76,9 @@ const NAV_ITEMS: NavItem[] = [
   },
 ];
 
-function buildLoginRedirect(pathname: string | null): string {
+function buildLoginRedirect(pathname: string | null, search = ""): string {
   if (pathname && pathname.startsWith("/") && !pathname.startsWith("/login")) {
-    return `/login?next=${encodeURIComponent(pathname)}`;
+    return `/login?next=${encodeURIComponent(`${pathname}${search}`)}`;
   }
   return "/login";
 }
@@ -96,18 +99,53 @@ export function StaffShell({ children, requiredRole = "staff" }: StaffShellProps
 
   useEffect(() => {
     if (unauthorized) {
-      router.replace(buildLoginRedirect(pathname));
+      router.replace(buildLoginRedirect(pathname, window.location.search));
     }
   }, [unauthorized, pathname, router]);
+
+  // The session ended while this page was open. Leaving would lose what the person is writing:
+  // say so, let them sign in from another tab and carry on when they come back.
+  const [expiredFor, setExpiredFor] = useState<MeOut | null>(null);
+  const expired = user !== undefined && expiredFor === user;
+
+  useEffect(() => {
+    if (!user) return;
+    const onUnauthorized = () => setExpiredFor(user);
+    window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
+  }, [user]);
+
+  useEffect(() => {
+    if (!expired || !user) return;
+    const check = async () => {
+      if (document.visibilityState === "hidden") return;
+      try {
+        const me = unwrap(await api.GET("/auth/me"));
+        // Another account signed in: nothing on this page belongs to it.
+        if (me.id !== user.id) window.location.reload();
+        else setExpiredFor(null);
+      } catch {
+        // Still signed out: the notice stays.
+      }
+    };
+    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      window.removeEventListener("focus", check);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [expired, user]);
 
   async function handleLogout() {
     setIsLoggingOut(true);
     try {
       unwrapVoid(await api.POST("/auth/logout"));
+      clearStaffDrafts();
       router.replace("/login");
     } catch (err: unknown) {
       const apiError = toApiError(err);
       if (apiError.status === 401) {
+        clearStaffDrafts();
         router.replace("/login");
         return;
       }
@@ -268,6 +306,23 @@ export function StaffShell({ children, requiredRole = "staff" }: StaffShellProps
             </div>
           </div>
         </header>
+
+        {expired && (
+          <div role="alert" className="sticky top-0 z-40 border-b border-amber-300 bg-amber-50">
+            <p className="mx-auto w-full max-w-6xl px-6 py-3 text-base text-amber-950">
+              La sessione è scaduta. Quello che hai scritto resta in questa pagina:{" "}
+              <a
+                href={buildLoginRedirect("/operatore")}
+                target="_blank"
+                rel="noreferrer"
+                className="font-bold underline underline-offset-4"
+              >
+                accedi in una nuova scheda
+              </a>
+              , poi torna qui e riprova.
+            </p>
+          </div>
+        )}
 
         <div id="staff-main-content" tabIndex={-1} className="flex-1 outline-none">
           {children}

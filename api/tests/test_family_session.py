@@ -184,13 +184,13 @@ def test_valid_token_opens_session_and_status_is_visible(
     assert response.status_code == 204
     cookie = response.headers["set-cookie"]
     assert cookie.startswith(f"{FAMILY_COOKIE}=")
-    for attribute in ("httponly", "secure", "samesite=lax", "max-age=7200", "path=/"):
+    for attribute in ("httponly", "secure", "samesite=lax", "max-age=604800", "path=/"):
         assert attribute in cookie.lower().split("; ")
     assert response.headers["cache-control"] == "no-store"
     claims = verify_family_session_token(browser.cookies[FAMILY_COOKIE])
     assert claims.request_id == request_id
     assert claims.otp_verified is False
-    assert claims.expires_at - claims.issued_at == timedelta(hours=2)
+    assert claims.expires_at - claims.issued_at == timedelta(days=7)
 
     status = browser.get("/family/request")
     assert status.status_code == 200
@@ -272,7 +272,7 @@ def test_missing_or_expired_cookie_is_401_everywhere(
     assert browser.post("/family/otp/verify", json={"code": "123456"}).status_code == 401
     assert sent_emails == []
 
-    expired, _claims = issue_family_session(request_id, now=datetime.now(UTC) - timedelta(hours=3))
+    expired, _claims = issue_family_session(request_id, now=datetime.now(UTC) - timedelta(days=8))
     browser.cookies.set(FAMILY_COOKIE, expired)
     assert browser.get("/family/request").status_code == 401
     assert browser.post("/family/otp").status_code == 401
@@ -381,6 +381,8 @@ def test_otp_correct_within_ten_minutes_sets_the_session_flag(
     assert browser.cookies[FAMILY_COOKIE] != cookie_before
     claims = verify_family_session_token(browser.cookies[FAMILY_COOKIE])
     assert claims.otp_verified is True
+    # The status page lasts as long as the link; a verified code only two hours.
+    assert claims.expires_at <= datetime.now(UTC) + timedelta(hours=2)
     assert claims.request_id == request_id
     assert browser.get("/family/request").status_code == 200
 

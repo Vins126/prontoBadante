@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import {
   AlertCircle,
   ArrowLeft,
@@ -79,14 +79,33 @@ import {
 } from "./labels";
 import { MunicipalityCombobox } from "./municipality-combobox";
 import { ConfirmationView, SummaryStep } from "./step-summary";
+import { clearCaregiverDraft, loadCaregiverDraft, saveCaregiverDraft } from "./storage";
 
 const SELECT_CLASSES =
   "h-12 w-full rounded-lg border border-input bg-background px-3 py-2 text-base text-foreground transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20";
 
+const subscribeToNothing = () => () => {};
+
+/** The saved answers live in sessionStorage, so the form renders only in the browser. */
 export function CaregiverApplicationForm() {
-  const [step, setStep] = useState<StepNumber>(1);
-  const [highestStepVisited, setHighestStepVisited] = useState<StepNumber>(1);
-  const [state, setState] = useState<CaregiverFormState>(() => createInitialFormState());
+  const isBrowser = useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  );
+  if (!isBrowser) return <p role="status">Prepariamo il modulo...</p>;
+  return <ApplicationForm />;
+}
+
+function ApplicationForm() {
+  const [saved, setSaved] = useState(loadCaregiverDraft);
+  const [step, setStep] = useState<StepNumber>(saved?.step ?? 1);
+  const [highestStepVisited, setHighestStepVisited] = useState<StepNumber>(
+    saved?.highestStepVisited ?? 1,
+  );
+  const [state, setState] = useState<CaregiverFormState>(
+    () => saved?.state ?? createInitialFormState(),
+  );
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [formBannerError, setFormBannerError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
@@ -130,6 +149,28 @@ export function CaregiverApplicationForm() {
     () => (skillsList ?? []).filter((item) => item.kind === "condition"),
     [skillsList],
   );
+
+  // Keep the answers across reloads. An untouched form leaves nothing behind.
+  const touchedRef = useRef(saved !== null);
+  const firstStateRef = useRef(state);
+  useEffect(() => {
+    if (submittedSummary) return;
+    if (state !== firstStateRef.current || step !== 1) touchedRef.current = true;
+    if (touchedRef.current) saveCaregiverDraft({ step, highestStepVisited, state });
+  }, [step, highestStepVisited, state, submittedSummary]);
+
+  function handleStartOver() {
+    const empty = createInitialFormState();
+    clearCaregiverDraft();
+    touchedRef.current = false;
+    firstStateRef.current = empty;
+    setSaved(null);
+    setState(empty);
+    setErrors({});
+    setFormBannerError(null);
+    setHighestStepVisited(1);
+    setStep(1);
+  }
 
   useEffect(() => {
     if (!hasMountedRef.current) {
@@ -266,6 +307,7 @@ export function CaregiverApplicationForm() {
           body: payload,
         }),
       );
+      clearCaregiverDraft();
       setSubmittedSummary(summary);
     } catch (err: unknown) {
       const apiError = toApiError(err);
@@ -536,6 +578,20 @@ export function CaregiverApplicationForm() {
           profilo e ti contatterà per un colloquio.
         </p>
       </header>
+
+      {saved && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-brand/40 bg-brand/5 px-4 py-3"
+        >
+          <p className="text-base">
+            Abbiamo conservato le tue risposte. Per sicurezza la password va scritta di nuovo.
+          </p>
+          <Button type="button" variant="outline" size="lg" onClick={handleStartOver}>
+            Cancella tutto e ricomincia
+          </Button>
+        </div>
+      )}
 
       <nav aria-label="Avanzamento candidatura" className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground">

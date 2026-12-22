@@ -3,7 +3,8 @@
 **Lane** C · **Depends on** C1 (token helpers) · **Wave** 2
 
 ## Contract (do not change)
-- `POST /family/session` `FamilySessionIn` → 204 + cookie `pb_family` (HttpOnly, 2 h).
+- `POST /family/session` `FamilySessionIn` → 204 + cookie `pb_family` (HttpOnly, 7 days like
+  the link; 2 h once an OTP is verified, #117).
 - `GET /family/request` → `FamilyRequestView` (status + Italian label only).
 - `POST /family/otp` → 202, `POST /family/otp/verify` `OtpVerifyIn` → 204.
 - Implement `app/security.py::current_family_request` (keep the name).
