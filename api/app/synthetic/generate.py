@@ -4,7 +4,8 @@ Fixtures are shaped like the API inputs (CaregiverApplicationIn, CareRequestIn) 
 with them, so they double as test payloads for every lane.
 
     uv run python -m app.synthetic.generate --seed 42            # writes ../fixtures/*.json
-    uv run python -m app.synthetic.generate --seed 42 --load     # also loads them into the DB
+    uv run python -m app.synthetic.generate --seed 42 --load     # also loads them into an empty DB
+    uv run python -m app.synthetic.generate --seed 42 --reset    # WIPES the DB, then loads them
 
 Emails use the reserved domain example.org; phone numbers use the invalid prefix +39 000.
 """
@@ -301,7 +302,15 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--caregivers", type=int, default=200)
     parser.add_argument("--requests", type=int, default=30)
-    parser.add_argument("--load", action="store_true", help="also load into DATABASE_URL")
+    target = parser.add_mutually_exclusive_group()
+    target.add_argument(
+        "--load", action="store_true", help="also load into DATABASE_URL, only if it is empty"
+    )
+    target.add_argument(
+        "--reset",
+        action="store_true",
+        help="WIPE DATABASE_URL (accounts, 2FA, requests, caregivers) and load again",
+    )
     parser.add_argument(
         "--no-fixtures",
         action="store_true",
@@ -311,10 +320,11 @@ def main() -> None:
     data = generate(args.seed, args.caregivers, args.requests)
     if not args.no_fixtures:
         write_fixtures(data)
-    if args.load:
-        from app.synthetic.load import load_all
+    if args.load or args.reset:
+        from app.synthetic.load import load_all, load_if_empty
 
-        load_all(data, _municipalities(), now=datetime.now(UTC))
+        load = load_all if args.reset else load_if_empty
+        load(data, _municipalities(), now=datetime.now(UTC))
 
 
 if __name__ == "__main__":

@@ -47,6 +47,13 @@ http://localhost:8025. Se la porta 3000 è occupata, cambia `WEB_PORT` nel `.env
 risposte registrate, valide solo per le richieste di esempio: per abbinare una richiesta scritta
 da te servono `LLM_MODE=live` e una chiave OpenRouter. Regole di lavoro e comandi: [AGENTS.md](AGENTS.md).
 
+Al riavvio resta tutto: account con la loro 2FA, richieste, badanti ed email. Per ripartire dai soli
+dati demo (**cancella** ciò che hai inserito):
+
+```bash
+docker compose run --rm migrate python -m app.synthetic.generate --seed 42 --reset --no-fixtures
+```
+
 ## Licenza
 
 [Apache-2.0](LICENSE).

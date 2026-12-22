@@ -4,7 +4,11 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { api } from "@/lib/api/client";
+
+import { isString } from "./drafts";
 import { StaffShell } from "./staff-shell";
+import { useStaffDraft } from "./use-staff-draft";
 
 const replaceMock = vi.fn();
 let mockPathname = "/operatore";
@@ -28,6 +32,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  window.sessionStorage.clear();
   vi.unstubAllGlobals();
 });
 
@@ -167,5 +172,57 @@ describe("StaffShell", () => {
     expect(alert).toHaveTextContent("Errore interno del server. Riprova tra qualche istante.");
     expect(alert).not.toHaveTextContent("Database connection failed");
     expect(alert).not.toHaveTextContent("Internal Server Error");
+  });
+
+  function Note() {
+    const [note, setNote] = useStaffDraft("test:note", "", isString);
+    return <textarea aria-label="Nota" value={note} onChange={(e) => setNote(e.target.value)} />;
+  }
+
+  it("keeps the page and what was typed when the session expires, until the next login", async () => {
+    const user = userEvent.setup();
+    let signedIn = true;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: Request) => {
+        if (new URL(input.url).pathname === "/auth/logout") {
+          return new Response(null, { status: 204 });
+        }
+        return signedIn
+          ? jsonResponse({
+              id: "00000000-0000-0000-0000-000000000010",
+              email: "operatore@example.org",
+              full_name: "Giulia Rossi",
+              role: "operator",
+              totp_enabled: true,
+            })
+          : jsonResponse({ detail: "Not authenticated" }, 401);
+      }),
+    );
+    const shell = (
+      <StaffShell>
+        <Note />
+      </StaffShell>
+    );
+    const first = render(shell);
+    await user.type(await screen.findByLabelText("Nota"), "Chiamare domani");
+
+    signedIn = false;
+    await api.GET("/requests");
+    expect(await screen.findByRole("alert")).toHaveTextContent("La sessione è scaduta");
+    expect(screen.getByLabelText("Nota")).toHaveValue("Chiamare domani");
+    expect(replaceMock).not.toHaveBeenCalled();
+
+    signedIn = true;
+    window.dispatchEvent(new Event("focus"));
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+
+    // A reload restores the draft; signing out deletes it.
+    first.unmount();
+    render(shell);
+    expect(await screen.findByLabelText("Nota")).toHaveValue("Chiamare domani");
+    await user.click(screen.getByRole("button", { name: "Esci" }));
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/login"));
+    expect(window.sessionStorage).toHaveLength(0);
   });
 });

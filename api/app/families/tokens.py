@@ -25,7 +25,11 @@ PURPOSE = "family"
 SESSION_PURPOSE = "family_session"
 FAMILY_COOKIE = "pb_family"
 TOKEN_LIFETIME = timedelta(days=7)
-SESSION_LIFETIME = timedelta(hours=2)
+# As long as the email link: the session shows nothing the link does not already open (the status
+# of one request), and a family that comes back the next day must not ask for a new link.
+SESSION_LIFETIME = TOKEN_LIFETIME
+# A verified OTP is meant for more sensitive data: that session stays short.
+OTP_SESSION_LIFETIME = timedelta(hours=2)
 _CLOCK_SKEW = timedelta(minutes=1)
 # Real tokens are well under 300 characters; refuse anything huge before
 # spending CPU on signature checks or JSON decoding.
@@ -164,7 +168,7 @@ def issue_family_session(
     now: datetime | None = None,
     secret: str | None = None,
 ) -> tuple[str, FamilySessionClaims]:
-    """Create a two-hour session cookie value bound to ``request_id``.
+    """Create a session cookie value bound to ``request_id``.
 
     Passing the previous ``issued_at``/``expires_at`` re-issues the same
     session (for example after OTP verification) without extending it.

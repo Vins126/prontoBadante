@@ -90,6 +90,13 @@ Port 3000 already taken? Set `WEB_PORT` in `.env` before starting. The AI replay
 answers, which cover the synthetic requests only: to match a request you typed yourself, set
 `LLM_MODE=live` and an OpenRouter key.
 
+Restarting keeps everything: staff accounts with their 2FA, requests, caregivers, emails. To start
+over with the demo data only (this **deletes** what you entered):
+
+```bash
+docker compose run --rm migrate python -m app.synthetic.generate --seed 42 --reset --no-fixtures
+```
+
 Development without Docker, tests and conventions: see [AGENTS.md](AGENTS.md).
 
 ## Architecture
