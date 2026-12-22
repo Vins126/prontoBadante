@@ -1,6 +1,8 @@
 import { useId, useState } from "react";
 
 import { formatDateIt } from "@/components/requests/labels";
+import { isString } from "@/components/staff/drafts";
+import { useStaffDraft } from "@/components/staff/use-staff-draft";
 import { Button } from "@/components/ui/button";
 import { api, ApiError, unwrap, useApiMutation, type components } from "@/lib/api/client";
 
@@ -31,7 +33,7 @@ export function Review({
 }) {
   const [decision, setDecision] = useState<Decision>();
   const [level, setLevel] = useState("");
-  const [note, setNote] = useState("");
+  const [note, setNote] = useStaffDraft(`review:${profile.id}:note`, "", isString);
   const missingId = useId();
   const review = useApiMutation(async (body: components["schemas"]["CaregiverReviewIn"]) =>
     unwrap(
@@ -62,6 +64,7 @@ export function Review({
         note: note.trim() || undefined,
         ccnl_level: ccnl,
       });
+      setNote(undefined);
       onRefresh("Decisione salvata.");
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {

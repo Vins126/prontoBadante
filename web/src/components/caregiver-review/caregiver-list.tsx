@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ChevronLeft, ChevronRight, RefreshCw, Search } from "lucide-react";
 
 import { formatDateIt, municipalityLabel } from "@/components/requests/labels";
+import { useStaffDraft } from "@/components/staff/use-staff-draft";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -15,10 +16,18 @@ import { statusLabel, type Status } from "./labels";
 
 const pageSize = 25;
 const filters = Object.keys(statusLabel) as Status[];
+const isStatus = (value: unknown): value is Status | null =>
+  value === null || filters.some((status) => status === value);
 
 export function CaregiverList() {
-  // Next's Activity restores this state on return from a profile, without URL or storage entries.
-  const [status, setStatus] = useState<Status>();
+  // Next's Activity restores this state on return from a profile. Only the filter also survives a
+  // reload: the searched name stays out of the URL and of the storage.
+  const [savedStatus, setStatus] = useStaffDraft<Status | null>(
+    "caregivers:status",
+    null,
+    isStatus,
+  );
+  const status = savedStatus ?? undefined;
   const [page, setPage] = useState(1);
   const [draft, setDraft] = useState("");
   const [q, setQuery] = useState("");

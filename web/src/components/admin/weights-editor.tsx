@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { useStaffDraft } from "@/components/staff/use-staff-draft";
 import { Button } from "@/components/ui/button";
 import { api, unwrap, useApi, useApiMutation, type components } from "@/lib/api/client";
 import { dateTime, LoadState } from "./common";
@@ -20,6 +21,11 @@ const criteria: Record<components["schemas"]["SoftCriterion"], [string, string]>
   proximity: ["Vicinanza", "Distanza tra i comuni della badante e della famiglia."],
   qualifications: ["Qualifiche", "Titoli professionali verificati dagli operatori."],
 };
+
+const isWeights = (value: unknown): value is Version["weights"] =>
+  typeof value === "object" &&
+  value !== null &&
+  Object.keys(criteria).every((key) => typeof (value as Version["weights"])[key] === "number");
 
 const percent = new Intl.NumberFormat("it-IT", { style: "percent", maximumFractionDigits: 3 });
 
@@ -86,7 +92,12 @@ export function WeightsEditor() {
 
 function Editor({ initial }: { initial: Version }) {
   const [active, setActive] = useState(initial);
-  const [weights, setWeights] = useState(active.weights);
+  // The version is part of the key: a draft never lands on top of weights someone else published.
+  const [weights, setWeights] = useStaffDraft(
+    `weights:${active.version}`,
+    active.weights,
+    isWeights,
+  );
   const [history, setHistory] = useState(false);
   const save = useApiMutation(async (weights: Version["weights"]) =>
     unwrap(await api.PUT("/admin/weights", { body: { weights } })),
@@ -99,8 +110,8 @@ function Editor({ initial }: { initial: Version }) {
     if (!valid || !dirty || save.isPending) return;
     try {
       const next = await save.mutate(weights);
+      setWeights(undefined);
       setActive(next);
-      setWeights(next.weights);
     } catch {
       // The mutation keeps the error for inline feedback. Preserve the draft.
     }
@@ -160,7 +171,7 @@ function Editor({ initial }: { initial: Version }) {
           variant="outline"
           onClick={() => {
             save.reset();
-            setWeights(active.weights);
+            setWeights(undefined);
           }}
         >
           Ripristina

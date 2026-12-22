@@ -100,6 +100,18 @@ jobs:
       - name: End-to-end tests
         working-directory: web
         run: npm run e2e -- --trace off
+      - name: A restart keeps the data
+        run: |
+          count='select (select count(*) from care_requests), (select count(*) from users where totp_enabled)'
+          rows() { docker compose exec -T db psql -U pb -d prontobadante -Atc "$count"; }
+          mails() { curl -fsS http://localhost:8025/api/v1/messages | jq .total; }
+          before="$(rows) $(mails)"
+          docker compose down
+          docker compose up --detach --wait --wait-timeout 300 db api web mailpit
+          timeout 60 bash -c "until curl -fsS http://localhost:8025/ >/dev/null; do sleep 2; done"
+          after="$(rows) $(mails)"
+          echo "before: $before, after: $after"
+          test "$before" = "$after"
       - name: Stack logs on failure
         if: failure()
         run: docker compose logs --no-color --tail 200 api worker web migrate

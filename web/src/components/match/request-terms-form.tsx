@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent } from "react";
 
+import { useStaffDraft } from "@/components/staff/use-staff-draft";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,6 +18,34 @@ export type CareRequestTerms = components["schemas"]["CareRequestTermsIn"];
 const WEEKDAYS = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"];
 const FIELD = "h-10 bg-background";
 
+interface TermsDraft {
+  careType: AvailabilityType;
+  weekdays: number[];
+  startTime: string;
+  endTime: string;
+  start: string;
+  end: string;
+  privateRoom: boolean;
+  needsDriver: boolean;
+  pets: boolean;
+  smokingOk: boolean;
+}
+
+function isTermsDraft(value: unknown): value is TermsDraft {
+  if (typeof value !== "object" || value === null) return false;
+  const draft = value as Record<string, unknown>;
+  return (
+    typeof draft.careType === "string" &&
+    draft.careType in availabilityTypeLabel &&
+    Array.isArray(draft.weekdays) &&
+    draft.weekdays.every((day) => Number.isInteger(day)) &&
+    ["startTime", "endTime", "start", "end"].every((key) => typeof draft[key] === "string") &&
+    ["privateRoom", "needsDriver", "pets", "smokingOk"].every(
+      (key) => typeof draft[key] === "boolean",
+    )
+  );
+}
+
 export interface RequestTermsFormProps {
   request: CareRequestOut;
   pending: boolean;
@@ -26,16 +55,27 @@ export interface RequestTermsFormProps {
 /** The parts of a request the family can agree to change. Care needs are not among them. */
 export function RequestTermsForm({ request, pending, onSubmit }: RequestTermsFormProps) {
   const id = useId();
-  const [careType, setCareType] = useState<AvailabilityType>(request.care_type);
-  const [weekdays, setWeekdays] = useState<number[]>(request.schedule.weekdays);
-  const [startTime, setStartTime] = useState(request.schedule.start_time?.slice(0, 5) ?? "");
-  const [endTime, setEndTime] = useState(request.schedule.end_time?.slice(0, 5) ?? "");
-  const [start, setStart] = useState(request.period.start);
-  const [end, setEnd] = useState(request.period.end ?? "");
-  const [privateRoom, setPrivateRoom] = useState(request.private_room_available ?? false);
-  const [needsDriver, setNeedsDriver] = useState(request.needs_driver);
-  const [pets, setPets] = useState(request.care_recipient.pets_at_home ?? false);
-  const [smokingOk, setSmokingOk] = useState(request.care_recipient.smoking_ok ?? false);
+  const saved: TermsDraft = {
+    careType: request.care_type,
+    weekdays: request.schedule.weekdays,
+    startTime: request.schedule.start_time?.slice(0, 5) ?? "",
+    endTime: request.schedule.end_time?.slice(0, 5) ?? "",
+    start: request.period.start,
+    end: request.period.end ?? "",
+    privateRoom: request.private_room_available ?? false,
+    needsDriver: request.needs_driver,
+    pets: request.care_recipient.pets_at_home ?? false,
+    smokingOk: request.care_recipient.smoking_ok ?? false,
+  };
+  // The saved terms are part of the key: once they change, an older draft no longer applies.
+  const [terms, setTerms] = useStaffDraft(
+    `request:${request.id}:terms:${JSON.stringify(saved)}`,
+    saved,
+    isTermsDraft,
+  );
+  const { careType, weekdays, startTime, endTime, start, end } = terms;
+  const { privateRoom, needsDriver, pets, smokingOk } = terms;
+  const patch = (changes: Partial<TermsDraft>) => setTerms({ ...terms, ...changes });
   const [error, setError] = useState<string | null>(null);
   const liveIn = careType === "live_in";
 
@@ -95,7 +135,7 @@ export function RequestTermsForm({ request, pending, onSubmit }: RequestTermsFor
           <select
             id={`${id}-type`}
             value={careType}
-            onChange={(e) => setCareType(e.target.value as AvailabilityType)}
+            onChange={(e) => patch({ careType: e.target.value as AvailabilityType })}
             className="h-10 rounded-lg border border-input bg-background px-2.5 text-sm focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
           >
             {Object.entries(availabilityTypeLabel).map(([value, label]) => (
@@ -114,7 +154,9 @@ export function RequestTermsForm({ request, pending, onSubmit }: RequestTermsFor
               return (
                 <div key={day}>
                   {checkbox(`day-${day}`, label, weekdays.includes(day), (on) =>
-                    setWeekdays((prev) => (on ? [...prev, day] : prev.filter((d) => d !== day))),
+                    patch({
+                      weekdays: on ? [...weekdays, day] : weekdays.filter((d) => d !== day),
+                    }),
                   )}
                 </div>
               );
@@ -132,7 +174,7 @@ export function RequestTermsForm({ request, pending, onSubmit }: RequestTermsFor
                   type="time"
                   className={FIELD}
                   value={startTime}
-                  onChange={(e) => setStartTime(e.target.value)}
+                  onChange={(e) => patch({ startTime: e.target.value })}
                 />
               </div>
               <div className="flex flex-col gap-1.5">
@@ -142,7 +184,7 @@ export function RequestTermsForm({ request, pending, onSubmit }: RequestTermsFor
                   type="time"
                   className={FIELD}
                   value={endTime}
-                  onChange={(e) => setEndTime(e.target.value)}
+                  onChange={(e) => patch({ endTime: e.target.value })}
                 />
               </div>
             </>
@@ -154,7 +196,7 @@ export function RequestTermsForm({ request, pending, onSubmit }: RequestTermsFor
               type="date"
               className={FIELD}
               value={start}
-              onChange={(e) => setStart(e.target.value)}
+              onChange={(e) => patch({ start: e.target.value })}
             />
           </div>
           <div className="flex flex-col gap-1.5">
@@ -164,18 +206,24 @@ export function RequestTermsForm({ request, pending, onSubmit }: RequestTermsFor
               type="date"
               className={FIELD}
               value={end}
-              onChange={(e) => setEnd(e.target.value)}
+              onChange={(e) => patch({ end: e.target.value })}
             />
           </div>
         </div>
 
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           {liveIn
-            ? checkbox("room", "Stanza privata disponibile", privateRoom, setPrivateRoom)
+            ? checkbox("room", "Stanza privata disponibile", privateRoom, (on) =>
+                patch({ privateRoom: on }),
+              )
             : null}
-          {checkbox("driver", "Servono patente e auto", needsDriver, setNeedsDriver)}
-          {checkbox("pets", "Animali in casa", pets, setPets)}
-          {checkbox("smoking", "Va bene anche se fuma", smokingOk, setSmokingOk)}
+          {checkbox("driver", "Servono patente e auto", needsDriver, (on) =>
+            patch({ needsDriver: on }),
+          )}
+          {checkbox("pets", "Animali in casa", pets, (on) => patch({ pets: on }))}
+          {checkbox("smoking", "Va bene anche se fuma", smokingOk, (on) =>
+            patch({ smokingOk: on }),
+          )}
         </div>
 
         {error ? (

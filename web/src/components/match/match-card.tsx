@@ -5,6 +5,8 @@ import { useEffect, useId, useState } from "react";
 import { ArrowLeft, Info, Mail, Phone } from "lucide-react";
 import { toast } from "sonner";
 
+import { isString } from "@/components/staff/drafts";
+import { useStaffDraft } from "@/components/staff/use-staff-draft";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -309,7 +311,11 @@ function ProposalView({
   const candidates = [...match.candidates].sort((a, b) => a.rank - b.rank);
   const declinedIds = new Set(match.declined_caregivers.map((c) => c.caregiver_id));
   const [choice, setChoice] = useState<string | null>(null);
-  const [note, setNote] = useState(match.operator_note ?? "");
+  const [note, setNote] = useStaffDraft(
+    `match:${match.id}:note`,
+    match.operator_note ?? "",
+    isString,
+  );
   const noteId = useId();
   const choosing = step === "choose";
   const selected = candidates.find((c) => c.id === match.selected_candidate_id) ?? null;

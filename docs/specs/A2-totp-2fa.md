@@ -15,6 +15,10 @@ Admins and operators see health-related data: 2FA is mandatory (design doc, secu
   `users.totp_secret_encrypted` (Fernet from `cryptography`, key derived from `SECRET_KEY`).
 - First login of a staff user without TOTP: allow only `/auth/totp/setup` + verify
   (session flagged `totp_pending`), everything else 403 until enabled.
+- Remembered browser (#117): with `remember_device` in `TotpVerifyIn` the browser gets a signed
+  `pb_device_<user>` cookie and for 30 days its logins need only the password. Changing password
+  or authenticator app forgets every browser. Audit: `auth.device_remembered`, and
+  `auth.login` with outcome `trusted_device`.
 - A code can be used only once (store last used time-step).
 - 5 wrong codes → challenge invalidated.
 - Audit rows: `auth.totp_enabled`, `auth.totp_failed`.

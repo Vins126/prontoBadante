@@ -1,6 +1,7 @@
 """Load synthetic fixtures into the database (demo and local development only).
 
-Wipes the demo tables first, so it can run every night to reset the public demo.
+`load_if_empty` runs at every start of the stack and never touches existing data. `load_all`
+wipes the demo tables first: only for an explicit reset (`--reset`), tests and recordings.
 Demo staff accounts: admin@example.org / operatore@example.org, password from DEMO_PASSWORD.
 """
 
@@ -71,9 +72,40 @@ def ensure_active_weights(session: Session) -> None:
         session.add(ScoringWeights(version=version, weights=weights, is_active=True))
 
 
+def load_reference_data(session: Session, demo_municipalities: list[dict[str, str]]) -> None:
+    """Municipalities and default weights: safe to refresh on a database in use."""
+    # The whole country for the forms, then the demo towns with their own coordinates: the
+    # distances in the recorded LLM prompts come from them.
+    upsert_municipalities(session, all_municipalities())
+    upsert_municipalities(session, demo_municipalities)
+    ensure_active_weights(session)
+
+
+def load_if_empty(
+    data: dict[str, list[dict[str, Any]]], municipalities: list[dict[str, str]], now: datetime
+) -> bool:
+    """Load the demo data only into a database nobody has used yet. Returns True when loaded.
+
+    Accounts (with their 2FA), requests, caregivers and proposals survive every restart.
+    """
+    with Session(get_engine()) as s, s.begin():
+        in_use = any(
+            s.scalar(select(model.id).limit(1)) is not None
+            for model in (User, Caregiver, CareRequest)
+        )
+        if in_use:
+            load_reference_data(s, municipalities)
+    if in_use:
+        print("database already in use: existing data kept (use --reset to start over)")
+        return False
+    load_all(data, municipalities, now)
+    return True
+
+
 def load_all(
     data: dict[str, list[dict[str, Any]]], municipalities: list[dict[str, str]], now: datetime
 ) -> None:
+    """Wipe everything and load the demo data again, staff accounts and their 2FA included."""
     ph = PasswordHasher()
     demo_password = os.environ.get("DEMO_PASSWORD", "demo-password-123")
     with Session(get_engine()) as s, s.begin():
@@ -81,11 +113,7 @@ def load_all(
         s.execute(update(Match).values(selected_candidate_id=None))
         for model in WIPE_ORDER:
             s.execute(delete(model))
-        # The whole country for the forms, then the demo towns with their own coordinates: the
-        # distances in the recorded LLM prompts come from them.
-        upsert_municipalities(s, all_municipalities())
-        upsert_municipalities(s, municipalities)
-        ensure_active_weights(s)
+        load_reference_data(s, municipalities)
         s.add_all(
             [
                 User(

@@ -19,6 +19,9 @@ class LoginOut(ApiModel):
 class TotpVerifyIn(ApiModel):
     challenge_token: str
     code: str = Field(pattern=r"^\d{6}$")
+    remember_device: bool = Field(
+        False, description="Skip the code on this browser for 30 days. The password is always asked"
+    )
 
 
 class TotpSetupOut(ApiModel):

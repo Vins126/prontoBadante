@@ -1,6 +1,7 @@
 """Background worker: claims jobs from the `jobs` table (FOR UPDATE SKIP LOCKED) and runs them.
 
-Handlers are idempotent and call the LLM outside DB transactions. A job whose worker died
+Handlers are idempotent and call the LLM outside DB transactions. A worker that is asked to stop
+(restart, update) puts its job back in the queue. A job whose worker died without a warning
 (`running` with a stale lock) is claimed again. After MAX_ATTEMPTS the job and its match fail.
 
 Run: `uv run python -m app.worker`
@@ -8,13 +9,15 @@ Run: `uv run python -m app.worker`
 
 import logging
 import os
+import signal
 import socket
 import time
 import uuid
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
+from types import FrameType
 
-from sqlalchemy import and_, or_, select
+from sqlalchemy import and_, or_, select, text, update
 from sqlalchemy.orm import Session
 
 from app.db import get_engine
@@ -140,8 +143,44 @@ def run_once(worker_id: str, client: LlmClient) -> bool:
         return True
 
 
+def release_jobs(worker_id: str) -> int:
+    """Put back in the queue the jobs this worker is running: a restart is not a failed attempt."""
+    with Session(get_engine()) as session, session.begin():
+        # The interrupted code may hold the row in its own open transaction: do not wait for it,
+        # the job is claimed again when its lock goes stale.
+        session.execute(text("SET LOCAL lock_timeout = '2s'"))
+        released = session.scalars(
+            update(Job)
+            .where(Job.status == JobStatus.RUNNING, Job.locked_by == worker_id)
+            .values(
+                status=JobStatus.QUEUED,
+                attempts=Job.attempts - 1,
+                run_after=_now(),
+                locked_at=None,
+                locked_by=None,
+            )
+            .returning(Job.id)
+        ).all()
+    return len(released)
+
+
+def _stop_on_sigterm(worker_id: str) -> None:
+    def stop(_signal: int, _frame: FrameType | None) -> None:
+        try:
+            log.info("worker %s stopping, jobs released: %d", worker_id, release_jobs(worker_id))
+        except Exception as exc:
+            log.warning("could not release jobs: %s", type(exc).__name__)
+        # Not sys.exit: LLM calls still running in other threads would delay it past the grace
+        # period of `docker compose stop`.
+        logging.shutdown()
+        os._exit(0)
+
+    signal.signal(signal.SIGTERM, stop)
+
+
 def main() -> None:
     worker_id = f"{socket.gethostname()}:{os.getpid()}"
+    _stop_on_sigterm(worker_id)
     client = get_llm_client()
     log.info("worker %s started", worker_id)
     while True:

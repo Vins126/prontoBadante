@@ -7,6 +7,7 @@ from uuid import uuid4
 
 import pyotp
 import pytest
+from argon2 import PasswordHasher
 from sqlalchemy import select
 
 from app.auth import tokens, totp
@@ -282,3 +283,61 @@ def test_wrong_codes_are_limited_across_challenges(browser, db, staff, clock):
         row.at -= totp._WINDOW
     db.commit()
     assert verify(browser, token, otp.at(clock())).status_code == 204
+
+
+def remember(browser, staff, clock):
+    """First login on this browser, ticking "remember this computer"."""
+    token = challenge(browser, staff)
+    otp = setup(browser)
+    body = {"challenge_token": token, "code": otp.at(clock()), "remember_device": True}
+    response = browser.post("/auth/totp/verify", json=body)
+    assert response.status_code == 204
+    return otp, tokens.device_cookie(staff)
+
+
+def test_remembered_browser_skips_the_code_but_never_the_password(browser, db, staff, clock):
+    _, cookie = remember(browser, staff, clock)
+    assert browser.post("/auth/logout").status_code == 204
+    assert cookie in browser.cookies
+
+    assert login(browser, staff.email, "wrong-password-123").status_code == 401
+    assert browser.get("/auth/me").status_code == 401
+    response = login(browser, staff.email)
+    assert response.json() == {"requires_totp": False, "challenge_token": None}
+    assert browser.get("/auth/me").json()["id"] == str(staff.id)
+    actions = [(row.action, (row.details or {}).get("outcome")) for row in events(db, staff)]
+    assert actions[-1] == ("auth.login", "trusted_device")
+    assert "auth.device_remembered" in [action for action, _ in actions]
+
+
+def test_browser_is_not_remembered_unless_asked(browser, staff, clock):
+    token = challenge(browser, staff)
+    assert verify(browser, token, setup(browser).at(clock())).status_code == 204
+    assert tokens.device_cookie(staff) not in browser.cookies
+    browser.post("/auth/logout")
+    challenge(browser, staff)
+
+
+@pytest.mark.parametrize("change", ["expired", "password", "authenticator", "forged"])
+def test_remembered_browser_is_forgotten(browser, db, staff, clock, change):
+    _, cookie = remember(browser, staff, clock)
+    browser.post("/auth/logout")
+    value = browser.cookies[cookie]
+    if change == "expired":
+        clock(tokens.DEVICE_SECONDS)
+    elif change == "password":
+        # Same password, new salt: any password change replaces the hash.
+        staff.password_hash = PasswordHasher().hash("correct horse battery staple")
+        db.commit()
+    elif change == "authenticator":
+        staff.totp_secret_encrypted = "replaced"
+        db.commit()
+    else:
+        value = value[:-1] + ("0" if value[-1] != "0" else "1")
+    assert tokens.is_trusted_device(staff, value) is False
+
+
+def test_remembered_browser_is_only_for_its_account(browser, staff, clock):
+    _, cookie = remember(browser, staff, clock)
+    other = User(id=uuid4(), password_hash="x", totp_enabled=True, role=Role.ADMIN)
+    assert tokens.is_trusted_device(other, browser.cookies[cookie]) is False

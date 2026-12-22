@@ -9,8 +9,11 @@ import { LoginForm, getDefaultRouteForRole, getSafeNextPath } from "./login-form
 const replaceMock = vi.fn();
 let mockSearchParams = new URLSearchParams();
 
+// One object for every render, like the real router.
+const router = { replace: replaceMock };
+
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: replaceMock }),
+  useRouter: () => router,
   useSearchParams: () => mockSearchParams,
 }));
 
@@ -28,6 +31,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  window.sessionStorage.clear();
   vi.unstubAllGlobals();
 });
 
@@ -83,6 +87,7 @@ describe("LoginForm", () => {
         expect(body).toEqual({
           challenge_token: "challenge-abc",
           code: "123456",
+          remember_device: false,
         });
         return new Response(null, { status: 204 });
       }
@@ -148,7 +153,11 @@ describe("LoginForm", () => {
         });
       }
       if (url.pathname === "/auth/totp/verify" && req.method === "POST") {
-        expect(await req.json()).toEqual({ challenge_token: "first-challenge", code: "654321" });
+        expect(await req.json()).toEqual({
+          challenge_token: "first-challenge",
+          code: "654321",
+          remember_device: false,
+        });
         return new Response(null, { status: 204 });
       }
       if (url.pathname === "/auth/me" && req.method === "GET") {
@@ -270,6 +279,7 @@ describe("LoginForm", () => {
     const user = userEvent.setup();
     const fetchMock = vi
       .fn()
+      .mockResolvedValueOnce(jsonResponse({ detail: "Not authenticated" }, 401)) // GET /auth/me
       .mockResolvedValueOnce(jsonResponse({ detail: "Invalid email or password" }, 401))
       .mockResolvedValueOnce(jsonResponse({ title: "Too Many Requests" }, 429));
     vi.stubGlobal("fetch", fetchMock);
@@ -281,7 +291,7 @@ describe("LoginForm", () => {
     expect(screen.getByText("Inserisci un indirizzo email valido.")).toBeInTheDocument();
     expect(screen.getByLabelText("Email")).toHaveFocus();
     expect(screen.getByLabelText("Email")).toHaveAttribute("aria-invalid", "true");
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(1); // only the check for an open session
 
     // Valid inputs -> 401 Italian error.
     await user.type(screen.getByLabelText("Email"), "operatore@example.org");
@@ -350,5 +360,84 @@ describe("LoginForm", () => {
     await waitFor(() => {
       expect(replaceMock).toHaveBeenCalledWith("/operatore/richieste/42");
     });
+  });
+
+  const ME = {
+    id: "00000000-0000-0000-0000-000000000001",
+    email: "operatore@example.org",
+    full_name: "Giulia Rossi",
+    role: "operator",
+    totp_enabled: true,
+  };
+
+  it("does not ask to sign in again when the session is still open", async () => {
+    mockSearchParams = new URLSearchParams("next=/operatore/badanti");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => jsonResponse(ME)),
+    );
+    render(<LoginForm />);
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/operatore/badanti"));
+  });
+
+  it("resumes from the code after a reload and can remember the computer", async () => {
+    const user = userEvent.setup();
+    let verified: unknown = null;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: Request) => {
+        const { pathname } = new URL(input.url);
+        if (pathname === "/auth/me") return verified ? jsonResponse(ME) : jsonResponse({}, 401);
+        if (pathname === "/auth/login") {
+          return jsonResponse({ requires_totp: true, challenge_token: "challenge-abc" });
+        }
+        if (pathname === "/auth/totp/setup") return jsonResponse({}, 401);
+        if (pathname === "/auth/totp/verify") {
+          verified = await input.json();
+          return new Response(null, { status: 204 });
+        }
+        throw new Error(`Unexpected request: ${pathname}`);
+      }),
+    );
+    const first = render(<LoginForm />);
+    await user.type(screen.getByLabelText("Email"), "operatore@example.org");
+    await user.type(screen.getByLabelText("Password"), "demo-password-123");
+    await user.click(screen.getByRole("button", { name: "Accedi" }));
+    await screen.findByLabelText("Codice di verifica (6 cifre)");
+    first.unmount();
+
+    render(<LoginForm />);
+    await user.type(await screen.findByLabelText("Codice di verifica (6 cifre)"), "123456");
+    await user.click(screen.getByLabelText("Ricorda questo computer per 30 giorni"));
+    await user.click(screen.getByRole("button", { name: "Verifica codice" }));
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/operatore"));
+    expect(verified).toEqual({
+      challenge_token: "challenge-abc",
+      code: "123456",
+      remember_device: true,
+    });
+    expect(window.sessionStorage).toHaveLength(0);
+  });
+
+  it("says that cookies are blocked instead of bouncing back to an empty form", async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: Request) => {
+        const { pathname } = new URL(input.url);
+        if (pathname === "/auth/login") {
+          return jsonResponse({ requires_totp: true, challenge_token: "challenge-abc" });
+        }
+        if (pathname === "/auth/totp/verify") return new Response(null, { status: 204 });
+        return jsonResponse({}, 401);
+      }),
+    );
+    render(<LoginForm />);
+    await user.type(screen.getByLabelText("Email"), "operatore@example.org");
+    await user.type(screen.getByLabelText("Password"), "demo-password-123");
+    await user.click(screen.getByRole("button", { name: "Accedi" }));
+    await user.type(await screen.findByLabelText("Codice di verifica (6 cifre)"), "123456{Enter}");
+    expect(await screen.findByRole("alert")).toHaveTextContent("il browser ha bloccato i cookie");
+    expect(replaceMock).not.toHaveBeenCalled();
   });
 });
