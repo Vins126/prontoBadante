@@ -28,6 +28,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Database down",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthOut"
+                }
+              }
+            }
           }
         }
       }
@@ -3743,10 +3753,18 @@
         "properties": {
           "status": {
             "type": "string",
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
             "title": "Status"
           },
           "database": {
             "type": "string",
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
             "title": "Database"
           }
         },
@@ -4205,6 +4223,18 @@
               }
             ]
           },
+          "outcome_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome Note",
+            "description": "Internal note on the family's last answer; kept while another is chosen"
+          },
           "follow_up_status": {
             "anyOf": [
               {
@@ -4273,6 +4303,7 @@
           "sent_channel",
           "sent_at",
           "outcome",
+          "outcome_note",
           "follow_up_status",
           "created_at",
           "completed_at",

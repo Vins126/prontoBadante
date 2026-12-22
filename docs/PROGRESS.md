@@ -11,6 +11,14 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   is never saved: it is asked again.
 - **Not verified:** Safari, a real phone, a screen reader.
 
+## 2026-12-22: K6 outcome note kept, honest health check (#91)
+- The note on the family's answer was validated and dropped. It is now stored (migration `0005`),
+  written and shown on the match card, for staff only, and never copied to the audit row. It
+  stays readable while the operator picks another caregiver, until the next answer.
+- `GET /health` answers `503` when the database is down (it said `ok`).
+- The card of a declined caregiver is outlined instead of faded: its text had too little contrast.
+- **Not verified:** Safari, a screen reader.
+
 ## 2026-12-22: U3 a simpler caregiver form (#83)
 - "Quando puoi lavorare?" needs only the type and the days: hours are suggested by type and
   chosen from a list, the start date is today, one sentence repeats the choice. End date and

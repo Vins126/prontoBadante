@@ -53,6 +53,7 @@ class Match(Base):
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     outcome: Mapped[MatchOutcome | None] = mapped_column(str_enum(MatchOutcome, "match_outcome"))
     outcome_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    outcome_note: Mapped[str | None] = mapped_column(Text)  # internal, on the last answer
     # 30-day follow-up
     follow_up_status: Mapped[FollowUpStatus | None] = mapped_column(
         str_enum(FollowUpStatus, "follow_up_status")
