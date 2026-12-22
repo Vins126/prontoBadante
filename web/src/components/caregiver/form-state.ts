@@ -3,6 +3,7 @@
  * payload builder, and server-error mapping for the caregiver application wizard (spec B3).
  */
 import { addressPayload, type AddressIn } from "@/components/address/address";
+import { timesForCareType } from "@/components/form/schedule-times";
 
 import type {
   AvailabilityIn,
@@ -133,10 +134,24 @@ export function createEmptyAvailability(id = nextDraftId("avail")): Availability
     weekdays: [],
     start_time: "",
     end_time: "",
-    start: "",
+    start: getRomeTodayIso(),
     end: "",
     min_weeks: "",
     max_weeks: "",
+  };
+}
+
+/** Fills what is empty, so that what is on screen is already an answer. */
+export function withSuggestedAvailability(item: AvailabilityDraft): AvailabilityDraft {
+  const { startTime, endTime } =
+    item.type === "live_in"
+      ? { startTime: "", endTime: "" }
+      : timesForCareType(item.type, item.start_time, item.end_time);
+  return {
+    ...item,
+    start_time: startTime,
+    end_time: endTime,
+    start: item.start || getRomeTodayIso(),
   };
 }
 

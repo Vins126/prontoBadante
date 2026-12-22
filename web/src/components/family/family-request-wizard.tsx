@@ -5,7 +5,8 @@ import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } fro
 import { CheckCircle2, Info, Pencil, Phone, Send } from "lucide-react";
 
 import { formatPlace } from "@/components/address/address";
-import { FormActions } from "@/components/form/form-actions";
+import { FORM_PANEL_CLASS, FormActions } from "@/components/form/form-actions";
+import { timesForCareType } from "@/components/form/schedule-times";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { api, extractFieldErrors, toApiError, unwrap } from "@/lib/api/client";
@@ -22,7 +23,7 @@ import {
 } from "./labels";
 import { PhoneCallbackScreen } from "./phone-callback-screen";
 import { HEADING_CLASS, QuestionStep, focusFirstError } from "./question-steps";
-import { timesForCareType, withSuggestedAnswers } from "./schedule-times";
+import { withSuggestedAnswers } from "./suggested-answers";
 import { clearFamilyDraft, loadFamilyDraft, saveFamilyDraft } from "./storage";
 import { DEFAULT_DRAFT, type CareRequestCreated, type FamilyFormDraft, type StepId } from "./types";
 import {
@@ -364,9 +365,7 @@ function WizardForm() {
         )}
       </div>
 
-      {/* On phones the question fills the page, so that its buttons stay at the bottom. No
-          overflow-hidden here: it would detach them from the screen. */}
-      <div className="flex flex-1 flex-col bg-card sm:flex-none sm:rounded-2xl sm:border-2 sm:border-border sm:px-6 sm:pt-6 sm:shadow-sm">
+      <div className={FORM_PANEL_CLASS}>
         {showPhoneCallback ? (
           <PhoneCallbackScreen
             initialFirstName={draft.requesterFirstName}

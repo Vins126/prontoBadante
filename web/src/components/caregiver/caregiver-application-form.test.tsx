@@ -6,7 +6,9 @@ import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CaregiverApplicationForm } from "./caregiver-application-form";
+import { getRomeTodayIso } from "./form-state";
 import type { CaregiverApplicationIn, MunicipalityOut, SkillOut } from "./labels";
+import { CAREGIVER_DRAFT_STORAGE_KEY } from "./storage";
 
 const MOCK_SKILLS: SkillOut[] = [
   { code: "personal_care", kind: "activity", label_it: "Igiene e cura della persona" },
@@ -84,13 +86,13 @@ async function completeSteps1To7(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: /Avanti/i }));
 
   // Step 3: Lingue
-  await screen.findByRole("heading", { name: /3\. Lingue parlate/i });
+  await screen.findByRole("heading", { name: /Lingue parlate/i });
   await user.selectOptions(screen.getByLabelText(/^Lingua/i), "it");
   await user.selectOptions(screen.getByLabelText(/^Livello/i), "fluent");
   await user.click(screen.getByRole("button", { name: /Avanti/i }));
 
   // Step 4: Competenze
-  await screen.findByRole("heading", { name: /4\. Competenze ed esperienza/i });
+  await screen.findByRole("heading", { name: /Competenze ed esperienza/i });
   await user.click(await screen.findByLabelText("Igiene e cura della persona"));
   const yearsInput = screen.getByLabelText(/Anni di esperienza — Igiene e cura della persona/i);
   await user.clear(yearsInput);
@@ -98,7 +100,7 @@ async function completeSteps1To7(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: /Avanti/i }));
 
   // Step 5: Qualifiche (add one qualification)
-  await screen.findByRole("heading", { name: /5\. Qualifiche e attestati/i });
+  await screen.findByRole("heading", { name: /Qualifiche e attestati/i });
   await user.click(screen.getByRole("button", { name: /Aggiungi una qualifica/i }));
   await user.selectOptions(screen.getByLabelText(/Tipo di qualifica/i), "oss");
   await user.type(screen.getByLabelText(/Ente di rilascio/i), "Regione Emilia-Romagna");
@@ -106,17 +108,17 @@ async function completeSteps1To7(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: /Avanti/i }));
 
   // Step 6: Disponibilità
-  await screen.findByRole("heading", { name: /6\. Disponibilità/i });
-  await user.click(screen.getByLabelText(/^Giorno/i));
+  await screen.findByRole("heading", { name: /Quando puoi lavorare/i });
+  await user.click(screen.getByLabelText("Di giorno"));
   await user.click(screen.getByLabelText("Lunedì"));
   await user.click(screen.getByLabelText("Martedì"));
-  await user.type(screen.getByLabelText(/Orario di inizio/i), "08:00");
-  await user.type(screen.getByLabelText(/Orario di fine/i), "14:00");
-  await user.type(screen.getByLabelText(/Disponibile dal/i), "2027-01-10");
+  expect(screen.getByLabelText(/Orario di inizio/i)).toHaveValue("08:00");
+  await user.selectOptions(screen.getByLabelText(/Orario di fine/i), "16:30");
+  fireEvent.change(screen.getByLabelText(/Disponibile dal/i), { target: { value: "2027-01-10" } });
   await user.click(screen.getByRole("button", { name: /Avanti/i }));
 
   // Step 7: Abitudini, presentazione e privacy
-  await screen.findByRole("heading", { name: /7\. Abitudini, presentazione e privacy/i });
+  await screen.findByRole("heading", { name: /Abitudini, presentazione e privacy/i });
   await user.click(screen.getByRole("button", { name: "mediterranea" }));
   // Typed but not added with the button: "Avanti" must not lose it.
   await user.type(screen.getByLabelText(/Stili di cucina che sai preparare/i), "siciliana");
@@ -132,7 +134,15 @@ async function completeSteps1To7(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: /Avanti/i }));
 
   // Step 8: Riepilogo
-  await screen.findByRole("heading", { name: /8\. Riepilogo e invio/i });
+  await screen.findByRole("heading", { name: /Riepilogo e invio/i });
+}
+
+function openAtAvailability(row: Record<string, unknown> = {}) {
+  window.sessionStorage.setItem(
+    CAREGIVER_DRAFT_STORAGE_KEY,
+    JSON.stringify({ step: 6, state: { availabilities: [row] } }),
+  );
+  return render(<CaregiverApplicationForm />);
 }
 
 afterEach(() => {
@@ -212,7 +222,7 @@ describe("CaregiverApplicationForm", () => {
       availabilities: [
         {
           type: "day",
-          schedule: { weekdays: [1, 2], start_time: "08:00", end_time: "14:00" },
+          schedule: { weekdays: [1, 2], start_time: "08:00", end_time: "16:30" },
           period: { start: "2027-01-10", end: null },
           min_weeks: null,
           max_weeks: null,
@@ -233,7 +243,7 @@ describe("CaregiverApplicationForm", () => {
 
     // Step 1 blocked while empty
     await user.click(screen.getByRole("button", { name: /Avanti/i }));
-    expect(screen.getByRole("heading", { name: /1\. Dati personali/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Dati personali/i })).toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent(/Controlla i campi evidenziati/i);
     expect(screen.getByLabelText(/^Nome/i)).toHaveAttribute("aria-invalid", "true");
 
@@ -248,9 +258,9 @@ describe("CaregiverApplicationForm", () => {
     await user.click(screen.getByRole("button", { name: /Avanti/i }));
 
     // Step 2 blocked without municipality
-    await screen.findByRole("heading", { name: /2\. Dove vivi e quanto ti sposti/i });
+    await screen.findByRole("heading", { name: /Dove vivi e quanto ti sposti/i });
     await user.click(screen.getByRole("button", { name: /Avanti/i }));
-    expect(screen.getByRole("heading", { name: /2\. Dove vivi/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Dove vivi/i })).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: /Indirizzo di casa/i })).toHaveAttribute(
       "aria-invalid",
       "true",
@@ -271,9 +281,9 @@ describe("CaregiverApplicationForm", () => {
     await user.click(screen.getByRole("button", { name: /Avanti/i }));
 
     // Step 3 blocked without language/level
-    await screen.findByRole("heading", { name: /3\. Lingue parlate/i });
+    await screen.findByRole("heading", { name: /Lingue parlate/i });
     await user.click(screen.getByRole("button", { name: /Avanti/i }));
-    expect(screen.getByRole("heading", { name: /3\. Lingue parlate/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Lingue parlate/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/^Lingua/i)).toHaveAttribute("aria-invalid", "true");
 
     await user.selectOptions(screen.getByLabelText(/^Lingua/i), "it");
@@ -281,13 +291,13 @@ describe("CaregiverApplicationForm", () => {
     await user.click(screen.getByRole("button", { name: /Avanti/i }));
 
     // Step 4 blocked if a checked skill has invalid years
-    await screen.findByRole("heading", { name: /4\. Competenze ed esperienza/i });
+    await screen.findByRole("heading", { name: /Competenze ed esperienza/i });
     await user.click(await screen.findByLabelText("Demenza / Alzheimer"));
     const yearsInput = screen.getByLabelText(/Anni di esperienza — Demenza/i);
     await user.clear(yearsInput);
     await user.type(yearsInput, "99");
     await user.click(screen.getByRole("button", { name: /Avanti/i }));
-    expect(screen.getByRole("heading", { name: /4\. Competenze/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Competenze/i })).toBeInTheDocument();
     expect(yearsInput).toHaveAttribute("aria-invalid", "true");
 
     await user.clear(yearsInput);
@@ -295,10 +305,10 @@ describe("CaregiverApplicationForm", () => {
     await user.click(screen.getByRole("button", { name: /Avanti/i }));
 
     // Step 5 blocked if an added qualification is incomplete
-    await screen.findByRole("heading", { name: /5\. Qualifiche e attestati/i });
+    await screen.findByRole("heading", { name: /Qualifiche e attestati/i });
     await user.click(screen.getByRole("button", { name: /Aggiungi una qualifica/i }));
     await user.click(screen.getByRole("button", { name: /Avanti/i }));
-    expect(screen.getByRole("heading", { name: /5\. Qualifiche/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Qualifiche/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/Ente di rilascio/i)).toHaveAttribute("aria-invalid", "true");
 
     // Remove optional qualification and advance
@@ -306,19 +316,21 @@ describe("CaregiverApplicationForm", () => {
     await user.click(screen.getByRole("button", { name: /Avanti/i }));
 
     // Step 6 blocked until availability is valid
-    await screen.findByRole("heading", { name: /6\. Disponibilità/i });
+    await screen.findByRole("heading", { name: /Quando puoi lavorare/i });
     await user.click(screen.getByRole("button", { name: /Avanti/i }));
-    expect(screen.getByRole("heading", { name: /6\. Disponibilità/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Quando puoi lavorare/i })).toBeInTheDocument();
 
     await user.click(screen.getByLabelText(/^Convivenza/i));
     await user.click(screen.getByRole("button", { name: /Tutti i giorni/i }));
-    await user.type(screen.getByLabelText(/Disponibile dal/i), "2027-02-01");
+    fireEvent.change(screen.getByLabelText(/Disponibile dal/i), {
+      target: { value: "2027-02-01" },
+    });
     await user.click(screen.getByRole("button", { name: /Avanti/i }));
 
     // Step 7 blocked until privacy accepted
-    await screen.findByRole("heading", { name: /7\. Abitudini, presentazione e privacy/i });
+    await screen.findByRole("heading", { name: /Abitudini, presentazione e privacy/i });
     await user.click(screen.getByRole("button", { name: /Avanti/i }));
-    expect(screen.getByRole("heading", { name: /7\. Abitudini/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Abitudini/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/informativa sulla privacy/i)).toHaveAttribute(
       "aria-invalid",
       "true",
@@ -373,7 +385,7 @@ describe("CaregiverApplicationForm", () => {
     for (let i = 1; i <= 7; i += 1) {
       await user.click(screen.getByRole("button", { name: /Avanti/i }));
     }
-    await screen.findByRole("heading", { name: /8\. Riepilogo e invio/i });
+    await screen.findByRole("heading", { name: /Riepilogo e invio/i });
     await user.click(screen.getByRole("button", { name: /Invia candidatura/i }));
 
     expect(await screen.findByText(/Ti contatteremo per un colloquio/i)).toBeInTheDocument();
@@ -402,10 +414,50 @@ describe("CaregiverApplicationForm", () => {
 
     await user.click(screen.getByRole("button", { name: /Invia candidatura/i }));
 
-    await screen.findByRole("heading", { name: /6\. Disponibilità/i });
+    await screen.findByRole("heading", { name: /Quando puoi lavorare/i });
     const endTimeInput = screen.getByLabelText(/Orario di fine/i);
     expect(endTimeInput).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByText("Inserisci un orario valido.", { selector: "p" })).toBeInTheDocument();
+  });
+
+  it("needs only the type and the days: hours and start date are already there", async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      "fetch",
+      createFetchMock(() => jsonResponse({}, 500)),
+    );
+    openAtAvailability();
+    expect(screen.getByText("Scegli quando puoi lavorare.")).toBeInTheDocument();
+    await user.click(screen.getByLabelText("Di notte"));
+    await user.click(screen.getByRole("button", { name: "Da lunedì a venerdì" }));
+    expect(
+      screen.getByText(
+        /^Di notte, lunedì, martedì, mercoledì, giovedì, venerdì\. Dalle 22:00 alle 06:00 del giorno dopo: 8 ore\. Dal /,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Disponibile dal")).toHaveValue(getRomeTodayIso());
+    await user.click(screen.getByRole("button", { name: "Avanti" }));
+    expect(screen.getByRole("heading", { name: /Abitudini/ })).toBeInTheDocument();
+  });
+
+  it("fills the empty hours of an old draft and opens the optional fields on an error", async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      "fetch",
+      createFetchMock(() => jsonResponse({}, 500)),
+    );
+    openAtAvailability({ type: "hourly", weekdays: [1], start_time: "", end_time: "", start: "" });
+    expect(screen.getByLabelText("Orario di inizio")).toHaveValue("09:00");
+    expect(screen.getByLabelText("Disponibile dal")).toHaveValue(getRomeTodayIso());
+    const toggle = screen.getByRole("button", { name: /Data di fine e durata/ });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await user.click(toggle);
+    await user.type(screen.getByLabelText("Durata minima in settimane"), "0");
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await user.click(screen.getByRole("button", { name: "Avanti" }));
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByLabelText("Durata minima in settimane")).toBeVisible();
   });
 
   it("prevents duplicate concurrent submissions while a POST is in flight", async () => {
@@ -474,7 +526,7 @@ describe("CaregiverApplicationForm", () => {
 
     // Service-level 422 string jumps to Step 2 and marks Municipality invalid in Italian.
     await user.click(screen.getByRole("button", { name: /Invia candidatura/i }));
-    await screen.findByRole("heading", { name: /2\. Dove vivi e quanto ti sposti/i });
+    await screen.findByRole("heading", { name: /Dove vivi e quanto ti sposti/i });
     expect(screen.getByRole("combobox", { name: /Comune di residenza/i })).toHaveAttribute(
       "aria-invalid",
       "true",
@@ -543,8 +595,8 @@ describe("CaregiverApplicationForm", () => {
 
     render(<CaregiverApplicationForm />);
     expect(screen.getByText(/Abbiamo conservato le tue risposte/)).toBeInTheDocument();
-    expect(screen.getByText("8", { selector: "strong" })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /Dati personali/ }));
+    expect(screen.getByText("Passo 8 di 8: Riepilogo")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Modifica dati personali" }));
     expect(screen.getByLabelText(/^Nome/i)).toHaveValue("Maria");
     expect(screen.getByLabelText(/^Password/i, { selector: "input" })).toHaveValue("");
 

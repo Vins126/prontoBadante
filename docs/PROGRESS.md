@@ -10,6 +10,18 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
 - The card of a declined caregiver is outlined instead of faded: its text had too little contrast.
 - **Not verified:** Safari, a screen reader.
 
+## 2026-12-22: U3 a simpler caregiver form (#83)
+- "Quando puoi lavorare?" needs only the type and the days: hours are suggested by type and
+  chosen from a list, the start date is today, one sentence repeats the choice. End date and
+  duration are folded away and open by themselves when they hold an error.
+- Same compact header and fixed bottom buttons as the family form. The grid with the eight step
+  names is gone: "Indietro" and the "Modifica" buttons of the summary lead back.
+- No text under 16 px in the form. The data sent to the API is the same.
+- Hours, their list and the sentence are shared with the family form in `components/form/`.
+- New e2e test: on every step the buttons are in view at 390x844 and 1280x800, no small text,
+  nothing off the side, no serious axe violation.
+- **Not verified:** Safari, a real phone with its keyboard open, a screen reader.
+
 ## 2026-12-22: K5 declined caregivers and the private room (#90)
 - A caregiver the family declined is left out of the next searches and alternatives for that
   request, and cannot be chosen again from an older one. The operator sees who was left out.

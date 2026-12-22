@@ -30,7 +30,7 @@ export const APPLICATION_STEPS: readonly StepDefinition[] = [
     number: 1,
     shortTitle: "Dati personali",
     title: "Dati personali",
-    description: "Inserisci i tuoi dati anagrafici e crea le credenziali per il tuo account.",
+    description: "Con email e password entrerai nel tuo profilo.",
   },
   {
     number: 2,
@@ -48,7 +48,7 @@ export const APPLICATION_STEPS: readonly StepDefinition[] = [
     number: 4,
     shortTitle: "Competenze",
     title: "Competenze ed esperienza",
-    description: "Seleziona le attività e le situazioni in cui hai esperienza (facoltativo).",
+    description: "Tocca quello che sai fare (facoltativo).",
   },
   {
     number: 5,
@@ -59,9 +59,8 @@ export const APPLICATION_STEPS: readonly StepDefinition[] = [
   {
     number: 6,
     shortTitle: "Disponibilità",
-    title: "Disponibilità",
-    description:
-      "Indica almeno una fascia di disponibilità: tipo di assistenza, giorni, orari e data di inizio.",
+    title: "Quando puoi lavorare?",
+    description: "Orari e data sono già inseriti: cambiali solo se serve.",
   },
   {
     number: 7,
@@ -172,37 +171,18 @@ export const QUALIFICATION_TYPE_LABELS: Readonly<Record<QualificationType, strin
   other: "Altro attestato o corso",
 };
 
-export const AVAILABILITY_TYPE_OPTIONS: ReadonlyArray<{
-  value: AvailabilityType;
-  label: string;
-  hint: string;
-}> = [
-  {
-    value: "live_in",
-    label: "Convivenza",
-    hint: "Vivi nella casa della persona assistita (nessun orario di fine).",
-  },
-  {
-    value: "day",
-    label: "Giorno",
-    hint: "Assistenza in fascia diurna con orario di inizio e fine.",
-  },
-  {
-    value: "night",
-    label: "Notte",
-    hint: "Assistenza notturna (anche a cavallo della mezzanotte).",
-  },
-  {
-    value: "hourly",
-    label: "A ore",
-    hint: "Interventi per alcune ore al giorno.",
-  },
-];
+export const AVAILABILITY_TYPE_OPTIONS: ReadonlyArray<{ value: AvailabilityType; label: string }> =
+  [
+    { value: "day", label: "Di giorno" },
+    { value: "night", label: "Di notte" },
+    { value: "hourly", label: "A ore" },
+    { value: "live_in", label: "Convivenza" },
+  ];
 
 export const AVAILABILITY_TYPE_LABELS: Readonly<Record<AvailabilityType, string>> = {
   live_in: "Convivenza",
-  day: "Giorno",
-  night: "Notte",
+  day: "Di giorno",
+  night: "Di notte",
   hourly: "A ore",
 };
 
