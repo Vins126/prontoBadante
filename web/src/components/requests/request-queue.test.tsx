@@ -32,6 +32,7 @@ const FIXTURE_ITEMS: CareRequestSummary[] = [
     requester_name: "Gloria Volta",
     care_recipient_first_name: "Giancarlo",
     start_date: "2027-01-17",
+    family_accepted: false,
     created_at: hoursAgo(50),
     assigned_operator_id: null,
     prefers_phone_call: true,
@@ -45,6 +46,7 @@ const FIXTURE_ITEMS: CareRequestSummary[] = [
     requester_name: "Rita Fabbri",
     care_recipient_first_name: "Anna",
     start_date: "2027-01-10",
+    family_accepted: false,
     prefers_phone_call: false,
     created_at: hoursAgo(4),
     assigned_operator_id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
@@ -129,6 +131,16 @@ describe("RequestQueue", () => {
       rules: { "color-contrast": { enabled: false }, region: { enabled: false } },
     });
     expect(violations.map((v) => v.id)).toEqual([]);
+  });
+
+  it("puts forward a yes given from the family's page", async () => {
+    const item = { ...FIXTURE_ITEMS[1], status: "outcome_sent" as const, family_accepted: true };
+    stubQueue(() => ({ items: [item], total: 1 }));
+    render(<RequestQueue />);
+    expect(await screen.findByText("La famiglia ha accettato")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Conferma la risposta: Rita Fabbri" }),
+    ).toBeInTheDocument();
   });
 
   it("changes group and page", async () => {

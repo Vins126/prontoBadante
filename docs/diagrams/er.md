@@ -37,7 +37,7 @@ erDiagram
   callback_requests { uuid id PK string first_name string phone UK "canonical, deleted after the call or 30 days" timestamptz created_at }
   care_requests { uuid id PK string status string care_type int_array weekdays date start_date date end_date bool private_room_available string intimate_care_gender_preference text free_text jsonb extracted timestamptz consent_declared_at timestamptz consent_confirmed_at }
   scoring_weights { int version PK jsonb weights bool is_active }
-  matches { uuid id PK uuid request_id FK string status string model string prompt_version int weights_version FK uuid selected_candidate_id FK string sent_channel string outcome string follow_up_status }
+  matches { uuid id PK uuid request_id FK string status string model string prompt_version int weights_version FK uuid selected_candidate_id FK string sent_channel text sent_note timestamptz family_accepted_at string outcome string follow_up_status }
   match_candidates { uuid id PK uuid match_id FK uuid caregiver_id FK int rank numeric score_percent jsonb criterion_scores jsonb strengths jsonb weaknesses }
   llm_calls { uuid id PK uuid match_id FK string purpose string model string prompt_version int input_tokens int output_tokens numeric cost_usd int latency_ms bool success }
   audit_logs { bigint id PK uuid actor_user_id FK string action string entity_type string entity_id }

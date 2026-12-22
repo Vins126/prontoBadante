@@ -19,7 +19,7 @@ from alembic import command
 from alembic.config import Config
 from fastapi import BackgroundTasks
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, delete, select
+from sqlalchemy import create_engine, delete, select, update
 from sqlalchemy.orm import Session, sessionmaker
 
 from app import mail
@@ -96,6 +96,7 @@ def family_db(migrated_db: None) -> Iterator[sessionmaker[Session]]:
     factory = sessionmaker(bind=engine, expire_on_commit=False)
 
     with factory() as session:
+        session.execute(update(Match).values(selected_candidate_id=None))  # points back
         for model in (
             LlmCall,
             MatchCandidate,

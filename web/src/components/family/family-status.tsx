@@ -13,6 +13,7 @@ import { requestStatusLabel } from "@/lib/labels";
 
 import { CancelRequest } from "./cancel-request";
 import { REQUEST_STATUS_DESCRIPTION, STATUS_TIMELINE_ORDER } from "./labels";
+import { ProposalReply } from "./proposal-reply";
 import type { FamilyRequestView } from "./types";
 import { isValidEmail } from "./validation";
 
@@ -149,6 +150,10 @@ function StatusCard({
             </time>
           </p>
         </div>
+
+        {request.status === "outcome_sent" && (
+          <ProposalReply onAnswered={onChange} onReload={onReload} />
+        )}
 
         {currentIndex >= 0 && (
           <ol aria-label="Passaggi della richiesta" className="flex flex-col gap-3">

@@ -505,6 +505,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/family/request/proposal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Proposal
+         * @description The caregiver proposed by the operator. Needs the one-time code (403 without).
+         */
+        get: operations["my_proposal_family_request_proposal_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/family/request/proposal/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer My Proposal
+         * @description A yes waits for the operator's confirmation; a no goes back to the choice at once.
+         */
+        post: operations["answer_my_proposal_family_request_proposal_answer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/family/otp": {
         parameters: {
             query?: never;
@@ -1340,6 +1380,11 @@ export interface components {
              */
             start_date: string;
             /**
+             * Family Accepted
+             * @description A yes from the family's page, to be confirmed
+             */
+            family_accepted: boolean;
+            /**
              * Created At
              * Format: date-time
              */
@@ -1761,6 +1806,14 @@ export interface components {
              */
             health_related: boolean;
         };
+        /** FamilyAnswerIn */
+        FamilyAnswerIn: {
+            /**
+             * Answer
+             * @enum {string}
+             */
+            answer: "accepted" | "declined";
+        };
         /**
          * FamilyCancelIn
          * @description The reasons a family can give; the others are for the operator.
@@ -1789,6 +1842,23 @@ export interface components {
              * Format: date-time
              */
             contacted_at: string;
+        };
+        /**
+         * FamilyProposalOut
+         * @description The proposed caregiver, only after the one-time code: first name, no contacts.
+         */
+        FamilyProposalOut: {
+            /** Caregiver First Name */
+            caregiver_first_name: string;
+            /** Availabilities */
+            availabilities: components["schemas"]["AvailabilityIn"][];
+            /** Operator Note */
+            operator_note: string | null;
+            /**
+             * Accepted At
+             * @description The family already said yes: an operator calls to confirm
+             */
+            accepted_at: string | null;
         };
         /**
          * FamilyRequestView
@@ -2029,6 +2099,11 @@ export interface components {
             sent_channel: components["schemas"]["ContactChannel"] | null;
             /** Sent At */
             sent_at: string | null;
+            /**
+             * Family Accepted At
+             * @description The family said yes from its page: the operator confirms it
+             */
+            family_accepted_at: string | null;
             outcome: components["schemas"]["MatchOutcome"] | null;
             /**
              * Outcome Note
@@ -3405,6 +3480,73 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["FamilyCancelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyRequestView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    my_proposal_family_request_proposal_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyProposalOut"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    answer_my_proposal_family_request_proposal_answer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FamilyAnswerIn"];
             };
         };
         responses: {

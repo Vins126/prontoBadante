@@ -65,6 +65,9 @@ class Match(Base):
         str_enum(ContactChannel, "contact_channel")
     )
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    sent_note: Mapped[str | None] = mapped_column(Text)  # what the family was told
+    # A yes from the family's own page: the operator still has to confirm it.
+    family_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     outcome: Mapped[MatchOutcome | None] = mapped_column(str_enum(MatchOutcome, "match_outcome"))
     outcome_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     outcome_note: Mapped[str | None] = mapped_column(Text)  # internal, on the last answer

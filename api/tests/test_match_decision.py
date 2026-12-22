@@ -402,6 +402,7 @@ def test_email_invites_to_reply_only_when_someone_reads_the_replies(monkeypatch,
         caregiver_first_name="Ana",
         availabilities=[],
         operator_note=None,
+        page_url="http://localhost:3000/richiesta/stato?token=x",
     )
     assert ("rispondi a questa email" in body) is bool(reply_to)
     assert "contatta il nostro servizio" in body

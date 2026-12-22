@@ -33,8 +33,8 @@ stateDiagram-v2
   proposed --> matching: operator re-runs
   proposed --> in_review: operator edits the request with the family (J1)
   proposed --> outcome_sent: operator sends proposal (E3)
-  outcome_sent --> placed: family accepts (E3)
-  outcome_sent --> proposed: family declines, operator picks another
+  outcome_sent --> placed: operator records the yes (E3)
+  outcome_sent --> proposed: family declines (its page or operator), operator picks another
   proposed --> closed: operator closes, with a reason (K2)
   outcome_sent --> closed: family declines and stops, operator closes (K2)
   placed --> closed: placement ends
@@ -42,6 +42,9 @@ stateDiagram-v2
   in_review --> cancelled: family or operator cancels (K2)
   closed --> [*]: erased after 12 months, outcome kept anonymised
 ```
+
+From its page the family answers after a one-time code (#105). A no takes effect at once; a yes only
+sets `matches.family_accepted_at` and waits: the placement starts when the operator confirms it.
 
 Withdrawing the consent on health data is a cancellation with its own reason. A request in
 `matching` cannot be closed until the run ends, nor one `placed`: that ends with the follow-up.

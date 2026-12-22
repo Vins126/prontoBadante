@@ -36,13 +36,17 @@ from app.families.tokens import (
     verify_family_session_token,
     verify_family_token,
 )
+from app.matching.family_answer import answer_proposal, view_proposal
+from app.matching.outcome_errors import MatchNotFoundError, MatchTransitionConflictError
 from app.models import CareRequest
 from app.routers import PENDING
 from app.schemas.requests import (
     CallbackIn,
     CareRequestCreated,
     CareRequestIn,
+    FamilyAnswerIn,
     FamilyCancelIn,
+    FamilyProposalOut,
     FamilyRequestView,
     FamilySessionIn,
     MagicLinkIn,
@@ -258,6 +262,42 @@ def cancel_my_request(
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
     response.headers["Cache-Control"] = "no-store"
     return family_request_view(cancelled)
+
+
+def _require_code(request: Request, care_request: CareRequest) -> None:
+    if not _session_claims(request, care_request).otp_verified:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "One-time code required")
+
+
+@router.get("/request/proposal")
+def my_proposal(
+    req: FamilyRequest, request: Request, response: Response, session: DbSession
+) -> FamilyProposalOut:
+    """The caregiver proposed by the operator. Needs the one-time code (403 without)."""
+    _require_code(request, req)
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        return view_proposal(session, req.id)
+    except MatchNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No open proposal") from exc
+
+
+@router.post("/request/proposal/answer")
+def answer_my_proposal(
+    req: FamilyRequest,
+    body: FamilyAnswerIn,
+    request: Request,
+    response: Response,
+    session: DbSession,
+) -> FamilyRequestView:
+    """A yes waits for the operator's confirmation; a no goes back to the choice at once."""
+    _require_code(request, req)
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        answered = answer_proposal(session, req.id, body.answer, request)
+    except (MatchNotFoundError, MatchTransitionConflictError) as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, "the proposal is no longer open") from exc
+    return family_request_view(answered)
 
 
 @router.post("/otp", status_code=202)

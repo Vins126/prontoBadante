@@ -400,6 +400,40 @@ test("3. the operator runs the match, the caregiver says yes, the operator sends
   expect(email).toContain("Disponibile da febbraio");
   expect(email).not.toContain(chosen); // first name only, never the surname
 
+  // The family answers from its page, after the code sent by email.
+  const family = await browser.newPage({ viewport: { width: 375, height: 740 } });
+  await family.goto(email.match(/https?:\/\/\S+\/richiesta\/stato\?token=\S+/)![0]);
+  const page = family.locator("main:visible");
+  await expect(page.getByRole("button", { name: "Leggi e rispondi" })).toBeVisible();
+  await expect(page).not.toContainText(chosen.split(" ")[0]); // nothing before the code
+  await page.getByRole("button", { name: "Leggi e rispondi" }).click();
+  const codeEmail = await waitForEmail(operator, request.requester.email, /codice di verifica/);
+  await expectNoSeriousA11yViolations(family, "code for the proposal");
+  // The card hides what sticks out, so the width of the page would not tell.
+  expect(
+    await page
+      .locator("form:has(#proposal-code)")
+      .evaluate((el) => el.scrollWidth <= el.clientWidth),
+  ).toBe(true);
+  await page.getByLabel("Codice").fill(codeEmail.match(/\b\d{6}\b/)![0]);
+  await page.getByRole("button", { name: "Continua" }).click();
+  await expect(page.getByText("Disponibile da febbraio, colloquio in sede.")).toBeVisible();
+  await expect(page).not.toContainText(chosen);
+  await expectNoSeriousA11yViolations(family, "proposal for the family");
+  expect(
+    await family.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+  ).toBe(true);
+  await page.getByRole("button", { name: "Accetto", exact: true }).click();
+  await page.getByRole("button", { name: "Sì, accetto" }).click();
+  await expect(page.getByRole("heading", { name: /^Hai accettato/ })).toBeVisible();
+  await family.close();
+
+  // The operator confirms: only now the placement starts.
+  await operator.goto("/operatore");
+  await main.getByRole("button", { name: /In attesa della famiglia/ }).click();
+  await expect(main.getByText("La famiglia ha accettato").first()).toBeVisible();
+  await operator.goBack();
+  await expect(main.getByText(/ha accettato dalla sua pagina/)).toBeVisible();
   await main.getByRole("button", { name: "La famiglia ha accettato" }).click();
   await expect(main.getByRole("button", { name: "Va tutto bene" })).toBeVisible();
 });

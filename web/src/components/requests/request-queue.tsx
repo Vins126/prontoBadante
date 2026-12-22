@@ -273,7 +273,7 @@ function QueueRow({ item, showStatus }: { item: CareRequestSummary; showStatus: 
   const currentUser = useStaffUser();
   const over = ["placed", "closed", "cancelled"].includes(item.status);
   const wantsCall = item.prefers_phone_call && !over;
-  const urgent = wantsCall && item.status === "submitted";
+  const urgent = item.family_accepted || (wantsCall && item.status === "submitted");
   return (
     <li className={cn("grid gap-x-4 gap-y-2 p-4 md:items-center", ROW_COLUMNS)}>
       <div className="flex flex-col items-start gap-1">
@@ -286,6 +286,9 @@ function QueueRow({ item, showStatus }: { item: CareRequestSummary; showStatus: 
           >
             <Phone aria-hidden="true" /> Vuole una telefonata
           </Badge>
+        )}
+        {item.family_accepted && (
+          <Badge className="h-7 px-2.5 text-base">La famiglia ha accettato</Badge>
         )}
         {showStatus && (
           <Badge
@@ -325,7 +328,7 @@ function QueueRow({ item, showStatus }: { item: CareRequestSummary; showStatus: 
         className={cn("h-11 text-base font-bold", !urgent && "border-2 border-brand text-brand")}
       >
         <Link href={`/operatore/richieste/${item.id}`}>
-          {nextActionLabel[item.status]}
+          {item.family_accepted ? "Conferma la risposta" : nextActionLabel[item.status]}
           <span className="sr-only">: {item.requester_name}</span>
         </Link>
       </Button>

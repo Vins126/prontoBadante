@@ -21,7 +21,7 @@ Full design (Italian): [docs/design.md](docs/design.md). Diagrams: [docs/diagram
 | Skeleton, DB schema, OpenAPI contract, synthetic data, CI | done | - |
 | Auth: login, TOTP 2FA, roles, audit | done | A1-A3 |
 | Caregivers: application, operator review, web form, own page | done | B1-B3, #88 |
-| Families: form API, magic link, guided web form | done (OTP not used yet) | C1-C3 |
+| Families: form API, magic link, guided web form | done | C1-C3, #105 |
 | Street search on our own map server | done | ADR 0007 |
 | Matching: LLM client, filters + decision model, pipeline | done | D1-D3 |
 | Matching evals: cases and runner | done, never run on the real model (#93) | D4 |

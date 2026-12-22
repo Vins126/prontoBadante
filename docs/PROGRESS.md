@@ -2,6 +2,17 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: K20 the family answers from its page (#105)
+- The status page opens the proposal after a six-digit code sent by email: caregiver's first name,
+  availability and the operator's note. Two large buttons, "Accetto" and "Vorrei un'altra
+  proposta", each with a confirmation. The proposal email links to that page.
+- A yes only tells the operator, who calls and confirms: the placement starts then. A no takes
+  effect at once and brings the operator back to the choice.
+- The queue puts these requests first, with "La famiglia ha accettato". Reading and answering write
+  audit rows with the family as actor. Migration `0009`; proposals sent before it show no note.
+- **Not verified:** Safari, a real phone, a screen reader, a real email server. Who has the
+  family's email can answer for them: the code goes to the same address as the link.
+
 ## 2026-12-22: U7 staff pages that look alike (#89)
 - One `BackLink`, one `StatusBadge` for caregivers (same colour in the list and in the profile),
   the same width and title size on every operator and admin page.
