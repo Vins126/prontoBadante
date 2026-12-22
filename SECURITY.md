@@ -9,6 +9,6 @@ In scope: the API, the web app, the deployment configuration. Please never test 
 that is not synthetic, and never include real personal data in a report.
 
 Measures in place: argon2 password hashing, TOTP 2FA for staff, signed expiring links for
-families, role checks on staff routes, audit log of staff access to requests and caregiver
-profiles (match pages: [#124](https://github.com/Vins126/prontoBadante/issues/124)), secrets only in
+families, role checks on staff routes, audit log of staff access to requests, caregiver
+profiles and matches, secrets only in
 environment variables, gitleaks, Semgrep, Trivy and Dependabot in CI.
