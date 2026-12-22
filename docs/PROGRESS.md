@@ -14,6 +14,13 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   survives a reload; the password is never stored.
 - Sign-in also works from `127.0.0.1`.
 - **Not verified:** Safari itself, a phone switching to the authenticator app.
+## 2026-12-22: U1 UI defects found in the review (#80)
+- Text typed in form fields is as large as on phones on every screen (it shrank on computers).
+- Family needs tiles and the operator's consent button no longer run off a phone screen; the
+  tile icons show only from 640 px up, to leave room for the words.
+- Font: Atkinson Hyperlegible Next (variable), so medium and semibold text has its real weight.
+- New e2e test: typed text size and no overflow on the family form at 390 px.
+- **Not verified:** Safari, a real phone.
 
 ## 2026-12-22: J1 a search with no result is no longer a dead end (#76)
 - When nobody passes the hard filters, the operator sees up to three closest caregivers with

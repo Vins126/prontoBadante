@@ -142,4 +142,8 @@ body {
   html {
     @apply font-sans;
   }
+  /* Browsers give fieldsets min-width: min-content, which pushes their content off small screens. */
+  fieldset {
+    min-width: 0;
+  }
 }
