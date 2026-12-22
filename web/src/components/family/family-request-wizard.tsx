@@ -39,6 +39,12 @@ import {
 import { MunicipalityCombobox } from "./municipality-combobox";
 import { NeedIcon } from "./need-icon";
 import { PhoneCallbackScreen } from "./phone-callback-screen";
+import {
+  describeTimes,
+  timeOptions,
+  timesForCareType,
+  withSuggestedAnswers,
+} from "./schedule-times";
 import { clearFamilyDraft, loadFamilyDraft, saveFamilyDraft } from "./storage";
 import {
   DEFAULT_DRAFT,
@@ -67,6 +73,53 @@ function formatIsoDateItalian(isoDate: string): string {
   return `${day}/${month}/${year}`;
 }
 
+/** A native list instead of a time input: always shows its real value, no typing needed. */
+function TimeSelect({
+  id,
+  name,
+  label,
+  value,
+  error,
+  onChange,
+}: {
+  id: string;
+  name: string;
+  label: string;
+  value: string;
+  error?: string;
+  onChange: (value: string) => void;
+}) {
+  const errorId = `${id}-error`;
+  return (
+    <div className="flex flex-col gap-2">
+      <Label htmlFor={id} className="text-lg font-bold text-foreground">
+        {label} <span aria-hidden="true">*</span>
+      </Label>
+      <select
+        id={id}
+        name={name}
+        required
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-invalid={error ? "true" : "false"}
+        aria-describedby={error ? errorId : undefined}
+        className="min-h-14 w-full rounded-lg border border-input bg-background px-4 text-xl font-bold text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
+      >
+        {timeOptions(value).map((time) => (
+          <option key={time} value={time}>
+            {time}
+          </option>
+        ))}
+      </select>
+      {error && (
+        <p id={errorId} role="alert" className="text-base font-medium text-red-800">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 const subscribeToNothing = () => () => {};
 
 /** The saved answers live in sessionStorage, so the questions render only in the browser. */
@@ -88,7 +141,9 @@ export function FamilyRequestWizard() {
 
 function WizardForm() {
   const [saved] = useState(loadFamilyDraft);
-  const [draft, setDraft] = useState<FamilyFormDraft>(saved?.draft ?? DEFAULT_DRAFT);
+  const [draft, setDraft] = useState<FamilyFormDraft>(() =>
+    withSuggestedAnswers(saved?.draft ?? DEFAULT_DRAFT, todayInRomeIso()),
+  );
   const [step, setStep] = useState<StepId>(saved?.step ?? "relationship");
   const [showPhoneCallback, setShowPhoneCallback] = useState(false);
   const [returnToSummary, setReturnToSummary] = useState(false);
@@ -136,7 +191,12 @@ function WizardForm() {
   }, [step, showPhoneCallback, submitted]);
 
   function updateDraft<K extends keyof FamilyFormDraft>(key: K, value: FamilyFormDraft[K]) {
-    setDraft((prev) => ({ ...prev, [key]: value }));
+    setDraft((prev) => {
+      const next = { ...prev, [key]: value };
+      return key === "careType"
+        ? { ...next, ...timesForCareType(next.careType, prev.startTime, prev.endTime) }
+        : next;
+    });
     setErrors((prev) => {
       if (!Object.hasOwn(prev, key)) return prev;
       const next = { ...prev };
@@ -210,10 +270,14 @@ function WizardForm() {
     if (keys.length === 0) return;
     const firstKey = keys[0];
 
+    if (firstKey === "startTime" || firstKey === "endTime") {
+      const id = firstKey === "startTime" ? "schedule-start-time" : "schedule-end-time";
+      document.getElementById(id)?.focus();
+      return;
+    }
     if (
       firstKey === "recipientFirstName" ||
       firstKey === "municipality" ||
-      firstKey === "startTime" ||
       firstKey === "periodStart" ||
       firstKey === "requesterFirstName" ||
       firstKey === "consentHealthData"
@@ -223,7 +287,6 @@ function WizardForm() {
     }
     if (
       firstKey === "recipientBirthYear" ||
-      firstKey === "endTime" ||
       firstKey === "periodEnd" ||
       firstKey === "requesterLastName"
     ) {
@@ -271,12 +334,8 @@ function WizardForm() {
         setStep("private_room");
         return;
       }
-      // If user edited careType from live_in to non-live-in and lacks start/end time, ask schedule first.
-      if (
-        step === "care_type" &&
-        draft.careType !== "live_in" &&
-        (!draft.startTime || !draft.endTime || draft.startTime === draft.endTime)
-      ) {
+      // The suggested hours follow the care type: show them again before the summary.
+      if (step === "care_type" && draft.careType !== "live_in") {
         setStep("schedule");
         return;
       }
@@ -381,7 +440,7 @@ function WizardForm() {
 
   function handleStartNewRequest() {
     clearFamilyDraft();
-    setDraft(DEFAULT_DRAFT);
+    setDraft(withSuggestedAnswers(DEFAULT_DRAFT, todayIso));
     setStep("relationship");
     setReturnToSummary(false);
     setErrors({});
@@ -1035,7 +1094,7 @@ function renderQuestionStep({
           <p className="text-base text-muted-foreground">
             {isLiveIn
               ? "Seleziona i giorni della settimana in cui serve la convivenza (es. dal lunedì al sabato). Per la convivenza non serve indicare un orario di fine."
-              : "Seleziona almeno un giorno della settimana e indica l'orario di inizio e fine."}
+              : "Seleziona i giorni della settimana. Gli orari sono già inseriti: cambiali solo se ne servono altri."}
           </p>
 
           {errors.weekdays && (
@@ -1088,60 +1147,28 @@ function renderQuestionStep({
           </div>
 
           {!isLiveIn && (
-            <div className="grid gap-4 pt-2 sm:grid-cols-2">
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="schedule-start-time" className="text-lg font-bold text-foreground">
-                  Orario di inizio <span aria-hidden="true">*</span>
-                </Label>
-                <Input
-                  ref={firstInputRef}
+            <div className="flex flex-col gap-4 pt-2">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <TimeSelect
                   id="schedule-start-time"
                   name="start_time"
-                  type="time"
-                  required
+                  label="Orario di inizio"
                   value={draft.startTime}
-                  onChange={(e) => updateDraft("startTime", e.target.value)}
-                  aria-invalid={errors.startTime ? "true" : "false"}
-                  aria-describedby={errors.startTime ? "start-time-error" : undefined}
-                  className="min-h-14 px-4 text-lg"
+                  error={errors.startTime}
+                  onChange={(value) => updateDraft("startTime", value)}
                 />
-                {errors.startTime && (
-                  <p
-                    id="start-time-error"
-                    role="alert"
-                    className="text-base font-medium text-red-800"
-                  >
-                    {errors.startTime}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="schedule-end-time" className="text-lg font-bold text-foreground">
-                  Orario di fine <span aria-hidden="true">*</span>
-                </Label>
-                <Input
-                  ref={secondInputRef}
+                <TimeSelect
                   id="schedule-end-time"
                   name="end_time"
-                  type="time"
-                  required
+                  label="Orario di fine"
                   value={draft.endTime}
-                  onChange={(e) => updateDraft("endTime", e.target.value)}
-                  aria-invalid={errors.endTime ? "true" : "false"}
-                  aria-describedby={errors.endTime ? "end-time-error" : undefined}
-                  className="min-h-14 px-4 text-lg"
+                  error={errors.endTime}
+                  onChange={(value) => updateDraft("endTime", value)}
                 />
-                {errors.endTime && (
-                  <p
-                    id="end-time-error"
-                    role="alert"
-                    className="text-base font-medium text-red-800"
-                  >
-                    {errors.endTime}
-                  </p>
-                )}
               </div>
+              <p aria-live="polite" className="text-lg font-bold text-foreground">
+                {describeTimes(draft.careType, draft.startTime, draft.endTime)}
+              </p>
             </div>
           )}
         </fieldset>
@@ -1161,8 +1188,8 @@ function renderQuestionStep({
             </h2>
           </legend>
           <p className="text-base text-muted-foreground">
-            La data di inizio deve essere da oggi in poi. Se non conosci una data di fine, lascia
-            vuoto il secondo campo.
+            Abbiamo inserito la data di oggi: cambiala se l&apos;assistenza inizia più avanti. La
+            data di fine è facoltativa: se non la conosci, vai avanti.
           </p>
 
           <div className="grid gap-5 sm:grid-cols-2">

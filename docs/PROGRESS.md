@@ -2,6 +2,14 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: easier hours in the family form
+- Hours are lists with a suggestion already chosen for the care type (day 08:00-14:00, night
+  22:00-06:00, by the hour 09:00-12:00) and a plain summary of the duration. The start date is
+  already today. Safari shows a grey hour and date in empty fields, so they looked filled in.
+- Day and hourly care must end after it starts; night care can end the next morning.
+- A valid email link whose cookie the browser refuses says so, instead of asking for a new link.
+- **Not verified** in Safari itself. The caregiver form still uses the browser's time fields.
+
 ## 2026-12-22: sign-in from Safari in local development
 - Session cookies are `Secure` everywhere except plain-HTTP `localhost`: Safari drops `Secure`
   cookies there, so staff never saw the 2FA QR code and family links could not open a session.

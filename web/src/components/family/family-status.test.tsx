@@ -49,6 +49,18 @@ afterEach(() => {
 });
 
 describe("FamilyStatus", () => {
+  it("does not ask for another link when the link is valid but the cookie is refused", async () => {
+    window.history.replaceState(null, "", "/richiesta/stato?token=secret-token");
+    stubApi({
+      "POST /family/session": () => new Response(null, { status: 204 }),
+      "GET /family/request": () => json({ detail: "not authenticated" }, 401),
+    });
+    render(<FamilyStatus />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("il browser blocca i cookie");
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Riprova" })).toBeInTheDocument();
+  });
+
   it("exchanges the token, removes it from the address and shows the status", async () => {
     window.history.replaceState(null, "", "/richiesta/stato?token=secret-token");
     let sentToken: unknown;

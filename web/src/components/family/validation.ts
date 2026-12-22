@@ -80,6 +80,10 @@ const LANG_RE = /^[a-z]{2}$/;
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
+export function isValidTime(value: string): boolean {
+  return TIME_RE.test(value);
+}
+
 export const MAX_NAME_LENGTH = 80;
 export const MAX_COOKING_LENGTH = 500;
 export const MAX_RELIGIOUS_LENGTH = 500;
@@ -227,8 +231,13 @@ export function validateStep(
         } else if (!TIME_RE.test(end)) {
           errors.endTime = "Inserisci un orario di fine valido (HH:MM).";
         }
-        if (start && end && TIME_RE.test(start) && TIME_RE.test(end) && start === end) {
-          errors.endTime = "L'orario di inizio e quello di fine devono essere diversi.";
+        if (TIME_RE.test(start) && TIME_RE.test(end)) {
+          if (start === end) {
+            errors.endTime = "L'orario di inizio e quello di fine devono essere diversi.";
+          } else if (end < start && draft.careType !== "night") {
+            errors.endTime =
+              "L'orario di fine deve essere dopo quello di inizio. Se serve assistenza fino al mattino dopo, torna indietro e scegli «Di notte».";
+          }
         }
       }
       break;

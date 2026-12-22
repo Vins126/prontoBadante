@@ -27,6 +27,9 @@ const DATE_FORMAT = new Intl.DateTimeFormat("it-IT", {
   timeZone: "Europe/Rome",
 });
 
+const COOKIES_BLOCKED =
+  "Il link è valido, ma il browser blocca i cookie che servono per mostrare la richiesta. Attiva i cookie per questo sito e premi Riprova, oppure apri il link con un altro browser.";
+
 /** Reads the personal token and removes it from the address bar and the browser history. */
 function takeTokenFromUrl(): string | null {
   const url = new URL(window.location.href);
@@ -38,12 +41,18 @@ function takeTokenFromUrl(): string | null {
 }
 
 async function fetchStatus(token: string | null): Promise<ViewState> {
+  let linkAccepted = false;
   try {
     if (token) {
       unwrapVoid(await api.POST("/family/session", { body: { token } }));
+      linkAccepted = true;
     }
     return { kind: "ready", request: unwrap(await api.GET("/family/request")) };
   } catch (err: unknown) {
+    // A valid link without a session: the browser refused the cookie. A new link would not help.
+    if (isUnauthorizedError(err) && linkAccepted) {
+      return { kind: "error", message: COOKIES_BLOCKED };
+    }
     if (isUnauthorizedError(err)) return { kind: "need_link", linkRejected: token !== null };
     return { kind: "error", message: toApiError(err).message };
   }
