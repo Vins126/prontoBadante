@@ -80,6 +80,7 @@ def match_out(session: Session, match: Match) -> MatchOut:
         sent_channel=match.sent_channel,
         sent_at=match.sent_at,
         outcome=match.outcome,
+        outcome_note=match.outcome_note,
         follow_up_status=match.follow_up_status,
         created_at=match.created_at,
         completed_at=match.completed_at,

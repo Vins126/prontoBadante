@@ -103,11 +103,11 @@ export function MatchCard({ requestId, matchId, jobId }: MatchCardProps) {
       }),
     ),
   );
-  const answer = useApiMutation<MatchOutcome, MatchOut>(async (outcome) =>
+  const answer = useApiMutation<{ outcome: MatchOutcome; note: string }, MatchOut>(async (body) =>
     unwrap(
       await api.POST("/matches/{match_id}/outcome", {
         params: { path: { match_id: matchId } },
-        body: { outcome },
+        body,
       }),
     ),
   );
@@ -220,8 +220,11 @@ export function MatchCard({ requestId, matchId, jobId }: MatchCardProps) {
                 : "Contatto telefonico registrato.",
             )
           }
-          onAnswer={(outcome) =>
-            void run(() => answer.mutate(outcome), `Risposta registrata: ${outcomeLabel[outcome]}.`)
+          onAnswer={(outcome, note) =>
+            void run(
+              () => answer.mutate({ outcome, note }),
+              `Risposta registrata: ${outcomeLabel[outcome]}.`,
+            )
           }
           onFollowUp={(status) =>
             void run(
@@ -295,7 +298,7 @@ interface ProposalViewProps {
   pending: boolean;
   onDecide: (candidateId: string, note: string) => void;
   onSend: (channel: ContactChannel) => void;
-  onAnswer: (outcome: MatchOutcome) => void;
+  onAnswer: (outcome: MatchOutcome, note: string) => void;
   onFollowUp: (status: FollowUpStatus) => void;
 }
 
@@ -330,6 +333,12 @@ function ProposalView({
       {match.outcome === "declined" ? (
         <p className="rounded-lg border bg-muted/40 px-3.5 py-2.5 text-sm">
           La famiglia non ha accettato la proposta precedente. Scegli un&apos;altra badante.
+        </p>
+      ) : null}
+
+      {match.outcome_note && match.outcome !== "no_answer" ? (
+        <p className="rounded-lg border bg-muted/40 px-3.5 py-2.5 text-sm wrap-anywhere whitespace-pre-wrap">
+          <strong>Nota sull&apos;ultima risposta della famiglia:</strong> {match.outcome_note}
         </p>
       ) : null}
 
@@ -413,28 +422,12 @@ function ProposalView({
       ) : null}
 
       {step === "answer" && match.sent_channel ? (
-        <Card>
-          <CardContent className="flex flex-col gap-3 py-5">
-            <p>
-              Proposta inviata per {channelLabel[match.sent_channel]}
-              {match.outcome === "no_answer" ? ". Ancora nessuna risposta." : "."} Cosa ha risposto
-              la famiglia?
-            </p>
-            <div className="flex flex-wrap gap-3">
-              {(["accepted", "declined", "no_answer"] as const).map((outcome) => (
-                <Button
-                  key={outcome}
-                  type="button"
-                  variant={outcome === "accepted" ? "default" : "outline"}
-                  disabled={pending}
-                  onClick={() => onAnswer(outcome)}
-                >
-                  {outcomeLabel[outcome]}
-                </Button>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+        <AnswerCard
+          match={match}
+          channel={match.sent_channel}
+          pending={pending}
+          onAnswer={onAnswer}
+        />
       ) : null}
 
       {step === "follow_up" ? (
@@ -473,6 +466,57 @@ function ProposalView({
   );
 }
 
+/** One draft per proposal sent, so the note of a declined caregiver is not carried over. */
+function AnswerCard({
+  match,
+  channel,
+  pending,
+  onAnswer,
+}: Pick<ProposalViewProps, "match" | "pending" | "onAnswer"> & { channel: ContactChannel }) {
+  const [note, setNote] = useStaffDraft(
+    `match:${match.id}:answer:${match.sent_at}`,
+    match.outcome === "no_answer" ? (match.outcome_note ?? "") : "",
+    isString,
+  );
+  const noteId = useId();
+  return (
+    <Card>
+      <CardContent className="flex flex-col gap-3 py-5">
+        <p>
+          Proposta inviata per {channelLabel[channel]}
+          {match.outcome === "no_answer" ? ". Ancora nessuna risposta." : "."} Cosa ha risposto la
+          famiglia?
+        </p>
+        <Label htmlFor={noteId}>Nota interna (facoltativa)</Label>
+        <textarea
+          id={noteId}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          maxLength={2000}
+          rows={2}
+          className="w-full rounded-md border bg-background px-3 py-2 text-sm focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+        />
+        <p className="text-xs text-muted-foreground">
+          La vede solo lo staff: non scrivere dati sulla salute.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          {(["accepted", "declined", "no_answer"] as const).map((outcome) => (
+            <Button
+              key={outcome}
+              type="button"
+              variant={outcome === "accepted" ? "default" : "outline"}
+              disabled={pending}
+              onClick={() => onAnswer(outcome, note)}
+            >
+              {outcomeLabel[outcome]}
+            </Button>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 interface CandidateCardProps {
   candidate: MatchCandidateOut;
   choosing: boolean;
@@ -485,7 +529,13 @@ function CandidateCard({ candidate, choosing, declined, checked, onChoose }: Can
   const radioId = useId();
   const distance = formatDistance(candidate.distance_km);
   return (
-    <Card className={cn("h-full", checked && "ring-2 ring-primary", declined && "opacity-60")}>
+    <Card
+      className={cn(
+        "h-full",
+        checked && "ring-2 ring-primary",
+        declined && "border-2 border-dashed ring-0",
+      )}
+    >
       <CardHeader className="gap-1">
         <p className="text-sm text-muted-foreground">{candidate.rank}ª proposta</p>
         <CardTitle>

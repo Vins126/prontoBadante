@@ -450,3 +450,32 @@ def test_missing_private_room_is_flagged(
     request.private_room_available = room
     session.commit()
     assert client.get(f"/matches/{proposed.id}").json()["missing_private_room"] is missing
+
+
+def test_outcome_note_is_saved_and_stays_out_of_the_audit(
+    client, session, operator, outbox, proposed
+):
+    first, second, _ = _ranked(proposed)
+    url = f"/matches/{proposed.id}"
+    client.post(f"{url}/decision", json={"candidate_id": str(first.id)})
+    client.post(f"{url}/send", json={"channel": "phone"})
+    note = "Richiamare lunedì, vogliono parlarne in famiglia"
+    r = client.post(f"{url}/outcome", json={"outcome": "no_answer", "note": f"  {note} "})
+    assert r.status_code == 200 and r.json()["outcome_note"] == note
+    assert client.get(url).json()["outcome_note"] == note
+
+    declined = "Preferiscono una persona più vicina"
+    r = client.post(f"{url}/outcome", json={"outcome": "declined", "note": declined})
+    assert r.json()["outcome_note"] == declined
+    # Still readable while the operator picks another caregiver.
+    r = client.post(f"{url}/decision", json={"candidate_id": str(second.id)})
+    assert r.json()["outcome"] is None and r.json()["outcome_note"] == declined
+
+    client.post(f"{url}/send", json={"channel": "phone"})
+    assert (
+        client.post(f"{url}/outcome", json={"outcome": "accepted"}).json()["outcome_note"] is None
+    )
+    details = session.scalars(
+        select(AuditLog.details).where(AuditLog.entity_id == str(proposed.id))
+    )
+    assert not any(text in str(d) for d in details for text in (note, declined))
