@@ -17,7 +17,9 @@ stateDiagram-v2
   rejected --> [*]: erased after 6 months (retention job)
 ```
 
-Only `active` caregivers can be matched (hard filter `status_active`).
+Only `active` caregivers can be matched (hard filter `status_active`). Becoming `active`, from
+`candidate` or from `suspended`, needs a main qualification (regional family-assistant
+certificate, OSS or UNI 11766) verified by an operator and not expired.
 
 ## Care request (`RequestStatus`)
 

@@ -16,8 +16,10 @@ from app.audit import audit
 from app.caregivers.service import (
     CAREGIVER_PROFILE,
     CAREGIVER_WITH_MUNICIPALITY,
+    allows_activation,
     caregiver_out,
     caregiver_summary,
+    qualification_out,
 )
 from app.models import Caregiver, Qualification, User
 from app.models.enums import CaregiverStatus
@@ -187,6 +189,13 @@ def review_caregiver(
             "ccnl_level is only allowed when approving a caregiver"
         )
 
+    if body.decision is CaregiverStatus.ACTIVE and not any(
+        allows_activation(item) for item in caregiver.qualifications
+    ):
+        raise CaregiverReviewConflictError(
+            "caregiver has no main qualification that is verified and not expired"
+        )
+
     caregiver.status = body.decision
     if body.ccnl_level is not None:
         caregiver.ccnl_level = body.ccnl_level
@@ -214,7 +223,7 @@ def review_caregiver(
 
 
 def _qualification_out(qualification: Qualification) -> QualificationOut:
-    result = QualificationOut.model_validate(qualification)
+    result = qualification_out(qualification)
     if result.verified_at is not None:
         # PostgreSQL returns timestamptz in the session timezone; keep the
         # first and idempotent-repeat responses byte-for-byte consistent.

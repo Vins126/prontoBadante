@@ -2,6 +2,18 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: K1 only certified caregivers can become active (#79)
+- Approving or reactivating a caregiver needs a main qualification (regional family-assistant
+  certificate, OSS or UNI 11766) verified by an operator and not expired today in Italy.
+  Otherwise `409`. The operator page says what is missing and unlocks after the verification.
+- `QualificationOut.allows_activation` (contract change) carries the rule to the web, so it is
+  written once, on the constant the matching score already uses.
+- Caregivers already active are not touched. None of the 149 active caregivers of the demo
+  data has a verified title: fixing the generator changes the prompts, so it goes with the new
+  LLM recordings of #72.
+- Checked: API, eval and web suites, and the application-to-approval flow in Chromium.
+- **Not verified:** Safari, a screen reader, the other end-to-end flows before CI.
+
 ## 2026-12-22: J1 a search with no result is no longer a dead end (#76)
 - When nobody passes the hard filters, the operator sees up to three closest caregivers with
   every requirement they do not meet (asked / offered). Computed by code, no LLM, no percentage.

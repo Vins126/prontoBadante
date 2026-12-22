@@ -616,6 +616,12 @@ function matchStringDetail(rawDetail: string, status: number): DetailMapping | n
         message: "Il matching si può avviare solo su una richiesta in revisione o già proposta.",
       };
     }
+    if (normalized.startsWith("caregiver has no main qualification")) {
+      return {
+        message:
+          "Per attivare la badante serve almeno una qualifica principale verificata e non scaduta.",
+      };
+    }
     if (
       normalized === "email already registered" ||
       (normalized.includes("email") && normalized.includes("already"))
