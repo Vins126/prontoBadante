@@ -10,12 +10,16 @@ stateDiagram-v2
   [*] --> candidate: applies (B1)
   candidate --> active: operator approves after in-person check (B2)
   candidate --> rejected: operator rejects (B2)
-  active --> busy: family accepts a match (E3)
-  busy --> active: placement ends / follow-up "ended" (E3)
+  active --> busy: placed live-in, or no hours left (E3, K14)
+  busy --> active: placement ends, or she adds hours (E3, K14)
   active --> suspended: operator suspends (B2)
   suspended --> active: operator reactivates (B2)
   rejected --> [*]: erased after 6 months (retention job)
 ```
+
+A placement for a few hours leaves her `active` (#99). Her commitments are the `placed` requests with
+an accepted match: the filter `schedule_overlap` and every choice, sending and acceptance refuse a
+request that meets them, with 30 minutes between two jobs. At the end only those hours are free again.
 
 Only `active` caregivers can be matched (hard filter `status_active`). Becoming `active`, from
 `candidate` or from `suspended`, needs a main qualification (regional family-assistant
@@ -50,7 +54,7 @@ Withdrawing the consent on health data is a cancellation with its own reason. A 
 `matching` cannot be closed until the run ends, nor one `placed`: that ends with the follow-up.
 
 **Erasure on request** (#96, admin only): a request must be `closed` or `cancelled`; a caregiver must
-not be `busy` nor in an open proposal. Families keep their old searches without her row.
+not be `busy`, have commitments or be in an open proposal. Families keep their old searches without her row.
 
 ## Match run (`MatchStatus`) and its decision
 

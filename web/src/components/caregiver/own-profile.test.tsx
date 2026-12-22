@@ -47,6 +47,7 @@ const profile: OwnCaregiver = {
       allows_activation: true,
     },
   ],
+  commitments: [],
   availabilities: [
     {
       id: "a",
@@ -123,6 +124,27 @@ it("shows the status and the whole profile", async () => {
     expect(document.body).toHaveTextContent(text);
   }
   expect(document.body).not.toHaveTextContent("Per essere proposta serve");
+});
+
+it("shows the hours already given to a family, only when there are some", async () => {
+  const { unmount } = render(<OwnProfile />);
+  await screen.findByRole("heading", { name: "Il mio profilo" });
+  expect(screen.queryByRole("heading", { name: "I tuoi impegni" })).toBeNull();
+  unmount();
+  current = {
+    ...profile,
+    commitments: [
+      {
+        care_type: "hourly",
+        schedule: { weekdays: [1, 3], start_time: "09:00:00", end_time: "12:00:00" },
+        period: { start: "2027-01-11", end: null },
+      },
+    ],
+  };
+  render(<OwnProfile />);
+  await screen.findByRole("heading", { name: "I tuoi impegni" });
+  expect(document.body).toHaveTextContent("Lun, Mer");
+  expect(document.body).toHaveTextContent("09:00 – 12:00 · Dal 11 gennaio 2027");
 });
 
 it("saves a section without undoing what changed meanwhile", async () => {

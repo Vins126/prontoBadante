@@ -1880,6 +1880,8 @@ export interface components {
             qualifications: components["schemas"]["QualificationOut"][];
             /** Availabilities */
             availabilities: components["schemas"]["AvailabilityOut"][];
+            /** Commitments */
+            commitments: components["schemas"]["CommitmentOut"][];
             /** Review Note */
             review_note: string | null;
         };
@@ -1976,6 +1978,15 @@ export interface components {
         /** CloseRequestIn */
         CloseRequestIn: {
             reason: components["schemas"]["CloseReason"];
+        };
+        /**
+         * CommitmentOut
+         * @description Hours already given to a family, without anything about the family.
+         */
+        CommitmentOut: {
+            care_type: components["schemas"]["AvailabilityType"];
+            schedule: components["schemas"]["Schedule"];
+            period: components["schemas"]["Period"];
         };
         /**
          * ContactChannel

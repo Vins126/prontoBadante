@@ -19,6 +19,7 @@ from app.config import get_settings
 from app.families.service import magic_link_url
 from app.mail import MailError, send_email
 from app.matching.caregiver_ask import clear_ask, ensure_not_reserved
+from app.matching.commitments import ensure_free, update_status
 from app.matching.declined import OUTCOME_ACTION, declined_caregivers
 from app.matching.outcome_errors import (
     MatchMailDeliveryError,
@@ -246,6 +247,7 @@ def decide_match(
             f"caregiver is {caregiver.status.value}: only active caregivers can be selected"
         )
     ensure_not_reserved(session, caregiver.id, care_request.id)
+    ensure_free(session, caregiver.id, care_request)
 
     if redecide:
         match.sent_channel = None
@@ -322,6 +324,7 @@ def send_match_proposal(
     if match.caregiver_confirmed_at is None:
         raise MatchTransitionConflictError("the caregiver has not confirmed yet")
     ensure_not_reserved(session, caregiver.id, care_request.id)
+    ensure_free(session, caregiver.id, care_request)
 
     if body.channel is ContactChannel.EMAIL:
         subject, body_text = render_proposal_email(
@@ -411,9 +414,11 @@ def record_match_outcome(
             raise MatchTransitionConflictError(
                 f"caregiver is {caregiver.status.value}: only active caregivers can be placed"
             )
+        ensure_free(session, caregiver.id, care_request)
         previous_caregiver_status = caregiver.status
-        caregiver.status = CaregiverStatus.BUSY
         care_request.status = RequestStatus.PLACED
+        match.outcome = body.outcome
+        update_status(session, caregiver)
         audit_details["caregiver_from_status"] = previous_caregiver_status.value
         audit_details["caregiver_to_status"] = caregiver.status.value
     elif body.outcome is MatchOutcome.DECLINED:
@@ -439,10 +444,10 @@ def record_match_follow_up(
     actor: User,
     request: Request | None = None,
 ) -> Match:
-    """Record a follow-up check; `ended` releases the caregiver back to `active`.
+    """Record a follow-up check; `ended` frees the caregiver's hours.
 
     Only `ended` is final: after `going_well` or `issues` the placement goes on, and its end
-    must still be recorded, or the caregiver would stay `busy` for good.
+    must still be recorded, or those hours would stay taken for good.
     """
     note = _normalize_text(body.note, field_name="note", max_length=MAX_NOTE_LENGTH)
     care_request, match = _lock_request_and_match(session, match_id)
@@ -477,14 +482,10 @@ def record_match_follow_up(
 
     if body.status is FollowUpStatus.ENDED:
         caregiver = _lock_caregiver(session, candidate.caregiver_id)
-        if caregiver.status is not CaregiverStatus.BUSY:
-            raise MatchTransitionConflictError(
-                f"caregiver is {caregiver.status.value}: expected busy caregiver to end placement"
-            )
         previous_caregiver_status = caregiver.status
         previous_request_status = care_request.status
-        caregiver.status = CaregiverStatus.ACTIVE
         care_request.status = RequestStatus.CLOSED
+        update_status(session, caregiver)
         audit_details["caregiver_from_status"] = previous_caregiver_status.value
         audit_details["caregiver_to_status"] = caregiver.status.value
         audit_details["request_from_status"] = previous_request_status.value

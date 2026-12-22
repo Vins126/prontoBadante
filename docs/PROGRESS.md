@@ -2,6 +2,18 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: K14 a few hours do not make a caregiver unavailable (#99)
+- Accepting a proposal takes only the hours of that request. A search, a choice, a sending or an
+  acceptance that meets them is refused, on the real dates: nights across midnight, periods that end,
+  placements still to start. Between two jobs there are always 30 minutes.
+- `busy` stays for who lives with a family, or has no free hour left in her week. New hours in her
+  profile, or the end of a job, make her `active` again.
+- No new table: a commitment is a `placed` request with its accepted match (`matching/commitments.py`).
+- "Impegni in corso" on the operator's page and "I tuoi impegni" on her own: hours only, no family.
+- **Not verified:** the 30 minutes are a guess, the same in town and between towns. One proposal at a
+  time stays (#85), even for different hours. Caregivers placed before this change stay `busy` until
+  the job ends. The family still reads her whole availability, without the hours already taken.
+
 ## 2026-12-22: remembered computers can be seen and revoked (#120)
 - "Il tuo account" (the name in the header): the browsers that skip the second factor, with first and
   last use, and "Dimentica" for one or all. An admin forgets those of another account from

@@ -22,6 +22,7 @@ from app.addresses import caregiver_point, point_of
 from app.config import get_settings
 from app.llm import LlmClient, LlmOutputError
 from app.matching import anonymise
+from app.matching.commitments import commitments_of
 from app.matching.criteria import DEFAULT_WEIGHTS, SoftCriterion
 from app.matching.declined import declined_caregivers
 from app.matching.filters import CaregiverFacts, RequestFacts, apply_hard_filters
@@ -182,8 +183,12 @@ def load_pool(session: Session, match: Match, today: date) -> Pool:
         )
     ).all()
     by_id = {c.id: c for c in caregivers}
+    taken = commitments_of(session, by_id.keys())
     facts = [
-        CaregiverFacts.from_model(c, *caregiver_point(c, recipient, towns)) for c in caregivers
+        CaregiverFacts.from_model(
+            c, *caregiver_point(c, recipient, towns), commitments=taken.get(c.id, ())
+        )
+        for c in caregivers
     ]
     result = apply_hard_filters(req_facts, facts)
 

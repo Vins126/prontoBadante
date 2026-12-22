@@ -4811,6 +4811,13 @@
             "type": "array",
             "title": "Availabilities"
           },
+          "commitments": {
+            "items": {
+              "$ref": "#/components/schemas/CommitmentOut"
+            },
+            "type": "array",
+            "title": "Commitments"
+          },
           "review_note": {
             "anyOf": [
               {
@@ -4852,6 +4859,7 @@
           "skills",
           "qualifications",
           "availabilities",
+          "commitments",
           "review_note"
         ],
         "title": "CaregiverOut"
@@ -5108,6 +5116,28 @@
           "reason"
         ],
         "title": "CloseRequestIn"
+      },
+      "CommitmentOut": {
+        "properties": {
+          "care_type": {
+            "$ref": "#/components/schemas/AvailabilityType"
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/Schedule"
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "care_type",
+          "schedule",
+          "period"
+        ],
+        "title": "CommitmentOut",
+        "description": "Hours already given to a family, without anything about the family."
       },
       "ContactChannel": {
         "type": "string",

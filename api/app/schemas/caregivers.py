@@ -77,6 +77,14 @@ class AvailabilityOut(AvailabilityIn):
     id: uuid.UUID
 
 
+class CommitmentOut(ApiModel):
+    """Hours already given to a family, without anything about the family."""
+
+    care_type: AvailabilityType
+    schedule: Schedule
+    period: Period
+
+
 class CaregiverApplicationIn(FormInput):
     """Public sign-up form of a caregiver (creates an account + a `candidate` profile)."""
 
@@ -164,6 +172,7 @@ class CaregiverOut(CaregiverSummary):
     skills: list[SkillIn]
     qualifications: list[QualificationOut]
     availabilities: list[AvailabilityOut]
+    commitments: list[CommitmentOut]
     review_note: str | None
 
 

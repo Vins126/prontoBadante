@@ -107,6 +107,22 @@ function Profile({ profile, onRefresh }: ProfileProps) {
           </div>
         ))}
       </Section>
+      {profile.commitments.length > 0 && (
+        <Section title="Impegni in corso">
+          <ul className="space-y-1">
+            {profile.commitments.map(({ care_type, schedule, period }, index) => (
+              <li key={index}>
+                <strong>{availabilityTypeLabel[care_type]}</strong> ·{" "}
+                {formatWeekdays(schedule.weekdays)}{" "}
+                {formatTimeRange(schedule.start_time, schedule.end_time)} · dal{" "}
+                {formatDateIt(period.start)}
+                {period.end && ` al ${formatDateIt(period.end)}`}
+              </li>
+            ))}
+          </ul>
+          <p>In questi orari non viene proposta ad altre famiglie.</p>
+        </Section>
+      )}
       <Section title="Preferenze e abitudini">
         <p>
           Patente: {profile.has_driving_license ? "sì" : "no"} · Auto propria:{" "}
@@ -232,7 +248,7 @@ export function CaregiverDetail({ id }: { id: string }) {
                   kind="caregiver"
                   id={id}
                   blocked={
-                    profile.status === "busy"
+                    profile.status === "busy" || profile.commitments.length > 0
                       ? "Per cancellare i dati, prima registra la fine del rapporto con la famiglia."
                       : undefined
                   }

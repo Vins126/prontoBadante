@@ -14,6 +14,7 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import date, time
 
+from app.matching.commitments import Commitment, minutes_window, overlaps
 from app.matching.criteria import HardFilter
 from app.matching.geo import haversine_km
 from app.matching.scores import QualificationLike
@@ -79,9 +80,12 @@ class CaregiverFacts:
     skills: frozenset[Skill] = frozenset()
     availabilities: tuple[Slot, ...] = ()
     qualifications: tuple[QualificationLike, ...] = ()
+    commitments: tuple[Commitment, ...] = ()  # hours already given to other families
 
     @classmethod
-    def from_model(cls, c: Caregiver, lat: float, lon: float) -> "CaregiverFacts":
+    def from_model(
+        cls, c: Caregiver, lat: float, lon: float, commitments: tuple[Commitment, ...] = ()
+    ) -> "CaregiverFacts":
         """`lat`/`lon`: see `app.addresses.point_of`."""
         return cls(
             id=c.id,
@@ -97,6 +101,7 @@ class CaregiverFacts:
             skills=frozenset(s.skill for s in c.skills),
             availabilities=tuple(Slot.from_model(a) for a in c.availabilities),
             qualifications=tuple(c.qualifications),
+            commitments=commitments,
         )
 
 
@@ -168,25 +173,13 @@ class FilterResult:
 # --- schedule and period helpers -------------------------------------------------------
 
 
-def _minutes(t: time) -> int:
-    return t.hour * 60 + t.minute
-
-
-def _window(start: time, end: time) -> tuple[int, int]:
-    """Minutes from midnight; a window ending at or before its start crosses midnight."""
-    s, e = _minutes(start), _minutes(end)
-    if e <= s:
-        e += MINUTES_PER_DAY
-    return s, e
-
-
 def _hours_covered(req: RequestFacts, slot: Slot) -> bool:
     if req.start_time is None or req.end_time is None:
         return True  # no hours requested (e.g. live-in): weekdays decide
     if slot.start_time is None or slot.end_time is None:
         return True  # available at any hour
-    rs, re = _window(req.start_time, req.end_time)
-    ss, se = _window(slot.start_time, slot.end_time)
+    rs, re = minutes_window(req.start_time, req.end_time)
+    ss, se = minutes_window(slot.start_time, slot.end_time)
     # the requested window may also fall in the after-midnight part of an overnight slot
     return any(ss <= rs + shift and re + shift <= se for shift in (0, MINUTES_PER_DAY))
 
@@ -249,12 +242,19 @@ def availability_gaps(
     return gaps
 
 
+def taken_by(req: RequestFacts, cg: CaregiverFacts) -> tuple[Commitment, ...]:
+    """Her commitments that meet the requested hours."""
+    return tuple(c for c in cg.commitments if overlaps(req, c))
+
+
 def required_skills(req: RequestFacts) -> frozenset[Skill]:
     return frozenset(CONDITION_SKILLS[n] for n in req.needs if n in CONDITION_SKILLS)
 
 
 def _failures(req: RequestFacts, cg: CaregiverFacts, distance_km: float) -> set[HardFilter]:
     failed = set(availability_gaps(req, cg.availabilities))
+    if taken_by(req, cg):
+        failed.add(HardFilter.SCHEDULE_OVERLAP)
     if cg.status is not CaregiverStatus.ACTIVE:
         failed.add(HardFilter.STATUS_ACTIVE)
     if distance_km > cg.max_distance_km:

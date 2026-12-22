@@ -13,6 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.addresses import caregiver_point, point_of
+from app.matching.commitments import Commitment, commitments_of
 from app.matching.criteria import TOP_K, HardFilter
 from app.matching.declined import declined_caregivers
 from app.matching.filters import (
@@ -23,6 +24,7 @@ from app.matching.filters import (
     apply_hard_filters,
     availability_gaps,
     required_skills,
+    taken_by,
 )
 from app.matching.outcome import AVAILABILITY_TYPE_IT, format_weekdays_it
 from app.models import Caregiver, CareRequest, Municipality
@@ -71,7 +73,7 @@ def _join(texts: Iterable[str]) -> str:
     return "; ".join(dict.fromkeys(texts)) or "nessuna disponibilità indicata"
 
 
-def _schedule_it(item: RequestFacts | Slot) -> str:
+def _schedule_it(item: RequestFacts | Slot | Commitment) -> str:
     days = format_weekdays_it(sorted(item.weekdays))
     if item.start_time is None or item.end_time is None:
         return days
@@ -107,7 +109,9 @@ def differences(req: RequestFacts, item: Excluded) -> list[DifferenceOut]:
                     _join(AVAILABILITY_TYPE_IT[s.type] for s in slots),
                 )
             case HardFilter.SCHEDULE_OVERLAP:
-                return _schedule_it(req), _join(_schedule_it(s) for s in slots)
+                offered = [_schedule_it(s) for s in slots]
+                offered += [f"già impegnata {_schedule_it(c)}" for c in taken_by(req, cg)]
+                return _schedule_it(req), _join(offered)
             case HardFilter.PERIOD:
                 end = f"al {req.end_date:%d/%m/%Y}" if req.end_date else "senza una fine"
                 return f"dal {req.start_date:%d/%m/%Y} {end}", _join(map(_slot_period_it, slots))
@@ -182,10 +186,13 @@ def find_alternatives(session: Session, request_id: uuid.UUID) -> AlternativesRe
         for m in session.scalars(select(Municipality).where(Municipality.istat_code.in_(codes)))
     }
     req = RequestFacts.from_model(request, *point_of(recipient, towns[recipient.municipality_code]))
+    taken = commitments_of(session, caregivers.keys())
     result = apply_hard_filters(
         req,
         [
-            CaregiverFacts.from_model(c, *caregiver_point(c, recipient, towns))
+            CaregiverFacts.from_model(
+                c, *caregiver_point(c, recipient, towns), commitments=taken.get(c.id, ())
+            )
             for c in caregivers.values()
         ],
     )
