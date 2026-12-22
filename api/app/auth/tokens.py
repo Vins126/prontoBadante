@@ -16,6 +16,8 @@ from app.models import AuditLog, User
 COOKIE = "pb_session"
 SESSION_SECONDS = 8 * 60 * 60
 CHALLENGE_SECONDS = 5 * 60
+DEVICE_COOKIE_PREFIX = "pb_device_"
+DEVICE_SECONDS = 30 * 24 * 60 * 60
 Purpose = Literal["session", "challenge", "totp_pending"]
 
 
@@ -44,6 +46,44 @@ def set_session_cookie(
         secure=get_settings().secure_cookies,
         samesite="lax",
     )
+
+
+def device_cookie(user: User) -> str:
+    # One cookie per account: two staff members can share a browser without evicting each other.
+    return f"{DEVICE_COOKIE_PREFIX}{user.id.hex}"
+
+
+def _device_signature(user: User, payload: str) -> str:
+    # Bound to the password and to the authenticator secret: changing either forgets every device.
+    message = f"device:{payload}:{user.password_hash}:{user.totp_secret_encrypted}"
+    key = get_settings().secret_key.get_secret_value().encode()
+    return hmac.digest(key, message.encode(), "sha256").hex()
+
+
+def set_device_cookie(response: Response, user: User) -> None:
+    """Remember this browser after a valid code: its next logins need only the password."""
+    payload = f"{user.id}.{int(time()) + DEVICE_SECONDS}"
+    response.set_cookie(
+        device_cookie(user),
+        f"{payload}.{_device_signature(user, payload)}",
+        max_age=DEVICE_SECONDS,
+        httponly=True,
+        secure=get_settings().secure_cookies,
+        samesite="lax",
+    )
+
+
+def is_trusted_device(user: User, token: str | None) -> bool:
+    if not user.totp_enabled or not token or len(token) > 160 or not token.isascii():
+        return False
+    try:
+        payload, signature = token.rsplit(".", 1)
+        subject, expires = payload.split(".")
+        if subject != str(user.id) or int(expires) <= time():
+            return False
+    except ValueError:
+        return False
+    return hmac.compare_digest(signature, _device_signature(user, payload))
 
 
 def verify_token(session: Session, token: str | None, purpose: Purpose) -> tuple[User, int] | None:

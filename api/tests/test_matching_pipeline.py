@@ -396,6 +396,24 @@ def test_job_killed_mid_run_is_retried_and_ends_with_exactly_three(session) -> N
     assert count == 3
 
 
+def test_stopped_worker_puts_its_job_back_in_the_queue(session) -> None:
+    request = _request_with(session, lambda n: n >= 3)
+    _, job = service.create_match(session, request.id)
+    job_id = job.id
+    _only_job(session, job_id)
+    assert worker.claim(session, "stopping") == job_id
+
+    assert worker.release_jobs("another worker") == 0
+    assert worker.release_jobs("stopping") == 1
+
+    session.expire_all()
+    released = session.get(Job, job_id)
+    assert (released.status, released.attempts, released.locked_by) == (JobStatus.QUEUED, 0, None)
+    session.commit()
+    # The new worker starts it at once instead of waiting for the lock to go stale.
+    assert worker.claim(session, "restarted") == job_id
+
+
 def test_job_fails_after_max_attempts_and_request_goes_back_to_review(session) -> None:
     request = _request_with(session, lambda n: n >= 3)
     match, job = service.create_match(session, request.id)

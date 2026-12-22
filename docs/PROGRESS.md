@@ -2,6 +2,19 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: restarts and reloads keep access and data (#117)
+- `docker compose up` loads the demo data only into an empty database: 2FA, requests, caregivers
+  and proposals stay. Wiping is explicit (`--reset`). Mailpit keeps its emails; recording LLM
+  answers uses `<database>_recording`. A stopped worker puts its job back in the queue.
+- Staff: `/login` recognises an open session, a reload between password and code goes on from the
+  code, a browser can be remembered for 30 days (password always asked). When the session expires
+  the page stays, with what was typed. Filters, notes, messages and unsaved weights survive a
+  reload in the same tab (sessionStorage, deleted at logout).
+- Families: the status page stays open for 7 days, like the email link. Caregivers: the form
+  survives a reload; the password is never stored.
+- Sign-in also works from `127.0.0.1`.
+- **Not verified:** Safari itself, a phone switching to the authenticator app.
+
 ## 2026-12-22: K2 a request can be cancelled or closed (#81)
 - The family cancels from its status page while the request is `submitted` or `in_review`, with
   a confirmation step. Withdrawing the health-data consent is one of the reasons.

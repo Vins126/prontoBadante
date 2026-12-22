@@ -95,7 +95,8 @@ docker compose up --build              # db, migrate+seed, api :8000, worker, we
 cd api
 uv sync
 uv run alembic upgrade head
-uv run python -m app.synthetic.generate --seed 42 --load
+uv run python -m app.synthetic.generate --seed 42 --load   # only into an empty database
+uv run python -m app.synthetic.generate --seed 42 --reset  # WIPES the database, 2FA included
 uv run uvicorn app.main:app --reload   # http://localhost:8000/docs
 uv run pytest                          # DB tests need DATABASE_URL; they use <database>_test
 uv run ruff check . && uv run ruff format . && uv run mypy app
@@ -109,7 +110,7 @@ npm run dev                            # http://localhost:3000; other port: set 
 npm run lint && npm run typecheck && npm test && npm run build
 npm run api:types                      # after any API contract change
 
-# End-to-end, against the running stack (docker compose up --build)
+# End-to-end, against the running stack (docker compose up --build) with fresh demo data (--reset)
 npx playwright install chromium        # once
 npm run e2e
 ```

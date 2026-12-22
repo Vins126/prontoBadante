@@ -5,6 +5,8 @@ import { useId, useState } from "react";
 import { Info, Mail, Pencil, Phone, Search } from "lucide-react";
 import { toast } from "sonner";
 
+import { isStringArray, isStringOrNull } from "@/components/staff/drafts";
+import { useStaffDraft } from "@/components/staff/use-staff-draft";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -48,6 +50,16 @@ export function NoMatchPanel({ requestId }: { requestId: string }) {
       unwrap(await api.GET("/requests/{request_id}/alternatives", { params, signal })),
     [requestId],
   );
+  const [selected, setSelected] = useStaffDraft<string[]>(
+    `request:${requestId}:alternatives`,
+    [],
+    isStringArray,
+  );
+  const [editedMessage, setEditedMessage] = useStaffDraft<string | null>(
+    `request:${requestId}:message`,
+    null,
+    isStringOrNull,
+  );
   const contact = useApiMutation<{ channel: ContactChannel; message: string | null }, unknown>(
     async ({ channel, message }) =>
       unwrap(
@@ -60,14 +72,15 @@ export function NoMatchPanel({ requestId }: { requestId: string }) {
   const search = useApiMutation<CareRequestTerms | null, void>(async (terms) => {
     if (terms) unwrap(await api.PUT("/requests/{request_id}/terms", { params, body: terms }));
     const started = unwrap(await api.POST("/requests/{request_id}/matches", { params }));
+    // A new search starts from a clean page: the message was about the old one.
+    setSelected(undefined);
+    setEditedMessage(undefined);
     router.push(
       `/operatore/richieste/${requestId}/match/${started.match_id}?job=${started.job_id}`,
     );
   });
   const pending = contact.isPending || search.isPending;
 
-  const [selected, setSelected] = useState<string[]>([]);
-  const [editedMessage, setEditedMessage] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const messageId = useId();
 
@@ -169,10 +182,10 @@ export function NoMatchPanel({ requestId }: { requestId: string }) {
                   alternative={alternative}
                   checked={selected.includes(alternative.caregiver_id)}
                   onToggle={(on) =>
-                    setSelected((prev) =>
+                    setSelected(
                       on
-                        ? [...prev, alternative.caregiver_id]
-                        : prev.filter((id) => id !== alternative.caregiver_id),
+                        ? [...selected, alternative.caregiver_id]
+                        : selected.filter((id) => id !== alternative.caregiver_id),
                     )
                   }
                 />
@@ -257,7 +270,7 @@ export function NoMatchPanel({ requestId }: { requestId: string }) {
               Ho telefonato alla famiglia
             </Button>
             {editedMessage !== null ? (
-              <Button type="button" variant="ghost" onClick={() => setEditedMessage(null)}>
+              <Button type="button" variant="ghost" onClick={() => setEditedMessage(undefined)}>
                 Riscrivi in base alle badanti scelte
               </Button>
             ) : null}

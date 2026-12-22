@@ -12,7 +12,15 @@ from sqlalchemy.orm import Session
 from app.audit import request_ip
 from app.auth import totp
 from app.auth.passwords import authenticate, requires_totp
-from app.auth.tokens import COOKIE, issue_token, session_identity, set_session_cookie
+from app.auth.tokens import (
+    COOKIE,
+    device_cookie,
+    is_trusted_device,
+    issue_token,
+    session_identity,
+    set_device_cookie,
+    set_session_cookie,
+)
 from app.config import get_settings
 from app.db import get_session
 from app.models import AuditLog, User
@@ -53,11 +61,15 @@ DbSession = Annotated[Session, Depends(get_session)]
 
 @router.post("/login")
 def login(body: LoginIn, request: Request, response: Response, session: DbSession) -> LoginOut:
-    """Password check (argon2). Staff get a TOTP challenge; caregivers get the session cookie."""
+    """Password check (argon2). Staff get a TOTP challenge; caregivers get the session cookie.
+
+    Staff on a browser remembered at the last code get the session cookie too.
+    """
     # Leave forwarded headers to the ASGI server's trusted proxy configuration.
     host = request.client.host if request.client else None
     user, version = authenticate(session, body.email, body.password, host)
-    if requires_totp(user):
+    trusted = is_trusted_device(user, request.cookies.get(device_cookie(user)))
+    if requires_totp(user) and not trusted:
         if not user.totp_enabled:
             user.totp_secret_encrypted = None
             set_session_cookie(response, user, version, pending=True)
@@ -66,6 +78,9 @@ def login(body: LoginIn, request: Request, response: Response, session: DbSessio
         session.commit()
         return LoginOut(requires_totp=True, challenge_token=challenge)
 
+    if trusted:
+        event = session.get_one(AuditLog, version)
+        event.details = {"outcome": "trusted_device"}
     user.last_login_at = datetime.now(UTC)
     set_session_cookie(response, user, version)
     session.commit()
@@ -80,6 +95,18 @@ def verify_totp(
     host = request.client.host if request.client else None
     user, version = totp.verify(session, body.challenge_token, body.code, host)
     set_session_cookie(response, user, version)
+    if body.remember_device:
+        set_device_cookie(response, user)
+        session.add(
+            AuditLog(
+                actor_user_id=user.id,
+                actor_kind="user",
+                action="auth.device_remembered",
+                entity_type="user",
+                entity_id=str(user.id),
+                ip=request_ip(request),
+            )
+        )
     session.commit()
 
 

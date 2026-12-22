@@ -28,6 +28,8 @@ import {
   type components,
 } from "@/lib/api/client";
 
+import { clearChallenge, loadChallenge, saveChallenge } from "./challenge-storage";
+
 type MeOut = components["schemas"]["MeOut"];
 type LoginStep = "credentials" | "totp" | "totp-setup";
 
@@ -82,6 +84,9 @@ async function generateQrDataUrl(otpauthUri: string): Promise<string> {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
+const COOKIES_BLOCKED =
+  "L'accesso è riuscito, ma il browser ha bloccato i cookie che lo ricordano. Attiva i cookie per questo sito e riprova.";
+
 function formatSetupError(error: ApiError): string {
   // The API answers 401 when the short-lived setup cookie is missing or expired, 403 when the
   // account already has an authenticator app.
@@ -118,6 +123,7 @@ export function LoginForm() {
 
   const [challengeToken, setChallengeToken] = useState("");
   const [totpCode, setTotpCode] = useState("");
+  const [rememberDevice, setRememberDevice] = useState(false);
   const [otpauthUri, setOtpauthUri] = useState<string | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
 
@@ -132,6 +138,8 @@ export function LoginForm() {
   const passwordRef = useRef<HTMLInputElement>(null);
   const totpRef = useRef<HTMLInputElement>(null);
 
+  const signedInRef = useRef(false);
+
   const nextPath = getSafeNextPath(searchParams.get("next"));
   const requestedSetup = searchParams.get("setup") === "totp";
 
@@ -141,7 +149,13 @@ export function LoginForm() {
         const me = unwrap(await api.GET("/auth/me"));
         const target = nextPath ?? getDefaultRouteForRole(me.role);
         router.replace(target);
-      } catch {
+      } catch (err: unknown) {
+        if (toApiError(err).status === 401) {
+          // Going on would only bring the person back here, as if the login had not worked.
+          setStep("credentials");
+          setFormError(COOKIES_BLOCKED);
+          return;
+        }
         const target =
           nextPath ?? (fallbackRole ? getDefaultRouteForRole(fallbackRole) : "/operatore");
         router.replace(target);
@@ -166,6 +180,51 @@ export function LoginForm() {
       setIsLoadingSetup(false);
     }
   }, []);
+
+  // Still signed in: no reason to ask for password and code again. Otherwise, after a reload
+  // between password and code, go on from the code.
+  useEffect(() => {
+    let cancelled = false;
+    const resume = async () => {
+      if (signedInRef.current) {
+        // Next keeps this page alive while hidden: after a logout it would show the old code.
+        signedInRef.current = false;
+        setStep("credentials");
+        setPassword("");
+        setTotpCode("");
+        setRememberDevice(false);
+        setChallengeToken("");
+        setOtpauthUri(null);
+        setQrDataUrl(null);
+      }
+      try {
+        const me = unwrap(await api.GET("/auth/me"));
+        if (!cancelled) router.replace(nextPath ?? getDefaultRouteForRole(me.role));
+        return;
+      } catch {
+        // Not signed in (or API unreachable): show the form.
+      }
+      const saved = loadChallenge();
+      if (cancelled || !saved) return;
+      try {
+        if (saved.setup) {
+          const setupData = unwrap(await api.POST("/auth/totp/setup"));
+          const dataUrl = await generateQrDataUrl(setupData.otpauth_uri);
+          if (cancelled) return;
+          setOtpauthUri(setupData.otpauth_uri);
+          setQrDataUrl(dataUrl);
+        }
+        setChallengeToken(saved.token);
+        setStep(saved.setup ? "totp-setup" : "totp");
+      } catch {
+        clearChallenge();
+      }
+    };
+    void resume();
+    return () => {
+      cancelled = true;
+    };
+  }, [nextPath, router]);
 
   useEffect(() => {
     if (!requestedSetup) return;
@@ -235,7 +294,8 @@ export function LoginForm() {
       );
 
       if (loginData.requires_totp) {
-        setChallengeToken(loginData.challenge_token ?? "");
+        const token = loginData.challenge_token ?? "";
+        setChallengeToken(token);
         setTotpCode("");
         setCodeError(null);
         // First-time staff get a setup cookie with the challenge (A2): show the QR code
@@ -246,8 +306,10 @@ export function LoginForm() {
           setOtpauthUri(setupData.otpauth_uri);
           setQrDataUrl(dataUrl);
           setStep("totp-setup");
+          saveChallenge({ token, setup: true });
         } catch {
           setStep("totp");
+          saveChallenge({ token, setup: false });
         }
         return;
       }
@@ -281,6 +343,7 @@ export function LoginForm() {
         }
       }
 
+      signedInRef.current = true;
       const target = nextPath ?? (me ? getDefaultRouteForRole(me.role) : "/operatore");
       router.replace(target);
     } catch (err: unknown) {
@@ -310,9 +373,12 @@ export function LoginForm() {
           body: {
             challenge_token: challengeToken,
             code: normalizedCode,
+            remember_device: rememberDevice,
           },
         }),
       );
+      clearChallenge();
+      signedInRef.current = true;
       await navigateAfterAuth();
     } catch (err: unknown) {
       const apiError = toApiError(err);
@@ -324,6 +390,7 @@ export function LoginForm() {
   }
 
   function handleBackToCredentials() {
+    clearChallenge();
     setStep("credentials");
     setFormError(null);
     setCodeError(null);
@@ -526,6 +593,25 @@ export function LoginForm() {
                   {codeError}
                 </p>
               )}
+            </div>
+
+            <div className="flex items-start gap-2.5">
+              <input
+                id="remember-device"
+                type="checkbox"
+                checked={rememberDevice}
+                onChange={(e) => setRememberDevice(e.target.checked)}
+                aria-describedby="remember-device-hint"
+                className="mt-0.5 size-5 shrink-0 accent-brand"
+              />
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="remember-device" className="text-base font-medium">
+                  Ricorda questo computer per 30 giorni
+                </Label>
+                <p id="remember-device-hint" className="text-sm text-muted-foreground">
+                  Al prossimo accesso basterà la password. Non usarlo su un computer condiviso.
+                </p>
+              </div>
             </div>
 
             <Button

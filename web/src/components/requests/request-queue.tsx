@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { ChevronLeft, ChevronRight, Phone, RefreshCw } from "lucide-react";
 
+import { isPositiveInteger } from "@/components/staff/drafts";
 import { useStaffUser } from "@/components/staff/staff-shell";
+import { useStaffDraft } from "@/components/staff/use-staff-draft";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -43,14 +44,17 @@ type CareRequestPage = components["schemas"]["Page_CareRequestSummary_"];
 
 const DEFAULT_PAGE_SIZE = 25;
 
+const isStatusFilter = (value: unknown): value is RequestStatus | "all" =>
+  value === "all" || REQUEST_STATUSES.some((status) => status === value);
+
 export interface RequestQueueProps {
   pageSize?: number;
 }
 
 export function RequestQueue({ pageSize = DEFAULT_PAGE_SIZE }: RequestQueueProps) {
   const currentUser = useStaffUser();
-  const [selectedStatus, setSelectedStatus] = useState<RequestStatus | "all">("all");
-  const [page, setPage] = useState(1);
+  const [selectedStatus, setSelectedStatus] = useStaffDraft("queue:status", "all", isStatusFilter);
+  const [page, setPage] = useStaffDraft("queue:page", 1, isPositiveInteger);
 
   const { data, error, isLoading, isValidating, refetch } = useApi<CareRequestPage>(
     async (signal) =>
@@ -304,7 +308,7 @@ export function RequestQueue({ pageSize = DEFAULT_PAGE_SIZE }: RequestQueueProps
                   variant="outline"
                   size="sm"
                   className="h-9 gap-1"
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  onClick={() => setPage(Math.max(1, page - 1))}
                   disabled={page <= 1 || isValidating}
                 >
                   <ChevronLeft className="size-4" aria-hidden="true" />
@@ -318,7 +322,7 @@ export function RequestQueue({ pageSize = DEFAULT_PAGE_SIZE }: RequestQueueProps
                   variant="outline"
                   size="sm"
                   className="h-9 gap-1"
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  onClick={() => setPage(Math.min(totalPages, page + 1))}
                   disabled={page >= totalPages || isValidating}
                 >
                   <span>Successiva</span>

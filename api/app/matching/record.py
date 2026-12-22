@@ -7,8 +7,9 @@ Run ONCE, by a human, with a key (about 35 cents with Muse Ember 1.1, ADR 0006):
 MATCHING_TODAY must be the date replay uses (`.env.example`, CI): prompts contain the
 recipient's age and the valid qualifications, so they depend on the date.
 
-It loads the seed-42 synthetic data into DATABASE_URL (wiping it), runs every request through
-the pipeline and saves each reply under api/tests/llm_recordings/<prompt>/<sha256>.json.
+It loads the seed-42 synthetic data into `<database>_recording`, a sibling of DATABASE_URL that
+it creates and wipes (the data you work on stays untouched), runs every request through the
+pipeline and saves each reply under api/tests/llm_recordings/<prompt>/<sha256>.json.
 It also records request 0 again with `E2E_WEIGHTS` active: the I1 end-to-end test changes the
 weights that way and matches that request, and the new ranking changes the explain prompt.
 Commit the new files. Recordings contain no personal data: prompts are anonymised.
@@ -17,10 +18,14 @@ Commit the new files. Recordings contain no personal data: prompts are anonymise
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import func, select, update
+import psycopg
+from alembic import command
+from alembic.config import Config
+from psycopg import sql
+from sqlalchemy import func, make_url, select, update
 from sqlalchemy.orm import Session
 
-from app.config import get_settings
+from app.config import API_DIR, get_settings
 from app.db import get_engine
 from app.matching.criteria import DEFAULT_WEIGHTS
 from app.matching.pipeline import run_match
@@ -38,12 +43,30 @@ E2E_WEIGHTS = {
 E2E_REQUEST_ID = uuid.uuid5(SYNTHETIC_NAMESPACE, "request-0")
 
 
+def use_recording_database() -> None:
+    """Point this process at `<database>_recording`, created and migrated when needed."""
+    settings = get_settings()
+    url = make_url(settings.database_url)
+    url = url.set(database=f"{url.database}_recording")
+    server = url.set(drivername="postgresql", database="postgres")
+    with psycopg.connect(server.render_as_string(hide_password=False), autocommit=True) as conn:
+        found = conn.execute("SELECT 1 FROM pg_database WHERE datname = %s", [url.database])
+        if found.fetchone() is None:
+            conn.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(url.database or "")))
+    settings.database_url = url.render_as_string(hide_password=False)
+    get_engine.cache_clear()
+    config = Config(str(API_DIR / "alembic.ini"))
+    config.set_main_option("script_location", str(API_DIR / "migrations"))
+    command.upgrade(config, "head")
+
+
 def main() -> None:
     settings = get_settings()
     if settings.llm_mode != "record":
         raise SystemExit("set LLM_MODE=record (and LLM_API_KEY) to record real answers")
     if settings.matching_today is None:
         raise SystemExit("set MATCHING_TODAY (the date replay will use, see .env.example)")
+    use_recording_database()
     load_all(generate(42, 200, 30), _municipalities(), now=datetime.now(UTC))
     with Session(get_engine()) as session:
         ids = session.scalars(select(CareRequest.id).order_by(CareRequest.created_at)).all()

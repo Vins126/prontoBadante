@@ -107,6 +107,8 @@ export interface paths {
         /**
          * Login
          * @description Password check (argon2). Staff get a TOTP challenge; caregivers get the session cookie.
+         *
+         *     Staff on a browser remembered at the last code get the session cookie too.
          */
         post: operations["login_auth_login_post"];
         delete?: never;
@@ -359,7 +361,7 @@ export interface paths {
         put?: never;
         /**
          * Open Session
-         * @description Exchanges the magic-link token for a short-lived session cookie.
+         * @description Exchanges the magic-link token for a session cookie.
          */
         post: operations["open_session_family_session_post"];
         delete?: never;
@@ -1870,6 +1872,12 @@ export interface components {
             challenge_token: string;
             /** Code */
             code: string;
+            /**
+             * Remember Device
+             * @description Skip the code on this browser for 30 days. The password is always asked
+             * @default false
+             */
+            remember_device: boolean;
         };
         /** UserCreateIn */
         UserCreateIn: {

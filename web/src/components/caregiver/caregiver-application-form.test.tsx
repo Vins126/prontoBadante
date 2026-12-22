@@ -137,6 +137,7 @@ async function completeSteps1To7(user: ReturnType<typeof userEvent.setup>) {
 
 afterEach(() => {
   cleanup();
+  window.sessionStorage.clear();
   vi.unstubAllGlobals();
 });
 
@@ -524,5 +525,31 @@ describe("CaregiverApplicationForm", () => {
     await user.click(screen.getByRole("button", { name: /Invia candidatura/i }));
     await screen.findByText(/Ti contatteremo per un colloquio/i);
     expect((await axe.run(container, axeOptions)).violations).toEqual([]);
+  });
+
+  it("keeps the answers across a reload, but never stores the password", async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      "fetch",
+      createFetchMock(() => jsonResponse({}, 500)),
+    );
+    const first = render(<CaregiverApplicationForm />);
+    expect(window.sessionStorage).toHaveLength(0);
+    await completeSteps1To7(user);
+    first.unmount();
+    const stored = JSON.stringify({ ...window.sessionStorage });
+    expect(stored).toContain("Maria");
+    expect(stored).not.toContain("Password");
+
+    render(<CaregiverApplicationForm />);
+    expect(screen.getByText(/Abbiamo conservato le tue risposte/)).toBeInTheDocument();
+    expect(screen.getByText("8", { selector: "strong" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Dati personali/ }));
+    expect(screen.getByLabelText(/^Nome/i)).toHaveValue("Maria");
+    expect(screen.getByLabelText(/^Password/i, { selector: "input" })).toHaveValue("");
+
+    await user.click(screen.getByRole("button", { name: "Cancella tutto e ricomincia" }));
+    expect(screen.getByLabelText(/^Nome/i)).toHaveValue("");
+    expect(window.sessionStorage).toHaveLength(0);
   });
 });
