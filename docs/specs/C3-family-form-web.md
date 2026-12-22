@@ -30,6 +30,7 @@ another.
 - Types from `@/lib/api/schema` only. Needs labels in Italian, no medical jargon.
 - Base font ≥ 18 px, touch targets ≥ 44 px, contrast AA, works with keyboard and screen reader,
   `prefers-reduced-motion` respected, form state survives a page reload (sessionStorage).
+  Beyond the tab only if the person chooses it, for 7 days (ADR 0008).
 - Never ask for nationality, religion of the caregiver, or ethnicity.
 
 ## Files

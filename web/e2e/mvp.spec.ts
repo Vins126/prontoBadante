@@ -91,6 +91,37 @@ test("1. a family fills in the form, opens the status page from the email and ca
   await expect(main.getByRole("button", { name: "Annulla la richiesta" })).toHaveCount(0);
 });
 
+test("a family saves the form, closes the tab and continues from the same question", async ({
+  context,
+}) => {
+  const first = await context.newPage();
+  await first.goto("/richiesta");
+  await tick(first, "Per un genitore");
+  await next(first);
+  await first.getByLabel(/^Nome/).fill("Teresa");
+  await first.getByRole("button", { name: "Continua più tardi" }).click();
+  await expectNoSeriousA11yViolations(first, "continue later");
+  await first.getByRole("button", { name: "Salva su questo dispositivo" }).click();
+  await expect(first.getByRole("heading", { name: "Le risposte sono salvate" })).toBeVisible();
+  await first.close();
+
+  const second = await context.newPage();
+  await second.goto("/richiesta");
+  await expect(
+    second.getByRole("heading", { name: "Vuoi continuare la richiesta?" }),
+  ).toBeVisible();
+  await expectNoSeriousA11yViolations(second, "saved answers found");
+  await second.getByRole("button", { name: "Continua da dove eri" }).click();
+  await expect(second.getByLabel(/^Nome/)).toHaveValue("Teresa");
+  await second.getByRole("button", { name: "Risposte salvate" }).click();
+  await second.getByRole("button", { name: "Cancella le risposte salvate" }).click();
+  await second.close();
+
+  const third = await context.newPage();
+  await third.goto("/richiesta");
+  await expect(third.getByText(/Domanda 1 di/)).toBeVisible();
+});
+
 test("the family form fits a phone and shows typed text as large as its labels", async ({
   page,
 }) => {

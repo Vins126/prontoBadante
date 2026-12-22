@@ -7,7 +7,12 @@ import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { FamilyRequestWizard } from "./family-request-wizard";
-import { FAMILY_DRAFT_STORAGE_KEY, saveFamilyDraft } from "./storage";
+import {
+  FAMILY_DRAFT_STORAGE_KEY,
+  KEPT_FAMILY_DRAFT_STORAGE_KEY,
+  keepFamilyDraft,
+  saveFamilyDraft,
+} from "./storage";
 import { DEFAULT_DRAFT, type FamilyFormDraft, type StepId } from "./types";
 import { getActiveSteps, todayInRomeIso } from "./validation";
 
@@ -55,6 +60,8 @@ async function seriousViolations(container: Element): Promise<string[]> {
 afterEach(() => {
   cleanup();
   window.sessionStorage.clear();
+  window.localStorage.clear();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -290,5 +297,115 @@ describe("FamilyRequestWizard", () => {
     await waitFor(() =>
       expect(screen.getByLabelText(/La tua email/)).toHaveValue("giulia@example.org"),
     );
+  });
+});
+
+describe("continue later", () => {
+  const kept = () => window.localStorage.getItem(KEPT_FAMILY_DRAFT_STORAGE_KEY);
+  const DAY = 24 * 60 * 60 * 1000;
+
+  /** Closing the tab empties sessionStorage only. */
+  function reopenTab() {
+    cleanup();
+    window.sessionStorage.clear();
+    return render(<FamilyRequestWizard />);
+  }
+
+  it("saves nothing beyond the tab until the person chooses it", async () => {
+    const user = userEvent.setup();
+    openAt("languages");
+    await user.click(screen.getByRole("button", { name: "Continua più tardi" }));
+    expect(screen.getByText(/anche quelle sulla salute/)).toBeInTheDocument();
+    expect(kept()).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Non salvare" }));
+    expect(kept()).toBeNull();
+    reopenTab();
+    expect(screen.queryByRole("button", { name: "Continua da dove eri" })).toBeNull();
+  });
+
+  it("starts again from the same question after closing the tab, with later changes", async () => {
+    const user = userEvent.setup();
+    const { container } = openAt("free_text");
+    await user.click(screen.getByRole("button", { name: "Continua più tardi" }));
+    expect(await seriousViolations(container)).toEqual([]);
+    await user.click(screen.getByRole("button", { name: "Salva su questo dispositivo" }));
+    expect(screen.getByRole("heading", { level: 2 })).toHaveFocus();
+    expect(await seriousViolations(container)).toEqual([]);
+    await user.click(screen.getByRole("button", { name: "Continua adesso" }));
+    await user.type(screen.getByRole("textbox"), "Ama il cinema");
+
+    const reopened = reopenTab();
+    expect(reopened.container).not.toHaveTextContent("Anna");
+    expect(await seriousViolations(reopened.container)).toEqual([]);
+    await user.click(screen.getByRole("button", { name: "Continua da dove eri" }));
+    expect(screen.getByRole("textbox")).toHaveValue("Ama il cinema");
+    // The consent is given when sending, never stored.
+    expect(JSON.parse(kept()!).draft.consentHealthData).toBe(false);
+  });
+
+  it("deletes the saved answers on request, from the form and on return", async () => {
+    const user = userEvent.setup();
+    openAt("languages");
+    await user.click(screen.getByRole("button", { name: "Continua più tardi" }));
+    await user.click(screen.getByRole("button", { name: "Salva su questo dispositivo" }));
+    await user.click(screen.getByRole("button", { name: "Cancella le risposte salvate" }));
+    expect(kept()).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Avanti" }));
+    expect(kept()).toBeNull();
+
+    keepFamilyDraft({ version: 1, step: "languages", draft: COMPLETE });
+    reopenTab();
+    await user.click(screen.getByRole("button", { name: "Cancella e ricomincia" }));
+    expect(kept()).toBeNull();
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Per chi");
+  });
+
+  it("deletes expired answers without offering them", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    keepFamilyDraft({ version: 1, step: "languages", draft: COMPLETE });
+    vi.setSystemTime(Date.now() + 7 * DAY - 1000);
+    reopenTab();
+    expect(screen.getByRole("button", { name: "Continua da dove eri" })).toBeInTheDocument();
+    vi.setSystemTime(Date.now() + 2000);
+    reopenTab();
+    expect(screen.queryByRole("button", { name: "Continua da dove eri" })).toBeNull();
+    expect(kept()).toBeNull();
+  });
+
+  it("does not bring back a copy deleted from another tab", async () => {
+    const user = userEvent.setup();
+    keepFamilyDraft({ version: 1, step: "free_text", draft: COMPLETE });
+    reopenTab();
+    await user.click(screen.getByRole("button", { name: "Continua da dove eri" }));
+    window.localStorage.clear();
+    await user.type(screen.getByRole("textbox"), "x");
+    expect(kept()).toBeNull();
+  });
+
+  it("says so when the browser refuses to save", async () => {
+    const user = userEvent.setup();
+    openAt("languages");
+    await user.click(screen.getByRole("button", { name: "Continua più tardi" }));
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    await user.click(screen.getByRole("button", { name: "Salva su questo dispositivo" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("non permette di salvare");
+    setItem.mockRestore();
+  });
+
+  it("deletes the saved answers after sending", async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        jsonResponse({ id: "1", status: "submitted", message_it: "Ricevuta." }, 201),
+      ),
+    );
+    keepFamilyDraft({ version: 1, step: "summary", draft: COMPLETE });
+    openAt("summary");
+    await user.click(screen.getByRole("button", { name: "Invia richiesta" }));
+    await screen.findByRole("heading", { name: "Richiesta inviata" });
+    expect(kept()).toBeNull();
   });
 });
