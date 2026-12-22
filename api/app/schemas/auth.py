@@ -46,6 +46,12 @@ class MeOut(ApiModel):
     totp_enabled: bool
 
 
+class EmailNotices(ApiModel):
+    """The emails about work: new requests, answers of caregivers, failed searches."""
+
+    enabled: bool
+
+
 class DeviceOut(ApiModel):
     id: uuid.UUID
     label: str = Field(description="Browser and system, e.g. Safari su Mac")

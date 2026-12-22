@@ -25,6 +25,7 @@ from app.models import AuditLog, User
 from app.routers import PENDING
 from app.schemas.auth import (
     DeviceOut,
+    EmailNotices,
     LoginIn,
     LoginOut,
     MeOut,
@@ -172,6 +173,19 @@ def logout(request: Request, response: Response, session: DbSession) -> None:
 @router.get("/me")
 def me(user: Annotated[User, Depends(current_user)]) -> MeOut:
     return MeOut.model_validate(user)
+
+
+@router.get("/email-notices")
+def get_email_notices(user: StaffUser) -> EmailNotices:
+    return EmailNotices(enabled=user.email_notices)
+
+
+@router.put("/email-notices")
+def set_email_notices(body: EmailNotices, user: StaffUser, session: DbSession) -> EmailNotices:
+    """Each account decides for itself. Emails about its password are always sent."""
+    session.get_one(User, user.id).email_notices = body.enabled
+    session.commit()
+    return body
 
 
 @router.get("/devices")

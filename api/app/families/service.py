@@ -17,6 +17,7 @@ from app.geocoding import is_near_municipality
 from app.mail import send_email
 from app.models import AuditLog, CareRecipient, CareRequest, Municipality, Requester
 from app.models.enums import AvailabilityType, RequestStatus
+from app.notices import Notice, tell_staff
 from app.schemas.common import Period, Schedule
 from app.schemas.requests import CareRequestIn, FamilyRequestView
 
@@ -186,6 +187,7 @@ def create_family_request(
             details={"status": RequestStatus.SUBMITTED.value},
         )
     )
+    tell_staff(session, care_request.id, Notice.NEW_REQUEST)
     session.commit()
     session.refresh(care_request)
     return care_request

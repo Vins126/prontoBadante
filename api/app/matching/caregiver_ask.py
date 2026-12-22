@@ -43,6 +43,7 @@ from app.models.enums import (
     RequestStatus,
     Skill,
 )
+from app.notices import Notice, tell_staff
 from app.schemas.matching import CaregiverAskOut
 
 log = logging.getLogger(__name__)
@@ -309,7 +310,9 @@ def answer_ask(
     session: Session, token: str, available: bool, request: Request | None = None
 ) -> None:
     _care_request, match, candidate = _open_question(session, token)
+    operator = match.decided_by  # a no clears it
     details = _record(session, match, candidate, available=available)
+    tell_staff(session, match.request_id, Notice.CAREGIVER_ANSWERED, only=operator)
     session.add(
         AuditLog(
             actor_kind="caregiver",
