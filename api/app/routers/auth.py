@@ -4,13 +4,13 @@ from collections.abc import Callable, Coroutine
 from datetime import UTC, datetime
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
 from sqlalchemy.orm import Session
 
 from app.audit import request_ip
-from app.auth import totp
+from app.auth import password_reset, totp
 from app.auth.passwords import authenticate, requires_totp
 from app.auth.tokens import (
     COOKIE,
@@ -25,7 +25,15 @@ from app.config import get_settings
 from app.db import get_session
 from app.models import AuditLog, User
 from app.routers import PENDING
-from app.schemas.auth import LoginIn, LoginOut, MeOut, TotpSetupOut, TotpVerifyIn
+from app.schemas.auth import (
+    LoginIn,
+    LoginOut,
+    MeOut,
+    NewPasswordIn,
+    PasswordResetIn,
+    TotpSetupOut,
+    TotpVerifyIn,
+)
 from app.security import current_user
 
 
@@ -116,6 +124,27 @@ def setup_totp(request: Request, response: Response, session: DbSession) -> Totp
     response.headers["Cache-Control"] = "no-store"
     session.commit()
     return TotpSetupOut(otpauth_uri=uri)
+
+
+@router.post("/password-reset", status_code=202)
+def request_password_reset(
+    body: PasswordResetIn, request: Request, background: BackgroundTasks, session: DbSession
+) -> None:
+    """Sends a link, valid for 30 minutes. Same answer whether or not the address has an account."""
+    host = request.client.host if request.client else None
+    password_reset.allow_request(session, body.email, host)
+    background.add_task(password_reset.send_link, body.email)
+
+
+@router.post("/password-reset/confirm", status_code=204)
+def confirm_password_reset(
+    body: NewPasswordIn, request: Request, background: BackgroundTasks, session: DbSession
+) -> None:
+    """Ends every open session. It does not sign in: staff still need the second factor."""
+    host = request.client.host if request.client else None
+    email = password_reset.set_password(session, body.token, body.password, host)
+    session.commit()
+    background.add_task(password_reset.send_changed_notice, email)
 
 
 @router.post("/logout", status_code=204)

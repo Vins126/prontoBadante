@@ -593,6 +593,31 @@ test("2. a caregiver applies and the operator approves the application", async (
   await expect(detail.getByText("Competenze segnate come controllate.")).toBeVisible();
 });
 
+test("the caregiver forgets the password and chooses a new one from the email", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.goto("/login");
+  await page.getByRole("link", { name: "Password dimenticata?" }).click();
+  await page.waitForURL(/\/login\/password$/);
+  const main = page.locator("main:visible");
+  await main.getByLabel("Email").fill(CAREGIVER_EMAIL);
+  await expectNoSeriousA11yViolations(page, "forgotten password");
+  await main.getByRole("button", { name: "Mandami il link" }).click();
+  await expect(main.getByRole("heading", { name: "Controlla la posta" })).toBeVisible();
+
+  const email = await waitForEmail(page, CAREGIVER_EMAIL, /nuova password/);
+  await page.goto(email.match(/https?:\/\/\S+/)![0]);
+  await main.getByLabel("Nuova password").fill("badante-e2e-password-2");
+  await expectNoSeriousA11yViolations(page, "new password");
+  await main.getByRole("button", { name: "Salva la password" }).click();
+  await main.getByRole("link", { name: "Vai all'accesso" }).click();
+  await main.getByLabel("Email").fill(CAREGIVER_EMAIL);
+  await main.getByLabel("Password", { exact: true }).fill("badante-e2e-password-2");
+  await main.getByRole("button", { name: "Accedi" }).click();
+  await page.waitForURL(/\/badante$/);
+});
+
 test("the admin gives a family its data and erases it", async ({ browser }) => {
   const admin = await staffLogin(browser, "admin@example.org");
   await admin.goto(`/operatore/richieste/${REQUEST_FOR_WEIGHTS}`);
