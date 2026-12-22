@@ -593,6 +593,31 @@ test("2. a caregiver applies and the operator approves the application", async (
   await expect(detail.getByText("Competenze segnate come controllate.")).toBeVisible();
 });
 
+test("the admin gives a family its data and erases it", async ({ browser }) => {
+  const admin = await staffLogin(browser, "admin@example.org");
+  await admin.goto(`/operatore/richieste/${REQUEST_FOR_WEIGHTS}`);
+  await admin.getByLabel("Motivo").selectOption("no_longer_needed");
+  await admin.getByRole("button", { name: "Chiudi la richiesta" }).click();
+  await admin.getByRole("button", { name: "Conferma", exact: true }).click();
+
+  await admin.getByRole("button", { name: "Prepara una copia dei dati" }).click();
+  const download = admin.waitForEvent("download");
+  await admin.getByRole("button", { name: "Scarica il JSON" }).click();
+  const stream = await (await download).createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(chunk as Buffer);
+  const { data } = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  expect(data.care_requests[0].id).toBe(REQUEST_FOR_WEIGHTS);
+  expect(data.matches.length).toBeGreaterThan(0);
+
+  await admin.getByRole("button", { name: "Cancella i dati" }).click();
+  await admin.getByLabel("Scrivi CANCELLA per confermare").fill("CANCELLA");
+  await admin.getByRole("button", { name: "Cancella per sempre" }).click();
+  await expect(admin).toHaveURL(/\/operatore$/);
+  const gone = await admin.request.get(`${API_URL}/requests/${REQUEST_FOR_WEIGHTS}`);
+  expect(gone.status()).toBe(404);
+});
+
 /** From the request page: confirm consent if needed, start the match, open its card. */
 async function openSearch(operator: Page, requestId: string): Promise<void> {
   await operator.goto(`/operatore/richieste/${requestId}`);

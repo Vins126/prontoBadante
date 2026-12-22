@@ -2,6 +2,18 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: copy and erasure of a person's data (#96)
+- Admin only, on the page of a request and of a caregiver: a copy as JSON and as Italian text, and
+  the erasure, typed to confirm. Contract: `GET /admin/{requests,caregivers}/{id}/personal-data`,
+  `DELETE /admin/{requests,caregivers}/{id}`. Both audited.
+- `personal_data/fields.py` says for each column whether it is in the copy, and why not: a test fails
+  on a new table or column that nobody decided about.
+- Families do not get the reasons behind the scores, because they describe the caregiver; caregivers
+  get theirs, and nothing about the family.
+- A caregiver leaves old searches too, with the notes that name her. Not while she is placed or in
+  an open proposal; a request must be closed first.
+- **Not verified:** Safari; a legal check. Nothing tells the admin how to identify who is asking.
+
 ## 2026-12-22: old data is erased (#67)
 - Every night: requests closed or cancelled 12 months before, with the family, and applications
   rejected 6 months before, with the account. `python -m app.retention` only counts.

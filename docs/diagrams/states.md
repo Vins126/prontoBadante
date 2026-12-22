@@ -49,6 +49,9 @@ sets `matches.family_accepted_at` and waits: the placement starts when the opera
 Withdrawing the consent on health data is a cancellation with its own reason. A request in
 `matching` cannot be closed until the run ends, nor one `placed`: that ends with the follow-up.
 
+**Erasure on request** (#96, admin only): a request must be `closed` or `cancelled`; a caregiver must
+not be `busy` nor in an open proposal. Families keep their old searches without her row.
+
 ## Match run (`MatchStatus`) and its decision
 
 ```mermaid

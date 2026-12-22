@@ -93,8 +93,12 @@ processed. That is why ADR 0006 allows synthetic data only.
   Audit rows stay without details. Backups keep erased data until they expire (14 days).
   No limit yet for requests never closed, candidates never reviewed, audit logs, LLM call logs
   and emails.
-- **Access, rectification, erasure, portability.** No function for export or erasure on request
-  (#96): today someone would have to work on the database by hand. Caregivers correct
+- **Access, rectification, erasure, portability.** An admin prepares a copy (JSON and plain
+  text) and erases the data, from the page of the request or of the caregiver; both are audited.
+  The copy leaves out other people and lists the free texts to read first, since they can name
+  someone. Erased data comes back with a restored backup: the erasures made after it have to be
+  repeated. Emails already sent are not in the copy. How to check who is asking is not defined
+  **[legal check]**. Caregivers correct
   their own profile, except name and birth date. An operator can correct their contacts, the hours,
   the period and a few other terms of a request.
 - **Information.** Both forms say in plain Italian that an AI service is used and that a person
@@ -120,7 +124,7 @@ Likelihood and severity are the team's estimate for a real service, with today's
 
 1. Name the controller and sign the agreements with every processor **[legal check]**.
 2. Replace the LLM endpoint: EU provider with a GDPR agreement, or self-hosted model.
-3. Export and erasure on request (#96), complete privacy notices **[legal check]**.
+3. Complete privacy notices **[legal check]**.
 4. The production setup of `infra/` on a real server, with backups copied elsewhere and a restore
    tried by whoever will have to do it.
 5. A retention period for logs, requests never closed and candidates never reviewed.

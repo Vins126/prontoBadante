@@ -6,6 +6,7 @@ import { CheckCircle2, Phone, Search, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 
 import { BackLink } from "@/components/staff/back-link";
+import { PersonalDataCard } from "@/components/staff/personal-data";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -649,6 +650,17 @@ export function RequestDetail({ requestId }: RequestDetailProps) {
         onClosed={handleClosed}
         onError={(err) => handleActionError(err, () => {})}
       />
+      <div className="mt-6">
+        <PersonalDataCard
+          kind="request"
+          id={requestId}
+          blocked={
+            request.status === "closed" || request.status === "cancelled"
+              ? undefined
+              : "Per cancellare i dati, prima chiudi la richiesta."
+          }
+        />
+      </div>
     </main>
   );
 }

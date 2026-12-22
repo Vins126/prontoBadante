@@ -99,7 +99,10 @@ def _family(session: Session, mark: str, status=RequestStatus.CLOSED) -> CareReq
 
 def _match(session: Session, request: CareRequest, mark: str) -> Match:
     caregiver_id = session.scalar(
-        select(Caregiver.id).where(Caregiver.status == CaregiverStatus.ACTIVE).limit(1)
+        select(Caregiver.id)
+        .where(Caregiver.status == CaregiverStatus.ACTIVE)
+        .order_by(Caregiver.created_at, Caregiver.id)
+        .limit(1)
     )
     match = Match(
         request_id=request.id,
@@ -295,12 +298,57 @@ def test_nothing_about_a_rejected_caregiver_is_left(session) -> None:
     assert retention.erase_caregiver(session, caregiver.id) is False
 
 
-def test_a_caregiver_in_the_matches_of_a_family_is_refused(session) -> None:
+def test_a_caregiver_leaves_the_searches_of_families(session) -> None:
+    mark = f"zz{uuid.uuid4().hex[:16]}"
+    caregiver = _application(session, mark, CaregiverStatus.ACTIVE)
     request = _family(session, "x")
+    chosen, other = _match(session, request, "x"), _match(session, request, "x")
+    session.get(MatchCandidate, chosen.selected_candidate_id).caregiver_id = caregiver.id
+    session.add(
+        MatchCandidate(
+            match_id=other.id,
+            caregiver_id=caregiver.id,
+            rank=1,
+            score_percent=90,
+            criterion_scores={},
+            strengths=[mark],
+            weaknesses=[],
+        )
+    )
+    other.operator_note = f"Meglio di {mark.upper()}"
+    session.flush()
+
+    assert retention.erase_caregiver(session, caregiver.id) is True
+    session.flush()
+    assert _tables_with(session, mark) == []
+    # The family keeps its searches and its answer; only the notes that name her go.
+    assert (chosen.selected_candidate_id, chosen.outcome) == (None, MatchOutcome.ACCEPTED)
+    assert (chosen.sent_note, chosen.outcome_note) == (None, None)
+    assert (other.operator_note, other.outcome_note) == (None, "x")
+    assert other.selected_candidate_id is not None
+    # Each answer is counted once: hers now, the other when the request goes.
+    assert session.scalar(select(func.count()).select_from(PastOutcome)) == 1
+    retention.erase_request(session, request.id)
+    session.flush()
+    assert session.scalar(select(func.count()).select_from(PastOutcome)) == 2
+
+
+def test_a_caregiver_in_use_is_refused(session) -> None:
+    placed = _application(session, "zzplaced", CaregiverStatus.BUSY)
+    with pytest.raises(retention.StillInUseError, match="placed"):
+        retention.erase_caregiver(session, placed.id)
+
+    request = _family(session, "x", RequestStatus.PROPOSED)
     match = _match(session, request, "x")
-    caregiver_id = session.get(MatchCandidate, match.selected_candidate_id).caregiver_id
-    with pytest.raises(retention.StillInUseError):
-        retention.erase_caregiver(session, caregiver_id)
+    match.outcome = None
+    proposed = _application(session, "zzproposed", CaregiverStatus.ACTIVE)
+    session.get(MatchCandidate, match.selected_candidate_id).caregiver_id = proposed.id
+    session.flush()
+    with pytest.raises(retention.StillInUseError, match="proposal"):
+        retention.erase_caregiver(session, proposed.id)
+    match.outcome = MatchOutcome.DECLINED
+    session.flush()
+    assert retention.erase_caregiver(session, proposed.id) is True
 
 
 def test_the_nightly_job_erases_audits_and_goes_on_after_a_problem(

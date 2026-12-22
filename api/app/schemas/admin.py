@@ -66,3 +66,17 @@ class LlmCallOut(ApiModel):
     cost_usd: Decimal | None
     latency_ms: int | None
     success: bool
+
+
+class PersonalDataOut(ApiModel):
+    """Everything held on one person. Never cached, never written in the audit log."""
+
+    generated_at: datetime
+    data: dict[str, list[dict[str, object]]] = Field(description="By table, as stored")
+    summary: str = Field(description="The same in Italian, as plain text")
+    texts_to_read: list[str] = Field(
+        description="Free texts to read before giving the copy: they can name other people"
+    )
+    other_request_ids: list[uuid.UUID] = Field(
+        description="Other requests sent with the same email address: each has its own copy"
+    )
