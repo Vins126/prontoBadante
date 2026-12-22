@@ -11,6 +11,15 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   no audit row (#124).
 - **Not verified:** no lawyer or DPO has read the DPIA.
 
+## 2026-12-22: K30 continue the family form later (#121)
+- "Continua più tardi" on every question: it explains what saving means, and only "Salva su
+  questo dispositivo" writes anything beyond the tab (ADR 0008). Later changes are saved too.
+- On return the form offers to continue from the same question or to delete and start again,
+  without showing whose answers they are.
+- Saved answers go away after sending, on request, or 7 days after the last change. The consent
+  is never saved: it is asked again.
+- **Not verified:** Safari, a real phone, a screen reader.
+
 ## 2026-12-22: K6 outcome note kept, honest health check (#91)
 - The note on the family's answer was validated and dropped. It is now stored (migration `0005`),
   written and shown on the match card, for staff only, and never copied to the audit row. It

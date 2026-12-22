@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
-import { CheckCircle2, Info, Pencil, Phone, Send } from "lucide-react";
+import { CheckCircle2, Clock, Info, Pencil, Phone, Send } from "lucide-react";
 
 import { formatPlace } from "@/components/address/address";
 import { FORM_PANEL_CLASS, FormActions } from "@/components/form/form-actions";
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { api, extractFieldErrors, toApiError, unwrap } from "@/lib/api/client";
 
+import { ContinueLaterScreen, ResumeScreen } from "./continue-later-screen";
 import {
   STEP_SUMMARY_TITLE,
   labelForCareType,
@@ -24,8 +25,21 @@ import {
 import { PhoneCallbackScreen } from "./phone-callback-screen";
 import { HEADING_CLASS, QuestionStep, focusFirstError } from "./question-steps";
 import { withSuggestedAnswers } from "./suggested-answers";
-import { clearFamilyDraft, loadFamilyDraft, saveFamilyDraft } from "./storage";
-import { DEFAULT_DRAFT, type CareRequestCreated, type FamilyFormDraft, type StepId } from "./types";
+import {
+  clearFamilyDraft,
+  deleteKeptFamilyDraft,
+  keepFamilyDraft,
+  loadFamilyDraft,
+  loadKeptFamilyDraft,
+  saveFamilyDraft,
+} from "./storage";
+import {
+  DEFAULT_DRAFT,
+  type CareRequestCreated,
+  type FamilyFormDraft,
+  type StepId,
+  type StoredWizardState,
+} from "./types";
 import {
   buildCareRequestPayload,
   findFirstInvalidStep,
@@ -43,7 +57,7 @@ function formatIsoDateItalian(isoDate: string): string {
 
 const subscribeToNothing = () => () => {};
 
-/** The saved answers live in sessionStorage, so the questions render only in the browser. */
+/** The saved answers live in the browser, so the questions render only in the browser. */
 export function FamilyRequestWizard() {
   const isBrowser = useSyncExternalStore(
     subscribeToNothing,
@@ -66,7 +80,13 @@ function WizardForm() {
     withSuggestedAnswers(saved?.draft ?? DEFAULT_DRAFT, todayInRomeIso()),
   );
   const [step, setStep] = useState<StepId>(saved?.step ?? "relationship");
+  const [kept, setKept] = useState(saved?.kept ?? false);
+  // Answers saved for later: offered only to a tab that has none of its own.
+  const [resumable, setResumable] = useState<StoredWizardState | null>(() =>
+    saved ? null : loadKeptFamilyDraft(),
+  );
   const [showPhoneCallback, setShowPhoneCallback] = useState(false);
+  const [showContinueLater, setShowContinueLater] = useState(false);
   const [returnToSummary, setReturnToSummary] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -87,9 +107,9 @@ function WizardForm() {
 
   // Persist draft and current step on every change.
   useEffect(() => {
-    if (submitted) return;
-    saveFamilyDraft({ version: 1, step, draft });
-  }, [draft, step, submitted]);
+    if (submitted || resumable) return;
+    saveFamilyDraft({ version: 1, step, draft, kept });
+  }, [draft, step, kept, submitted, resumable]);
 
   // Move focus to the new question heading when switching steps (not on initial load).
   useEffect(() => {
@@ -103,10 +123,10 @@ function WizardForm() {
     }
     // Every question starts from the top of the page, whatever the last one was scrolled to.
     document.documentElement.scrollTop = 0;
-    if (!showPhoneCallback) {
+    if (!showPhoneCallback && !showContinueLater) {
       stepHeadingRef.current?.focus({ preventScroll: true });
     }
-  }, [step, showPhoneCallback, submitted]);
+  }, [step, showPhoneCallback, showContinueLater, resumable, submitted]);
 
   function updateDraft<K extends keyof FamilyFormDraft>(key: K, value: FamilyFormDraft[K]) {
     setDraft((prev) => {
@@ -201,6 +221,26 @@ function WizardForm() {
     setShowPhoneCallback(false);
   }
 
+  function handleResume(state: StoredWizardState) {
+    setDraft(withSuggestedAnswers(state.draft, todayIso));
+    setStep(state.step);
+    setKept(true);
+    setResumable(null);
+  }
+
+  function handleKeep(): boolean {
+    const done = keepFamilyDraft({ version: 1, step, draft });
+    setKept(done);
+    return done;
+  }
+
+  function handleDeleteKept() {
+    deleteKeptFamilyDraft();
+    setKept(false);
+    setResumable(null);
+    setShowContinueLater(false);
+  }
+
   async function handleFinalSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitLockRef.current || isSubmitting) return;
@@ -262,7 +302,27 @@ function WizardForm() {
     setSubmitError(null);
     setSubmitErrorStep(null);
     setSubmitted(null);
+    setKept(false);
   }
+
+  if (resumable) {
+    return <ResumeScreen onResume={() => handleResume(resumable)} onDelete={handleDeleteKept} />;
+  }
+
+  const continueLaterButton = (
+    <Button
+      type="button"
+      variant="ghost"
+      onClick={() => {
+        setErrors({});
+        setShowContinueLater(true);
+      }}
+      className="min-h-11 self-start px-2 text-base font-bold text-brand underline underline-offset-4 hover:bg-accent hover:text-brand"
+    >
+      <Clock className="size-5" aria-hidden="true" />
+      {kept ? "Risposte salvate" : "Continua più tardi"}
+    </Button>
+  );
 
   if (submitted) {
     return (
@@ -323,11 +383,13 @@ function WizardForm() {
           <p className="text-base font-bold whitespace-nowrap text-foreground" aria-live="polite">
             {showPhoneCallback
               ? "Telefonata"
-              : step === "summary"
-                ? "Riepilogo"
-                : `Domanda ${currentStepIndex + 1} di ${totalSteps}`}
+              : showContinueLater
+                ? "Continua più tardi"
+                : step === "summary"
+                  ? "Riepilogo"
+                  : `Domanda ${currentStepIndex + 1} di ${totalSteps}`}
           </p>
-          {!showPhoneCallback && (
+          {!showPhoneCallback && !showContinueLater && (
             <Button
               type="button"
               variant="ghost"
@@ -372,6 +434,13 @@ function WizardForm() {
             initialPhone={draft.requesterPhone}
             onSave={handleSavePhoneCallback}
             onCancel={() => setShowPhoneCallback(false)}
+          />
+        ) : showContinueLater ? (
+          <ContinueLaterScreen
+            kept={kept}
+            onKeep={handleKeep}
+            onDelete={handleDeleteKept}
+            onClose={() => setShowContinueLater(false)}
           />
         ) : step === "summary" ? (
           <form onSubmit={handleFinalSubmit} noValidate className="flex flex-1 flex-col gap-5">
@@ -437,6 +506,7 @@ function WizardForm() {
                 ))}
             </dl>
 
+            {continueLaterButton}
             <FormActions
               submitLabel={isSubmitting ? "Invio in corso..." : "Invia richiesta"}
               submitIcon={<Send className="hidden size-5 sm:block" aria-hidden="true" />}
@@ -454,6 +524,7 @@ function WizardForm() {
               headingRef={stepHeadingRef}
               updateDraft={updateDraft}
             />
+            {continueLaterButton}
             <FormActions
               submitLabel={returnToSummary ? "Salva" : "Avanti"}
               onBack={currentStepIndex > 0 || returnToSummary ? handleBack : undefined}

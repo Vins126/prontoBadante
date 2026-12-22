@@ -51,6 +51,10 @@ and contacts the family.
 | OpenRouter and the model provider (Muse Ember 1.1) | Section 3, only with `LLM_MODE=live` |
 | The email provider | Address, first name and text of each email |
 
+Before sending, the family can choose to keep its unfinished answers in its own browser for 7 days
+after the last change. They never reach the server, and they are not encrypted: whoever uses the
+same browser can read them. The form says so before saving (ADR 0008).
+
 The map server that searches streets is our own; no public geocoder is used (ADR 0007).
 
 ## 3. What the LLM receives
