@@ -31,7 +31,16 @@ class ExpiringQualification(ApiModel):
     expires_on: date
 
 
+class CompatibleCaregivers(ApiModel):
+    """The last search found nobody, and now somebody passes the hard filters."""
+
+    request_id: uuid.UUID
+    requester_name: str
+    caregiver_names: list[str]
+
+
 class TodoOut(ApiModel):
+    compatible_caregivers: list[CompatibleCaregivers]
     follow_ups: list[FollowUpDue]
     unanswered_proposals: list[UnansweredProposal]
     expiring_qualifications: list[ExpiringQualification]

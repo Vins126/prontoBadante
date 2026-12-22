@@ -4,10 +4,11 @@ from datetime import UTC, date, datetime, time, timedelta
 
 from fastapi import Request
 from sqlalchemy import Select, case, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased, selectinload
 
 from app.audit import audit
 from app.daily import ROME
+from app.matching.alternatives import ActiveCaregivers
 from app.models import (
     Caregiver,
     CareRequest,
@@ -17,8 +18,14 @@ from app.models import (
     Requester,
     User,
 )
-from app.models.enums import CaregiverStatus, MatchOutcome, RequestStatus
-from app.schemas.todo import ExpiringQualification, FollowUpDue, TodoOut, UnansweredProposal
+from app.models.enums import CaregiverStatus, MatchOutcome, MatchStatus, RequestStatus
+from app.schemas.todo import (
+    CompatibleCaregivers,
+    ExpiringQualification,
+    FollowUpDue,
+    TodoOut,
+    UnansweredProposal,
+)
 
 FOLLOW_UP_DAYS = 30
 ANSWER_DAYS = 3
@@ -69,6 +76,48 @@ def _expiring(session: Session, today: date) -> list[ExpiringQualification]:
     ][:_MAX_LISTED]
 
 
+def _found_since(session: Session) -> tuple[list[CompatibleCaregivers], list[str]]:
+    """Requests whose last search found nobody, with who fits now (#102). No LLM: only the filters.
+
+    Looking at the state of the data covers every reason: a caregiver approved, new hours, a job
+    that ended, a wider distance, an edited request. Nothing starts by itself. Also returns the ids
+    of the caregivers, for the audit log.
+    """
+    later = aliased(Match)
+    requests = session.scalars(
+        select(CareRequest)
+        .join(Match, Match.request_id == CareRequest.id)
+        .where(
+            CareRequest.status == RequestStatus.IN_REVIEW,
+            Match.status == MatchStatus.COMPLETED,
+            Match.candidates_after_filters == 0,
+            ~select(later.id)
+            .where(later.request_id == Match.request_id, later.created_at > Match.created_at)
+            .exists(),
+        )
+        .options(selectinload(CareRequest.care_recipient), selectinload(CareRequest.requester))
+        .order_by(Match.created_at, CareRequest.id)
+        .limit(_MAX_LISTED)
+    ).all()
+    if not requests:
+        return [], []
+    active = ActiveCaregivers(session)
+    found, ids = [], []
+    for request in requests:
+        _, result = active.compare(request)
+        fitting = [active.by_id[k.caregiver.id] for k in result.kept]
+        if fitting:
+            found.append(
+                CompatibleCaregivers(
+                    request_id=request.id,
+                    requester_name=f"{request.requester.first_name} {request.requester.last_name}",
+                    caregiver_names=[f"{c.first_name} {c.last_name}" for c in fitting],
+                )
+            )
+            ids += [str(c.id) for c in fitting]
+    return found, ids
+
+
 def list_todo(
     session: Session, user: User, request: Request, now: datetime | None = None
 ) -> TodoOut:
@@ -98,7 +147,9 @@ def list_todo(
         )
         .order_by(last_attempt, Match.id)
     ).all()
+    compatible, compatible_ids = _found_since(session)
     result = TodoOut(
+        compatible_caregivers=compatible,
         follow_ups=[
             FollowUpDue(
                 request_id=care.id,
@@ -119,7 +170,8 @@ def list_todo(
         ],
         expiring_qualifications=_expiring(session, today),
     )
-    ids = [str(item.request_id) for item in result.follow_ups]
+    ids = [str(item.request_id) for item in compatible] + compatible_ids
+    ids += [str(item.request_id) for item in result.follow_ups]
     ids += [str(item.request_id) for item in result.unanswered_proposals]
     ids += [str(item.caregiver_id) for item in result.expiring_qualifications]
     if ids:

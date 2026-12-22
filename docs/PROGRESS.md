@@ -2,6 +2,14 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: K17 who fits after a search without results (#102)
+- "Da fare oggi" says "Rifai la ricerca per …" when the last search of a request found nobody and an
+  active caregiver now passes the hard filters. One line per request, with the names.
+- Computed when the page opens, from the state of the data: a caregiver just approved, new hours, a
+  job that ended, a wider distance or an edited request all count. No LLM, nothing starts by itself.
+- **Not verified:** it cannot be dismissed: it goes away when the search runs again or she no longer
+  fits. Requests that already have a proposal are not looked at, even if all three were refused.
+
 ## 2026-12-22: K15 emails to caregivers and operators (#100)
 - A caregiver hears that her application arrived, was accepted or not, and that her profile is paused
   or active again. Operators hear of a new request, of a caregiver's answer (whoever chose her, or
