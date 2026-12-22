@@ -2,6 +2,15 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: U6 a home page that explains the service (#87)
+- Headline, the two paths as large buttons, a link to check a request, three steps, an
+  illustration drawn for the project, and a footer with privacy and staff access.
+- New `/privacy` page: what is asked, who sees it, what the AI gets, what stays in the browser. It
+  describes what the system does today and says that the legal notice is missing (no data
+  controller yet, see `docs/dpia.md`). Page and footer say not to enter real people's data.
+- A phone number shows only with `CONTACT_PHONE` in `.env`, read when the web image is built.
+- **Not verified:** Safari, a real phone, a legal reading of the privacy page.
+
 ## 2026-12-22: U4 the operator queue says who and what next (#84)
 - Five groups by next action, each with its count: to call, ready for the search, caregiver to
   choose, waiting for the family, closed. The page opens on who to call, oldest first.

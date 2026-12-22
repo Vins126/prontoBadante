@@ -1,0 +1,42 @@
+// @vitest-environment jsdom
+import "@testing-library/jest-dom/vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import Home from "./page";
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+});
+
+describe("Home", () => {
+  it("links every path", () => {
+    render(<Home />);
+    for (const [name, href] of [
+      ["Cerco una badante", "/richiesta"],
+      ["Sono una badante", "/candidatura"],
+      ["Controlla la tua richiesta", "/richiesta/stato"],
+      ["Privacy", "/privacy"],
+      ["Accesso operatori", "/login"],
+    ]) {
+      expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
+    }
+  });
+
+  it.each([undefined, "", "  "])("shows no phone when it is not configured (%j)", (value) => {
+    vi.stubEnv("NEXT_PUBLIC_CONTACT_PHONE", value);
+    const { container } = render(<Home />);
+    expect(container.querySelector("a[href^='tel:']")).toBeNull();
+    expect(container).not.toHaveTextContent("Telefono");
+  });
+
+  it("shows the configured phone as a link to call", () => {
+    vi.stubEnv("NEXT_PUBLIC_CONTACT_PHONE", "+39 000 1234567");
+    render(<Home />);
+    expect(screen.getByRole("link", { name: "Telefono: +39 000 1234567" })).toHaveAttribute(
+      "href",
+      "tel:+390001234567",
+    );
+  });
+});

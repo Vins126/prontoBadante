@@ -91,6 +91,29 @@ test("1. a family fills in the form, opens the status page from the email and ca
   await expect(main.getByRole("button", { name: "Annulla la richiesta" })).toHaveCount(0);
 });
 
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 1280, height: 800 },
+]) {
+  test(`the home page shows both paths without scrolling at ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    for (const name of ["Cerco una badante", "Sono una badante", "Controlla la tua richiesta"]) {
+      await expect(page.getByRole("link", { name })).toBeInViewport({ ratio: 1 });
+    }
+    const wider = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(wider).toBe(0);
+    await expectNoSeriousA11yViolations(page, "home page");
+    await page.getByRole("link", { name: "Privacy" }).click();
+    await expect(page.getByRole("heading", { name: /I tuoi dati/ })).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "privacy page");
+  });
+}
+
 test("a family saves the form, closes the tab and continues from the same question", async ({
   context,
 }) => {
