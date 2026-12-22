@@ -16,13 +16,13 @@ itself and a human who decides.**
 </div>
 
 > Status: **MVP complete** (internship project, December 2026): the four flows below run end
-> to end and are tested in the browser on every pull request. Not for real personal data yet:
-> automatic deletion after the retention period is still to do. Online demo coming soon.
+> to end and are tested in the browser on every pull request. **Not for real personal data yet**:
+> see [what is missing](#privacy-and-fairness-by-design). No online demo yet.
 
 ## What it does
 
-1. A **family** fills in a guided form: one question per screen, large text, or simply
-   "call me instead".
+1. A **family** fills in a guided form: one question per screen, large text, and can ask to
+   be contacted by phone.
 2. **Caregivers** apply with their qualifications, skills, languages and availability
    (live-in, day, night, hourly); an operator verifies them in person.
 3. For each request the system proposes the **top 3 caregivers**, each with a compatibility
@@ -58,8 +58,8 @@ flowchart LR
 **The AI proposes, the code decides, the operator confirms.** The percentage is computed by a
 transparent, versioned multi-criteria model, never by the LLM; every LLM output is validated
 against a schema; every call is logged with model, prompt version, tokens and cost; user free
-text is treated as data, never as instructions. Quality is measured with an
-[offline eval set](eval/).
+text is treated as data, never as instructions. An [offline eval set](eval/) of 17 cases is ready
+to measure quality; it has not been run on the real model yet, so there are no scores to show.
 
 ## Privacy and fairness by design
 
@@ -67,8 +67,15 @@ text is treated as data, never as instructions. Quality is measured with an
   art. 10 D.Lgs. 276/2003), enforced by a test. Languages, habits and respect for the
   recipient's own practices instead.
 - **Needs, not diagnoses.** No names or contacts are ever sent to the LLM.
-- Built "AI Act ready" (Annex III, employment): human oversight, decision logs, documentation.
-- GDPR: explicit consent flow, retention limits, export and erasure, audit log, DPIA.
+- Designed with the AI Act in mind (Annex III, employment): a human decides, matches keep model,
+  prompt and weights versions, design choices are documented.
+- GDPR, in place: explicit consent confirmed by an operator, cancellation and consent withdrawal
+  by the family before the search starts, audit log, [draft DPIA](docs/dpia.md).
+- GDPR, **planned**: automatic deletion after 12 / 6 months
+  ([#67](https://github.com/Vins126/prontoBadante/issues/67)), export of a person's data
+  ([#96](https://github.com/Vins126/prontoBadante/issues/96)), encrypted backups
+  ([#94](https://github.com/Vins126/prontoBadante/issues/94)), an LLM provider with a GDPR
+  agreement or a self-hosted model.
 - Security: argon2, TOTP 2FA for staff, signed magic links for families, gitleaks, Semgrep,
   Trivy and Dependabot in CI.
 - The repository contains **only synthetic data**.
@@ -101,7 +108,8 @@ Development without Docker, tests and conventions: see [AGENTS.md](AGENTS.md).
 
 ## Architecture
 
-Modular monolith, one `docker compose` on a laptop and on an Oracle Cloud free ARM VM.
+Modular monolith in one `docker compose`. It runs on a laptop today; the deployment on an Oracle
+Cloud free ARM VM is planned ([#94](https://github.com/Vins126/prontoBadante/issues/94)).
 
 | Layer | Choice |
 |---|---|
@@ -110,7 +118,8 @@ Modular monolith, one `docker compose` on a laptop and on an Oracle Cloud free A
 | LLM | Muse Ember 1.1 via OpenRouter, behind a swappable OpenAI-compatible client |
 | Web | Next.js 16, TypeScript, Tailwind CSS 4, typed client generated from OpenAPI |
 | Quality | ruff, mypy (strict), pytest + Hypothesis, Vitest, Playwright, axe |
-| Ops | GitHub Actions, GHCR, nginx + certbot, Uptime Kuma |
+| CI | GitHub Actions |
+| Ops (planned) | GHCR, nginx + certbot, Uptime Kuma |
 
 More: [C4 and deployment](docs/diagrams/c4.md), [ER model](docs/diagrams/er.md),
 [state machines](docs/diagrams/states.md), [matching sequence](docs/diagrams/sequence-matching.md),
@@ -121,10 +130,10 @@ More: [C4 and deployment](docs/diagrams/c4.md), [ER model](docs/diagrams/er.md),
 ```
 api/        FastAPI service, models, migrations, tests, OpenAPI contract
 web/        Next.js app: family, caregiver, operator and admin areas
-eval/       matching eval cases, runner and results
+eval/       matching eval cases and runner
 fixtures/   synthetic data (seeded, reproducible)
-docs/       design, diagrams, ADRs, specs for every task, DPIA, progress log
-infra/      nginx and deployment
+docs/       design, diagrams, ADRs, specs, draft DPIA, progress log
+infra/      nginx draft and map server
 ```
 
 ## How this project is built
