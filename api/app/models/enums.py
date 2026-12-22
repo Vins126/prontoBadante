@@ -156,6 +156,17 @@ class RequestStatus(StrEnum):
     CANCELLED = "cancelled"
 
 
+class CloseReason(StrEnum):
+    """Why a request was cancelled or closed early. Written in `audit_logs`, never free text."""
+
+    NO_LONGER_NEEDED = "no_longer_needed"
+    FOUND_ELSEWHERE = "found_elsewhere"
+    CONSENT_WITHDRAWN = "consent_withdrawn"  # art. 7(3) GDPR
+    NO_SUITABLE_CAREGIVER = "no_suitable_caregiver"
+    FAMILY_UNREACHABLE = "family_unreachable"
+    DUPLICATE = "duplicate"
+
+
 class MatchStatus(StrEnum):
     QUEUED = "queued"
     RUNNING = "running"
