@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Atkinson_Hyperlegible } from "next/font/google";
+import { Atkinson_Hyperlegible_Next } from "next/font/google";
 import "./globals.css";
 
-// Atkinson Hyperlegible: open font designed for low-vision readers (elderly users).
-const font = Atkinson_Hyperlegible({
+// Atkinson Hyperlegible Next: open font designed for low-vision readers (elderly users).
+// Variable, so medium and semibold headings get their real weight; latin-ext covers names like "Vicenția".
+const font = Atkinson_Hyperlegible_Next({
   variable: "--font-sans-app",
-  subsets: ["latin"],
-  weight: ["400", "700"],
+  subsets: ["latin", "latin-ext"],
 });
 
 export const metadata: Metadata = {
