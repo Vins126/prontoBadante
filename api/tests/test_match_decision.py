@@ -20,8 +20,10 @@ from app.db import get_engine
 from app.mail import MailError
 from app.main import app
 from app.matching import outcome
+from app.matching.declined import declined_caregivers
 from app.models import AuditLog, Caregiver, CareRecipient, CareRequest, Match, User
 from app.models.enums import (
+    AvailabilityType,
     CaregiverStatus,
     MatchOutcome,
     MatchStatus,
@@ -381,3 +383,70 @@ def test_email_invites_to_reply_only_when_someone_reads_the_replies(monkeypatch,
     )
     assert ("rispondi a questa email" in body) is bool(reply_to)
     assert "contatta il nostro servizio" in body
+
+
+def _decline(client: TestClient, match: Match, candidate_id: uuid.UUID) -> None:
+    url = f"/matches/{match.id}"
+    for step, body in (
+        ("decision", {"candidate_id": str(candidate_id)}),
+        ("send", {"channel": "phone"}),
+        ("outcome", {"outcome": "declined"}),
+    ):
+        r = client.post(f"{url}/{step}", json=body)
+        assert r.status_code == 200, r.text
+
+
+def test_declined_caregivers_are_not_proposed_again(client, session, operator, outbox, proposed):
+    first, second, third = _ranked(proposed)
+    kept_before = proposed.candidates_after_filters
+    # Chosen in another run, not sent yet.
+    other = _run_again(session, proposed)
+    same = next(c for c in other.candidates if c.caregiver_id == first.caregiver_id)
+    r = client.post(f"/matches/{other.id}/decision", json={"candidate_id": str(same.id)})
+    assert r.status_code == 200
+
+    _decline(client, proposed, first.id)
+    assert client.post(f"/matches/{other.id}/send", json={"channel": "phone"}).status_code == 409
+    _decline(client, proposed, second.id)  # clears the first answer on the match row
+
+    # The first one stays refused, although the match now remembers only the second.
+    r = client.post(f"/matches/{proposed.id}/decision", json={"candidate_id": str(first.id)})
+    assert r.status_code == 409
+
+    declined = {first.caregiver_id, second.caregiver_id}
+    again = _run_again(session, proposed)
+    assert not declined & {c.caregiver_id for c in again.candidates}
+    assert third.caregiver_id in {c.caregiver_id for c in again.candidates}
+    assert again.candidates_after_filters == kept_before - 2
+    body = client.get(f"/matches/{again.id}").json()
+    assert {c["caregiver_id"] for c in body["declined_caregivers"]} == {str(i) for i in declined}
+    assert all(c["caregiver_display_name"] != "?" for c in body["declined_caregivers"])
+    alternatives = client.get(f"/requests/{proposed.request_id}/alternatives").json()
+    assert alternatives["matching_now"] == kept_before - 2
+
+    # Other families are not affected.
+    assert declined_caregivers(session, uuid.uuid4()) == frozenset()
+
+
+def _run_again(session: Session, match: Match) -> Match:
+    run = _run(session, match.request_id, FakeLlm())
+    session.expire_all()
+    return session.get_one(Match, run.id)
+
+
+@pytest.mark.parametrize(
+    ("care_type", "room", "missing"),
+    [
+        (AvailabilityType.LIVE_IN, False, True),
+        (AvailabilityType.LIVE_IN, True, False),
+        (AvailabilityType.DAY, None, False),
+    ],
+)
+def test_missing_private_room_is_flagged(
+    client, session, operator, proposed, care_type, room, missing
+):
+    request = session.get_one(CareRequest, proposed.request_id)
+    request.care_type = care_type
+    request.private_room_available = room
+    session.commit()
+    assert client.get(f"/matches/{proposed.id}").json()["missing_private_room"] is missing

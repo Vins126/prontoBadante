@@ -15,7 +15,14 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 const REQUEST_ID = "11111111-1111-1111-1111-111111111111";
 const MATCH_ID = "22222222-2222-2222-2222-222222222222";
 
-const emptyMatch = { id: MATCH_ID, status: "completed", candidates: [], error: null };
+const emptyMatch = {
+  id: MATCH_ID,
+  status: "completed",
+  candidates: [],
+  error: null,
+  declined_caregivers: [],
+  missing_private_room: false,
+};
 
 const careRequest = {
   id: REQUEST_ID,

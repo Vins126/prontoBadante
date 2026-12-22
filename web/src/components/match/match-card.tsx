@@ -197,6 +197,8 @@ export function MatchCard({ requestId, matchId, jobId }: MatchCardProps) {
         </p>
       ) : null}
 
+      {match && step !== "running" && step !== "failed" ? <MatchNotices match={match} /> : null}
+
       {match && step === "empty" ? <NoMatchPanel key={matchId} requestId={requestId} /> : null}
 
       {match && step !== "running" && step !== "failed" && step !== "empty" ? (
@@ -264,6 +266,29 @@ function RunningPanel({ job }: { job: JobOut | undefined }) {
   );
 }
 
+/** Facts computed by code that the operator must know before choosing or calling the family. */
+function MatchNotices({ match }: { match: MatchOut }) {
+  const shown = new Set(match.candidates.map((c) => c.caregiver_id));
+  const leftOut = match.declined_caregivers.filter((c) => !shown.has(c.caregiver_id));
+  return (
+    <>
+      {match.missing_private_room ? (
+        <p className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-950">
+          <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          Da verificare: è una convivenza, ma la famiglia non ha una stanza privata. Chiedi alla
+          badante se per lei va bene.
+        </p>
+      ) : null}
+      {leftOut.length > 0 ? (
+        <p className="rounded-lg border bg-muted/40 px-3.5 py-2.5 text-sm">
+          Non riproposte perché la famiglia non le ha accettate:{" "}
+          {leftOut.map((c) => c.caregiver_display_name).join(", ")}.
+        </p>
+      ) : null}
+    </>
+  );
+}
+
 interface ProposalViewProps {
   match: MatchOut;
   step: ReturnType<typeof matchStep>;
@@ -284,7 +309,7 @@ function ProposalView({
   onFollowUp,
 }: ProposalViewProps) {
   const candidates = [...match.candidates].sort((a, b) => a.rank - b.rank);
-  const declinedId = match.outcome === "declined" ? match.selected_candidate_id : null;
+  const declinedIds = new Set(match.declined_caregivers.map((c) => c.caregiver_id));
   const [choice, setChoice] = useState<string | null>(null);
   const [note, setNote] = useStaffDraft(
     `match:${match.id}:note`,
@@ -302,7 +327,7 @@ function ProposalView({
         Proposta generata con AI: verifica prima di inviare.
       </p>
 
-      {declinedId ? (
+      {match.outcome === "declined" ? (
         <p className="rounded-lg border bg-muted/40 px-3.5 py-2.5 text-sm">
           La famiglia non ha accettato la proposta precedente. Scegli un&apos;altra badante.
         </p>
@@ -316,7 +341,7 @@ function ProposalView({
               <CandidateCard
                 candidate={candidate}
                 choosing={choosing}
-                declined={candidate.id === declinedId}
+                declined={declinedIds.has(candidate.caregiver_id)}
                 checked={
                   choosing ? choice === candidate.id : candidate.id === match.selected_candidate_id
                 }
@@ -345,7 +370,7 @@ function ProposalView({
             <div>
               <Button
                 type="button"
-                disabled={!choice || choice === declinedId || pending}
+                disabled={!choice || pending}
                 onClick={() => choice && onDecide(choice, note)}
               >
                 Conferma la scelta

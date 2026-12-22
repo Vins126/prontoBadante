@@ -32,6 +32,11 @@ class MatchCandidateOut(ApiModel):
     weaknesses: list[str]
 
 
+class DeclinedCaregiverOut(ApiModel):
+    caregiver_id: uuid.UUID
+    caregiver_display_name: str
+
+
 class MatchOut(ApiModel):
     id: uuid.UUID
     request_id: uuid.UUID
@@ -50,6 +55,12 @@ class MatchOut(ApiModel):
     created_at: datetime
     completed_at: datetime | None
     error: str | None
+    declined_caregivers: list[DeclinedCaregiverOut] = Field(
+        description="Declined by the family for this request: left out of new searches"
+    )
+    missing_private_room: bool = Field(
+        description="Live-in care without a private room: to be checked with the caregiver"
+    )
 
 
 class MatchStarted(ApiModel):

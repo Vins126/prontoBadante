@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.audit import audit
 from app.config import get_settings
 from app.mail import MailError, send_email
+from app.matching.declined import OUTCOME_ACTION, declined_caregivers
 from app.models import Availability, Caregiver, CareRequest, Match, MatchCandidate, User
 from app.models.enums import (
     AvailabilityType,
@@ -240,7 +241,7 @@ def decide_match(
     candidate = _find_candidate(match, body.candidate_id)
     if candidate is None:
         raise MatchNotFoundError("Candidate not found in this match")
-    if redecide and candidate.id == match.selected_candidate_id:
+    if candidate.caregiver_id in declined_caregivers(session, care_request.id):
         raise MatchTransitionConflictError("the family declined this caregiver: pick another")
 
     caregiver = _lock_caregiver(session, candidate.caregiver_id)
@@ -305,6 +306,9 @@ def send_match_proposal(
     candidate = _find_candidate(match, match.selected_candidate_id)
     if candidate is None:
         raise MatchNotFoundError("Selected candidate not found in this match")
+    # Chosen here, then sent and declined through another run of the same request.
+    if candidate.caregiver_id in declined_caregivers(session, care_request.id):
+        raise MatchTransitionConflictError("the family declined this caregiver: pick another")
 
     caregiver = _lock_caregiver(
         session,
@@ -416,7 +420,7 @@ def record_match_outcome(
     audit(
         session,
         actor,
-        "match.outcome_recorded",
+        OUTCOME_ACTION,
         "match",
         str(match.id),
         request,
