@@ -354,7 +354,7 @@ export function RequestDetail({ requestId }: RequestDetailProps) {
               <Button
                 type="button"
                 size="lg"
-                className="h-10 gap-2 px-4"
+                className="h-auto min-h-10 max-w-full gap-2 px-4 py-2 whitespace-normal"
                 onClick={() => void handleConfirmConsent()}
                 disabled={consentMutation.isPending || matchMutation.isPending}
               >
