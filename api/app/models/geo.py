@@ -1,4 +1,4 @@
-"""Italian municipalities (ISTAT codes) with centroid coordinates, used for distances."""
+"""Places: Italian municipalities (ISTAT codes, centroids) and optional street addresses."""
 
 from sqlalchemy import Float, String
 from sqlalchemy.orm import Mapped, mapped_column
@@ -16,3 +16,13 @@ class Municipality(Base):
     cap: Mapped[str] = mapped_column(String(5))
     lat: Mapped[float] = mapped_column(Float)
     lon: Mapped[float] = mapped_column(Float)
+
+
+class AddressMixin:
+    """Optional street address with its point: all empty when only the municipality is known."""
+
+    street: Mapped[str | None] = mapped_column(String(200))
+    house_number: Mapped[str | None] = mapped_column(String(20))
+    postal_code: Mapped[str | None] = mapped_column(String(5))
+    lat: Mapped[float | None] = mapped_column(Float)
+    lon: Mapped[float | None] = mapped_column(Float)

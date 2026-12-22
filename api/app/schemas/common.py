@@ -94,6 +94,16 @@ class Period(ApiModel):
     end: date | None = None
 
 
+class AddressIn(ApiModel):
+    """A street chosen in the form, with the point the map gives for it (ADR 0007)."""
+
+    street: str = Field(min_length=1, max_length=200, pattern=r"\S")
+    house_number: str | None = Field(None, max_length=20)
+    postal_code: str | None = Field(None, pattern=r"^\d{5}$")
+    lat: float = Field(ge=35, le=47.5, description="Italy only")
+    lon: float = Field(ge=6, le=19, description="Italy only")
+
+
 class Page[T](ApiModel):
     items: list[T]
     total: int

@@ -1,3 +1,5 @@
+import { parseAddress } from "@/components/address/address";
+
 import {
   DEFAULT_DRAFT,
   type Diet,
@@ -109,6 +111,7 @@ function sanitizeDraft(raw: unknown): FamilyFormDraft {
     recipientFirstName: asString(raw.recipientFirstName),
     recipientBirthYear: asString(raw.recipientBirthYear),
     municipality: parseMunicipality(raw.municipality),
+    address: parseAddress(raw.address),
     functionalNeeds,
     careType,
     weekdays,

@@ -14,6 +14,7 @@ from app.models.enums import (
     RequestStatus,
 )
 from app.schemas.common import (
+    AddressIn,
     ApiModel,
     FormInput,
     IstatCode,
@@ -37,6 +38,7 @@ class CareRecipientIn(ApiModel):
     first_name: PersonName
     birth_year: int = Field(ge=1900, le=2010)
     municipality_code: IstatCode
+    address: AddressIn | None = Field(None, description="Empty: municipality only")
     functional_needs: list[FunctionalNeed] = Field(min_length=1)
     languages: list[LanguageCode] = Field(min_length=1)
     diet: list[Diet] = []

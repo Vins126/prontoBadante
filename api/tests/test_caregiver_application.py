@@ -510,3 +510,25 @@ def test_legacy_profile_remains_readable(client, session) -> None:
     assert response.status_code == 200
     assert response.json()["availabilities"][0]["schedule"]["weekdays"] == [3, 1]
     assert any(q["expires_on"] == "2001-01-01" for q in response.json()["qualifications"])
+
+
+def test_address_is_stored_and_shown_to_the_caregiver(client, session) -> None:
+    address = {
+        "street": "Via Emilia Est",
+        "house_number": "100",
+        "postal_code": "41121",
+        "lat": 44.6405,
+        "lon": 10.9405,
+    }
+    body = payload(municipality_code="036023", address=address)
+    assert client.post("/caregivers/applications", json=body).status_code == 201
+    authenticate_as(session, body["email"])
+    assert client.get("/caregivers/me").json()["address"] == address
+
+
+def test_address_in_another_town_is_rejected(client, session) -> None:
+    address = {"street": "Via Emilia Est", "lat": 41.9, "lon": 12.5}
+    body = payload(municipality_code="036023", address=address)
+    response = client.post("/caregivers/applications", json=body)
+    assert response.status_code == 422
+    assert response.json()["detail"] == "address is not in the municipality"

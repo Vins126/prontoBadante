@@ -89,7 +89,7 @@ def test_accents_in_the_table_are_all_searchable(loaded) -> None:
             r["name"] for r in municipalities.all_municipalities() if not r["name"].isascii()
         ):
             found = municipalities.search_municipalities(
-                session, " ".join(municipalities._words(name)), 5
+                session, " ".join(municipalities.words(name)), 5
             )
             assert name in [m.name for m in found]
         assert session.get(Municipality, "058091").name == "Roma"

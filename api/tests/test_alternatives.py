@@ -25,7 +25,16 @@ from app.matching.filters import (
     Slot,
     apply_hard_filters,
 )
-from app.models import AuditLog, Caregiver, CareRequest, LlmCall, Match, MatchCandidate, User
+from app.models import (
+    AuditLog,
+    Caregiver,
+    CareRequest,
+    LlmCall,
+    Match,
+    MatchCandidate,
+    Municipality,
+    User,
+)
 from app.models.enums import (
     AvailabilityType,
     CaregiverStatus,
@@ -273,6 +282,25 @@ def test_alternatives_endpoint_lists_close_caregivers_and_is_audited(
     row = _audit(session, stuck, "request.alternatives_viewed")[-1]
     assert row.actor_user_id == operator.id
     assert row.details == {"caregiver_ids": [a["caregiver_id"] for a in body["alternatives"]]}
+
+
+@pytest.mark.db
+def test_alternatives_measure_from_the_address(
+    client: TestClient, session, operator, stuck
+) -> None:
+    before = client.get(f"/requests/{stuck.id}/alternatives").json()["alternatives"][0]
+    recipient = stuck.care_recipient
+    home = session.get(Caregiver, uuid.UUID(before["caregiver_id"]))
+    town = session.get(Municipality, home.municipality_code)
+    recipient.street, recipient.lat, recipient.lon = "Via Prova", town.lat + 0.01, town.lon
+    session.commit()
+    try:
+        after = client.get(f"/requests/{stuck.id}/alternatives").json()["alternatives"]
+        same = next(a for a in after if a["caregiver_id"] == before["caregiver_id"])
+        assert same["distance_km"] == pytest.approx(1.1, abs=0.05)
+    finally:
+        recipient.street = recipient.lat = recipient.lon = None
+        session.commit()
 
 
 @pytest.mark.db

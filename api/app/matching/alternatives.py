@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from app.addresses import caregiver_point, point_of
 from app.matching.criteria import TOP_K, HardFilter
 from app.matching.filters import (
     CaregiverFacts,
@@ -170,15 +171,19 @@ def find_alternatives(session: Session, request_id: uuid.UUID) -> AlternativesRe
         )
     }
     codes = {c.municipality_code for c in caregivers.values()}
-    codes.add(request.care_recipient.municipality_code)
-    geo = {
-        m.istat_code: (m.lat, m.lon)
+    recipient = request.care_recipient
+    codes.add(recipient.municipality_code)
+    towns = {
+        m.istat_code: m
         for m in session.scalars(select(Municipality).where(Municipality.istat_code.in_(codes)))
     }
-    req = RequestFacts.from_model(request, *geo[request.care_recipient.municipality_code])
+    req = RequestFacts.from_model(request, *point_of(recipient, towns[recipient.municipality_code]))
     result = apply_hard_filters(
         req,
-        [CaregiverFacts.from_model(c, *geo[c.municipality_code]) for c in caregivers.values()],
+        [
+            CaregiverFacts.from_model(c, *caregiver_point(c, recipient, towns))
+            for c in caregivers.values()
+        ],
     )
     alternatives = []
     for item in closest(result.excluded):

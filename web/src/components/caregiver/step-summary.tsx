@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { CheckCircle2, Pencil } from "lucide-react";
 
+import { formatPlace } from "@/components/address/address";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -111,10 +112,10 @@ export function SummaryStep({ state, skillLabels, onEditStep }: SummaryStepProps
         </div>
         <dl className="mt-3 grid gap-2 text-base sm:grid-cols-2">
           <div>
-            <dt className="text-sm text-muted-foreground">Comune</dt>
+            <dt className="text-sm text-muted-foreground">Indirizzo</dt>
             <dd className="font-medium">
               {state.municipality
-                ? `${state.municipality.name} (${state.municipality.province}) — CAP ${state.municipality.cap}`
+                ? formatPlace({ municipality: state.municipality, address: state.address })
                 : state.municipality_code}
             </dd>
           </div>

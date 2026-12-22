@@ -114,6 +114,13 @@ describe("buildCareRequestPayload", () => {
         intimateCareGenderPreference: "female",
         petsAtHome: true,
         needsDriver: true,
+        address: {
+          street: "Via Indipendenza",
+          house_number: " 5 ",
+          postal_code: "40121",
+          lat: 44.5,
+          lon: 11.34,
+        },
         freeText: "Ama passeggiare.",
       }),
     ],
