@@ -84,3 +84,14 @@ class CareRequest(Base):
 
     requester: Mapped[Requester] = relationship()
     care_recipient: Mapped[CareRecipient] = relationship()
+
+
+class CallbackRequest(Base):
+    """Only a first name and a phone, to be called back. Deleted after the call (#59)."""
+
+    __tablename__ = "callback_requests"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    first_name: Mapped[str] = mapped_column(String(80))
+    phone: Mapped[str] = mapped_column(String(24), unique=True)  # canonical: +39...
+    created_at: Mapped[datetime] = created_at()

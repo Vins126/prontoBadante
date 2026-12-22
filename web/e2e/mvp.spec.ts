@@ -114,6 +114,32 @@ for (const viewport of [
   });
 }
 
+test("a person leaves only name and phone, the operator calls and the data is deleted", async ({
+  page,
+  browser,
+}) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.goto("/richiesta");
+  const main = page.locator("main:visible");
+  await main.getByRole("button", { name: "Chiamatemi" }).click();
+  await main.getByLabel(/Il tuo nome/).fill("Rosina");
+  await main.getByLabel(/numero di telefono/).fill("000 5550001");
+  await expectNoSeriousA11yViolations(page, "callback form");
+  await main.getByRole("button", { name: "Chiamatemi" }).click();
+  await expect(main.getByRole("heading", { name: "Ti chiamiamo noi" })).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "callback sent");
+
+  const operator = await staffLogin(browser, "operatore@example.org");
+  const queue = operator.locator("main:visible");
+  await expect(queue.getByRole("heading", { name: "Da richiamare (1)" })).toBeVisible();
+  await expect(queue.getByRole("link", { name: "+390005550001" })).toBeVisible();
+  await expectNoSeriousA11yViolations(operator, "people to call back");
+  await queue.getByRole("button", { name: "Ho chiamato Rosina" }).click();
+  await queue.getByRole("button", { name: "Sì, ho chiamato" }).click();
+  await expect(queue.getByText("Nome e telefono di Rosina cancellati.")).toBeVisible();
+  expect(await (await operator.request.get(`${API_URL}/callbacks`)).json()).toEqual([]);
+});
+
 test("a family saves the form, closes the tab and continues from the same question", async ({
   context,
 }) => {
