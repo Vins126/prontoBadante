@@ -1707,6 +1707,8 @@ export interface components {
             id: string;
             /** Verified At */
             verified_at: string | null;
+            /** Allows Activation */
+            allows_activation: boolean;
         };
         /**
          * QualificationType

@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.addresses import address_columns, address_of
 from app.audit import ip_or_none
 from app.geocoding import is_near_municipality
+from app.matching.scores import is_main_qualification
 from app.models import (
     AuditLog,
     Availability,
@@ -157,6 +158,11 @@ def validate_availabilities(items: list[AvailabilityIn]) -> None:
         validate_availability(item)
 
 
+def allows_activation(qualification: Qualification) -> bool:
+    """One of these is enough for the caregiver to become active today (Italian date)."""
+    return is_main_qualification(qualification, datetime.now(ZoneInfo("Europe/Rome")).date())
+
+
 def _age_on(birth_date: date, on: date) -> int:
     years = on.year - birth_date.year
     if (on.month, on.day) < (birth_date.month, birth_date.day):
@@ -257,6 +263,19 @@ def caregiver_summary(caregiver: Caregiver, municipality_name: str) -> Caregiver
     )
 
 
+def qualification_out(item: Qualification) -> QualificationOut:
+    return QualificationOut(
+        id=item.id,
+        type=item.type,
+        title=item.title,
+        issuer=item.issuer,
+        issued_on=item.issued_on,
+        expires_on=item.expires_on,
+        verified_at=item.verified_at,
+        allows_activation=allows_activation(item),
+    )
+
+
 def caregiver_out(caregiver: Caregiver, municipality_name: str) -> CaregiverOut:
     availabilities = sorted(
         caregiver.availabilities,
@@ -292,15 +311,7 @@ def caregiver_out(caregiver: Caregiver, municipality_name: str) -> CaregiverOut:
             for item in sorted(caregiver.skills, key=lambda skill: skill.skill.value)
         ],
         qualifications=[
-            QualificationOut(
-                id=item.id,
-                type=item.type,
-                title=item.title,
-                issuer=item.issuer,
-                issued_on=item.issued_on,
-                expires_on=item.expires_on,
-                verified_at=item.verified_at,
-            )
+            qualification_out(item)
             for item in sorted(
                 caregiver.qualifications,
                 key=lambda qualification: (

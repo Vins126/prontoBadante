@@ -61,6 +61,8 @@ class QualificationIn(QualificationBase):
 class QualificationOut(QualificationBase):
     id: uuid.UUID
     verified_at: datetime | None
+    # Main title, verified and not expired: one is enough for the caregiver to become active.
+    allows_activation: bool
 
 
 class AvailabilityIn(ApiModel):
