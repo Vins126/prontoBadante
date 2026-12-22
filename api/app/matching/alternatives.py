@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.addresses import caregiver_point, point_of
 from app.matching.criteria import TOP_K, HardFilter
+from app.matching.declined import declined_caregivers
 from app.matching.filters import (
     CaregiverFacts,
     Excluded,
@@ -162,7 +163,10 @@ def find_alternatives(session: Session, request_id: uuid.UUID) -> AlternativesRe
         c.id: c
         for c in session.scalars(
             select(Caregiver)
-            .where(Caregiver.status == CaregiverStatus.ACTIVE)
+            .where(
+                Caregiver.status == CaregiverStatus.ACTIVE,
+                Caregiver.id.not_in(declined_caregivers(session, request_id)),
+            )
             .options(
                 selectinload(Caregiver.skills),
                 selectinload(Caregiver.qualifications),

@@ -1333,6 +1333,16 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /** DeclinedCaregiverOut */
+        DeclinedCaregiverOut: {
+            /**
+             * Caregiver Id
+             * Format: uuid
+             */
+            caregiver_id: string;
+            /** Caregiver Display Name */
+            caregiver_display_name: string;
+        };
         /**
          * Diet
          * @enum {string}
@@ -1617,6 +1627,16 @@ export interface components {
             completed_at: string | null;
             /** Error */
             error: string | null;
+            /**
+             * Declined Caregivers
+             * @description Declined by the family for this request: left out of new searches
+             */
+            declined_caregivers: components["schemas"]["DeclinedCaregiverOut"][];
+            /**
+             * Missing Private Room
+             * @description Live-in care without a private room: to be checked with the caregiver
+             */
+            missing_private_room: boolean;
         };
         /**
          * MatchOutcome

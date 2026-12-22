@@ -2,6 +2,15 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: K5 declined caregivers and the private room (#90)
+- A caregiver the family declined is left out of the next searches and alternatives for that
+  request, and cannot be chosen again from an older one. The operator sees who was left out.
+- Read from `audit_logs` (`match.outcome_recorded`): a match row keeps only its last answer.
+- Live-in care without a private room is shown as a point to check with the caregiver. It is not
+  a filter: caregivers cannot state this requirement yet (#88).
+- `MatchOut` has two new fields (contract change). Prompts and recordings do not change.
+- **Not verified:** Safari, a screen reader.
+
 ## 2026-12-22: K2 a request can be cancelled or closed (#81)
 - The family cancels from its status page while the request is `submitted` or `in_review`, with
   a confirmation step. Withdrawing the health-data consent is one of the reasons.

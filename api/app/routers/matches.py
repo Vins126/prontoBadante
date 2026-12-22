@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.db import get_session
 from app.matching.criteria import SoftCriterion
+from app.matching.declined import declined_caregivers
 from app.matching.outcome import (
     MatchMailDeliveryError,
     MatchNotFoundError,
@@ -21,10 +22,12 @@ from app.matching.outcome import (
 )
 from app.matching.service import MatchConflictError, create_match
 from app.models import Caregiver, CareRequest, Job, Match
+from app.models.enums import AvailabilityType
 from app.routers import PENDING
 from app.schemas.matching import (
     CriterionScoreOut,
     DecisionIn,
+    DeclinedCaregiverOut,
     FollowUpIn,
     JobOut,
     MatchCandidateOut,
@@ -40,7 +43,9 @@ DbSession = Annotated[Session, Depends(get_session)]
 
 
 def match_out(session: Session, match: Match) -> MatchOut:
-    ids = [c.caregiver_id for c in match.candidates]
+    care_request = session.get_one(CareRequest, match.request_id)
+    declined = declined_caregivers(session, match.request_id)
+    ids = {c.caregiver_id for c in match.candidates} | declined
     names = {
         c.id: f"{c.first_name} {c.last_name}"
         for c in session.scalars(select(Caregiver).where(Caregiver.id.in_(ids)))
@@ -79,6 +84,12 @@ def match_out(session: Session, match: Match) -> MatchOut:
         created_at=match.created_at,
         completed_at=match.completed_at,
         error=match.error,
+        declined_caregivers=[
+            DeclinedCaregiverOut(caregiver_id=i, caregiver_display_name=names.get(i, "?"))
+            for i in sorted(declined, key=lambda i: names.get(i, "?"))
+        ],
+        missing_private_room=care_request.care_type is AvailabilityType.LIVE_IN
+        and care_request.private_room_available is False,
     )
 
 

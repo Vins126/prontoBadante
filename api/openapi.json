@@ -3472,6 +3472,26 @@
         ],
         "title": "DecisionIn"
       },
+      "DeclinedCaregiverOut": {
+        "properties": {
+          "caregiver_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Caregiver Id"
+          },
+          "caregiver_display_name": {
+            "type": "string",
+            "title": "Caregiver Display Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "caregiver_id",
+          "caregiver_display_name"
+        ],
+        "title": "DeclinedCaregiverOut"
+      },
       "Diet": {
         "type": "string",
         "enum": [
@@ -4222,6 +4242,19 @@
               }
             ],
             "title": "Error"
+          },
+          "declined_caregivers": {
+            "items": {
+              "$ref": "#/components/schemas/DeclinedCaregiverOut"
+            },
+            "type": "array",
+            "title": "Declined Caregivers",
+            "description": "Declined by the family for this request: left out of new searches"
+          },
+          "missing_private_room": {
+            "type": "boolean",
+            "title": "Missing Private Room",
+            "description": "Live-in care without a private room: to be checked with the caregiver"
           }
         },
         "additionalProperties": false,
@@ -4243,7 +4276,9 @@
           "follow_up_status",
           "created_at",
           "completed_at",
-          "error"
+          "error",
+          "declined_caregivers",
+          "missing_private_room"
         ],
         "title": "MatchOut"
       },

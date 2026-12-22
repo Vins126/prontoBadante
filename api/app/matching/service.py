@@ -22,6 +22,7 @@ from app.config import get_settings
 from app.llm import LlmClient, LlmOutputError
 from app.matching import anonymise
 from app.matching.criteria import DEFAULT_WEIGHTS, SoftCriterion
+from app.matching.declined import declined_caregivers
 from app.matching.filters import CaregiverFacts, RequestFacts, apply_hard_filters
 from app.matching.pipeline import CriterionScore, ScoredCandidate, decide
 from app.matching.prompts import PROMPT_VERSION, explain, extract, judge
@@ -168,7 +169,10 @@ def _load_pool(session: Session, match: Match, today: date) -> _Pool:
     )
     caregivers = session.scalars(
         select(Caregiver)
-        .where(Caregiver.status == CaregiverStatus.ACTIVE)
+        .where(
+            Caregiver.status == CaregiverStatus.ACTIVE,
+            Caregiver.id.not_in(declined_caregivers(session, request.id)),
+        )
         .options(
             selectinload(Caregiver.languages),
             selectinload(Caregiver.skills),
