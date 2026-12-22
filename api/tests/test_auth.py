@@ -367,3 +367,23 @@ def test_credentialed_cors_only_for_web_origin(browser):
     headers["Origin"] = "https://other.example.org"
     denied = browser.options("/auth/login", headers=headers)
     assert "access-control-allow-origin" not in denied.headers
+
+
+@pytest.mark.parametrize(
+    ("address", "setup_status"),
+    [("http://localhost:3100", 200), ("https://demo.example.org", 401)],
+)
+def test_staff_enrol_over_plain_http_only_on_localhost(
+    db, user, monkeypatch, address, setup_status
+):
+    """This client, like Safari, does not send `Secure` cookies over HTTP."""
+    user.role = Role.ADMIN
+    db.commit()
+    settings = get_settings().model_copy(update={"web_base_url": address})
+    monkeypatch.setattr(tokens, "get_settings", lambda: settings)
+    with TestClient(app, base_url="http://testserver") as plain:
+        result = login(plain, user.email)
+        assert plain.post("/auth/totp/setup").status_code == setup_status
+        if setup_status == 200:
+            complete_enrollment(plain, result)
+            assert plain.get("/auth/me").status_code == 200

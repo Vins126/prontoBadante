@@ -48,6 +48,13 @@ class Settings(BaseSettings):
     mail_reply_to: str = ""  # a mailbox someone reads; empty: families are not told to reply
 
     @property
+    def secure_cookies(self) -> bool:
+        """False only for plain-HTTP local development: Safari drops `Secure` cookies there."""
+        url = urlsplit(self.web_base_url)
+        local = url.scheme == "http" and url.hostname in ("localhost", "127.0.0.1")
+        return self.app_env == "production" or not local
+
+    @property
     def cors_origins(self) -> list[str]:
         """The web app's origin. In local development also its localhost/127.0.0.1 twin."""
         origin = self.web_base_url.rstrip("/")

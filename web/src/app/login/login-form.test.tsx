@@ -297,6 +297,27 @@ describe("LoginForm", () => {
     );
   });
 
+  it.each([
+    [401, /browser ha bloccato i cookie/],
+    [403, /ha già un'app di autenticazione/],
+  ])("explains why the QR code is missing (%i)", async (status, message) => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = new URL(input instanceof Request ? input.url : input);
+        return url.pathname === "/auth/login"
+          ? jsonResponse({ requires_totp: true, challenge_token: "challenge" })
+          : jsonResponse({ detail: "refused" }, status);
+      }),
+    );
+    render(<LoginForm />);
+    await user.type(screen.getByLabelText("Email"), "admin@example.org");
+    await user.type(screen.getByLabelText("Password"), "demo-password-123{Enter}");
+    await user.click(await screen.findByRole("button", { name: /Mostra codice QR/ }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+  });
+
   it("honors a safe ?next= parameter after authentication", async () => {
     const user = userEvent.setup();
     mockSearchParams = new URLSearchParams("next=/operatore/richieste/42");

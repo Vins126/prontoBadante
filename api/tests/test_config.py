@@ -47,7 +47,11 @@ def test_cors_accepts_both_local_names_only_in_development() -> None:
     assert Settings(web_base_url="https://demo.example.org").cors_origins == [
         "https://demo.example.org"
     ]
-    production = Settings(app_env="production", secret_key="a-private-test-value")
+    production = Settings(
+        app_env="production",
+        secret_key="a-private-test-value",
+        web_base_url="http://localhost:3000",
+    )
     assert production.cors_origins == ["http://localhost:3000"]
 
 
@@ -55,3 +59,20 @@ def test_smtp_login_needs_tls() -> None:
     with pytest.raises(ValidationError, match="SMTP_TLS"):
         Settings(smtp_user="someone")
     assert Settings(smtp_user="someone", smtp_tls="starttls").smtp_tls == "starttls"
+
+
+@pytest.mark.parametrize(
+    ("env", "address", "secure"),
+    [
+        ("development", "http://localhost:3100", False),
+        ("development", "http://127.0.0.1:3000", False),
+        ("development", "https://localhost:3000", True),
+        ("development", "http://demo.example.org", True),
+        ("development", "http://localhost.example.org", True),
+        ("production", "http://localhost:3000", True),
+        ("production", "https://demo.example.org", True),
+    ],
+)
+def test_cookies_are_secure_except_on_plain_http_localhost(env, address, secure) -> None:
+    settings = Settings(app_env=env, web_base_url=address, secret_key="a-private-test-value")
+    assert settings.secure_cookies is secure

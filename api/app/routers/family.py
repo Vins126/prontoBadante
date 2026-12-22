@@ -11,6 +11,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.db import get_session
 from app.families import otp as family_otp
 from app.families.otp import InvalidOtpError, OtpRateLimitError, OtpSender, get_otp_sender
@@ -181,7 +182,7 @@ def _set_family_cookie(response: Response, token: str, max_age_seconds: int) -> 
         token,
         max_age=max(1, max_age_seconds),
         httponly=True,
-        secure=True,
+        secure=get_settings().secure_cookies,
         samesite="lax",
         path="/",
     )
