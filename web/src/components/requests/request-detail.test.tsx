@@ -276,4 +276,48 @@ describe("RequestDetail", () => {
     ).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Trova badanti" })).toBeEnabled();
   });
+
+  it("cancels a request with a reason and a second click", async () => {
+    const user = userEvent.setup();
+    let sent: unknown;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (req: Request) => {
+        const path = new URL(req.url).pathname;
+        if (path.endsWith("/close")) {
+          sent = await req.json();
+          return jsonResponse({ id: REQUEST_ID, status: "cancelled" });
+        }
+        return jsonResponse(path.endsWith("/matches") ? [] : makeFixture());
+      }),
+    );
+    render(<RequestDetail requestId={REQUEST_ID} />);
+
+    const cancel = await screen.findByRole("button", { name: "Annulla la richiesta" });
+    expect(cancel).toBeDisabled();
+    await user.selectOptions(screen.getByLabelText("Motivo"), "La famiglia non risponde");
+    await user.click(cancel);
+    expect(sent).toBeUndefined();
+    await user.click(screen.getByRole("button", { name: "Conferma" }));
+
+    expect(await screen.findByText("Annullata")).toBeInTheDocument();
+    expect(sent).toEqual({ reason: "family_unreachable" });
+    expect(screen.queryByLabelText("Motivo")).toBeNull();
+    expect(screen.getByRole("button", { name: "Trova badanti" })).toBeDisabled();
+  });
+
+  it.each(["matching", "placed", "closed", "cancelled"] as const)(
+    "does not offer to close a request that is %s",
+    async (status) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (req: Request) =>
+          jsonResponse(req.url.endsWith("/matches") ? [] : makeFixture({ status })),
+        ),
+      );
+      render(<RequestDetail requestId={REQUEST_ID} />);
+      expect(await screen.findByText("Punti salienti")).toBeInTheDocument();
+      expect(screen.queryByLabelText("Motivo")).toBeNull();
+    },
+  );
 });

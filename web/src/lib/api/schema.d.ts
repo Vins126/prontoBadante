@@ -385,6 +385,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/family/request/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel My Request
+         * @description The family gives up or withdraws the consent, before the search starts.
+         */
+        post: operations["cancel_my_request_family_request_cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/family/otp": {
         parameters: {
             query?: never;
@@ -535,6 +555,26 @@ export interface paths {
          */
         put: operations["update_terms_requests__request_id__terms_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/requests/{request_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close
+         * @description `cancelled` before a proposal exists, `closed` after. A running match answers 409.
+         */
+        post: operations["close_requests__request_id__close_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1243,6 +1283,16 @@ export interface components {
          */
         CcnlLevel: "CS" | "DS";
         /**
+         * CloseReason
+         * @description Why a request was cancelled or closed early. Written in `audit_logs`, never free text.
+         * @enum {string}
+         */
+        CloseReason: "no_longer_needed" | "found_elsewhere" | "consent_withdrawn" | "no_suitable_caregiver" | "family_unreachable" | "duplicate";
+        /** CloseRequestIn */
+        CloseRequestIn: {
+            reason: components["schemas"]["CloseReason"];
+        };
+        /**
          * ContactChannel
          * @enum {string}
          */
@@ -1303,6 +1353,17 @@ export interface components {
              * @description Reveals a care need: never write it in an email
              */
             health_related: boolean;
+        };
+        /**
+         * FamilyCancelIn
+         * @description The reasons a family can give; the others are for the operator.
+         */
+        FamilyCancelIn: {
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "no_longer_needed" | "found_elsewhere" | "consent_withdrawn";
         };
         /** FamilyContactIn */
         FamilyContactIn: {
@@ -2610,6 +2671,46 @@ export interface operations {
             };
         };
     };
+    cancel_my_request_family_request_cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FamilyCancelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyRequestView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     send_otp_family_otp_post: {
         parameters: {
             query?: never;
@@ -2883,6 +2984,48 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CareRequestTermsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareRequestSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    close_requests__request_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseRequestIn"];
             };
         };
         responses: {

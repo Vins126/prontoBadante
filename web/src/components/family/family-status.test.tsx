@@ -116,4 +116,51 @@ describe("FamilyStatus", () => {
     expect(await screen.findByRole("heading", { name: "Annullata" })).toBeInTheDocument();
     expect(screen.queryByRole("list", { name: "Passaggi della richiesta" })).toBeNull();
   });
+
+  it("cancels the request only after a confirmation, with the chosen reason", async () => {
+    const user = userEvent.setup();
+    let sent: unknown;
+    const calls = stubApi({
+      "GET /family/request": () =>
+        json({ ...VIEW, status: "in_review", status_label_it: "In lavorazione" }),
+      "POST /family/request/cancel": async (req) => {
+        sent = await req.json();
+        return json({ ...VIEW, status: "cancelled", status_label_it: "Annullata" });
+      },
+    });
+    const { container } = render(<FamilyStatus />);
+    await user.click(await screen.findByRole("button", { name: "Annulla la richiesta" }));
+    expect(screen.getByRole("heading", { name: "Vuoi annullare la richiesta?" })).toHaveFocus();
+    await expectAccessible(container);
+
+    await user.click(screen.getByRole("button", { name: "No, torna indietro" }));
+    expect(calls).toEqual(["GET /family/request"]);
+
+    await user.click(screen.getByRole("button", { name: "Annulla la richiesta" }));
+    await user.click(screen.getByRole("radio", { name: /ritiro il consenso/ }));
+    await user.click(screen.getByRole("button", { name: "Sì, annulla la richiesta" }));
+    expect(await screen.findByRole("heading", { name: "Annullata" })).toBeInTheDocument();
+    expect(sent).toEqual({ reason: "consent_withdrawn" });
+    expect(screen.queryByRole("button", { name: "Annulla la richiesta" })).toBeNull();
+  });
+
+  it("shows the current status when the search started before the cancellation", async () => {
+    const user = userEvent.setup();
+    let reads = 0;
+    stubApi({
+      "GET /family/request": () =>
+        json(
+          ++reads === 1
+            ? { ...VIEW, status: "in_review", status_label_it: "In lavorazione" }
+            : VIEW,
+        ),
+      "POST /family/request/cancel": () =>
+        json({ detail: "cannot close a request in status matching" }, 409),
+    });
+    render(<FamilyStatus />);
+    await user.click(await screen.findByRole("button", { name: "Annulla la richiesta" }));
+    await user.click(screen.getByRole("button", { name: "Sì, annulla la richiesta" }));
+    expect(await screen.findByRole("heading", { name: "Ricerca in corso" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Annulla la richiesta" })).toBeNull();
+  });
 });

@@ -15,6 +15,16 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   1280x800, nothing runs off the side, no serious axe violation.
 - **Not verified:** Safari, a real phone with its keyboard open, a screen reader.
 
+## 2026-12-22: K2 a request can be cancelled or closed (#81)
+- The family cancels from its status page while the request is `submitted` or `in_review`, with
+  a confirmation step. Withdrawing the health-data consent is one of the reasons.
+- The operator cancels (`submitted`, `in_review`) or closes (`proposed`, `outcome_sent`) with a
+  reason from a closed list. A running search or a placement answers `409`.
+- New endpoints: `POST /requests/{id}/close`, `POST /family/request/cancel`. No migration: the
+  reason is an enum value in the audit row, no free text.
+- After the search has started the family cannot cancel alone: the operator closes for them.
+- **Not verified:** Safari, a screen reader.
+
 ## 2026-12-22: street addresses on our own map server (ADR 0007)
 - Families and caregivers type street, number and town, or share their position, and pick the
   address from a list. Who does not find the street picks only the municipality, as before.
