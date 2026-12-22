@@ -20,6 +20,15 @@ import {
 
 export const FAMILY_DRAFT_STORAGE_KEY = "pb:family-request-draft:v1";
 
+/** Questions that were on their own screen before #82: a draft saved there opens on the new one. */
+const MERGED_STEPS: Readonly<Record<string, StepId>> = {
+  diet_cooking: "habits",
+  religious_practices: "habits",
+  pets: "home",
+  smoking: "home",
+  driver: "home",
+};
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -147,8 +156,9 @@ export function loadFamilyDraft(): StoredWizardState | null {
     if (!isRecord(parsed) || parsed.version !== 1) return null;
     const draft = sanitizeDraft(parsed.draft);
     const activeSteps = getActiveSteps(draft);
-    const rawStep = asString(parsed.step) as StepId;
-    const step = activeSteps.includes(rawStep) ? rawStep : activeSteps[0];
+    const rawStep = asString(parsed.step);
+    const savedStep = Object.hasOwn(MERGED_STEPS, rawStep) ? MERGED_STEPS[rawStep] : rawStep;
+    const step = activeSteps.find((id) => id === savedStep) ?? activeSteps[0];
     return {
       version: 1,
       step,

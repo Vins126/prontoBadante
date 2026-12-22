@@ -21,11 +21,8 @@ const BASE_STEPS: readonly StepId[] = [
   "period",
   "private_room",
   "languages",
-  "diet_cooking",
-  "religious_practices",
-  "pets",
-  "smoking",
-  "driver",
+  "habits",
+  "home",
   "intimate_care",
   "free_text",
   "contact",
@@ -281,16 +278,12 @@ export function validateStep(
       break;
     }
 
-    case "diet_cooking": {
+    case "habits": {
       if (containsNul(draft.cookingHabits)) {
         errors.cookingHabits = "Il testo contiene caratteri non validi.";
       } else if (draft.cookingHabits.trim().length > MAX_COOKING_LENGTH) {
         errors.cookingHabits = `Puoi inserire al massimo ${MAX_COOKING_LENGTH} caratteri.`;
       }
-      break;
-    }
-
-    case "religious_practices": {
       if (containsNul(draft.religiousPracticesToRespect)) {
         errors.religiousPracticesToRespect = "Il testo contiene caratteri non validi.";
       } else if (draft.religiousPracticesToRespect.trim().length > MAX_RELIGIOUS_LENGTH) {
@@ -299,9 +292,7 @@ export function validateStep(
       break;
     }
 
-    case "pets":
-    case "smoking":
-    case "driver":
+    case "home":
     case "intimate_care":
       break;
 
@@ -407,11 +398,16 @@ export function mapApiFieldToStep(fieldKey: string): StepId | null {
   }
   if (key.includes("private_room_available")) return "private_room";
   if (key.includes("languages")) return "languages";
-  if (key.includes("diet") || key.includes("cooking_habits")) return "diet_cooking";
-  if (key.includes("religious_practices_to_respect")) return "religious_practices";
-  if (key.includes("pets_at_home")) return "pets";
-  if (key.includes("smoking_ok")) return "smoking";
-  if (key.includes("needs_driver")) return "driver";
+  if (
+    key.includes("diet") ||
+    key.includes("cooking_habits") ||
+    key.includes("religious_practices_to_respect")
+  ) {
+    return "habits";
+  }
+  if (key.includes("pets_at_home") || key.includes("smoking_ok") || key.includes("needs_driver")) {
+    return "home";
+  }
   if (key.includes("intimate_care_gender_preference")) return "intimate_care";
   if (key.includes("free_text")) return "free_text";
   if (

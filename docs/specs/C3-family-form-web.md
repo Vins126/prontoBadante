@@ -23,6 +23,9 @@ intima (facoltativo, spiegare perché lo chiediamo) → Vuoi aggiungere qualcosa
 → I tuoi dati di contatto → Consenso al trattamento dei dati sulla salute (testo chiaro) →
 Riepilogo modificabile → Invia.
 
+Since #82 diet, cooking and religious practices share one screen; pets, smoking and driving
+another.
+
 ## Rules
 - Types from `@/lib/api/schema` only. Needs labels in Italian, no medical jargon.
 - Base font ≥ 18 px, touch targets ≥ 44 px, contrast AA, works with keyboard and screen reader,

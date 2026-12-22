@@ -15,12 +15,12 @@ export interface OptionItem<T extends string> {
 }
 
 export const RELATIONSHIP_OPTIONS: readonly OptionItem<Relationship>[] = [
-  { value: "self", label: "Per me stesso / me stessa" },
-  { value: "child", label: "Per un genitore (sono figlio/a)" },
-  { value: "spouse", label: "Per mio marito / mia moglie" },
+  { value: "self", label: "Per me" },
+  { value: "child", label: "Per un genitore" },
+  { value: "spouse", label: "Per mio marito o mia moglie" },
   { value: "relative", label: "Per un altro familiare" },
-  { value: "friend", label: "Per un amico o una persona vicina" },
-  { value: "social_worker", label: "Sono un assistente sociale o un ente" },
+  { value: "friend", label: "Per un amico o un vicino" },
+  { value: "social_worker", label: "Sono un assistente sociale" },
   { value: "other", label: "Altro" },
 ];
 
@@ -42,7 +42,6 @@ export type NeedIconName =
 export interface FunctionalNeedOption {
   value: FunctionalNeed;
   label: string;
-  description: string;
   icon: NeedIconName;
 }
 
@@ -50,80 +49,67 @@ export interface FunctionalNeedOption {
 export const FUNCTIONAL_NEED_OPTIONS: readonly FunctionalNeedOption[] = [
   {
     value: "personal_hygiene",
-    label: "Igiene personale",
-    description: "Aiuto per lavarsi, fare la doccia o andare in bagno.",
+    label: "Lavarsi",
     icon: "droplets",
   },
   {
     value: "dressing",
-    label: "Vestirsi e svestirsi",
-    description: "Supporto quotidiano per cambiarsi e prepararsi.",
+    label: "Vestirsi",
     icon: "shirt",
   },
   {
     value: "transfers",
-    label: "Alzarsi dal letto o dalla sedia",
-    description: "Aiuto nei movimenti tra letto, poltrona o sedia.",
+    label: "Alzarsi dal letto",
     icon: "move",
   },
   {
     value: "walking_support",
-    label: "Camminare in sicurezza",
-    description: "Sostegno negli spostamenti in casa o per brevi passeggiate.",
+    label: "Camminare",
     icon: "footprints",
   },
   {
     value: "feeding",
-    label: "Aiuto durante i pasti",
-    description: "Sostegno nel tagliare il cibo o mangiare con calma.",
+    label: "Mangiare",
     icon: "utensils",
   },
   {
     value: "medication_reminders",
     label: "Ricordare le medicine",
-    description: "Promemoria puntuali secondo le indicazioni del medico o della famiglia.",
     icon: "pill",
   },
   {
     value: "night_supervision",
-    label: "Presenza e attenzione di notte",
-    description: "Controllo notturno in caso di risvegli o necessità.",
+    label: "Presenza di notte",
     icon: "moon",
   },
   {
     value: "cognitive_support",
-    label: "Orientamento e memoria",
-    description: "Aiuto gentile per orientarsi nella giornata e nelle abitudini.",
+    label: "Memoria e orientamento",
     icon: "compass",
   },
   {
     value: "household",
-    label: "Cura della casa",
-    description: "Pulizie quotidiane, riordino e bucato.",
+    label: "Pulire la casa",
     icon: "home",
   },
   {
     value: "cooking",
-    label: "Preparare i pasti",
-    description: "Cucinare pranzo e cena seguendo le abitudini di casa.",
+    label: "Cucinare",
     icon: "chef-hat",
   },
   {
     value: "shopping_errands",
-    label: "Spesa e commissioni",
-    description: "Fare la spesa, andare in farmacia o sbrigare piccole commissioni.",
+    label: "Fare la spesa",
     icon: "shopping-bag",
   },
   {
     value: "accompaniment",
-    label: "Accompagnamento fuori casa",
-    description: "Accompagnare a visite, appuntamenti o passeggiate.",
+    label: "Uscire di casa",
     icon: "car",
   },
   {
     value: "companionship",
     label: "Compagnia e ascolto",
-    description: "Fare conversazione, leggere insieme e tenere compagnia.",
     icon: "heart",
   },
 ];
@@ -132,22 +118,22 @@ export const CARE_TYPE_OPTIONS: readonly OptionItem<AvailabilityType>[] = [
   {
     value: "live_in",
     label: "Convivenza",
-    description: "La badante vive nella stessa casa, con riposi concordati.",
+    description: "La badante vive in casa.",
   },
   {
     value: "day",
     label: "Di giorno",
-    description: "Presenza durante le ore diurne, senza dormire in casa.",
+    description: "Molte ore di giorno, senza dormire in casa.",
   },
   {
     value: "night",
     label: "Di notte",
-    description: "Presenza e assistenza durante le ore notturne.",
+    description: "Dalla sera al mattino.",
   },
   {
     value: "hourly",
     label: "A ore",
-    description: "Interventi mirati in giorni e fasce orarie specifiche.",
+    description: "Poche ore, nei giorni che scegli tu.",
   },
 ];
 
@@ -187,13 +173,13 @@ export const LANGUAGE_OPTIONS: readonly OptionItem<string>[] = [
 export const DIET_OPTIONS: readonly OptionItem<Diet>[] = [
   { value: "low_salt", label: "Povera di sale" },
   { value: "diabetic", label: "Attenta agli zuccheri" },
-  { value: "soft_food", label: "Cibi morbidi o facili da masticare" },
+  { value: "soft_food", label: "Cibi morbidi" },
   { value: "gluten_free", label: "Senza glutine" },
   { value: "vegetarian", label: "Vegetariana" },
   { value: "vegan", label: "Vegana" },
   { value: "no_pork", label: "Senza carne di maiale" },
-  { value: "halal", label: "Alimentazione halal" },
-  { value: "kosher", label: "Alimentazione kosher" },
+  { value: "halal", label: "Halal" },
+  { value: "kosher", label: "Kosher" },
 ];
 
 export interface IntimateCareOption {
@@ -211,18 +197,15 @@ export const INTIMATE_CARE_OPTIONS: readonly IntimateCareOption[] = [
 export const STEP_SUMMARY_TITLE: Record<StepId, string> = {
   relationship: "Per chi cerchi assistenza",
   recipient_identity: "Persona assistita",
-  municipality: "Comune di residenza",
-  needs: "Bisogni di assistenza",
+  municipality: "Dove serve l'assistenza",
+  needs: "In cosa serve aiuto",
   care_type: "Tipo di presenza",
   schedule: "Giorni e orari",
   period: "Periodo di assistenza",
-  private_room: "Stanza privata per la badante",
+  private_room: "Stanza per la badante",
   languages: "Lingue parlate",
-  diet_cooking: "Dieta e abitudini a tavola",
-  religious_practices: "Pratiche religiose da rispettare",
-  pets: "Animali in casa",
-  smoking: "Fumo in casa",
-  driver: "Patente di guida",
+  habits: "Abitudini da rispettare",
+  home: "Animali, fumo e auto",
   intimate_care: "Preferenza per la cura intima",
   free_text: "Note aggiuntive",
   contact: "I tuoi dati di contatto",

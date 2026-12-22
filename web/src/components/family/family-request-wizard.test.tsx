@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { renderToString } from "react-dom/server";
@@ -65,14 +65,14 @@ describe("FamilyRequestWizard", () => {
       const { container } = openAt(step);
       expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(1);
       if (step !== "summary") {
-        expect(container.querySelectorAll("fieldset, h2 > label")).toHaveLength(1);
+        // Questions inside a screen, such as "Ci sono animali in casa?", are nested groups.
+        const groups = container.querySelectorAll("fieldset:not(fieldset fieldset), h2 > label");
+        expect(groups).toHaveLength(1);
       }
       for (const field of container.querySelectorAll("input, select, textarea")) {
         expect(field).toHaveAccessibleName();
       }
-      expect(
-        screen.getByRole("button", { name: "Preferisco essere chiamato" }),
-      ).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Chiamatemi" })).toBeInTheDocument();
       expect(await seriousViolations(container)).toEqual([]);
     },
   );
@@ -81,7 +81,7 @@ describe("FamilyRequestWizard", () => {
     const user = userEvent.setup();
     const { container } = openAt("recipient_identity", DEFAULT_DRAFT);
     await user.click(screen.getByRole("button", { name: "Avanti" }));
-    expect(screen.getByLabelText(/Nome della persona/)).toHaveAccessibleDescription(
+    expect(screen.getByLabelText(/^Nome/)).toHaveAccessibleDescription(
       "Inserisci il nome della persona da assistere.",
     );
     expect(screen.getAllByRole("alert")).toHaveLength(2);
@@ -124,18 +124,18 @@ describe("FamilyRequestWizard", () => {
   it("keeps the answers after a reload and when going back", async () => {
     const user = userEvent.setup();
     const { unmount } = render(<FamilyRequestWizard />);
-    await user.click(screen.getByLabelText("Per un genitore (sono figlio/a)"));
+    await user.click(screen.getByLabelText("Per un genitore"));
     await user.click(screen.getByRole("button", { name: "Avanti" }));
-    await user.type(screen.getByLabelText(/Nome della persona/), "Anna");
+    await user.type(screen.getByLabelText(/^Nome/), "Anna");
 
     unmount();
     render(<FamilyRequestWizard />);
-    expect(screen.getByLabelText(/Nome della persona/)).toHaveValue("Anna");
+    expect(screen.getByLabelText(/^Nome/)).toHaveValue("Anna");
 
     await user.click(screen.getByRole("button", { name: "Indietro" }));
-    expect(screen.getByLabelText("Per un genitore (sono figlio/a)")).toBeChecked();
+    expect(screen.getByLabelText("Per un genitore")).toBeChecked();
     await user.click(screen.getByRole("button", { name: "Avanti" }));
-    expect(screen.getByLabelText(/Nome della persona/)).toHaveValue("Anna");
+    expect(screen.getByLabelText(/^Nome/)).toHaveValue("Anna");
   });
 
   it("survives corrupted saved data and renders without the browser storage", () => {
@@ -144,8 +144,33 @@ describe("FamilyRequestWizard", () => {
       '{"version":1,"draft":{"weekdays":"x"}}',
     );
     render(<FamilyRequestWizard />);
-    expect(screen.getByText("Domanda 1 di 18")).toBeInTheDocument();
+    expect(screen.getByText("Domanda 1 di 15")).toBeInTheDocument();
     expect(renderToString(<FamilyRequestWizard />)).toContain("Prepariamo le domande");
+  });
+
+  it.each([
+    ["diet_cooking", "Ci sono abitudini da rispettare?"],
+    ["religious_practices", "Ci sono abitudini da rispettare?"],
+    ["pets", "Tre domande veloci"],
+    ["smoking", "Tre domande veloci"],
+    ["driver", "Tre domande veloci"],
+  ])("opens a draft saved on the old step %s with its answers", async (oldStep, title) => {
+    const user = userEvent.setup();
+    const draft = { ...COMPLETE, religiousPracticesToRespect: "Messa", smokingOk: true };
+    window.sessionStorage.setItem(
+      FAMILY_DRAFT_STORAGE_KEY,
+      JSON.stringify({ version: 1, step: oldStep, draft }),
+    );
+    render(<FamilyRequestWizard />);
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(title);
+    if (title.startsWith("Ci sono")) {
+      expect(screen.getByLabelText("Pratiche religiose da rispettare")).toHaveValue("Messa");
+    } else {
+      const smoking = screen.getByRole("group", { name: "Va bene una badante che fuma?" });
+      expect(within(smoking).getByLabelText("Sì")).toBeChecked();
+      await user.click(within(smoking).getByLabelText("No"));
+      expect(within(smoking).getByLabelText("No")).toBeChecked();
+    }
   });
 
   it("chooses the municipality with the keyboard", async () => {
@@ -156,7 +181,7 @@ describe("FamilyRequestWizard", () => {
     );
     const { container } = openAt("municipality", { ...COMPLETE, municipality: null });
     await user.click(screen.getByRole("button", { name: /scelgo solo il comune/ }));
-    const box = screen.getByRole("combobox", { name: "Dove vive la persona assistita?" });
+    const box = screen.getByRole("combobox", { name: "Dove serve l'assistenza?" });
     await user.type(box, "bolo");
     expect(await screen.findByRole("option", { name: /Bologna/ })).toBeInTheDocument();
     expect(await seriousViolations(container)).toEqual([]);
@@ -207,14 +232,14 @@ describe("FamilyRequestWizard", () => {
       requesterFirstName: "",
       requesterPhone: "",
     });
-    await user.click(screen.getByRole("button", { name: "Preferisco essere chiamato" }));
+    await user.click(screen.getByRole("button", { name: "Chiamatemi" }));
     expect(screen.getByText("La richiesta non è ancora stata inviata.")).toBeInTheDocument();
     expect(await seriousViolations(container)).toEqual([]);
     await user.type(screen.getByLabelText(/Il tuo nome/), "Giulia");
     await user.type(screen.getByLabelText(/numero di telefono/), "+39 000 1234567");
-    await user.click(screen.getByRole("button", { name: "Salva e prosegui con le domande" }));
+    await user.click(screen.getByRole("button", { name: "Salva" }));
 
-    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Di cosa ha bisogno");
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("In cosa serve aiuto?");
     expect(screen.getByRole("note")).toHaveTextContent("non è ancora stata inviata");
     const stored = JSON.parse(window.sessionStorage.getItem(FAMILY_DRAFT_STORAGE_KEY)!);
     expect(stored.draft).toMatchObject({ requesterFirstName: "Giulia", prefersPhoneCall: true });
@@ -236,9 +261,9 @@ describe("FamilyRequestWizard", () => {
     );
     openAt("summary");
     await user.click(screen.getByRole("button", { name: "Modifica: Persona assistita" }));
-    await user.clear(screen.getByLabelText(/Nome della persona/));
-    await user.type(screen.getByLabelText(/Nome della persona/), "Rosa");
-    await user.click(screen.getByRole("button", { name: "Salva e torna al riepilogo" }));
+    await user.clear(screen.getByLabelText(/^Nome/));
+    await user.type(screen.getByLabelText(/^Nome/), "Rosa");
+    await user.click(screen.getByRole("button", { name: "Salva" }));
     expect(screen.getByText(/Rosa, nato\/a nel 1942/)).toBeInTheDocument();
 
     await user.dblClick(screen.getByRole("button", { name: "Invia richiesta" }));

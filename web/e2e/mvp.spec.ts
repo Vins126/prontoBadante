@@ -30,19 +30,19 @@ test("1. a family fills in the form, opens the status page from the email and ca
 }) => {
   await page.goto("/richiesta");
   const main = page.locator("main:visible");
-  await expect(main.getByText("Domanda 1 di 18")).toBeVisible();
+  await expect(main.getByText("Domanda 1 di 15")).toBeVisible();
   await expectNoSeriousA11yViolations(page, "family form, first question");
 
-  await tick(page, "Per un genitore (sono figlio/a)");
+  await tick(page, "Per un genitore");
   await next(page);
-  await main.getByLabel(/Nome della persona/).fill("Teresa");
+  await main.getByLabel(/^Nome/).fill("Teresa");
   await main.getByLabel(/Anno di nascita/).fill("1940");
   await next(page);
   await main.getByRole("button", { name: /scelgo solo il comune/ }).click(); // no map server in CI
   await main.getByRole("combobox").fill("Bolo");
   await main.getByRole("option", { name: /^Bologna \(BO\)/ }).click();
   await next(page);
-  await tick(page, /Preparare i pasti/);
+  await tick(page, "Cucinare");
   await tick(page, /Compagnia e ascolto/);
   await next(page);
   await tick(page, /Di giorno/);
@@ -57,12 +57,9 @@ test("1. a family fills in the form, opens the status page from the email and ca
   await next(page);
   await tick(page, "Povera di sale");
   await next(page);
-  await next(page); // religious practices: optional
-  await tick(page, "No, non ci sono animali");
-  await next(page);
-  await tick(page, "No, preferiamo chi non fuma");
-  await next(page);
-  await tick(page, "No, non serve la patente");
+  for (const question of [/animali in casa/, /che fuma/, /guidare/]) {
+    await expect(main.getByRole("group", { name: question }).getByLabel("No")).toBeChecked();
+  }
   await next(page);
   await next(page); // intimate care preference: optional
   await next(page); // free text: optional
@@ -99,10 +96,10 @@ test("the family form fits a phone and shows typed text as large as its labels",
 }) => {
   await page.goto("/richiesta");
   const main = page.locator("main:visible");
-  await tick(page, "Per un genitore (sono figlio/a)");
+  await tick(page, "Per un genitore");
   await next(page);
   const fontSize = (el: HTMLElement) => getComputedStyle(el).fontSize;
-  const name = main.getByLabel(/Nome della persona/);
+  const name = main.getByLabel(/^Nome/);
   expect(await name.evaluate(fontSize)).toBe(
     await main.locator("label[for=recipient-first-name]").evaluate(fontSize),
   );
@@ -115,16 +112,72 @@ test("the family form fits a phone and shows typed text as large as its labels",
   await next(page);
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(main.getByText("Domanda 4 di 18")).toBeVisible();
-  const overflow = await main
-    .locator("form")
-    .evaluate(
-      (form) =>
-        Math.max(...[...form.querySelectorAll("*")].map((el) => el.getBoundingClientRect().right)) -
-        form.getBoundingClientRect().right,
-    );
+  await expect(main.getByText("Domanda 4 di 15")).toBeVisible();
+  const overflow = await main.locator("form").evaluate(
+    (form) =>
+      // The questions only: the bar with the buttons is as wide as the page on purpose.
+      Math.max(
+        ...[...form.querySelectorAll("fieldset *")].map((el) => el.getBoundingClientRect().right),
+      ) - form.getBoundingClientRect().right,
+  );
   expect(overflow).toBeLessThanOrEqual(1);
 });
+
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 1280, height: 800 },
+]) {
+  test(`every question shows its buttons without scrolling at ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/richiesta");
+    // A complete saved draft: live-in care also has the question about the room.
+    const steps = 16;
+    await page.evaluate(() => {
+      const draft = {
+        relationship: "child",
+        recipientFirstName: "Teresa",
+        recipientBirthYear: "1940",
+        municipality: { istat_code: "037006", name: "Bologna", province: "BO", cap: "40121" },
+        functionalNeeds: ["cooking"],
+        careType: "live_in",
+        weekdays: [1, 2],
+        periodStart: "2099-02-01",
+        privateRoomAvailable: true,
+        requesterFirstName: "Giulia",
+        requesterLastName: "Prova",
+        requesterEmail: "e2e.famiglia@example.org",
+        requesterPhone: "+39 000 1234567",
+        prefersPhoneCall: true,
+        consentHealthData: true,
+      };
+      sessionStorage.setItem(
+        "pb:family-request-draft:v1",
+        JSON.stringify({ version: 1, step: "relationship", draft }),
+      );
+    });
+    await page.reload();
+    const main = page.locator("main:visible");
+    for (let question = 1; question < steps; question++) {
+      await expect(main.getByText(`Domanda ${question} di ${steps}`)).toBeVisible();
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      await expect(main.getByRole("heading", { level: 2 })).toBeInViewport({ ratio: 1 });
+      await expect(main.getByRole("button", { name: "Avanti" })).toBeInViewport({ ratio: 1 });
+      const wider = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(wider).toBe(0);
+      await expectNoSeriousA11yViolations(page, `family form, question ${question}`);
+      // Leave the page scrolled down: the next question must start from its top.
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      await next(page);
+    }
+    await expect(main.getByRole("button", { name: "Invia richiesta" })).toBeInViewport({
+      ratio: 1,
+    });
+  });
+}
 
 test("4. the admin changes the weights and the next match uses the new version", async ({
   browser,
