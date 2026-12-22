@@ -86,6 +86,10 @@ docker compose up --build
 | API docs (OpenAPI) | http://localhost:8000/docs |
 | Mailpit (emails sent by the app) | http://localhost:8025 |
 
+Port 3000 already taken? Set `WEB_PORT` in `.env` before starting. The AI replays recorded
+answers, which cover the synthetic requests only: to match a request you typed yourself, set
+`LLM_MODE=live` and an OpenRouter key.
+
 Development without Docker, tests and conventions: see [AGENTS.md](AGENTS.md).
 
 ## Architecture

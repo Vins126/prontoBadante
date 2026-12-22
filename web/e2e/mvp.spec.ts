@@ -38,7 +38,7 @@ test("1. a family fills in the form, gets the email and opens the status page", 
   await main.getByLabel(/Anno di nascita/).fill("1940");
   await next(page);
   await main.getByRole("combobox").fill("Bolo");
-  await main.getByRole("option", { name: /Bologna \(BO\)/ }).click();
+  await main.getByRole("option", { name: /^Bologna \(BO\)/ }).click();
   await next(page);
   await tick(page, /Preparare i pasti/);
   await tick(page, /Compagnia e ascolto/);
@@ -158,7 +158,7 @@ test("2. a caregiver applies and the operator approves the application", async (
   await main.getByLabel(/^Password/).fill("badante-e2e-password-1");
   await next(page);
   await main.getByLabel(/Comune di residenza/).fill("Imola");
-  await main.getByRole("option", { name: /Imola/ }).click();
+  await main.getByRole("option", { name: /^Imola \(BO\)/ }).click();
   await main.getByLabel(/Raggio massimo/).fill("15");
   await next(page);
   await main.getByLabel(/^Lingua/).selectOption({ label: "Italiano" });

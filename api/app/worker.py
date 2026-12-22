@@ -18,7 +18,7 @@ from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
 from app.db import get_engine
-from app.llm import LlmClient, get_llm_client
+from app.llm import LlmClient, MissingRecordingError, get_llm_client
 from app.matching import service
 from app.models import Job
 from app.models.enums import JobStatus
@@ -92,7 +92,7 @@ def run_job(
     client: LlmClient,
     progress: Callable[[int, str], None] | None = None,
 ) -> JobStatus:
-    """Run a claimed job; on error requeue it (backoff) or fail it after MAX_ATTEMPTS."""
+    """Run a claimed job; on error requeue it (backoff) or fail it for good."""
     job = session.get(Job, job_id)
     assert job is not None
     match_id = service.job_match_id(job)
@@ -106,7 +106,8 @@ def run_job(
         job = session.get(Job, job_id)
         assert job is not None
         job.last_error = error
-        if job.attempts >= MAX_ATTEMPTS:
+        # Replay mode has no answer for this request and never will: retrying is pointless.
+        if job.attempts >= MAX_ATTEMPTS or isinstance(exc, MissingRecordingError):
             job.status = JobStatus.FAILED
             job.finished_at = _now()
             session.commit()

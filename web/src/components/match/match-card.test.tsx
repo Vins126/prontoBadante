@@ -65,6 +65,18 @@ function makeMatch(overrides: Partial<MatchOut> = {}): MatchOut {
 }
 
 describe("MatchCard", () => {
+  it.each([
+    ["MissingRecordingError: No recording for judge@1", /LLM_MODE=live/],
+    ["LlmTransportError: HTTP 503", /avviala di nuovo/],
+  ])("explains a failed search: %s", async (error, message) => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => jsonResponse(makeMatch({ status: "failed", candidates: [], error }))),
+    );
+    render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
+    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+  });
+
   it("shows the three candidates in rank order with percent, distance and the AI notice", async () => {
     vi.stubGlobal(
       "fetch",

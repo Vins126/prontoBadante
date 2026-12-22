@@ -1,5 +1,5 @@
 # Local development and demo: `docker compose up --build`
-#   web      http://localhost:3000
+#   web      http://localhost:3000 (change it with WEB_PORT in .env)
 #   api      http://localhost:8000/docs
 #   mailpit  http://localhost:8025 (every email sent by the app lands here)
 name: prontobadante
@@ -32,7 +32,7 @@ services:
     env_file: [.env]
     environment:
       DATABASE_URL: postgresql+psycopg://pb:${POSTGRES_PASSWORD:-pb}@db:5432/prontobadante
-      SMTP_HOST: mailpit
+      SMTP_HOST: ${DOCKER_SMTP_HOST:-mailpit}
     ports: ["8000:8000"]
     depends_on:
       migrate: { condition: service_completed_successfully }
@@ -43,7 +43,7 @@ services:
     env_file: [.env]
     environment:
       DATABASE_URL: postgresql+psycopg://pb:${POSTGRES_PASSWORD:-pb}@db:5432/prontobadante
-      SMTP_HOST: mailpit
+      SMTP_HOST: ${DOCKER_SMTP_HOST:-mailpit}
     depends_on:
       migrate: { condition: service_completed_successfully }
 
@@ -52,7 +52,7 @@ services:
       context: ./web
       args:
         NEXT_PUBLIC_API_URL: http://localhost:8000
-    ports: ["3000:3000"]
+    ports: ["${WEB_PORT:-3000}:3000"]
     depends_on: [api]
 
   mailpit:

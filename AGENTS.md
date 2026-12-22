@@ -95,14 +95,15 @@ uv sync
 uv run alembic upgrade head
 uv run python -m app.synthetic.generate --seed 42 --load
 uv run uvicorn app.main:app --reload   # http://localhost:8000/docs
-uv run pytest                          # DB tests run only if DATABASE_URL is set
+uv run pytest                          # DB tests need DATABASE_URL; they use <database>_test
 uv run ruff check . && uv run ruff format . && uv run mypy app
+uv run python -m app.municipalities    # load/refresh the ISTAT list only, no demo data
 uv run python scripts/export_openapi.py
 
 # Web
 cd web
 npm ci
-npm run dev                            # http://localhost:3000
+npm run dev                            # http://localhost:3000; other port: set WEB_PORT in .env and add `-- -p <port>`
 npm run lint && npm run typecheck && npm test && npm run build
 npm run api:types                      # after any API contract change
 

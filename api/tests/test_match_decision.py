@@ -365,3 +365,19 @@ def test_endpoints_are_staff_only(client, as_role, proposed):
     assert client.post(f"{url}/send", json={"channel": "phone"}).status_code == 403
     assert client.post(f"{url}/outcome", json={"outcome": "accepted"}).status_code == 403
     assert client.post(f"{url}/follow-up", json={"status": "going_well"}).status_code == 403
+
+
+@pytest.mark.parametrize("reply_to", ["", "servizio@example.org"])
+def test_email_invites_to_reply_only_when_someone_reads_the_replies(monkeypatch, reply_to) -> None:
+    from app.config import Settings
+    from app.matching import outcome
+
+    monkeypatch.setattr(outcome, "get_settings", lambda: Settings(mail_reply_to=reply_to))
+    _, body = outcome.render_proposal_email(
+        requester_first_name="Ada",
+        caregiver_first_name="Ana",
+        availabilities=[],
+        operator_note=None,
+    )
+    assert ("rispondi a questa email" in body) is bool(reply_to)
+    assert "contatta il nostro servizio" in body

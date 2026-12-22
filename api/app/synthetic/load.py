@@ -10,12 +10,13 @@ from datetime import datetime
 from typing import Any
 
 from argon2 import PasswordHasher
-from sqlalchemy import delete, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.caregivers.service import caregiver_from_application
 from app.db import get_engine
 from app.families.service import request_from_form
+from app.matching.criteria import DEFAULT_WEIGHTS
 from app.models import (
     AuditLog,
     Availability,
@@ -31,9 +32,11 @@ from app.models import (
     Municipality,
     Qualification,
     Requester,
+    ScoringWeights,
     User,
 )
 from app.models.enums import Role
+from app.municipalities import all_municipalities, upsert_municipalities
 from app.schemas.caregivers import CaregiverApplicationIn
 from app.schemas.requests import CareRequestIn
 
@@ -60,6 +63,14 @@ WIPE_ORDER = [
 SYNTHETIC_NAMESPACE = uuid.UUID("6f1c2a3e-8a52-4f0b-9d0e-5b7a1c2d3e4f")
 
 
+def ensure_active_weights(session: Session) -> None:
+    """Restore the default weights when none is active. Weights saved by an admin stay."""
+    if session.scalar(select(ScoringWeights.version).where(ScoringWeights.is_active)) is None:
+        version = (session.scalar(select(func.max(ScoringWeights.version))) or 0) + 1
+        weights = {criterion.value: weight for criterion, weight in DEFAULT_WEIGHTS.items()}
+        session.add(ScoringWeights(version=version, weights=weights, is_active=True))
+
+
 def load_all(
     data: dict[str, list[dict[str, Any]]], municipalities: list[dict[str, str]], now: datetime
 ) -> None:
@@ -70,19 +81,11 @@ def load_all(
         s.execute(update(Match).values(selected_candidate_id=None))
         for model in WIPE_ORDER:
             s.execute(delete(model))
-        s.add_all(
-            Municipality(
-                istat_code=m["istat_code"],
-                name=m["name"],
-                province=m["province"],
-                region=m["region"],
-                cap=m["cap"],
-                lat=float(m["lat"]),
-                lon=float(m["lon"]),
-            )
-            for m in municipalities
-        )
-        s.flush()
+        # The whole country for the forms, then the demo towns with their own coordinates: the
+        # distances in the recorded LLM prompts come from them.
+        upsert_municipalities(s, all_municipalities())
+        upsert_municipalities(s, municipalities)
+        ensure_active_weights(s)
         s.add_all(
             [
                 User(
