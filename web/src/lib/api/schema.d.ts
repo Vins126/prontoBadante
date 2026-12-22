@@ -1455,10 +1455,16 @@ export interface components {
         HardFilter: "status_active" | "within_distance" | "care_type" | "schedule_overlap" | "period" | "pets" | "smoking" | "driver" | "condition_skills";
         /** HealthOut */
         HealthOut: {
-            /** Status */
-            status: string;
-            /** Database */
-            database: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /**
+             * Database
+             * @enum {string}
+             */
+            database: "ok" | "unavailable";
         };
         /** JobOut */
         JobOut: {
@@ -1619,6 +1625,11 @@ export interface components {
             /** Sent At */
             sent_at: string | null;
             outcome: components["schemas"]["MatchOutcome"] | null;
+            /**
+             * Outcome Note
+             * @description Internal note on the family's last answer; kept while another is chosen
+             */
+            outcome_note: string | null;
             follow_up_status: components["schemas"]["FollowUpStatus"] | null;
             /**
              * Created At
@@ -1989,6 +2000,15 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthOut"];
+                };
+            };
+            /** @description Database down */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

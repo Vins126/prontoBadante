@@ -2,6 +2,14 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: K6 outcome note kept, honest health check (#91)
+- The note on the family's answer was validated and dropped. It is now stored (migration `0005`),
+  written and shown on the match card, for staff only, and never copied to the audit row. It
+  stays readable while the operator picks another caregiver, until the next answer.
+- `GET /health` answers `503` when the database is down (it said `ok`).
+- The card of a declined caregiver is outlined instead of faded: its text had too little contrast.
+- **Not verified:** Safari, a screen reader.
+
 ## 2026-12-22: K5 declined caregivers and the private room (#90)
 - A caregiver the family declined is left out of the next searches and alternatives for that
   request, and cannot be chosen again from an older one. The operator sees who was left out.

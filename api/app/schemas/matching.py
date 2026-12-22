@@ -51,6 +51,9 @@ class MatchOut(ApiModel):
     sent_channel: ContactChannel | None
     sent_at: datetime | None
     outcome: MatchOutcome | None
+    outcome_note: str | None = Field(
+        description="Internal note on the family's last answer; kept while another is chosen"
+    )
     follow_up_status: FollowUpStatus | None
     created_at: datetime
     completed_at: datetime | None

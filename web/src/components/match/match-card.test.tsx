@@ -56,6 +56,7 @@ function makeMatch(overrides: Partial<MatchOut> = {}): MatchOut {
     sent_channel: null,
     sent_at: null,
     outcome: null,
+    outcome_note: null,
     follow_up_status: null,
     created_at: "2026-12-16T10:00:00Z",
     completed_at: "2026-12-16T10:01:00Z",
@@ -214,6 +215,35 @@ describe("MatchCard", () => {
     // The placement goes on: its end can still be recorded, or the caregiver stays busy.
     expect(screen.getByText(/Ultima verifica: Va tutto bene/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Rapporto concluso" })).toBeEnabled();
+  });
+
+  it("saves the note on the answer and shows it while another caregiver is chosen", async () => {
+    const sent = makeMatch({
+      selected_candidate_id: candidate(1, "Ana P.").id,
+      sent_channel: "phone",
+      sent_at: "2026-12-16T11:00:00Z",
+      outcome: "no_answer",
+      outcome_note: "Richiamare lunedì",
+    });
+    let body: unknown;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (request: Request) => {
+        if (!request.url.endsWith("/outcome")) return jsonResponse(sent);
+        body = await request.json();
+        return jsonResponse({ ...sent, outcome: "declined", outcome_note: "Troppo lontana" });
+      }),
+    );
+    const user = userEvent.setup();
+    render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
+    const note = await screen.findByLabelText("Nota interna (facoltativa)");
+    expect(note).toHaveValue("Richiamare lunedì");
+    await user.clear(note);
+    await user.type(note, "Troppo lontana");
+    await user.click(screen.getByRole("button", { name: "La famiglia non ha accettato" }));
+    expect(await screen.findByText(/Nota sull'ultima risposta/)).toBeInTheDocument();
+    expect(screen.getByText("Troppo lontana", { exact: false })).toBeInTheDocument();
+    expect(body).toEqual({ outcome: "declined", note: "Troppo lontana" });
   });
 
   it("shows the job progress while the search is running and polls", async () => {

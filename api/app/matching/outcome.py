@@ -368,8 +368,7 @@ def record_match_outcome(
     request: Request | None = None,
 ) -> Match:
     """Record the family's answer (`accepted`, `declined`, `no_answer`)."""
-    # Validated for NUL and length; not stored in audit details.
-    _normalize_text(body.note, field_name="note", max_length=MAX_NOTE_LENGTH)
+    note = _normalize_text(body.note, field_name="note", max_length=MAX_NOTE_LENGTH)
     care_request, match = _lock_request_and_match(session, match_id)
 
     if match.status is not MatchStatus.COMPLETED:
@@ -415,6 +414,7 @@ def record_match_outcome(
 
     match.outcome = body.outcome
     match.outcome_at = datetime.now(UTC)
+    match.outcome_note = note
     audit_details["request_to_status"] = care_request.status.value
 
     audit(
