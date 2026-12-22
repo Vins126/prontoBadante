@@ -52,6 +52,7 @@ class AuditEntryOut(ApiModel):
     id: int
     at: datetime
     actor_user_id: uuid.UUID | None
+    actor_name: str | None = Field(description="Empty for families, the system, erased accounts")
     actor_kind: str
     action: str
     entity_type: str

@@ -216,6 +216,15 @@ function PersonalData({ kind, id, blocked }: PersonalDataProps) {
           </Button>
         )}
 
+        <p>
+          <Link
+            href={`/admin/accessi?dati=${id}`}
+            className="font-bold text-brand underline underline-offset-4"
+          >
+            Chi ha visto questi dati
+          </Link>
+        </p>
+
         {blocked ? (
           <p className="text-muted-foreground">{blocked}</p>
         ) : (

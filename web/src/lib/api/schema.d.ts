@@ -1341,6 +1341,11 @@ export interface components {
             at: string;
             /** Actor User Id */
             actor_user_id: string | null;
+            /**
+             * Actor Name
+             * @description Empty for families, the system, erased accounts
+             */
+            actor_name: string | null;
             /** Actor Kind */
             actor_kind: string;
             /** Action */
@@ -5062,6 +5067,15 @@ export interface operations {
             query?: {
                 page?: number;
                 size?: number;
+                /** @description Who did it */
+                actor_id?: string | null;
+                /** @description Whose data */
+                entity_id?: string | null;
+                action?: string | null;
+                /** @description Day in Italy, included */
+                from_day?: string | null;
+                /** @description Day in Italy, included */
+                to_day?: string | null;
             };
             header?: never;
             path?: never;
