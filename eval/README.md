@@ -16,11 +16,10 @@ Spec: `docs/specs/D4-eval-set.md`.
 
 ## Status
 
-The case set, metrics, faithfulness judge and scratch-schema loading are ready.
-A **live** run also needs the LLM client (issue D1) and the matching pipeline
-(issue D3); until they land, live mode stops with a clear error instead of
-inventing numbers. That is why the results table below is still empty: no live
-run has happened yet, and the replay fixture is not a result.
+The case set, metrics, faithfulness judge and scratch-schema loading are ready, and so are the
+LLM client and the matching pipeline they call. **No live run has happened yet** (#93): it
+needs an OpenRouter key and costs money. That is why the results table below is empty; the
+replay fixture is not a result.
 
 ## Validate the cases (no LLM, no database)
 
@@ -109,7 +108,7 @@ prompt means bumping `FAITHFULNESS_PROMPT_VERSION` in `run_eval.py`.
 
 ## Latest results
 
-No live run yet (waiting on D1/D3, see Status above).
+No live run yet (#93, see Status above).
 
 | Date | Model | Prompts | Weights | hit@3 | MRR | Violations | Faithfulness | Cost USD |
 |---|---|---|---|---|---|---|---|---|

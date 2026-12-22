@@ -22,10 +22,14 @@ Full design (Italian): [docs/design.md](docs/design.md). Diagrams: [docs/diagram
 | Auth: login, TOTP 2FA, roles, audit | done | A1-A3 |
 | Caregivers: application, operator review, web form | done | B1-B3 |
 | Families: form API, magic link, guided web form | done (OTP not used yet) | C1-C3 |
-| Matching: LLM client, filters + decision model, pipeline, evals | done | D1-D4 |
+| Street search on our own map server | done | ADR 0007 |
+| Matching: LLM client, filters + decision model, pipeline | done | D1-D3 |
+| Matching evals: cases and runner | done, never run on the real model (#93) | D4 |
+| Alternatives when nobody matches | done | J1 |
 | Operator and admin web | done | E1-E4 |
 | End-to-end MVP: Playwright scenarios, e2e CI job | done | I1 |
-| Deploy, backups, data retention jobs | todo | deploy issue, #67 |
+| Deploy and backups, retention, data export | todo | #94, #67, #96 |
+| Everything else, in order | todo | #115 |
 
 Live progress: [docs/PROGRESS.md](docs/PROGRESS.md). Update it in every PR.
 
