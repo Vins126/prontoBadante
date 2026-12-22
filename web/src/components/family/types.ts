@@ -80,6 +80,8 @@ export interface StoredWizardState {
   version: 1;
   step: StepId;
   draft: FamilyFormDraft;
+  /** The person chose to find the answers again after closing the tab. */
+  kept?: boolean;
 }
 
 export const DEFAULT_DRAFT: FamilyFormDraft = {

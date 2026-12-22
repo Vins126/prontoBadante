@@ -19,6 +19,11 @@ import {
 } from "./validation";
 
 export const FAMILY_DRAFT_STORAGE_KEY = "pb:family-request-draft:v1";
+export const KEPT_FAMILY_DRAFT_STORAGE_KEY = "pb:family-request-kept:v1";
+
+/** Counted from the last change. Safari deletes this storage after 7 days without a visit anyway. */
+export const KEPT_DRAFT_DAYS = 7;
+const KEPT_DRAFT_MS = KEPT_DRAFT_DAYS * 24 * 60 * 60 * 1000;
 
 /** Questions that were on their own screen before #82: a draft saved there opens on the new one. */
 const MERGED_STEPS: Readonly<Record<string, StepId>> = {
@@ -147,6 +152,17 @@ function sanitizeDraft(raw: unknown): FamilyFormDraft {
   };
 }
 
+/** Reads what either storage holds. The step falls back to the first one that still applies. */
+function parseState(parsed: Record<string, unknown>): StoredWizardState {
+  const draft = sanitizeDraft(parsed.draft);
+  const activeSteps = getActiveSteps(draft);
+  const rawStep = asString(parsed.step);
+  const savedStep = Object.hasOwn(MERGED_STEPS, rawStep) ? MERGED_STEPS[rawStep] : rawStep;
+  const step = activeSteps.find((id) => id === savedStep) ?? activeSteps[0];
+  return { version: 1, step, draft };
+}
+
+/** The answers of this browser tab. `kept` tells whether the person also saved them for later. */
 export function loadFamilyDraft(): StoredWizardState | null {
   if (typeof window === "undefined") return null;
   try {
@@ -154,21 +170,13 @@ export function loadFamilyDraft(): StoredWizardState | null {
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
     if (!isRecord(parsed) || parsed.version !== 1) return null;
-    const draft = sanitizeDraft(parsed.draft);
-    const activeSteps = getActiveSteps(draft);
-    const rawStep = asString(parsed.step);
-    const savedStep = Object.hasOwn(MERGED_STEPS, rawStep) ? MERGED_STEPS[rawStep] : rawStep;
-    const step = activeSteps.find((id) => id === savedStep) ?? activeSteps[0];
-    return {
-      version: 1,
-      step,
-      draft,
-    };
+    return { ...parseState(parsed), kept: parsed.kept === true && loadKeptFamilyDraft() !== null };
   } catch {
     return null;
   }
 }
 
+/** Saves in this tab and, if the person chose so, refreshes the copy that outlives it. */
 export function saveFamilyDraft(state: StoredWizardState): void {
   if (typeof window === "undefined") return;
   try {
@@ -176,13 +184,65 @@ export function saveFamilyDraft(state: StoredWizardState): void {
   } catch {
     // Private browsing or quota exceeded: keep the form usable in memory.
   }
+  // A copy deleted, sent or expired in the meantime, even from another tab, must not come back.
+  if (state.kept && loadKeptFamilyDraft()) keepFamilyDraft(state);
 }
 
+/** After sending, or to start again: nothing stays in this browser. */
 export function clearFamilyDraft(): void {
   if (typeof window === "undefined") return;
   try {
     window.sessionStorage.removeItem(FAMILY_DRAFT_STORAGE_KEY);
   } catch {
     // Ignore storage access errors.
+  }
+  deleteKeptFamilyDraft();
+}
+
+/**
+ * Saves the answers beyond this tab (ADR 0008). Call it only after an explicit choice. The consent
+ * is left out: it is given when the request is sent. Returns false when the browser refuses.
+ */
+export function keepFamilyDraft({ step, draft }: StoredWizardState): boolean {
+  try {
+    window.localStorage.setItem(
+      KEPT_FAMILY_DRAFT_STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        expiresAt: Date.now() + KEPT_DRAFT_MS,
+        step,
+        draft: { ...draft, consentHealthData: false },
+      }),
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The answers saved for later; expired or unreadable ones are deleted. */
+export function loadKeptFamilyDraft(): StoredWizardState | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(KEPT_FAMILY_DRAFT_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (isRecord(parsed) && parsed.version === 1 && typeof parsed.expiresAt === "number") {
+      const remaining = parsed.expiresAt - Date.now();
+      // More than the full term means that the device clock was moved back.
+      if (remaining > 0 && remaining <= KEPT_DRAFT_MS) return { ...parseState(parsed), kept: true };
+    }
+  } catch {
+    // Unreadable: deleted below.
+  }
+  deleteKeptFamilyDraft();
+  return null;
+}
+
+export function deleteKeptFamilyDraft(): void {
+  try {
+    window.localStorage.removeItem(KEPT_FAMILY_DRAFT_STORAGE_KEY);
+  } catch {
+    // Storage blocked: there is nothing to delete.
   }
 }
