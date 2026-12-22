@@ -3,7 +3,7 @@ from datetime import date, datetime
 from enum import StrEnum
 from typing import Literal
 
-from pydantic import EmailStr, Field
+from pydantic import EmailStr, Field, field_validator
 
 from app.matching.criteria import HardFilter
 from app.models.enums import (
@@ -36,6 +36,27 @@ class RequesterIn(ApiModel):
     phone: str | None = Field(None, pattern=r"^\+?[0-9 ]{6,20}$")
     relationship_to_recipient: Relationship
     prefers_phone_call: bool = False
+
+
+class CallbackIn(FormInput):
+    """Only what is needed to call back: nothing about the care needed."""
+
+    first_name: PersonName
+    phone: str = Field(pattern=r"^\+?[0-9 ]{6,20}$")
+
+    @field_validator("phone")
+    @classmethod
+    def _enough_digits(cls, value: str) -> str:
+        if sum(char.isdigit() for char in value) < 6:
+            raise ValueError("invalid phone")
+        return value
+
+
+class CallbackOut(ApiModel):
+    id: uuid.UUID
+    first_name: str
+    phone: str
+    created_at: datetime
 
 
 class CareRecipientIn(ApiModel):

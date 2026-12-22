@@ -2,6 +2,17 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: "Chiamatemi" really asks for a call (#59)
+- "Chiamatemi" sends only first name and phone (`POST /family/callbacks`, own rate limit). The
+  person is done: the form can go on, but does not have to.
+- Operators see "Da richiamare" above the queue, oldest first, with a link to call. "Ho chiamato"
+  deletes name and phone at once. A full form from the same phone replaces the callback.
+- Retention, to confirm: 30 days when nobody answers. Expired rows are deleted when the list is
+  opened or a new one arrives, until the scheduler of #101 exists.
+- Audit rows hold ids only. Migration `0008`.
+- **Not verified:** Safari, a real phone. The notice next to the button needs a legal check. Rows
+  are not assigned: two operators can call the same person.
+
 ## 2026-12-22: U5 the proposed caregivers side by side (#86)
 - One table instead of three cards: a row for each criterion on which they differ, the reason one
   press away, strengths and points to check, then "Scegli". Equal scores are in one line below.
@@ -11,6 +22,15 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   Notifications moved to the top centre, away from the cards.
 - On a phone each row stacks the caregivers by name.
 - **Not verified:** Safari, a real phone, a real screen reader.
+
+## 2026-12-22: U6 a home page that explains the service (#87)
+- Headline, the two paths as large buttons, a link to check a request, three steps, an
+  illustration drawn for the project, and a footer with privacy and staff access.
+- New `/privacy` page: what is asked, who sees it, what the AI gets, what stays in the browser. It
+  describes what the system does today and says that the legal notice is missing (no data
+  controller yet, see `docs/dpia.md`). Page and footer say not to enter real people's data.
+- A phone number shows only with `CONTACT_PHONE` in `.env`, read when the web image is built.
+- **Not verified:** Safari, a real phone, a legal reading of the privacy page.
 
 ## 2026-12-22: K4 caregivers keep their profile up to date (#88)
 - `/badante`: status in plain words, availability, phone, address and distance, languages, skills,
@@ -27,15 +47,6 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
 - Steps 2-7 of the application form moved to `caregiver-fields.tsx`, shared by both pages.
 - **Not verified:** Safari, a real phone, a screen reader. Name and birth date still cannot be
   changed by anybody, and there is no "forgotten password" for caregivers.
-
-## 2026-12-22: U6 a home page that explains the service (#87)
-- Headline, the two paths as large buttons, a link to check a request, three steps, an
-  illustration drawn for the project, and a footer with privacy and staff access.
-- New `/privacy` page: what is asked, who sees it, what the AI gets, what stays in the browser. It
-  describes what the system does today and says that the legal notice is missing (no data
-  controller yet, see `docs/dpia.md`). Page and footer say not to enter real people's data.
-- A phone number shows only with `CONTACT_PHONE` in `.env`, read when the web image is built.
-- **Not verified:** Safari, a real phone, a legal reading of the privacy page.
 
 ## 2026-12-22: K3 the caregiver says yes first (#85)
 - After the choice the operator asks the caregiver, by email or on the phone. The proposal goes to

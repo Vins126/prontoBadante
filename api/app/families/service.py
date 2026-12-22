@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.addresses import address_columns
 from app.config import get_settings
+from app.families.callbacks import forget_phone
 from app.families.tokens import create_family_token
 from app.geocoding import is_near_municipality
 from app.mail import send_email
@@ -172,6 +173,7 @@ def create_family_request(
     )
     care_request = request_from_form(form, submitted_at)
     session.add(care_request)
+    forget_phone(session, form.requester.phone)
     session.flush()
     session.add(
         AuditLog(

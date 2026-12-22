@@ -8,8 +8,8 @@ screen of the product for accessibility. Target WCAG 2.2 AA.
 
 ## Goal
 `/richiesta`: **one question per screen**, large text and buttons, progress indicator,
-"Preferisco essere chiamato" button always visible (collects only name + phone, sets
-`prefers_phone_call=true`). Produces a valid `CareRequestIn` and posts to `/family/requests`.
+"Chiamatemi" button always visible (sends only name + phone to `POST /family/callbacks`, #59, and
+sets `prefers_phone_call=true` if the form goes on). Produces a valid `CareRequestIn` and posts to `/family/requests`.
 Also `/richiesta/stato` page that reads `?token=`, calls `POST /family/session`, shows status
 (needs C2 for live data; build it against the contract).
 

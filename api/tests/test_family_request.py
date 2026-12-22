@@ -33,6 +33,7 @@ from app.families.tokens import (
 from app.main import app
 from app.models import (
     AuditLog,
+    CallbackRequest,
     CareRecipient,
     CareRequest,
     LlmCall,
@@ -162,6 +163,22 @@ def test_all_fixture_requests_match_the_schema() -> None:
 
 def test_synthetic_loader_reuses_the_family_service_mapper() -> None:
     assert synthetic_load.request_from_form is service.request_from_form
+
+
+@pytest.mark.db
+def test_the_full_form_replaces_a_callback_from_the_same_phone(
+    client: TestClient,
+    family_db: sessionmaker[Session],
+    sent_emails: list[tuple[str, str, str]],
+) -> None:
+    for phone in ("000 1234567", "000 7654321"):
+        left = client.post("/family/callbacks", json={"first_name": "Rosa", "phone": phone})
+        assert left.status_code == 204
+    body = payload()
+    body["requester"]["phone"] = "+39 000 1234567"
+    submit(client, body)
+    with family_db() as session:
+        assert session.scalars(select(CallbackRequest.phone)).all() == ["+390007654321"]
 
 
 @pytest.mark.db

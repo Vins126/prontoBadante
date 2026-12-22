@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.db import get_session
 from app.families import otp as family_otp
+from app.families.callbacks import leave_phone
 from app.families.closing import close_request
 from app.families.follow_up import RequestConflictError
 from app.families.otp import InvalidOtpError, OtpRateLimitError, OtpSender, get_otp_sender
@@ -38,6 +39,7 @@ from app.families.tokens import (
 from app.models import CareRequest
 from app.routers import PENDING
 from app.schemas.requests import (
+    CallbackIn,
     CareRequestCreated,
     CareRequestIn,
     FamilyCancelIn,
@@ -113,8 +115,18 @@ def rate_limit_family_requests(request: Request) -> None:
     _rate_limit(request, "family-requests")
 
 
+def rate_limit_callbacks(request: Request) -> None:
+    _rate_limit(request, "family-callbacks")
+
+
 def rate_limit_magic_link(request: Request) -> None:
     _rate_limit(request, "family-magic-link")
+
+
+@router.post("/callbacks", status_code=204, dependencies=[Depends(rate_limit_callbacks)])
+def ask_callback(body: CallbackIn, request: Request, session: DbSession) -> None:
+    """Public: first name and phone only, for who prefers a call to the form."""
+    leave_phone(session, body, request)
 
 
 @router.post(

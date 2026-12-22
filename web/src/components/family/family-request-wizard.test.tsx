@@ -230,27 +230,46 @@ describe("FamilyRequestWizard", () => {
     expect(screen.getByRole("combobox")).toHaveValue("");
   });
 
-  it("saves the phone preference and says that nothing was sent", async () => {
+  it("sends only name and phone to be called back, then the form can go on", async () => {
     const user = userEvent.setup();
-    const fetchMock = vi.fn();
-    vi.stubGlobal("fetch", fetchMock);
+    const bodies: unknown[] = [];
+    let up = false;
+    vi.stubGlobal("fetch", async (request: Request) => {
+      expect(new URL(request.url).pathname).toBe("/family/callbacks");
+      bodies.push(await request.json());
+      return up ? new Response(null, { status: 204 }) : Response.json({}, { status: 503 });
+    });
     const { container } = openAt("needs", {
       ...COMPLETE,
       requesterFirstName: "",
       requesterPhone: "",
+      prefersPhoneCall: false,
     });
     await user.click(screen.getByRole("button", { name: "Chiamatemi" }));
-    expect(screen.getByText("La richiesta non è ancora stata inviata.")).toBeInTheDocument();
+    expect(screen.getByText(/Li cancelliamo dopo la telefonata/)).toBeInTheDocument();
     expect(await seriousViolations(container)).toEqual([]);
+    await user.click(screen.getByRole("button", { name: "Chiamatemi" }));
+    expect(bodies).toEqual([]);
     await user.type(screen.getByLabelText(/Il tuo nome/), "Giulia");
     await user.type(screen.getByLabelText(/numero di telefono/), "+39 000 1234567");
-    await user.click(screen.getByRole("button", { name: "Salva" }));
+    await user.click(screen.getByRole("button", { name: "Chiamatemi" }));
+    // Not sent: it says so and keeps what was typed.
+    expect(await screen.findByRole("alert")).toHaveTextContent(/non disponibile/);
+    expect(screen.getByLabelText(/Il tuo nome/)).toHaveValue("Giulia");
+    up = true;
+    await user.click(screen.getByRole("button", { name: "Chiamatemi" }));
 
+    const heading = await screen.findByRole("heading", { name: "Ti chiamiamo noi" });
+    await waitFor(() => expect(heading).toHaveFocus());
+    expect(bodies.at(-1)).toEqual({ first_name: "Giulia", phone: "+39 000 1234567" });
+    expect(await seriousViolations(container)).toEqual([]);
+    expect(screen.getByRole("link", { name: "Ho finito" })).toHaveAttribute("href", "/");
+
+    await user.click(screen.getByRole("button", { name: "Rispondi alle domande" }));
     expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("In cosa serve aiuto?");
-    expect(screen.getByRole("note")).toHaveTextContent("non è ancora stata inviata");
+    expect(screen.getByRole("note")).toHaveTextContent("Ti chiamiamo noi");
     const stored = JSON.parse(window.sessionStorage.getItem(FAMILY_DRAFT_STORAGE_KEY)!);
     expect(stored.draft).toMatchObject({ requesterFirstName: "Giulia", prefersPhoneCall: true });
-    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("edits an answer from the summary, then sends once and clears the saved data", async () => {

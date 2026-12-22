@@ -974,6 +974,44 @@
         }
       }
     },
+    "/family/callbacks": {
+      "post": {
+        "tags": [
+          "family"
+        ],
+        "summary": "Ask Callback",
+        "description": "Public: first name and phone only, for who prefers a call to the form.",
+        "operationId": "ask_callback_family_callbacks_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CallbackIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/family/requests": {
       "post": {
         "tags": [
@@ -1209,6 +1247,75 @@
           },
           "required": true
         },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/callbacks": {
+      "get": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "List Callbacks",
+        "description": "First names and phones to call, oldest first. Writes an audit entry.",
+        "operationId": "list_callbacks_callbacks_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CallbackOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Callbacks Callbacks Get"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          }
+        }
+      }
+    },
+    "/callbacks/{callback_id}": {
+      "delete": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Close Callback",
+        "description": "The person was called: deletes name and phone.",
+        "operationId": "close_callback_callbacks__callback_id__delete",
+        "parameters": [
+          {
+            "name": "callback_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Callback Id"
+            }
+          }
+        ],
         "responses": {
           "204": {
             "description": "Successful Response"
@@ -2950,6 +3057,61 @@
           "hourly"
         ],
         "title": "AvailabilityType"
+      },
+      "CallbackIn": {
+        "properties": {
+          "first_name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "First Name"
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+?[0-9 ]{6,20}$",
+            "title": "Phone"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "first_name",
+          "phone"
+        ],
+        "title": "CallbackIn",
+        "description": "Only what is needed to call back: nothing about the care needed."
+      },
+      "CallbackOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "phone": {
+            "type": "string",
+            "title": "Phone"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "first_name",
+          "phone",
+          "created_at"
+        ],
+        "title": "CallbackOut"
       },
       "CareRecipientIn": {
         "properties": {
