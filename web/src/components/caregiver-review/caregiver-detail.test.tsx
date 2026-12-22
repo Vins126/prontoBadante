@@ -29,6 +29,7 @@ const profile: Caregiver = {
   created_at: "2026-01-01T10:00:00Z",
   municipality_code: "037006",
   municipality_name: "Bologna",
+  address: null,
   max_distance_km: 15,
   ccnl_level: null,
   review_note: null,

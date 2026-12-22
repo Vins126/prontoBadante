@@ -13,6 +13,8 @@ import {
   Send,
 } from "lucide-react";
 
+import { formatPlace } from "@/components/address/address";
+import { AddressPicker } from "@/components/address/address-picker";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -898,24 +900,41 @@ function renderQuestionStep({
             tabIndex={-1}
             className="text-2xl font-bold leading-snug text-foreground outline-none"
           >
-            <label htmlFor="municipality-input">In quale comune vive la persona assistita?</label>
+            <label htmlFor="municipality-input">Dove vive la persona assistita?</label>
           </h2>
           <p id="municipality-hint" className="text-base text-muted-foreground">
-            Scrivi almeno 2 lettere del nome del comune e selezionalo dall&apos;elenco. Non
-            chiediamo l&apos;indirizzo esatto di casa.
+            Scrivi la via e il comune, poi scegli l&apos;indirizzo dall&apos;elenco. Serve a trovare
+            badanti vicine: lo vedono solo i nostri operatori.
           </p>
 
-          <MunicipalityCombobox
+          <AddressPicker
             inputId="municipality-input"
             inputRef={firstInputRef}
-            selected={draft.municipality}
-            error={errors.municipality}
+            value={{ municipality: draft.municipality, address: draft.address }}
+            invalid={Boolean(errors.municipality)}
             errorId="municipality-error"
             hintId="municipality-hint"
-            onSelect={(municipality) => {
+            positionHint="Solo se adesso sei a casa della persona assistita."
+            onChange={({ municipality, address }) => {
               updateDraft("municipality", municipality);
+              updateDraft("address", address);
               clearFieldError("municipality");
             }}
+            municipalityField={
+              <MunicipalityCombobox
+                inputId="municipality-input"
+                inputRef={firstInputRef}
+                selected={draft.municipality}
+                error={errors.municipality}
+                errorId="municipality-error"
+                hintId="municipality-hint"
+                onSelect={(municipality) => {
+                  updateDraft("municipality", municipality);
+                  updateDraft("address", null);
+                  clearFieldError("municipality");
+                }}
+              />
+            }
           />
 
           {errors.municipality && (
@@ -1882,7 +1901,8 @@ function renderQuestionStep({
               </li>
               <li>
                 Per confrontare la richiesta con le badanti disponibili usiamo anche un servizio di
-                intelligenza artificiale, che non riceve nomi, email o numeri di telefono.
+                intelligenza artificiale, che non riceve nomi, indirizzi, email o numeri di
+                telefono.
               </li>
               <li>
                 I dati della richiesta non vengono ceduti a terzi per pubblicità e vengono
@@ -2024,7 +2044,7 @@ function renderSummaryValue(stepId: StepId, draft: FamilyFormDraft): string {
       return `${draft.recipientFirstName.trim() || "—"}, nato/a nel ${draft.recipientBirthYear || "—"}`;
     case "municipality":
       return draft.municipality
-        ? `${draft.municipality.name} (${draft.municipality.province}) — CAP ${draft.municipality.cap}`
+        ? formatPlace({ municipality: draft.municipality, address: draft.address })
         : "Non selezionato";
     case "needs":
       return draft.functionalNeeds.length > 0

@@ -1,4 +1,4 @@
-"""Great-circle distances between municipality centroids (no PostGIS, no exact addresses).
+"""Great-circle distances between two addresses or municipality centroids (no PostGIS).
 
 `haversine_km` is the reference implementation, used by the hard filters.
 `haversine_km_sql` builds the same formula as a SQL expression, so the worker can pre-filter

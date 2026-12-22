@@ -39,6 +39,10 @@ class Settings(BaseSettings):
     # replayed recordings only match the date they were recorded on. Ignored with LLM_MODE=live.
     matching_today: date | None = None
 
+    # Our Photon server for street search (ADR 0007). Never a public one: addresses are personal
+    # data. Empty or unreachable: the forms ask only for the municipality.
+    geocoder_url: str = "http://localhost:2322"
+
     smtp_host: str = "localhost"
     smtp_port: int = 1025
     smtp_tls: Literal["none", "starttls", "ssl"] = "none"  # usually 587 starttls, 465 ssl

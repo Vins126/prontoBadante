@@ -28,9 +28,10 @@ from app.models.enums import (
     QualificationType,
     Skill,
 )
+from app.models.geo import AddressMixin
 
 
-class Caregiver(Base):
+class Caregiver(AddressMixin, Base):
     __tablename__ = "caregivers"
 
     id: Mapped[uuid.UUID] = uuid_pk()

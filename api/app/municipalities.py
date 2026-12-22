@@ -66,7 +66,7 @@ def upsert_municipalities(session: Session, rows: Iterable[Mapping[str, str]]) -
     )
 
 
-def _words(text: str) -> list[str]:
+def words(text: str) -> list[str]:
     """Lowercase words without accents or punctuation: "Forlì" -> ["forli"]."""
     decomposed = unicodedata.normalize("NFKD", text.lower())
     plain = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
@@ -79,22 +79,22 @@ def search_municipalities(session: Session, query: str, limit: int) -> Sequence[
     Every word of the query must start a word of the name, so "Reggio Emilia" finds
     "Reggio nell'Emilia". A query made of digits is a postal code.
     """
-    words = _words(query)
-    if not words:
+    typed = words(query)
+    if not typed:
         return []
-    if len(words) == 1 and words[0].isdigit():
-        stmt = select(Municipality).where(Municipality.istat_code.in_(codes_for_cap(words[0])))
+    if len(typed) == 1 and typed[0].isdigit():
+        stmt = select(Municipality).where(Municipality.istat_code.in_(codes_for_cap(typed[0])))
         return session.scalars(stmt.order_by(Municipality.name).limit(limit)).all()
 
     lowered = func.replace(func.lower(Municipality.name), "ß", "ss")
     plain = func.translate(lowered, _ACCENTED, _PLAIN)
     name = literal(" ").concat(func.regexp_replace(plain, "[^a-z0-9]+", " ", "g"))
-    phrase = " " + " ".join(words)
+    phrase = " " + " ".join(typed)
     stmt = select(Municipality).order_by(
         case((name == phrase, 0), (name.startswith(phrase), 1), else_=2), Municipality.name
     )
-    # `words` holds only letters and digits: no LIKE wildcard to escape.
-    for word in words:
+    # `typed` holds only letters and digits: no LIKE wildcard to escape.
+    for word in typed:
         stmt = stmt.where(name.contains(f" {word}"))
     return session.scalars(stmt.limit(limit)).all()
 

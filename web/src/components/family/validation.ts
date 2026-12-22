@@ -1,3 +1,5 @@
+import { addressPayload } from "@/components/address/address";
+
 import type {
   AvailabilityType,
   CareRequestIn,
@@ -189,7 +191,7 @@ export function validateStep(
 
     case "municipality": {
       if (!draft.municipality || !ISTAT_RE.test(draft.municipality.istat_code)) {
-        errors.municipality = "Cerca e seleziona un comune dall'elenco.";
+        errors.municipality = "Scrivi l'indirizzo e sceglilo dall'elenco, oppure scegli il comune.";
       }
       break;
     }
@@ -388,7 +390,8 @@ export function mapApiFieldToStep(fieldKey: string): StepId | null {
   if (key.includes("relationship_to_recipient")) return "relationship";
   if (key === "care_recipient.first_name" || key.includes("birth_year"))
     return "recipient_identity";
-  if (key.includes("municipality_code")) return "municipality";
+  if (key.includes("municipality_code") || key.includes("care_recipient.address"))
+    return "municipality";
   if (key.includes("functional_needs")) return "needs";
   if (key.includes("care_type")) return "care_type";
   if (
@@ -466,6 +469,7 @@ export function buildCareRequestPayload(
       first_name: draft.recipientFirstName.trim(),
       birth_year: Number.parseInt(draft.recipientBirthYear.trim(), 10),
       municipality_code: draft.municipality!.istat_code,
+      address: addressPayload(draft.address),
       functional_needs: uniqueNeeds,
       languages: uniqueLanguages,
       diet: uniqueDiets,

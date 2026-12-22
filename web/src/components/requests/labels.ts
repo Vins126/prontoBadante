@@ -1,4 +1,5 @@
 /** Italian labels and plain-language formatters for care requests (spec E2). */
+import { formatStreet, type AddressIn } from "@/components/address/address";
 import type { components } from "@/lib/api/schema";
 
 export type CareRequestSummary = components["schemas"]["CareRequestSummary"];
@@ -127,6 +128,13 @@ export function shortRequestCode(id: string): string {
 
 export function municipalityLabel(name: string): string {
   return name?.trim() || "Non disponibile";
+}
+
+/** Staff views: the full address when the form has it, otherwise the municipality. */
+export function staffAddress(address: AddressIn | null | undefined, municipality: string): string {
+  const town = municipalityLabel(municipality);
+  if (!address) return town;
+  return `${formatStreet(address)}, ${address.postal_code ? `${address.postal_code} ` : ""}${town}`;
 }
 
 export function languageLabel(code: string): string {

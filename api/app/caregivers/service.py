@@ -13,7 +13,9 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
+from app.addresses import address_columns, address_of
 from app.audit import ip_or_none
+from app.geocoding import is_near_municipality
 from app.matching.scores import is_main_qualification
 from app.models import (
     AuditLog,
@@ -96,6 +98,7 @@ def caregiver_from_application(application: CaregiverApplicationIn) -> Caregiver
         email=str(application.email),
         phone=application.phone,
         municipality_code=application.municipality_code,
+        **address_columns(application.address),
         max_distance_km=application.max_distance_km,
         has_driving_license=application.has_driving_license,
         has_car=application.has_car,
@@ -197,6 +200,9 @@ def create_application(
     municipality = session.get(Municipality, application.municipality_code)
     if municipality is None:
         raise CaregiverValidationError("unknown municipality_code")
+    address = application.address
+    if address and not is_near_municipality(municipality.istat_code, address.lat, address.lon):
+        raise CaregiverValidationError("address is not in the municipality")
 
     user = User(
         id=uuid.uuid4(),
@@ -287,6 +293,7 @@ def caregiver_out(caregiver: Caregiver, municipality_name: str) -> CaregiverOut:
         email=caregiver.email,
         phone=caregiver.phone,
         max_distance_km=caregiver.max_distance_km,
+        address=address_of(caregiver),
         has_driving_license=caregiver.has_driving_license,
         has_car=caregiver.has_car,
         ok_with_pets=caregiver.ok_with_pets,

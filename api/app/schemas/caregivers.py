@@ -17,6 +17,7 @@ from app.models.enums import (
 )
 from app.schemas.common import (
     MAX_PASSWORD_LENGTH,
+    AddressIn,
     ApiModel,
     FormInput,
     IstatCode,
@@ -87,6 +88,7 @@ class CaregiverApplicationIn(FormInput):
     phone: str = Field(pattern=r"^\+?[0-9 ]{6,20}$")
     password: str = Field(min_length=12, max_length=MAX_PASSWORD_LENGTH)
     municipality_code: IstatCode
+    address: AddressIn | None = Field(None, description="Empty: municipality only")
     max_distance_km: int = Field(20, ge=0, le=300)
     has_driving_license: bool = False
     has_car: bool = False
@@ -118,6 +120,7 @@ class CaregiverOut(CaregiverSummary):
     email: EmailStr
     phone: str
     max_distance_km: int
+    address: AddressIn | None
     has_driving_license: bool
     has_car: bool
     ok_with_pets: bool

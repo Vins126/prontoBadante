@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 
+import { AddressPicker } from "@/components/address/address-picker";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -966,27 +967,65 @@ function ApplicationForm() {
             {/* STEP 2: Zona e spostamenti */}
             {step === 2 && (
               <div className="flex flex-col gap-6">
-                <MunicipalityCombobox
-                  id="municipality-input"
-                  selected={state.municipality}
-                  onSelect={(municipality) =>
-                    setState((prev) => ({
-                      ...prev,
-                      municipality,
-                      municipality_code: municipality ? municipality.istat_code : "",
-                    }))
-                  }
-                  error={errors.municipality_code}
-                  onClearError={() => clearFieldError("municipality_code")}
-                />
+                <div className="flex flex-col gap-2">
+                  <AddressPicker
+                    inputId="municipality-input"
+                    hintId="address-hint"
+                    heading={
+                      <div className="flex flex-col gap-1.5">
+                        <Label htmlFor="municipality-input" className="text-base font-medium">
+                          Indirizzo di casa <span aria-hidden="true">*</span>
+                        </Label>
+                        <p id="address-hint" className="text-sm text-muted-foreground">
+                          Scrivi la via e il comune, poi scegli l&apos;indirizzo dall&apos;elenco.
+                          Serve a proporti famiglie vicine: lo vedono solo i nostri operatori.
+                        </p>
+                        {errors.municipality_code && (
+                          <p id="address-error" className="text-sm font-medium text-destructive">
+                            {errors.municipality_code}
+                          </p>
+                        )}
+                      </div>
+                    }
+                    value={{ municipality: state.municipality, address: state.address }}
+                    onChange={({ municipality, address }) => {
+                      setState((prev) => ({
+                        ...prev,
+                        municipality,
+                        municipality_code: municipality ? municipality.istat_code : "",
+                        address,
+                      }));
+                      clearFieldError("municipality_code");
+                    }}
+                    invalid={Boolean(errors.municipality_code)}
+                    errorId="address-error"
+                    positionHint="Solo se adesso sei a casa tua."
+                    municipalityField={
+                      <MunicipalityCombobox
+                        id="municipality-input"
+                        selected={state.municipality}
+                        onSelect={(municipality) =>
+                          setState((prev) => ({
+                            ...prev,
+                            municipality,
+                            address: null,
+                            municipality_code: municipality ? municipality.istat_code : "",
+                          }))
+                        }
+                        error={errors.municipality_code}
+                        onClearError={() => clearFieldError("municipality_code")}
+                      />
+                    }
+                  />
+                </div>
 
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="max_distance_km" className="text-base font-medium">
                     Raggio massimo di spostamento (km) <span aria-hidden="true">*</span>
                   </Label>
                   <p id="max_distance_km-hint" className="text-sm text-muted-foreground">
-                    Indica fino a quanti chilometri dal tuo comune puoi spostarti (da 0 a{" "}
-                    {MAX_DISTANCE_KM} km).
+                    Indica fino a quanti chilometri da casa puoi spostarti (da 0 a {MAX_DISTANCE_KM}{" "}
+                    km).
                   </p>
                   <Input
                     id="max_distance_km"
@@ -2078,8 +2117,8 @@ function ApplicationForm() {
                     </li>
                     <li>
                       Per confrontare il tuo profilo con le richieste usiamo anche un servizio di
-                      intelligenza artificiale, che non riceve nome, cognome, email o telefono. La
-                      scelta finale è sempre di una persona.
+                      intelligenza artificiale, che non riceve nome, cognome, indirizzo, email o
+                      telefono. La scelta finale è sempre di una persona.
                     </li>
                     <li>
                       Se la candidatura non viene accettata, cancelliamo i dati dopo 6 mesi. Puoi
