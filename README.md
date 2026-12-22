@@ -27,7 +27,8 @@ itself and a human who decides.**
    (live-in, day, night, hourly); an operator verifies them in person.
 3. For each request the system proposes the **top 3 caregivers**, each with a compatibility
    percentage, per-criterion scores, **strengths and weaknesses**.
-4. An **operator** reviews, decides and sends the proposal; outcomes and a 30-day follow-up
+4. An **operator** chooses; the caregiver says yes or no from an emailed link or on the phone, and
+   only then the family receives the proposal. Outcomes and a 30-day follow-up
    are tracked to measure match quality.
 
 ## Screenshots

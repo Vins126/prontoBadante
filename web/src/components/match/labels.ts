@@ -54,7 +54,7 @@ export function formatDistance(value: string | null): string | null {
 
 /** Where the match is in its life: drives which actions the card offers. */
 export type MatchStep =
-  "running" | "failed" | "empty" | "choose" | "send" | "answer" | "follow_up" | "done";
+  "running" | "failed" | "empty" | "choose" | "ask" | "send" | "answer" | "follow_up" | "done";
 
 export function matchStep(match: MatchOut): MatchStep {
   if (match.status === "queued" || match.status === "running") return "running";
@@ -62,7 +62,7 @@ export function matchStep(match: MatchOut): MatchStep {
   if (match.candidates.length === 0) return "empty";
   if (match.outcome === "declined") return "choose";
   if (match.selected_candidate_id === null) return "choose";
-  if (match.sent_at === null) return "send";
+  if (match.sent_at === null) return match.caregiver_confirmed_at === null ? "ask" : "send";
   if (match.outcome === null || match.outcome === "no_answer") return "answer";
   // Only "ended" closes the placement: after the other checks its end is still to be recorded.
   if (match.outcome === "accepted" && match.follow_up_status !== "ended") return "follow_up";

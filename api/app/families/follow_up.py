@@ -16,6 +16,7 @@ from app.audit import audit
 from app.config import get_settings
 from app.families.service import FamilyRequestValidationError, validate_care_terms
 from app.mail import MailError, send_email
+from app.matching.caregiver_ask import forget_confirmations
 from app.models import AuditLog, CareRequest, User
 from app.models.enums import AvailabilityType, ContactChannel, RequestStatus
 from app.schemas.requests import CareRequestTermsIn, FamilyContactIn, FamilyContactOut
@@ -161,6 +162,7 @@ def amend_request(
     if changed:
         previous = care_request.status
         care_request.status = RequestStatus.IN_REVIEW
+        forget_confirmations(session, care_request.id)
         audit(
             session,
             actor,

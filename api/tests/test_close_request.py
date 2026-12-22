@@ -167,6 +167,9 @@ def test_nothing_moves_after_the_end(client, session, staff, final) -> None:  # 
         client.put(f"{url}/terms", json=terms),
         client.post(f"{url}/family-contact", json={"channel": "phone"}),
         client.post(f"/matches/{match.id}/decision", json={"candidate_id": str(uuid.uuid4())}),
+        client.delete(f"/matches/{match.id}/decision"),
+        client.post(f"/matches/{match.id}/caregiver-ask"),
+        client.post(f"/matches/{match.id}/caregiver-answer", json={"available": True}),
         client.post(f"/matches/{match.id}/send", json={"channel": "phone"}),
     ]
     assert [r.status_code for r in attempts] == [409] * len(attempts)

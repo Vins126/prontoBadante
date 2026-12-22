@@ -660,6 +660,50 @@ export interface paths {
         put?: never;
         /** Decide */
         post: operations["decide_matches__match_id__decision_post"];
+        /**
+         * Undo Decision
+         * @description Choose again, before the family is contacted. The link already emailed stops working.
+         */
+        delete: operations["undo_decision_matches__match_id__decision_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matches/{match_id}/caregiver-ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask Caregiver
+         * @description Emails the chosen caregiver a link to say yes or no. Again: a new link, the old one stops.
+         */
+        post: operations["ask_caregiver_matches__match_id__caregiver_ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/matches/{match_id}/caregiver-answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Caregiver Answer
+         * @description The operator called the caregiver and records her answer. A no goes back to the choice.
+         */
+        post: operations["record_caregiver_answer_matches__match_id__caregiver_answer_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -717,6 +761,46 @@ export interface paths {
          * @description 30-day check on the relationship (post-MVP).
          */
         post: operations["record_follow_up_matches__match_id__follow_up_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/proposal/view": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * View
+         * @description Opening the link answers nothing: mail scanners open links too.
+         */
+        post: operations["view_proposal_view_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/proposal/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer
+         * @description One answer per link.
+         */
+        post: operations["answer_proposal_answer_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1115,6 +1199,11 @@ export interface components {
             /** Smoking Ok */
             smoking_ok: boolean;
         };
+        /** CaregiverAnswerIn */
+        CaregiverAnswerIn: {
+            /** Available */
+            available: boolean;
+        };
         /**
          * CaregiverApplicationIn
          * @description Public sign-up form of a caregiver (creates an account + a `candidate` profile).
@@ -1202,6 +1291,51 @@ export interface components {
              * @description Must be true
              */
             privacy_accepted: boolean;
+        };
+        /** CaregiverAskAnswerIn */
+        CaregiverAskAnswerIn: {
+            /** Token */
+            token: string;
+            /** Available */
+            available: boolean;
+        };
+        /** CaregiverAskIn */
+        CaregiverAskIn: {
+            /** Token */
+            token: string;
+        };
+        /**
+         * CaregiverAskOut
+         * @description What a caregiver sees before answering: the work, never who the family is.
+         */
+        CaregiverAskOut: {
+            care_type: components["schemas"]["AvailabilityType"];
+            /** Weekdays */
+            weekdays: number[];
+            /** Start Time */
+            start_time: string | null;
+            /** End Time */
+            end_time: string | null;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /** End Date */
+            end_date: string | null;
+            /** Municipality Name */
+            municipality_name: string;
+            /** Distance Km */
+            distance_km: number | null;
+            /** Skills */
+            skills: components["schemas"]["Skill"][];
+            /** Needs Driver */
+            needs_driver: boolean;
+            /**
+             * Private Room Available
+             * @description Live-in care only
+             */
+            private_room_available: boolean | null;
         };
         /** CaregiverOut */
         CaregiverOut: {
@@ -1650,6 +1784,16 @@ export interface components {
             selected_candidate_id: string | null;
             /** Operator Note */
             operator_note: string | null;
+            /**
+             * Caregiver Asked At
+             * @description The caregiver got the question by email and has not answered yet
+             */
+            caregiver_asked_at: string | null;
+            /**
+             * Caregiver Confirmed At
+             * @description The caregiver said yes: only now can the proposal be sent
+             */
+            caregiver_confirmed_at: string | null;
             sent_channel: components["schemas"]["ContactChannel"] | null;
             /** Sent At */
             sent_at: string | null;
@@ -1674,6 +1818,11 @@ export interface components {
              * @description Declined by the family for this request: left out of new searches
              */
             declined_caregivers: components["schemas"]["DeclinedCaregiverOut"][];
+            /**
+             * Unavailable Caregivers
+             * @description Said no to this request; they can be asked again
+             */
+            unavailable_caregivers: components["schemas"]["DeclinedCaregiverOut"][];
             /**
              * Missing Private Room
              * @description Live-in care without a private room: to be checked with the caregiver
@@ -3362,6 +3511,124 @@ export interface operations {
             };
         };
     };
+    undo_decision_matches__match_id__decision_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ask_caregiver_matches__match_id__caregiver_ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    record_caregiver_answer_matches__match_id__caregiver_answer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                match_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaregiverAnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     send_outcome_matches__match_id__send_post: {
         parameters: {
             query?: never;
@@ -3469,6 +3736,84 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MatchOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    view_proposal_view_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaregiverAskIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaregiverAskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    answer_proposal_answer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaregiverAskAnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

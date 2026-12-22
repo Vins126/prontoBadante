@@ -11,6 +11,17 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
 - A phone number shows only with `CONTACT_PHONE` in `.env`, read when the web image is built.
 - **Not verified:** Safari, a real phone, a legal reading of the privacy page.
 
+## 2026-12-22: K3 the caregiver says yes first (#85)
+- After the choice the operator asks the caregiver, by email or on the phone. The proposal goes to
+  the family only after her yes (`409` otherwise). A no brings the operator back to the choice.
+- The email holds a signed link to `/proposta`: 3 days, one answer, token in the fragment so it
+  reaches no server log. The page shows the work, the town and the distance, never the family.
+- A caregiver chosen for a request cannot be chosen for another until that family answers or the
+  request closes. The operator can change the choice before the family is contacted.
+- Editing a request cancels a yes not used yet. Migration `0006`; choices already made and not
+  sent need her yes.
+- **Not verified:** Safari, a real phone, a real mail server.
+
 ## 2026-12-22: K31 opening a match is audited (#124)
 - `GET /matches/{id}` writes `match.viewed`, with ids only, when the match has a result to show.
   The polling of a running search writes nothing.

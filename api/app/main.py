@@ -7,7 +7,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import get_settings
-from app.routers import admin, auth, caregivers, family, health, matches, reference, requests
+from app.routers import (
+    admin,
+    auth,
+    caregivers,
+    family,
+    health,
+    matches,
+    proposals,
+    reference,
+    requests,
+)
 
 app = FastAPI(
     title="prontoBadante API",
@@ -57,5 +67,5 @@ async def validation_error_handler(request: Request, exc: RequestValidationError
     return JSONResponse({"detail": errors}, status_code=status.HTTP_422_UNPROCESSABLE_CONTENT)
 
 
-for module in (health, reference, auth, caregivers, family, requests, matches, admin):
+for module in (health, reference, auth, caregivers, family, requests, matches, proposals, admin):
     app.include_router(module.router)

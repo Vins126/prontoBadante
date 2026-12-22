@@ -293,7 +293,7 @@ test("4. the admin changes the weights and the next match uses the new version",
   expect(match.candidates).toHaveLength(3);
 });
 
-test("3. the operator confirms consent, runs the match, sends the proposal and records the answer", async ({
+test("3. the operator runs the match, the caregiver says yes, the operator sends the proposal and records the answer", async ({
   browser,
 }) => {
   const operator = await staffLogin(browser, "operatore@example.org");
@@ -316,6 +316,38 @@ test("3. the operator confirms consent, runs the match, sends the proposal and r
   await choices.first().check();
   await main.getByLabel(/Nota per la famiglia/).fill("Disponibile da febbraio, colloquio in sede.");
   await main.getByRole("button", { name: "Conferma la scelta" }).click();
+
+  // The caregiver comes first: she answers from her email, without an account.
+  await expect(main.getByRole("button", { name: /famiglia/ })).toHaveCount(0);
+  await main.getByRole("button", { name: "Chiedi per email" }).click();
+  await expect(main.getByText(/Non ha ancora risposto/)).toBeVisible();
+  // axe would measure the notices half transparent while they fade.
+  await expect(operator.locator("[data-sonner-toast]")).toHaveCount(0);
+  await expectNoSeriousA11yViolations(operator, "waiting for the caregiver");
+  const match = await (
+    await operator.request.get(`${API_URL}/matches/${operator.url().split("/").at(-1)}`)
+  ).json();
+  const caregiverId = match.candidates.find(
+    (c: { id: string }) => c.id === match.selected_candidate_id,
+  ).caregiver_id;
+  const caregiver = await (
+    await operator.request.get(`${API_URL}/caregivers/${caregiverId}`)
+  ).json();
+  const question = await waitForEmail(operator, caregiver.email, /proposta di lavoro/);
+  const phone = await browser.newPage({ viewport: { width: 375, height: 740 } });
+  await phone.goto(question.match(/https?:\/\/\S+\/proposta#\S+/)![0]);
+  await expect(phone.getByRole("heading", { name: "Sei disponibile?" })).toBeVisible();
+  await expectNoSeriousA11yViolations(phone, "caregiver proposal");
+  expect(
+    await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+  ).toBe(true);
+  await phone.getByRole("button", { name: "Sì, sono disponibile" }).click();
+  await expect(phone.getByRole("heading", { name: /registrato il tuo sì/ })).toBeVisible();
+  await phone.reload(); // one answer per link
+  await expect(phone.getByRole("alert").filter({ hasText: /non è più aperta/ })).toBeVisible();
+  await phone.close();
+
+  await main.getByRole("button", { name: "Controlla se ha risposto" }).click();
   await main.getByRole("button", { name: /Invia alla famiglia per email/ }).click();
   await expect(main.getByText(/Cosa ha risposto la famiglia/)).toBeVisible();
 
