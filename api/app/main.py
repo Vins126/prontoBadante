@@ -10,6 +10,7 @@ from app.config import get_settings
 from app.routers import (
     admin,
     auth,
+    callbacks,
     caregivers,
     family,
     health,
@@ -67,5 +68,16 @@ async def validation_error_handler(request: Request, exc: RequestValidationError
     return JSONResponse({"detail": errors}, status_code=status.HTTP_422_UNPROCESSABLE_CONTENT)
 
 
-for module in (health, reference, auth, caregivers, family, requests, matches, proposals, admin):
+for module in (
+    health,
+    reference,
+    auth,
+    caregivers,
+    family,
+    callbacks,
+    requests,
+    matches,
+    proposals,
+    admin,
+):
     app.include_router(module.router)

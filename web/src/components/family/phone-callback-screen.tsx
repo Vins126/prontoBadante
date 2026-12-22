@@ -1,30 +1,37 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Info } from "lucide-react";
+import { Phone } from "lucide-react";
 
 import { FormActions } from "@/components/form/form-actions";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { api, toApiError, unwrapVoid } from "@/lib/api/client";
 
 import { MAX_NAME_LENGTH, normalizePhone, validatePhoneCallback } from "./validation";
 
 interface PhoneCallbackScreenProps {
   initialFirstName: string;
   initialPhone: string;
-  onSave: (firstName: string, phone: string) => void;
-  onCancel: () => void;
+  /** Name and phone reached us: an operator will call. */
+  onSent: (firstName: string, phone: string) => void;
+  onClose: () => void;
 }
 
 export function PhoneCallbackScreen({
   initialFirstName,
   initialPhone,
-  onSave,
-  onCancel,
+  onSent,
+  onClose,
 }: PhoneCallbackScreenProps) {
   const [firstName, setFirstName] = useState(initialFirstName);
   const [phone, setPhone] = useState(initialPhone);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
+  const [sent, setSent] = useState(false);
 
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstNameRef = useRef<HTMLInputElement>(null);
@@ -32,10 +39,11 @@ export function PhoneCallbackScreen({
 
   useEffect(() => {
     headingRef.current?.focus();
-  }, []);
+  }, [sent]);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (sending) return;
     const validationErrors = validatePhoneCallback(firstName, phone);
     setErrors(validationErrors);
 
@@ -48,28 +56,57 @@ export function PhoneCallbackScreen({
       return;
     }
 
-    onSave(firstName.trim(), normalizePhone(phone));
+    setSending(true);
+    setSendError("");
+    const body = { first_name: firstName.trim(), phone: normalizePhone(phone) };
+    try {
+      unwrapVoid(await api.POST("/family/callbacks", { body }));
+      setSent(true);
+      onSent(body.first_name, body.phone);
+    } catch (err: unknown) {
+      setSendError(toApiError(err).message);
+    } finally {
+      setSending(false);
+    }
+  }
+
+  if (sent) {
+    return (
+      <div className="flex flex-1 flex-col gap-5">
+        <h2
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-2xl leading-tight font-extrabold text-foreground outline-none"
+        >
+          Ti chiamiamo noi
+        </h2>
+        <p className="text-lg">
+          Un operatore chiamerà {firstName.trim()} al numero{" "}
+          <strong className="whitespace-nowrap">{normalizePhone(phone)}</strong>. Non devi fare
+          altro.
+        </p>
+        <p className="text-lg">
+          Se vuoi, intanto puoi rispondere alle domande: al telefono faremo prima.
+        </p>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Button asChild className="min-h-14 px-6 text-lg font-bold">
+            <Link href="/">Ho finito</Link>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onClose}
+            className="min-h-14 px-6 text-lg font-bold"
+          >
+            Rispondi alle domande
+          </Button>
+        </div>
+      </div>
+    );
   }
 
   return (
     <div className="flex flex-1 flex-col gap-5">
-      <div
-        role="note"
-        aria-label="Avviso importante"
-        className="flex items-start gap-3 rounded-xl border-2 border-amber-700/40 bg-amber-50 p-4 text-foreground"
-      >
-        <Info className="mt-0.5 size-6 shrink-0 text-amber-800" aria-hidden="true" />
-        <div className="flex flex-col gap-1">
-          <p className="text-lg font-bold text-foreground">
-            La richiesta non è ancora stata inviata.
-          </p>
-          <p className="text-base leading-relaxed text-foreground">
-            Lasciaci nome e numero, poi rispondi alle altre domande: un operatore ti chiama dopo
-            l&apos;invio.
-          </p>
-        </div>
-      </div>
-
       <form onSubmit={handleSubmit} noValidate className="flex flex-1 flex-col gap-5">
         <fieldset className="m-0 flex flex-col gap-5 border-0 p-0">
           <legend className="mb-2 w-full">
@@ -80,6 +117,9 @@ export function PhoneCallbackScreen({
             >
               Preferisci una telefonata?
             </h2>
+            <p className="mt-2 text-lg">
+              Lasciaci nome e numero: ti chiama un operatore, senza rispondere alle domande.
+            </p>
           </legend>
 
           <div className="flex flex-col gap-2">
@@ -171,7 +211,23 @@ export function PhoneCallbackScreen({
           </div>
         </fieldset>
 
-        <FormActions submitLabel="Salva" onBack={onCancel} />
+        <p className="text-base text-muted-foreground">
+          Usiamo nome e numero solo per richiamarti. Li cancelliamo dopo la telefonata, o dopo 30
+          giorni se non riusciamo a parlarti.
+        </p>
+
+        {sendError && (
+          <p role="alert" className="text-lg font-bold text-destructive">
+            {sendError}
+          </p>
+        )}
+
+        <FormActions
+          submitLabel={sending ? "Invio…" : "Chiamatemi"}
+          submitIcon={<Phone className="size-5" aria-hidden="true" />}
+          onBack={onClose}
+          disabled={sending}
+        />
       </form>
     </div>
   );

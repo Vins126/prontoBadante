@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Phone, RefreshCw, Search, X } from "lucide-react";
 
 import { isPositiveInteger } from "@/components/staff/drafts";
@@ -40,9 +40,11 @@ const isSelection = (value: unknown): value is Selection =>
 
 export interface RequestQueueProps {
   pageSize?: number;
+  /** Shown between the title and the groups. */
+  children?: ReactNode;
 }
 
-export function RequestQueue({ pageSize = DEFAULT_PAGE_SIZE }: RequestQueueProps) {
+export function RequestQueue({ pageSize = DEFAULT_PAGE_SIZE, children }: RequestQueueProps) {
   const [savedGroup, setGroup] = useStaffDraft<Selection>("queue:group", "to_call", isSelection);
   const [page, setPage] = useStaffDraft("queue:page", 1, isPositiveInteger);
   // The searched name stays out of the page address and of the browser storage.
@@ -132,6 +134,8 @@ export function RequestQueue({ pageSize = DEFAULT_PAGE_SIZE }: RequestQueueProps
           )}
         </form>
       </div>
+
+      {children}
 
       <div
         role="group"

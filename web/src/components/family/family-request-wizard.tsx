@@ -86,6 +86,7 @@ function WizardForm() {
     saved ? null : loadKeptFamilyDraft(),
   );
   const [showPhoneCallback, setShowPhoneCallback] = useState(false);
+  const [callbackSent, setCallbackSent] = useState(false);
   const [showContinueLater, setShowContinueLater] = useState(false);
   const [returnToSummary, setReturnToSummary] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -211,14 +212,14 @@ function WizardForm() {
     setStep(targetStep);
   }
 
-  function handleSavePhoneCallback(firstName: string, phone: string) {
+  function handleCallbackSent(firstName: string, phone: string) {
     setDraft((prev) => ({
       ...prev,
       requesterFirstName: firstName,
       requesterPhone: phone,
       prefersPhoneCall: true,
     }));
-    setShowPhoneCallback(false);
+    setCallbackSent(true);
   }
 
   function handleResume(state: StoredWizardState) {
@@ -415,13 +416,19 @@ function WizardForm() {
         {draft.prefersPhoneCall && !showPhoneCallback && (
           <div
             role="note"
-            aria-label="Richiesta non ancora inviata"
+            aria-label={callbackSent ? "Ti chiamiamo noi" : "Richiesta non ancora inviata"}
             className="flex items-start gap-2 rounded-xl border border-amber-700/40 bg-amber-50 px-3 py-2 text-base leading-snug text-foreground"
           >
             <Info className="mt-0.5 size-5 shrink-0 text-amber-800" aria-hidden="true" />
             <p>
-              Preferisci una telefonata. La richiesta <strong>non è ancora stata inviata</strong>:
-              rispondi alle altre domande.
+              {callbackSent ? (
+                "Ti chiamiamo noi. Se rispondi alle domande e invii, l'operatore avrà già tutto."
+              ) : (
+                <>
+                  Preferisci una telefonata. La richiesta{" "}
+                  <strong>non è ancora stata inviata</strong>: rispondi alle altre domande.
+                </>
+              )}
             </p>
           </div>
         )}
@@ -432,8 +439,8 @@ function WizardForm() {
           <PhoneCallbackScreen
             initialFirstName={draft.requesterFirstName}
             initialPhone={draft.requesterPhone}
-            onSave={handleSavePhoneCallback}
-            onCancel={() => setShowPhoneCallback(false)}
+            onSent={handleCallbackSent}
+            onClose={() => setShowPhoneCallback(false)}
           />
         ) : showContinueLater ? (
           <ContinueLaterScreen

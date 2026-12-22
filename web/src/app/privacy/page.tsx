@@ -40,6 +40,10 @@ export default function PrivacyPage() {
         <li>
           Alle badanti: contatti, competenze, qualifiche, lingue, zona e disponibilità per lavorare.
         </li>
+        <li>
+          A chi vuole solo essere richiamato: nome e telefono. Li cancelliamo dopo la telefonata, o
+          dopo 30 giorni.
+        </li>
         <li>Non chiediamo nazionalità, religione o origine etnica.</li>
       </Section>
 

@@ -11,13 +11,14 @@ from app.models.caregivers import (
 from app.models.geo import Municipality
 from app.models.matching import Match, MatchCandidate, ScoringWeights
 from app.models.ops import AuditLog, Job, LlmCall
-from app.models.requests import CareRecipient, CareRequest, Requester
+from app.models.requests import CallbackRequest, CareRecipient, CareRequest, Requester
 from app.models.users import User
 
 __all__ = [
     "AuditLog",
     "Availability",
     "Base",
+    "CallbackRequest",
     "CareRecipient",
     "CareRequest",
     "Caregiver",
