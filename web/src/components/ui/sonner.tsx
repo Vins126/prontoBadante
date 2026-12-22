@@ -14,6 +14,7 @@ const Toaster = ({ theme = "light", ...props }: ToasterProps) => {
     <Sonner
       theme={theme}
       className="toaster group"
+      position="top-center" // the bottom corners hold the buttons and cards people are using
       icons={{
         success: <CircleCheckIcon className="size-4" />,
         info: <InfoIcon className="size-4" />,

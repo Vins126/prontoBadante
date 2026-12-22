@@ -2,7 +2,10 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
+import type { CareRequestOut } from "@/components/requests/labels";
 
 import type { MatchCandidateOut, MatchOut } from "./labels";
 import { MatchCard } from "./match-card";
@@ -14,6 +17,19 @@ function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
+/** Answers the request of the recap; every other call goes to `answer`. */
+function stubApi(answer: (request: Request) => Response | Promise<Response>) {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: Request | string) => {
+      const request = input instanceof Request ? input : new Request(input);
+      return new URL(request.url).pathname === `/requests/${REQUEST_ID}`
+        ? jsonResponse(CARE_REQUEST)
+        : answer(request);
+    }),
+  );
+}
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -22,6 +38,40 @@ afterEach(() => {
 
 const REQUEST_ID = "11111111-1111-1111-1111-111111111111";
 const MATCH_ID = "22222222-2222-2222-2222-222222222222";
+
+const CARE_REQUEST: CareRequestOut = {
+  id: REQUEST_ID,
+  status: "proposed",
+  requester: {
+    first_name: "Gloria",
+    last_name: "Volta",
+    email: "gloria@example.org",
+    phone: null,
+    relationship_to_recipient: "child",
+    prefers_phone_call: false,
+  },
+  care_recipient: {
+    first_name: "Giancarlo",
+    birth_year: 1945,
+    municipality_code: "037061",
+    functional_needs: ["personal_hygiene"],
+    languages: ["it"],
+    diet: [],
+    pets_at_home: false,
+    smoking_ok: false,
+  },
+  municipality_name: "Valsamoggia",
+  care_type: "live_in",
+  schedule: { weekdays: [1, 2, 3, 4, 5, 6] },
+  period: { start: "2027-01-17", end: null },
+  private_room_available: true,
+  needs_driver: false,
+  intimate_care_gender_preference: null,
+  free_text: null,
+  consent_declared_at: "2026-12-15T10:00:00Z",
+  consent_confirmed_at: "2026-12-16T09:00:00Z",
+  created_at: "2026-12-15T10:00:00Z",
+};
 
 function candidate(rank: number, name: string): MatchCandidateOut {
   return {
@@ -32,7 +82,7 @@ function candidate(rank: number, name: string): MatchCandidateOut {
     score_percent: rank === 1 ? "87.50" : "71.00",
     distance_km: rank === 3 ? null : "4.25",
     criterion_scores: {
-      skills_fit: { score: 5, reason: `Esperienza con la demenza (${name})` },
+      skills_fit: { score: rank === 2 ? 2 : 5, reason: `Esperienza con la demenza (${name})` },
       language: { score: 3, reason: "Parla italiano di base" },
       proximity: { score: 4, reason: "Abita vicino" },
     },
@@ -75,52 +125,85 @@ describe("MatchCard", () => {
     ["MissingRecordingError: No recording for judge@1", /LLM_MODE=live/],
     ["LlmTransportError: HTTP 503", /avviala di nuovo/],
   ])("explains a failed search: %s", async (error, message) => {
-    vi.stubGlobal(
-      "fetch",
+    stubApi(
       vi.fn(async () => jsonResponse(makeMatch({ status: "failed", candidates: [], error }))),
     );
     render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
   });
 
-  it("shows the three candidates in rank order with percent, distance and the AI notice", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => jsonResponse(makeMatch())),
-    );
-    render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
+  it("compares the candidates in one table, in rank order, without a favourite", async () => {
+    stubApi(async () => jsonResponse(makeMatch()));
+    const { container } = render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
 
-    expect(await screen.findByText("Ana P.")).toBeInTheDocument();
-    const titles = screen
-      .getAllByText(/^(Ana P\.|Maria R\.|Elena S\.)$/)
-      .map((el) => el.textContent);
-    expect(titles).toEqual(["Ana P.", "Maria R.", "Elena S."]);
+    const table = await screen.findByRole("table", { name: "Confronto tra le badanti proposte" });
+    expect(
+      within(table)
+        .getAllByRole("columnheader")
+        .map((th) => th.textContent),
+    ).toEqual([
+      "Ana P.88% di compatibilitàa 4,3 km",
+      "Maria R.71% di compatibilitàa 4,3 km",
+      "Elena S.71% di compatibilità",
+    ]);
+    expect(
+      within(table)
+        .getAllByRole("rowheader")
+        .map((th) => th.textContent),
+    ).toEqual(["Competenze", "Punti di forza", "Da verificare", "La tua scelta"]);
+    const skills = within(table).getByRole("row", { name: /^Competenze/ });
+    expect(
+      within(skills)
+        .getAllByText(/ su 5$/)
+        .map((el) => el.textContent),
+    ).toEqual(["5 su 5", "2 su 5", "5 su 5"]);
+    expect(within(table).getByText("Punto di forza di Ana P.")).toBeInTheDocument();
+    expect(within(table).getByText("Punto debole di Ana P.")).toBeInTheDocument();
+    for (const button of within(table).getAllByRole("button")) {
+      expect(button).toHaveAttribute("aria-pressed", "false");
+    }
     expect(
       screen.getByText(/Proposta generata con AI: verifica prima di inviare\./),
     ).toBeInTheDocument();
-    expect(screen.getAllByText(/88|87/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/a 4,3 km/)).toHaveLength(2);
-    expect(screen.getByText("Punto di forza di Ana P.")).toHaveClass("bg-emerald-50");
-    expect(screen.getByText("Punto debole di Ana P.")).toHaveClass("bg-amber-50");
+
+    const { violations } = await axe.run(container, {
+      // jsdom has no layout: contrast is checked in a real browser.
+      rules: { "color-contrast": { enabled: false }, region: { enabled: false } },
+    });
+    expect(violations.map((v) => v.id)).toEqual([]);
+  });
+
+  it("keeps every score: the equal ones in one line, each with its reason", async () => {
+    stubApi(async () => jsonResponse(makeMatch()));
+    render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
+    const line = (await screen.findByText("Uguali per tutte:")).closest("summary")!;
+    expect(line).toHaveTextContent("lingua 3 su 5, vicinanza 4 su 5.");
+    const details = line.closest("details")!;
+    expect(details).not.toHaveAttribute("open");
+    expect(within(details).getByText("Ana P.: Parla italiano di base")).toBeInTheDocument();
+    expect(within(details).getByText("Elena S.: Abita vicino")).toBeInTheDocument();
+  });
+
+  it("recalls what the family asked for", async () => {
+    stubApi(async () => jsonResponse(makeMatch()));
+    render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
+    expect(await screen.findByText(/Persona assistita: Giancarlo/)).toHaveTextContent(
+      "Valsamoggia",
+    );
+    expect(screen.getByText(/Assistenza in convivenza \(Lun–Sab\)/)).toBeInTheDocument();
   });
 
   it("opens a criterion's reason from the keyboard", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => jsonResponse(makeMatch())),
-    );
+    stubApi(async () => jsonResponse(makeMatch()));
     const user = userEvent.setup();
     render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
-    await screen.findByText("Ana P.");
-
-    const reason = screen.getByText("Esperienza con la demenza (Ana P.)");
+    const reason = await screen.findByText("Esperienza con la demenza (Ana P.)");
     const details = reason.closest("details")!;
     expect(details).not.toHaveAttribute("open");
-    const summary = within(details).getByText("Competenze").closest("summary")!;
 
-    // Tab to the first summary of the first card, then open it with Enter.
     await user.tab(); // back link
     await user.tab();
+    const summary = details.querySelector("summary")!;
     expect(summary).toHaveFocus();
     // jsdom does not turn Enter on a <summary> into a click (browsers do, checked with
     // Playwright); the native <details> keeps the reason reachable without extra script.
@@ -146,19 +229,22 @@ describe("MatchCard", () => {
       }
       return jsonResponse(makeMatch());
     });
-    vi.stubGlobal("fetch", fetchMock);
+    stubApi(fetchMock);
     const user = userEvent.setup();
     render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
-    await screen.findByText("Ana P.");
+    await screen.findByRole("columnheader", { name: /Ana P\./ });
 
-    const confirm = screen.getByRole("button", { name: "Conferma la scelta" });
-    expect(confirm).toBeDisabled();
-    await user.click(screen.getByLabelText("Scegli Ana P."));
+    expect(screen.queryByRole("button", { name: "Conferma la scelta" })).toBeNull();
+    const choose = screen.getByRole("button", { name: "Scegli Ana P." });
+    await user.click(choose);
+    expect(choose).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("heading", { name: "Hai scelto Ana P." })).toHaveFocus();
     await user.type(screen.getByLabelText(/Nota per la famiglia/), "Disponibile da gennaio");
-    await user.click(confirm);
+    await user.click(screen.getByRole("button", { name: "Conferma la scelta" }));
 
     expect(await screen.findByRole("button", { name: "Chiedi per email" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /famiglia/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Proposta di badanti" })).toHaveFocus();
   });
 
   it("asks the caregiver before the family can be contacted", async () => {
@@ -173,8 +259,7 @@ describe("MatchCard", () => {
     });
     const calls: string[] = [];
     let current = chosen;
-    vi.stubGlobal(
-      "fetch",
+    stubApi(
       vi.fn(async (request: Request) => {
         const path = new URL(request.url).pathname;
         if (request.method !== "GET") calls.push(`${request.method} ${path.split("/").at(-1)}`);
@@ -201,20 +286,22 @@ describe("MatchCard", () => {
     expect(screen.getByRole("button", { name: /Ho telefonato alla famiglia/ })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Cambia scelta" }));
-    expect(await screen.findByRole("button", { name: "Conferma la scelta" })).toBeDisabled();
+    expect(await screen.findByRole("button", { name: "Scegli Ana P." })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
 
     cleanup();
     current = chosen;
     render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
     await user.click(await screen.findByRole("button", { name: "Ha detto di no" }));
     expect(await screen.findByText("Ha detto di no a questa richiesta")).toBeInTheDocument();
-    expect(screen.getByLabelText("Scegli Ana P.")).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Scegli Ana P." })).toBeEnabled();
     expect(calls).toEqual(["POST caregiver-ask", "DELETE decision", "POST caregiver-answer"]);
   });
 
   it("says why a caregiver already chosen elsewhere cannot be picked", async () => {
-    vi.stubGlobal(
-      "fetch",
+    stubApi(
       vi.fn(async (request: Request) =>
         request.method === "POST"
           ? jsonResponse(
@@ -229,7 +316,7 @@ describe("MatchCard", () => {
     );
     const user = userEvent.setup();
     render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
-    await user.click(await screen.findByLabelText("Scegli Ana P."));
+    await user.click(await screen.findByRole("button", { name: "Scegli Ana P." }));
     await user.click(screen.getByRole("button", { name: "Conferma la scelta" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/già stata scelta per un'altra/);
   });
@@ -241,8 +328,7 @@ describe("MatchCard", () => {
       sent_channel: "phone",
       sent_at: "2026-12-16T11:00:00Z",
     });
-    vi.stubGlobal(
-      "fetch",
+    stubApi(
       vi.fn(async (input: Request | string) => {
         const request = input instanceof Request ? input : new Request(input);
         if (request.method === "POST") {
@@ -254,9 +340,9 @@ describe("MatchCard", () => {
     );
     const user = userEvent.setup();
     render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
-    await screen.findByText("Ana P.");
+    await screen.findByRole("columnheader", { name: /Ana P\./ });
 
-    await user.click(screen.getByLabelText("Scegli Ana P."));
+    await user.click(screen.getByRole("button", { name: "Scegli Ana P." }));
     await user.click(screen.getByRole("button", { name: "Conferma la scelta" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/nel frattempo/);
@@ -271,8 +357,7 @@ describe("MatchCard", () => {
     });
     const accepted = { ...sent, outcome: "accepted" as const };
     const checked = { ...accepted, follow_up_status: "going_well" as const };
-    vi.stubGlobal(
-      "fetch",
+    stubApi(
       vi.fn(async (input: Request | string) => {
         const request = input instanceof Request ? input : new Request(input);
         if (request.url.endsWith("/outcome")) return jsonResponse(accepted);
@@ -300,8 +385,7 @@ describe("MatchCard", () => {
       outcome_note: "Richiamare lunedì",
     });
     let body: unknown;
-    vi.stubGlobal(
-      "fetch",
+    stubApi(
       vi.fn(async (request: Request) => {
         if (!request.url.endsWith("/outcome")) return jsonResponse(sent);
         body = await request.json();
@@ -322,8 +406,7 @@ describe("MatchCard", () => {
 
   it("shows the job progress while the search is running and polls", async () => {
     let matchCalls = 0;
-    vi.stubGlobal(
-      "fetch",
+    stubApi(
       vi.fn(async (input: Request | string) => {
         const request = input instanceof Request ? input : new Request(input);
         if (request.url.includes("/jobs/")) {
@@ -352,13 +435,14 @@ describe("MatchCard", () => {
 
     const bar = await screen.findByRole("progressbar");
     await waitFor(() => expect(bar).toHaveAttribute("aria-valuenow", "40"));
-    expect(await screen.findByText("Ana P.", {}, { timeout: 4000 })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("columnheader", { name: /Ana P\./ }, { timeout: 4000 }),
+    ).toBeInTheDocument();
   });
 
   it("names who was declined, blocks a second choice and warns about the missing room", async () => {
     const declined = candidate(1, "Ana P.");
-    vi.stubGlobal(
-      "fetch",
+    stubApi(
       vi.fn(async () =>
         jsonResponse(
           makeMatch({
@@ -372,19 +456,16 @@ describe("MatchCard", () => {
       ),
     );
     render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
-    expect(await screen.findByRole("radio", { name: "Scegli Ana P." })).toBeDisabled();
-    expect(screen.getByRole("radio", { name: "Scegli Maria R." })).toBeEnabled();
+    expect(await screen.findByRole("button", { name: "Scegli Ana P." })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Scegli Maria R." })).toBeEnabled();
     expect(screen.getByText(/^Non riproposte/)).toHaveTextContent(/accettate: Rosa Tosi\.$/);
     expect(screen.getByText(/non ha una stanza privata/)).toBeInTheDocument();
   });
 
   it("shows no notice when there is nothing to say", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => jsonResponse(makeMatch())),
-    );
+    stubApi(vi.fn(async () => jsonResponse(makeMatch())));
     render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
-    expect(await screen.findByRole("radio", { name: "Scegli Ana P." })).toBeEnabled();
+    expect(await screen.findByRole("button", { name: "Scegli Ana P." })).toBeEnabled();
     expect(screen.queryByText(/Non riproposte|stanza privata/)).toBeNull();
   });
 });

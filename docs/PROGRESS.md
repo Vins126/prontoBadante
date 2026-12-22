@@ -2,6 +2,16 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: U5 the proposed caregivers side by side (#86)
+- One table instead of three cards: a row for each criterion on which they differ, the reason one
+  press away, strengths and points to check, then "Scegli". Equal scores are in one line below.
+- No caregiver stands out before the operator chooses. The note and the confirmation come after.
+- The page recalls what the family asked for: opening it also writes `request.viewed`.
+- After each action the focus goes back to the title, next to the next step or the notice.
+  Notifications moved to the top centre, away from the cards.
+- On a phone each row stacks the caregivers by name.
+- **Not verified:** Safari, a real phone, a real screen reader.
+
 ## 2026-12-22: U6 a home page that explains the service (#87)
 - Headline, the two paths as large buttons, a link to check a request, three steps, an
   illustration drawn for the project, and a footer with privacy and staff access.
