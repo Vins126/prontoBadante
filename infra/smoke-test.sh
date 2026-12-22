@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Starts the production stack on this machine with a self-signed certificate and checks what
-# matters: HTTPS, nothing else reachable, client address, backup and restore.
-# SMOKE_UP=--no-build uses the images already built.
+# matters: HTTPS, nothing else reachable, client address, backup and restore, a deployment that
+# goes wrong and one that goes well. SMOKE_BUILD=0 uses the prontobadante-*:local images.
 # Uses its own project name and volumes, removed at the end. Needs ports 80 and 443 free.
 set -euo pipefail
 cd "$(dirname "$0")"
 work=$(mktemp -d)
+export ROOT="$work/server" IMAGE_PREFIX=prontobadante COMPOSE_PROJECT_NAME=pb-smoke
+export PULL=0 CHECK_INSECURE=1 # deploy.sh: images made here, certificate signed by ourselves
 chmod 755 "$work"
 [ ! -e ../.env ] || { echo "a .env is already there: this test writes its own" >&2; exit 1; }
 age-keygen -o "$work/key.txt" 2>/dev/null
@@ -16,12 +18,22 @@ sed -e 's/^DOMAIN=.*/DOMAIN=demo.example.org/' \
   -e "s/^DEMO_PASSWORD=.*/DEMO_PASSWORD=$(openssl rand -hex 16)/" \
   -e "s/^BACKUP_AGE_RECIPIENT=.*/BACKUP_AGE_RECIPIENT=$(age-keygen -y "$work/key.txt")/" \
   env.prod.example >../.env
-dc() { docker compose -p pb-smoke -f compose.prod.yml --env-file ../.env "$@"; }
+dc() {
+  VERSION=$(basename "$(readlink "$ROOT/current")") \
+    docker compose -f "$ROOT/current/infra/compose.prod.yml" --env-file "$ROOT/.env" "$@"
+}
+# release VERSION: what the Release workflow puts on the server
+release() {
+  mkdir -p "$ROOT/releases/$1"
+  cp -r . "$ROOT/releases/$1/infra"
+  for image in api web backup; do docker tag "prontobadante-$image:local" "prontobadante-$image:$1"; done
+}
 finish() {
   code=$?
   [ $code = 0 ] || { dc ps -a; dc logs --no-color --tail 40; }
   dc down --volumes --remove-orphans >/dev/null 2>&1 || true
   rm -rf ../.env "$work"
+  docker image rm prontobadante-{api,web,backup}:{1.0.0,1.0.1,1.0.2} >/dev/null 2>&1 || true
   exit $code
 }
 trap finish EXIT
@@ -29,12 +41,19 @@ ok() { echo "ok: $*"; }
 fail() { echo "FAILED: $*" >&2; exit 1; }
 
 ./pull-images.sh compose.prod.yml backup/Dockerfile ../api/Dockerfile ../web/Dockerfile
+[ "${SMOKE_BUILD:-1}" = 0 ] || docker compose -f compose.prod.yml --env-file ../.env build
+release 1.0.0
+cp ../.env "$ROOT/.env"
+ln -s releases/1.0.0 "$ROOT/current" # only for the next command, before the first deployment
+ln -s ../../.env "$ROOT/releases/1.0.0/.env"
+
 # In place of the first certbot request.
 dc run --rm --no-deps --entrypoint sh certbot -c '
   d=/etc/letsencrypt/live/demo.example.org && mkdir -p "$d"
   openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=demo.example.org \
     -addext subjectAltName=DNS:demo.example.org -keyout "$d/privkey.pem" -out "$d/fullchain.pem"' 2>/dev/null
-dc up ${SMOKE_UP:---build} --detach --wait --wait-timeout 420
+rm "$ROOT/current"
+WAIT=420 ./deploy.sh 1.0.0
 
 site() { curl --noproxy '*' -ksS --max-time 15 --resolve demo.example.org:443:127.0.0.1 "$@"; }
 [ "$(site -o /dev/null -w '%{http_code}' https://demo.example.org/)" = 200 ] || fail "home page"
@@ -75,3 +94,18 @@ ok "encrypted backup restored on an empty database: $(query "$counts" restored)"
 dc exec -T demo python -m app.synthetic.generate --seed 42 --reset --no-fixtures
 [ "$(query "select count(*) from audit_logs where action like 'auth.%'")" = 0 ] || fail "reset kept old data"
 ok "demo reset"
+
+release 1.0.1
+printf 'FROM prontobadante-api:local\nCMD ["python", "-c", "raise SystemExit(1)"]\n' |
+  docker build --quiet --tag prontobadante-api:1.0.1 - >/dev/null
+WAIT=45 ./deploy.sh 1.0.1 >"$work/broken.log" 2>&1 && fail "a broken version went online"
+grep -q "back to 1.0.0" "$work/broken.log" || { cat "$work/broken.log"; fail "no return to 1.0.0"; }
+[ "$(readlink "$ROOT/current")" = releases/1.0.0 ] || fail "wrong current version"
+site https://demo.example.org/api/health | grep -q ok || fail "1.0.0 is not back"
+ok "a version that does not start is replaced by the previous one"
+release 1.0.2
+./deploy.sh 1.0.2
+[ "$(dc ps api --format '{{.Image}}')" = prontobadante-api:1.0.2 ] || fail "1.0.2 is not running"
+[ ! -e "$ROOT/releases/1.0.1" ] || fail "old releases kept"
+[ "$(query "$counts")" = "$(query "$counts" restored)" ] || fail "data lost in the update"
+ok "update to a good version, data kept"

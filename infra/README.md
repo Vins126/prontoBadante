@@ -9,6 +9,7 @@ VM (arm64, EU region). Any x86 or arm64 Linux with Docker and Compose works.
 | `env.prod.example` | the settings, to copy to `.env` on the server |
 | `nginx/` | HTTPS and the only public door. The access log has no query string: email links carry a token there |
 | `backup/`, `nightly.sh` | daily encrypted copy, restore, nightly jobs |
+| `deploy.sh` | puts a version online and goes back to the previous one if it does not answer |
 | `smoke-test.sh` | starts all of this with a self-signed certificate and checks it (CI: `infra.yml`, on arm64) |
 
 ## First start on a clean server
@@ -61,6 +62,48 @@ pb up --detach --wait && rm /dev/shm/key
 ```
 
 Drop `before_restore` only after checking the result.
+
+## Automatic releases
+
+`release.yml` does nothing until it is switched on. Then every merge into `main` updates a release
+pull request (version and `CHANGELOG.md`, from the commit titles). Merging that one publishes the
+arm64 images on GHCR and runs `deploy.sh` on the server.
+
+1. GitHub, Settings > Actions > General: allow Actions to create pull requests. Then Settings >
+   Secrets and variables > Actions > Variables: `RELEASES` = `on`.
+2. On the server, as a user in the `docker` group: put `.env` in `~/prontobadante/` instead of a
+   clone, and ask for the first certificate from a temporary clone (first start, step 5).
+3. Make an SSH key for this use only. The public half goes in `~/.ssh/authorized_keys` of that user.
+4. GitHub, Settings > Environments > `production`: secrets `DEPLOY_SSH_KEY` and
+   `DEPLOY_KNOWN_HOSTS` (from `ssh-keyscan`, compared with the server's own keys).
+   Repository variables: `DEPLOY_HOST`, `DEPLOY_USER`.
+
+Whoever can merge into `main` can then change the server: the `docker` group equals root.
+
+`deploy.sh` makes a backup, starts the new version and asks nginx for the home page and
+`/api/health`. If they do not answer it starts the previous version, and the workflow fails. The
+database is not taken back: migrations only add things, so the old version keeps working. If one
+does not, restore the backup made just before. To go back by hand, on the server:
+`PULL=0 prontobadante/releases/VERSION/infra/deploy.sh VERSION` (the last two versions are kept).
+A migration that breaks the old version must be released in two steps.
+
+The pull request made by the workflow does not start the CI by itself (a GitHub rule): close and
+reopen it, or push to it, before merging.
+
+## Alerts
+
+`monitor` in `COMPOSE_PROFILES` starts Uptime Kuma. `ssh -L 3001:localhost:3001 SERVER`, open
+<http://localhost:3001>, make the account, add a notification (email, Telegram...) and:
+
+| Monitor | Type | Address |
+|---|---|---|
+| Site | HTTP | `https://YOUR.DOMAIN/`, with the certificate expiry notice |
+| API and database | HTTP | `http://api:8000/health` |
+| Worker | Push, every 180 seconds | put its address in `WORKER_HEARTBEAT_URL`, as `http://kuma:3001/api/push/TOKEN`, then start again |
+
+The worker calls that address every minute from its main loop: when it stops or hangs, Kuma alerts.
+Kuma lives on the same server, so nobody alerts when the whole server is down: for that add a free
+external check of the home page.
 
 ## Client IP behind nginx (#32)
 

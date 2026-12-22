@@ -1,0 +1,91 @@
+# Off until the repository variable RELEASES is "on" (infra/README.md, "Automatic releases").
+# Merging the release pull request publishes the images and puts them on the server.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency: release # one at a time, never cancelled halfway
+
+jobs:
+  release-please:
+    if: vars.RELEASES == 'on'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      released: ${{ steps.release.outputs.release_created }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@v5
+
+  images:
+    needs: release-please
+    if: needs.release-please.outputs.released == 'true'
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE_PREFIX: ghcr.io/vins126/prontobadante
+      VERSION: ${{ needs.release-please.outputs.version }}
+      # Read when the web is built.
+      CONTACT_PHONE: ${{ vars.CONTACT_PHONE }}
+      DEMO_BANNER: ${{ vars.DEMO_BANNER || '1' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and publish
+        run: |
+          # The file asks for the server's settings; to build, any value does.
+          sed 's/^\(DOMAIN\|SECRET_KEY\|POSTGRES_PASSWORD\|BACKUP_AGE_RECIPIENT\)=$/\1=unused/' \
+            infra/env.prod.example | grep -v -e ^CONTACT_PHONE -e ^DEMO_BANNER >.env
+          infra/pull-images.sh infra/compose.prod.yml infra/backup/Dockerfile {api,web}/Dockerfile
+          dc() { docker compose -f infra/compose.prod.yml --env-file .env --profile maps "$@"; }
+          dc build api web backup photon
+          dc push api web backup photon
+
+  deploy:
+    needs: [release-please, images]
+    if: vars.DEPLOY_HOST != ''
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      packages: read
+    env:
+      VERSION: ${{ needs.release-please.outputs.version }}
+      SERVER: ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: SSH key
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          install -m 600 /dev/null ~/.ssh/id_ed25519
+          printf '%s\n' "$KEY" >~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" >~/.ssh/known_hosts
+      - name: Deploy, or go back to the previous version
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          # shellcheck disable=SC2029 # these names are expanded here on purpose
+          tar -cz infra | ssh "$SERVER" "mkdir -p prontobadante/releases/$VERSION && tar -xz -C prontobadante/releases/$VERSION"
+          printf '%s' "$TOKEN" | ssh "$SERVER" "docker login ghcr.io -u '$ACTOR' --password-stdin"
+          code=0
+          ssh "$SERVER" "prontobadante/releases/$VERSION/infra/deploy.sh '$VERSION'" || code=$?
+          ssh "$SERVER" "docker logout ghcr.io"
+          exit $code

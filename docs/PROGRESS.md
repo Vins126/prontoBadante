@@ -2,6 +2,17 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: K10 releases, deployment and alerts (#95)
+- `release.yml`: release-please opens the release pull request; merging it builds the arm64 images,
+  publishes them on GHCR and runs `infra/deploy.sh` over SSH. Off until `RELEASES` is `on`.
+- `deploy.sh`: backup first, then the new version; if it does not answer, back to the previous one.
+  The smoke test tries a version that does not start and one that does.
+- Uptime Kuma in the `monitor` profile. The worker calls it every minute from its main loop
+  (`WORKER_HEARTBEAT_URL`): a stopped or stuck worker goes silent.
+- CI fails when the tests cover less than 85% of `app/matching` (93% now).
+- **Not verified:** the workflow itself, GHCR and SSH, which need a server and the settings listed
+  in `infra/README.md`. No alert was received from Uptime Kuma: only the worker's calls are tested.
+
 ## 2026-12-22: checks no longer stop when a registry refuses a download (#137)
 - `infra/pull-images.sh` runs before the API, end-to-end and production-stack jobs: it tries
   `public.ecr.aws` three times, then takes the same official image from `mirror.gcr.io`.

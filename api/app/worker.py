@@ -17,9 +17,11 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from types import FrameType
 
+import httpx
 from sqlalchemy import and_, or_, select, text, update
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.db import get_engine
 from app.llm import LlmClient, MissingRecordingError, get_llm_client
 from app.matching import service
@@ -28,14 +30,35 @@ from app.models.enums import JobStatus
 
 logging.basicConfig(level=logging.INFO, format='{"level":"%(levelname)s","msg":"%(message)s"}')
 log = logging.getLogger("worker")
+logging.getLogger("httpx").setLevel(logging.WARNING)  # it logs whole URLs, tokens included
 
 MAX_ATTEMPTS = 3
 LOCK_TIMEOUT = timedelta(minutes=10)
 POLL_SECONDS = 2.0
+HEARTBEAT_SECONDS = 60.0
 
 
 def _now() -> datetime:
     return datetime.now(UTC)
+
+
+class Heartbeat:
+    """Tells the monitor that the main loop is moving. Called from it, not from a thread of its
+    own: a stuck worker must go silent. Never fails: the monitor may be down too."""
+
+    def __init__(self, url: str) -> None:
+        self._url = url
+        self._last = -HEARTBEAT_SECONDS
+
+    def beat(self) -> None:
+        now = time.monotonic()
+        if not self._url or now - self._last < HEARTBEAT_SECONDS:
+            return
+        self._last = now
+        try:
+            httpx.get(self._url, timeout=5.0).raise_for_status()
+        except httpx.HTTPError as exc:
+            log.warning("heartbeat not delivered: %s", type(exc).__name__)
 
 
 def claim(session: Session, worker_id: str) -> uuid.UUID | None:
@@ -77,7 +100,9 @@ def claim(session: Session, worker_id: str) -> uuid.UUID | None:
     return job_id
 
 
-def _set_progress(job_id: uuid.UUID) -> Callable[[int, str], None]:
+def _set_progress(
+    job_id: uuid.UUID, heartbeat: Heartbeat | None = None
+) -> Callable[[int, str], None]:
     def update(percent: int, message: str) -> None:
         with Session(get_engine()) as s, s.begin():
             job = s.get(Job, job_id)
@@ -85,6 +110,8 @@ def _set_progress(job_id: uuid.UUID) -> Callable[[int, str], None]:
                 job.progress = max(0, min(100, percent))
                 job.progress_message = message[:200]
                 job.locked_at = _now()  # heartbeat
+        if heartbeat is not None:
+            heartbeat.beat()  # a long job is not a stopped worker
 
     return update
 
@@ -133,13 +160,13 @@ def run_job(
     return JobStatus.DONE
 
 
-def run_once(worker_id: str, client: LlmClient) -> bool:
+def run_once(worker_id: str, client: LlmClient, heartbeat: Heartbeat | None = None) -> bool:
     """Claim and run at most one job. Returns False when there was nothing to do."""
     with Session(get_engine()) as session:
         job_id = claim(session, worker_id)
         if job_id is None:
             return False
-        run_job(session, job_id, client)
+        run_job(session, job_id, client, _set_progress(job_id, heartbeat))
         return True
 
 
@@ -183,8 +210,10 @@ def main() -> None:
     _stop_on_sigterm(worker_id)
     client = get_llm_client()
     log.info("worker %s started", worker_id)
+    heartbeat = Heartbeat(get_settings().worker_heartbeat_url.get_secret_value())
     while True:
-        if not run_once(worker_id, client):
+        heartbeat.beat()
+        if not run_once(worker_id, client, heartbeat):
             time.sleep(POLL_SECONDS)
 
 

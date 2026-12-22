@@ -1,7 +1,8 @@
 # Production: one arm64 or x86 server, HTTPS, only nginx reachable from outside.
 #   docker compose -f infra/compose.prod.yml --env-file .env up --build --detach
 # First start, backups and restore: infra/README.md. Settings: infra/env.prod.example.
-# COMPOSE_PROFILES=demo adds the invented data, its nightly reset and Mailpit.
+# COMPOSE_PROFILES: demo adds the invented data, its nightly reset and Mailpit; maps, the street
+# search; monitor, Uptime Kuma.
 name: prontobadante
 
 x-app: &app
@@ -128,10 +129,21 @@ services:
 
   photon:
     build: ./photon
+    image: ${IMAGE_PREFIX:-prontobadante}-photon:${VERSION:-local}
     profiles: [maps]
     restart: unless-stopped
     logging: *logging
     volumes: [photondata:/data]
+
+  # Alerts when the site, the API or the worker stop. Configured in its own pages, reachable only
+  # from the server: ssh -L 3001:localhost:3001 SERVER
+  kuma:
+    image: docker.io/louislam/uptime-kuma:2
+    profiles: [monitor]
+    restart: unless-stopped
+    logging: *logging
+    volumes: [kuma:/app/data]
+    ports: ["127.0.0.1:3001:3001"]
 
 networks:
   default:
@@ -144,3 +156,4 @@ volumes:
   acme:
   backups:
   photondata:
+  kuma:
