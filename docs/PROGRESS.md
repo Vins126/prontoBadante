@@ -2,6 +2,19 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: U4 the operator queue says who and what next (#84)
+- Five groups by next action, each with its count: to call, ready for the search, caregiver to
+  choose, waiting for the family, closed. The page opens on who to call, oldest first.
+- Each row: family name, first name of the person, type of care, municipality, start date, age of
+  the request, and a button named after the next action. On a phone the rows stack.
+- Search by name or municipality, in every group. The searched text is not kept in the browser.
+- Contract: `GET /requests` takes `group` and `q` and returns `counts`; `CareRequestSummary` has
+  the names and the start date.
+- The list now names who asks for care, so every page shown writes a `request.listed` audit row
+  with the ids, never the searched text.
+- **Not verified:** Safari, a screen reader, thousands of requests. As in the caregiver list, the
+  searched text is in the API address, so a server access log can contain it.
+
 ## 2026-12-22: K7 README and DPIA say only what exists (#92)
 - README (both languages): deletion, export, backups, deployment and live evaluation are marked
   as planned, each with its issue.

@@ -451,7 +451,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Requests */
+        /**
+         * List Requests
+         * @description Shows who asks for care, by name: writes an audit entry with the ids listed.
+         */
         get: operations["list_requests_requests_get"];
         put?: never;
         post?: never;
@@ -1043,6 +1046,15 @@ export interface components {
              */
             created_at: string;
         };
+        /** CareRequestQueue */
+        CareRequestQueue: {
+            /** Items */
+            items: components["schemas"]["CareRequestSummary"][];
+            /** Total */
+            total: number;
+            /** @description Requests in each group that match the search, whatever group is listed */
+            counts: components["schemas"]["RequestGroupCounts"];
+        };
         /** CareRequestSummary */
         CareRequestSummary: {
             /**
@@ -1061,6 +1073,15 @@ export interface components {
             municipality_name: string;
             /** Prefers Phone Call */
             prefers_phone_call: boolean;
+            /** Requester Name */
+            requester_name: string;
+            /** Care Recipient First Name */
+            care_recipient_first_name: string;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
             /**
              * Created At
              * Format: date-time
@@ -1724,13 +1745,6 @@ export interface components {
             /** Total */
             total: number;
         };
-        /** Page[CareRequestSummary] */
-        Page_CareRequestSummary_: {
-            /** Items */
-            items: components["schemas"]["CareRequestSummary"][];
-            /** Total */
-            total: number;
-        };
         /** Page[CaregiverSummary] */
         Page_CaregiverSummary_: {
             /** Items */
@@ -1814,6 +1828,25 @@ export interface components {
          * @enum {string}
          */
         Relationship: "self" | "child" | "spouse" | "relative" | "friend" | "social_worker" | "other";
+        /**
+         * RequestGroup
+         * @description The operator's queue, by what to do next. Not stored: computed from the status.
+         * @enum {string}
+         */
+        RequestGroup: "to_call" | "to_match" | "to_choose" | "waiting_family" | "closed";
+        /** RequestGroupCounts */
+        RequestGroupCounts: {
+            /** To Call */
+            to_call: number;
+            /** To Match */
+            to_match: number;
+            /** To Choose */
+            to_choose: number;
+            /** Waiting Family */
+            waiting_family: number;
+            /** Closed */
+            closed: number;
+        };
         /**
          * RequestStatus
          * @description See docs/diagrams/states.md.
@@ -2828,6 +2861,9 @@ export interface operations {
         parameters: {
             query?: {
                 status?: components["schemas"]["RequestStatus"] | null;
+                group?: components["schemas"]["RequestGroup"] | null;
+                /** @description Name or municipality */
+                q?: string | null;
                 page?: number;
                 size?: number;
             };
@@ -2843,7 +2879,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Page_CareRequestSummary_"];
+                    "application/json": components["schemas"]["CareRequestQueue"];
                 };
             };
             /** @description Validation Error */

@@ -308,6 +308,36 @@ test("3. the operator confirms consent, runs the match, sends the proposal and r
   await expect(main.getByRole("button", { name: "Va tutto bene" })).toBeVisible();
 });
 
+test("the operator finds a request by the name of the family, on a computer and on a phone", async ({
+  browser,
+}) => {
+  const operator = await staffLogin(browser, "operatore@example.org");
+  await operator.goto("/operatore");
+  const main = operator.locator("main:visible");
+  const rows = main.getByRole("listitem").filter({ has: operator.getByRole("link") });
+  const toCall = main.getByRole("button", { name: /^\d+ Da chiamare$/ });
+  await expect(toCall).toHaveAttribute("aria-pressed", "true");
+  await expect(rows.first()).toBeVisible();
+  await expectNoSeriousA11yViolations(operator, "operator queue");
+
+  const { requester } = await (
+    await operator.request.get(`${API_URL}/requests/${REQUEST_WITHOUT_MATCH}`)
+  ).json();
+  const name = `${requester.first_name} ${requester.last_name}`;
+  await main.getByRole("searchbox").fill(name);
+  await main.getByRole("button", { name: "Cerca", exact: true }).click();
+  await expect(main.getByRole("heading", { name: `Risultati per «${name}»` })).toBeVisible();
+
+  await operator.setViewportSize({ width: 360, height: 740 });
+  const wider = await operator.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(wider).toBe(0);
+  await expectNoSeriousA11yViolations(operator, "operator queue on a phone");
+  await main.locator(`a[href$="${REQUEST_WITHOUT_MATCH}"]`).click();
+  await operator.waitForURL(`**/operatore/richieste/${REQUEST_WITHOUT_MATCH}`);
+});
+
 test("5. nobody fits: the operator proposes the closest caregiver and edits the request", async ({
   browser,
 }) => {

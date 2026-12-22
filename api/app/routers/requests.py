@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi import status as http_status
 from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
-from sqlalchemy import ColumnElement, case, func, select
+from sqlalchemy import ColumnElement, and_, case, func, or_, select, true
 from sqlalchemy.orm import Session, contains_eager, joinedload
 
 from app.addresses import address_of
@@ -28,17 +28,21 @@ from app.matching.alternatives import find_alternatives
 from app.models import CareRecipient, CareRequest, Municipality, Requester
 from app.models.enums import RequestStatus
 from app.routers import PENDING
-from app.schemas.common import Page, Period, Schedule
+from app.schemas.common import Period, Schedule
 from app.schemas.requests import (
+    REQUEST_GROUPS,
     AlternativesOut,
     CareRecipientIn,
     CareRequestOut,
+    CareRequestQueue,
     CareRequestSummary,
     CareRequestTermsIn,
     CloseRequestIn,
     FamilyContactIn,
     FamilyContactOut,
     RequesterIn,
+    RequestGroup,
+    RequestGroupCounts,
 )
 from app.security import StaffUser
 
@@ -46,6 +50,8 @@ _SAFE_VALIDATION_LOCATIONS = {
     "path",
     "query",
     "status",
+    "group",
+    "q",
     "page",
     "size",
     "request_id",
@@ -120,7 +126,8 @@ def _reject_request_body(request: Request) -> None:
         raise HTTPException(http_status.HTTP_413_CONTENT_TOO_LARGE, "request body not allowed")
 
 
-# Project only summary fields, without loading contact details or health data.
+# Project only summary fields: names, but no contact details and no care needs.
+_REQUESTER_NAME = Requester.first_name + " " + Requester.last_name
 _REQUEST_SUMMARY = (
     select(
         CareRequest.id,
@@ -129,6 +136,9 @@ _REQUEST_SUMMARY = (
         CareRecipient.municipality_code,
         Municipality.name.label("municipality_name"),
         Requester.prefers_phone_call,
+        _REQUESTER_NAME.label("requester_name"),
+        CareRecipient.first_name.label("care_recipient_first_name"),
+        CareRequest.start_date,
         CareRequest.created_at,
         CareRequest.assigned_operator_id,
     )
@@ -186,6 +196,20 @@ def _care_request_out(care_request: CareRequest, municipality_name: str) -> Care
     )
 
 
+def _search_condition(q: str) -> ColumnElement[bool]:
+    """Every word must appear in a name or in the municipality, in any order."""
+    return and_(
+        *(
+            or_(
+                _REQUESTER_NAME.icontains(word, autoescape=True),
+                CareRecipient.first_name.icontains(word, autoescape=True),
+                Municipality.name.icontains(word, autoescape=True),
+            )
+            for word in q.split()
+        )
+    )
+
+
 @router.get("")
 def list_requests(
     request: Request,
@@ -193,33 +217,72 @@ def list_requests(
     user: StaffUser,
     session: DbSession,
     status: RequestStatus | None = None,
+    group: RequestGroup | None = None,
+    q: Annotated[
+        str | None, Query(max_length=80, pattern=r"^[^\x00]*$", description="Name or municipality")
+    ] = None,
     page: Annotated[int, Query(ge=1)] = 1,
     size: Annotated[int, Query(ge=1, le=100)] = 25,
-) -> Page[CareRequestSummary]:
+) -> CareRequestQueue:
+    """Shows who asks for care, by name: writes an audit entry with the ids listed."""
     _reject_request_body(request)
     response.headers["Cache-Control"] = "no-store"
 
-    conditions: list[ColumnElement[bool]] = []
-    if status is not None:
-        conditions.append(CareRequest.status == status)
-
-    total = session.scalar(select(func.count()).select_from(CareRequest).where(*conditions)) or 0
+    searching = bool(q and q.strip())
+    search = _search_condition(q) if q and searching else true()
+    by_status: dict[RequestStatus, int] = {
+        found: count
+        for found, count in session.execute(
+            select(CareRequest.status, func.count())
+            .join(CareRequest.care_recipient)
+            .join(Municipality, Municipality.istat_code == CareRecipient.municipality_code)
+            .join(CareRequest.requester)
+            .where(search)
+            .group_by(CareRequest.status)
+        )
+    }
+    counts = RequestGroupCounts(
+        **{
+            name.value: sum(by_status.get(member, 0) for member in members)
+            for name, members in REQUEST_GROUPS.items()
+        }
+    )
+    wanted = [
+        member
+        for member in (REQUEST_GROUPS[group] if group else RequestStatus)
+        if status is None or member is status
+    ]
+    total = sum(by_status.get(member, 0) for member in wanted)
     offset = (page - 1) * size
     if offset >= total:
         # Also keeps an absurd page number away from PostgreSQL's OFFSET.
-        return Page[CareRequestSummary](items=[], total=total)
+        return CareRequestQueue(items=[], total=total, counts=counts)
 
     submitted_first = case((CareRequest.status == RequestStatus.SUBMITTED, 0), else_=1)
     rows = session.execute(
-        _REQUEST_SUMMARY.where(*conditions)
+        _REQUEST_SUMMARY.where(CareRequest.status.in_(wanted), search)
         .order_by(submitted_first, CareRequest.created_at.asc(), CareRequest.id.asc())
         .offset(offset)
         .limit(size)
     ).mappings()
-    return Page[CareRequestSummary](
+    result = CareRequestQueue(
         items=[CareRequestSummary.model_validate(row) for row in rows],
         total=total,
+        counts=counts,
     )
+    audit(
+        session,
+        user,
+        "request.listed",
+        "care_request",
+        None,
+        request,
+        group=group.value if group else None,
+        searched=searching,  # never the searched text: it can be a name
+        request_ids=[str(item.id) for item in result.items],
+    )
+    session.commit()
+    return result
 
 
 @router.get("/{request_id}")

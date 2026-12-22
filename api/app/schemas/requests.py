@@ -1,5 +1,6 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
+from enum import StrEnum
 from typing import Literal
 
 from pydantic import EmailStr, Field
@@ -21,6 +22,7 @@ from app.schemas.common import (
     FormInput,
     IstatCode,
     LanguageCode,
+    Page,
     Period,
     PersonName,
     Schedule,
@@ -78,8 +80,44 @@ class CareRequestSummary(ApiModel):
     municipality_code: IstatCode
     municipality_name: str
     prefers_phone_call: bool
+    requester_name: str
+    care_recipient_first_name: str
+    start_date: date
     created_at: datetime
     assigned_operator_id: uuid.UUID | None
+
+
+class RequestGroup(StrEnum):
+    """The operator's queue, by what to do next. Not stored: computed from the status."""
+
+    TO_CALL = "to_call"
+    TO_MATCH = "to_match"
+    TO_CHOOSE = "to_choose"
+    WAITING_FAMILY = "waiting_family"
+    CLOSED = "closed"
+
+
+REQUEST_GROUPS: dict[RequestGroup, tuple[RequestStatus, ...]] = {
+    RequestGroup.TO_CALL: (RequestStatus.SUBMITTED,),
+    RequestGroup.TO_MATCH: (RequestStatus.IN_REVIEW, RequestStatus.MATCHING),
+    RequestGroup.TO_CHOOSE: (RequestStatus.PROPOSED,),
+    RequestGroup.WAITING_FAMILY: (RequestStatus.OUTCOME_SENT,),
+    RequestGroup.CLOSED: (RequestStatus.PLACED, RequestStatus.CLOSED, RequestStatus.CANCELLED),
+}
+
+
+class RequestGroupCounts(ApiModel):
+    to_call: int
+    to_match: int
+    to_choose: int
+    waiting_family: int
+    closed: int
+
+
+class CareRequestQueue(Page[CareRequestSummary]):
+    counts: RequestGroupCounts = Field(
+        description="Requests in each group that match the search, whatever group is listed"
+    )
 
 
 class CareRequestOut(ApiModel):
