@@ -1406,6 +1406,31 @@
         }
       }
     },
+    "/todo": {
+      "get": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Get Todo",
+        "description": "30-day checks, families that did not answer, qualifications about to expire. Audited.",
+        "operationId": "get_todo_todo_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          }
+        }
+      }
+    },
     "/requests": {
       "get": {
         "tags": [
@@ -4676,6 +4701,37 @@
         "title": "DifferenceOut",
         "description": "One requirement the caregiver does not meet: what was asked, what they offer."
       },
+      "ExpiringQualification": {
+        "properties": {
+          "caregiver_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Caregiver Id"
+          },
+          "caregiver_name": {
+            "type": "string",
+            "title": "Caregiver Name"
+          },
+          "type": {
+            "$ref": "#/components/schemas/QualificationType"
+          },
+          "expires_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Expires On"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "caregiver_id",
+          "caregiver_name",
+          "type",
+          "expires_on"
+        ],
+        "title": "ExpiringQualification",
+        "description": "Verified, expired or within 60 days of it, and not renewed yet."
+      },
       "FamilyAnswerIn": {
         "properties": {
           "answer": {
@@ -4852,6 +4908,38 @@
           "token"
         ],
         "title": "FamilySessionIn"
+      },
+      "FollowUpDue": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "requester_name": {
+            "type": "string",
+            "title": "Requester Name"
+          },
+          "caregiver_name": {
+            "type": "string",
+            "title": "Caregiver Name"
+          },
+          "accepted_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Accepted On"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "requester_name",
+          "caregiver_name",
+          "accepted_on"
+        ],
+        "title": "FollowUpDue",
+        "description": "30 days since the family said yes, and nobody asked how it goes."
       },
       "FollowUpIn": {
         "properties": {
@@ -6300,6 +6388,39 @@
         ],
         "title": "SoftCriterion"
       },
+      "TodoOut": {
+        "properties": {
+          "follow_ups": {
+            "items": {
+              "$ref": "#/components/schemas/FollowUpDue"
+            },
+            "type": "array",
+            "title": "Follow Ups"
+          },
+          "unanswered_proposals": {
+            "items": {
+              "$ref": "#/components/schemas/UnansweredProposal"
+            },
+            "type": "array",
+            "title": "Unanswered Proposals"
+          },
+          "expiring_qualifications": {
+            "items": {
+              "$ref": "#/components/schemas/ExpiringQualification"
+            },
+            "type": "array",
+            "title": "Expiring Qualifications"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "follow_ups",
+          "unanswered_proposals",
+          "expiring_qualifications"
+        ],
+        "title": "TodoOut"
+      },
       "TotpSetupOut": {
         "properties": {
           "otpauth_uri": {
@@ -6339,6 +6460,33 @@
           "code"
         ],
         "title": "TotpVerifyIn"
+      },
+      "UnansweredProposal": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "requester_name": {
+            "type": "string",
+            "title": "Requester Name"
+          },
+          "last_contact_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Last Contact On"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "requester_name",
+          "last_contact_on"
+        ],
+        "title": "UnansweredProposal",
+        "description": "3 days since the proposal, or since the last call without an answer."
       },
       "UserCreateIn": {
         "properties": {

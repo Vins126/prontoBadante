@@ -2,6 +2,15 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: K16 the run of every night and "Da fare oggi" (#101)
+- The worker queues one `daily` job at 03:00 in Rome, on the `jobs` table. A unique index (migration
+  `0010`) keeps one run however many workers there are; after days off, one run catches up.
+- Today it deletes the expired callbacks (#59). #67 adds the retention of requests and caregivers.
+- Operators see "Da fare oggi": the 30-day check, families silent for 3 days after the proposal or
+  the last call, verified qualifications expired or within 60 days of it and not renewed. Computed
+  when the page opens (`GET /todo`), audited with ids only.
+- **Not verified:** Safari. Nobody gets an email: operators see the list when they open the page.
+
 ## 2026-12-22: K10 releases, deployment and alerts (#95)
 - `release.yml`: release-please opens the release pull request; merging it builds the arm64 images,
   publishes them on GHCR and runs `infra/deploy.sh` over SSH. Off until `RELEASES` is `on`.
