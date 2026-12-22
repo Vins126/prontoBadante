@@ -1,35 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ArrowLeft, Info, Mail, Phone } from "lucide-react";
 import { toast } from "sonner";
 
 import { isString } from "@/components/staff/drafts";
 import { useStaffDraft } from "@/components/staff/use-staff-draft";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { api, toApiError, unwrap, useApi, useApiMutation } from "@/lib/api/client";
 import { CAREGIVER_RESERVED } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
 
+import { ComparisonTable } from "./comparison-table";
 import {
-  CRITERIA,
   channelLabel,
   followUpLabel,
-  formatDistance,
-  formatPercent,
   matchStep,
   outcomeLabel,
   type ContactChannel,
   type FollowUpStatus,
   type JobOut,
-  type MatchCandidateOut,
   type MatchOut,
   type MatchOutcome,
 } from "./labels";
 import { NoMatchPanel } from "./no-match-panel";
+import { RequestRecap } from "./request-recap";
 
 const POLL_MS = 2000;
 
@@ -146,6 +144,9 @@ export function MatchCard({ requestId, matchId, jobId }: MatchCardProps) {
     (mutation) => mutation.isPending,
   );
 
+  // The buttons are below the comparison, the next step and the notices above it.
+  const titleRef = useRef<HTMLHeadingElement>(null);
+
   async function run(action: () => Promise<MatchOut>, done: string) {
     setConflictNotice(null);
     try {
@@ -153,6 +154,7 @@ export function MatchCard({ requestId, matchId, jobId }: MatchCardProps) {
       setOverride(updated);
       setAnnouncement(done);
       toast.success(done);
+      titleRef.current?.focus();
     } catch (err: unknown) {
       const apiError = toApiError(err);
       if (apiError.status === 409) {
@@ -163,6 +165,7 @@ export function MatchCard({ requestId, matchId, jobId }: MatchCardProps) {
             ? CAREGIVER_RESERVED
             : "Non è stato possibile: nel frattempo la proposta o la badante sono cambiate. Ora vedi lo stato aggiornato.",
         );
+        titleRef.current?.focus();
         refetch();
         return;
       }
@@ -183,7 +186,13 @@ export function MatchCard({ requestId, matchId, jobId }: MatchCardProps) {
         </Button>
       </div>
 
-      <h1 className="text-2xl font-semibold tracking-tight">Proposta di badanti</h1>
+      <h1
+        ref={titleRef}
+        tabIndex={-1}
+        className="text-2xl font-semibold tracking-tight outline-none"
+      >
+        Proposta di badanti
+      </h1>
 
       <p aria-live="polite" className="sr-only">
         {announcement}
@@ -378,6 +387,13 @@ function ProposalView({
   const noteId = useId();
   const choosing = step === "choose";
   const selected = candidates.find((c) => c.id === match.selected_candidate_id) ?? null;
+  const chosen = candidates.find((c) => c.id === choice) ?? null;
+
+  // The note and the confirmation appear below the table: take the operator there.
+  const confirmRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (choice) confirmRef.current?.focus();
+  }, [choice]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -398,54 +414,7 @@ function ProposalView({
         </p>
       ) : null}
 
-      <fieldset className="contents" disabled={!choosing || pending}>
-        <legend className="sr-only">Scegli la badante da proporre</legend>
-        <ul className="grid gap-4 md:grid-cols-3">
-          {candidates.map((candidate) => (
-            <li key={candidate.id}>
-              <CandidateCard
-                candidate={candidate}
-                choosing={choosing}
-                declined={declinedIds.has(candidate.caregiver_id)}
-                unavailable={unavailableIds.has(candidate.caregiver_id)}
-                checked={
-                  choosing ? choice === candidate.id : candidate.id === match.selected_candidate_id
-                }
-                onChoose={() => setChoice(candidate.id)}
-              />
-            </li>
-          ))}
-        </ul>
-      </fieldset>
-
-      {choosing ? (
-        <Card>
-          <CardContent className="flex flex-col gap-3 py-5">
-            <Label htmlFor={noteId}>Nota per la famiglia (facoltativa)</Label>
-            <textarea
-              id={noteId}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              maxLength={2000}
-              rows={3}
-              className="w-full rounded-md border bg-background px-3 py-2 text-sm focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-            />
-            <p className="text-xs text-muted-foreground">
-              Finisce nell&apos;email alla famiglia: non scrivere dati sulla salute.
-            </p>
-            <div>
-              <Button
-                type="button"
-                disabled={!choice || pending}
-                onClick={() => choice && onDecide(choice, note)}
-              >
-                Conferma la scelta
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      ) : null}
-
+      {/* Once a caregiver is chosen, the next step comes before the comparison. */}
       {step === "ask" && selected ? (
         <AskCard
           name={selected.caregiver_display_name}
@@ -533,6 +502,52 @@ function ProposalView({
             ? `Verifica registrata: ${followUpLabel[match.follow_up_status]}.`
             : "Proposta conclusa."}
         </p>
+      ) : null}
+
+      <RequestRecap requestId={match.request_id} />
+
+      <ComparisonTable
+        candidates={candidates}
+        choosing={choosing}
+        pending={pending}
+        chosenId={choosing ? choice : match.selected_candidate_id}
+        declinedIds={declinedIds}
+        unavailableIds={unavailableIds}
+        onChoose={setChoice}
+      />
+
+      {choosing && chosen ? (
+        <Card className="text-base">
+          <CardContent className="flex flex-col gap-3 py-1">
+            <h2 ref={confirmRef} tabIndex={-1} className="text-lg font-bold outline-none">
+              Hai scelto {chosen.caregiver_display_name}
+            </h2>
+            <Label htmlFor={noteId} className="text-base">
+              Nota per la famiglia (facoltativa)
+            </Label>
+            <textarea
+              id={noteId}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              maxLength={2000}
+              rows={3}
+              className="w-full rounded-lg border border-input bg-background px-3 py-2 text-base"
+            />
+            <p className="text-muted-foreground">
+              Finisce nell&apos;email alla famiglia: non scrivere dati sulla salute.
+            </p>
+            <div>
+              <Button
+                type="button"
+                disabled={pending}
+                onClick={() => onDecide(chosen.id, note)}
+                className="h-11 px-5 text-base font-bold"
+              >
+                Conferma la scelta
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       ) : null}
     </div>
   );
@@ -666,122 +681,6 @@ function AnswerCard({
             </Button>
           ))}
         </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-interface CandidateCardProps {
-  candidate: MatchCandidateOut;
-  choosing: boolean;
-  declined: boolean;
-  /** She said no to this request. The operator can still ask her again. */
-  unavailable: boolean;
-  checked: boolean;
-  onChoose: () => void;
-}
-
-function CandidateCard({
-  candidate,
-  choosing,
-  declined,
-  unavailable,
-  checked,
-  onChoose,
-}: CandidateCardProps) {
-  const radioId = useId();
-  const distance = formatDistance(candidate.distance_km);
-  return (
-    <Card
-      className={cn(
-        "h-full",
-        checked && "ring-2 ring-primary",
-        declined && "border-2 border-dashed ring-0",
-      )}
-    >
-      <CardHeader className="gap-1">
-        <p className="text-sm text-muted-foreground">{candidate.rank}ª proposta</p>
-        <CardTitle>
-          <h2 className="text-lg">{candidate.caregiver_display_name}</h2>
-        </CardTitle>
-        <p className="text-4xl font-semibold tabular-nums">
-          {formatPercent(candidate.score_percent)}%
-          <span className="sr-only"> di compatibilità</span>
-        </p>
-        <p className="text-sm text-muted-foreground">
-          Compatibilità{distance ? ` · a ${distance}` : ""}
-        </p>
-        {declined ? <p className="text-sm font-medium">Non accettata dalla famiglia</p> : null}
-        {unavailable && !declined ? (
-          <p className="text-sm font-medium">Ha detto di no a questa richiesta</p>
-        ) : null}
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <div role="group" aria-label="Punteggi per criterio">
-          <ul className="flex flex-col gap-1.5">
-            {CRITERIA.filter((c) => candidate.criterion_scores[c.key]).map((criterion) => {
-              const score = candidate.criterion_scores[criterion.key];
-              return (
-                <li key={criterion.key}>
-                  <details className="group rounded-md">
-                    <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md text-sm focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
-                      <span className="w-40 shrink-0 truncate">{criterion.label}</span>
-                      <span className="flex flex-1 gap-0.5" aria-hidden="true">
-                        {[1, 2, 3, 4, 5].map((n) => (
-                          <span
-                            key={n}
-                            className={cn(
-                              "h-2 flex-1 rounded-sm",
-                              n <= score.score ? "bg-primary" : "bg-muted",
-                            )}
-                          />
-                        ))}
-                      </span>
-                      <span className="w-8 text-right tabular-nums">
-                        {score.score}/5<span className="sr-only">, mostra il motivo</span>
-                      </span>
-                    </summary>
-                    <p className="mt-1 pl-1 text-sm text-muted-foreground">{score.reason}</p>
-                  </details>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-        <div role="group" aria-label="Punti di forza">
-          <h3 className="mb-1 text-sm font-medium">Punti di forza</h3>
-          <ul className="flex flex-col gap-1">
-            {candidate.strengths.map((s) => (
-              <li key={s} className="rounded-md bg-emerald-50 px-2 py-1 text-sm text-emerald-950">
-                {s}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div role="group" aria-label="Punti deboli">
-          <h3 className="mb-1 text-sm font-medium">Punti deboli</h3>
-          <ul className="flex flex-col gap-1">
-            {candidate.weaknesses.map((w) => (
-              <li key={w} className="rounded-md bg-amber-50 px-2 py-1 text-sm text-amber-950">
-                {w}
-              </li>
-            ))}
-          </ul>
-        </div>
-        {choosing ? (
-          <div className="flex items-center gap-2">
-            <input
-              id={radioId}
-              type="radio"
-              name="candidate"
-              className="size-4"
-              checked={checked}
-              disabled={declined}
-              onChange={onChoose}
-            />
-            <Label htmlFor={radioId}>Scegli {candidate.caregiver_display_name}</Label>
-          </div>
-        ) : null}
       </CardContent>
     </Card>
   );

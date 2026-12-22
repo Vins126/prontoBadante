@@ -303,17 +303,32 @@ test("3. the operator runs the match, the caregiver says yes, the operator sends
   await expect(
     main.getByText("Proposta generata con AI: verifica prima di inviare."),
   ).toBeVisible();
-  const choices = main.getByRole("radio", { name: /^Scegli / });
+  const choices = main.getByRole("button", { name: /^Scegli / });
   await expect(choices).toHaveCount(3);
-  await expect(main.getByText(/1ª proposta/)).toBeVisible();
+  await expect(main.getByText(/^Persona assistita:/)).toBeVisible();
+  await expectNoSeriousA11yViolations(operator, "comparison of the caregivers");
 
-  const chosen = ((await choices.first().getAttribute("aria-label")) ??
-    (await main
-      .getByText(/^Scegli /)
-      .first()
-      .innerText()))!.replace(/^Scegli /, "");
+  // The reasons open from the keyboard.
+  const why = main.getByRole("table").locator("details").first();
+  await why.locator("summary").focus();
+  await operator.keyboard.press("Enter");
+  await expect(why).toHaveAttribute("open", "");
+
+  // On a phone the table stacks, and screen readers still find its headers.
+  const desktop = operator.viewportSize()!;
+  await operator.setViewportSize({ width: 390, height: 844 });
+  const wider = await operator.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(wider).toBe(0);
+  await expect(main.getByRole("columnheader")).toHaveCount(3);
+  await expect(main.getByRole("rowheader", { name: "Da verificare" })).toBeVisible();
+  await expectNoSeriousA11yViolations(operator, "comparison on a phone");
+  await operator.setViewportSize(desktop);
+
+  const chosen = (await choices.first().innerText()).replace(/^Scegli /, "");
   expect(chosen).toMatch(/^\S+ \S+/);
-  await choices.first().check();
+  await choices.first().click();
   await main.getByLabel(/Nota per la famiglia/).fill("Disponibile da febbraio, colloquio in sede.");
   await main.getByRole("button", { name: "Conferma la scelta" }).click();
 
@@ -535,7 +550,7 @@ async function openSearch(operator: Page, requestId: string): Promise<void> {
 async function startMatch(operator: Page, requestId: string): Promise<string> {
   await openSearch(operator, requestId);
   await expect(
-    operator.locator("main:visible").getByRole("radio", { name: /^Scegli / }),
+    operator.locator("main:visible").getByRole("button", { name: /^Scegli / }),
   ).toHaveCount(3, { timeout: 60_000 });
   return operator.url().split("/match/")[1].split("?")[0];
 }
