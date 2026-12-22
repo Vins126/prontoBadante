@@ -19,21 +19,19 @@ jobs:
     defaults:
       run:
         working-directory: api
-    services:
-      postgres:
-        image: public.ecr.aws/docker/library/postgres:16-alpine
-        env:
-          POSTGRES_USER: pb
-          POSTGRES_PASSWORD: pb
-          POSTGRES_DB: prontobadante
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U pb" --health-interval 5s --health-retries 10
     env:
       DATABASE_URL: postgresql+psycopg://pb:pb@localhost:5432/prontobadante
       LLM_MODE: replay
     steps:
       - uses: actions/checkout@v7
+      # Not a service container: GitHub downloads those before any step, with no second registry.
+      - name: Start PostgreSQL
+        working-directory: .
+        run: |
+          infra/pull-images.sh docker-compose.yml
+          cp .env.example .env
+          docker compose up --detach --wait --wait-timeout 60 db
+          rm .env
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
@@ -81,6 +79,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Start the stack from a clean clone
         run: |
+          infra/pull-images.sh docker-compose.yml api/Dockerfile web/Dockerfile
           cp .env.example .env
           docker compose up --build --detach --wait --wait-timeout 300 db api web mailpit
           docker compose up --detach worker

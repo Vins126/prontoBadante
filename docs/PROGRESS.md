@@ -2,6 +2,13 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: checks no longer stop when a registry refuses a download (#137)
+- `infra/pull-images.sh` runs before the API, end-to-end and production-stack jobs: it tries
+  `public.ecr.aws` three times, then takes the same official image from `mirror.gcr.io`.
+- The API job starts PostgreSQL from `docker-compose.yml`, because GitHub downloads a service
+  container before any step, with no second chance.
+- **Not verified:** a refusal of both registries. `ghcr.io` and Docker Hub images are not covered.
+
 ## 2026-12-22: K9 production stack, encrypted backups, demo reset (#94)
 - `infra/compose.prod.yml`: nginx with HTTPS is the only thing reachable; certbot renews; API,
   worker, web and database stay inside. Steps for a clean server in `infra/README.md`.
