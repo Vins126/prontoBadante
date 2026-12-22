@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -208,7 +208,10 @@ describe("StaffShell", () => {
     await user.type(await screen.findByLabelText("Nota"), "Chiamare domani");
 
     signedIn = false;
-    await api.GET("/requests");
+    // `act` also flushes the effect that listens for the return to this tab.
+    await act(async () => {
+      await api.GET("/requests");
+    });
     expect(await screen.findByRole("alert")).toHaveTextContent("La sessione è scaduta");
     expect(screen.getByLabelText("Nota")).toHaveValue("Chiamare domani");
     expect(replaceMock).not.toHaveBeenCalled();
