@@ -42,6 +42,8 @@ jobs:
         run: uv run mypy app
       - name: Tests
         run: uv run pytest --cov --cov-report=term-missing:skip-covered
+      - name: The matching module stays covered (85%)
+        run: uv run coverage report --include='app/matching/*' --fail-under=85
       - name: Eval cases (offline, no LLM)
         run: uv run pytest ../eval -q
         env:

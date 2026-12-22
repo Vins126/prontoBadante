@@ -43,6 +43,9 @@ class Settings(BaseSettings):
     # data. Empty or unreachable: the forms ask only for the municipality.
     geocoder_url: str = "http://localhost:2322"
 
+    # Address the worker calls every minute to say it is alive (Uptime Kuma "push"). Empty: off.
+    worker_heartbeat_url: SecretStr = SecretStr("")
+
     smtp_host: str = "localhost"
     smtp_port: int = 1025
     smtp_tls: Literal["none", "starttls", "ssl"] = "none"  # usually 587 starttls, 465 ssl
