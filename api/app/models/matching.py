@@ -4,7 +4,17 @@ import uuid
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, Numeric, SmallInteger, String, Text
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Integer,
+    Numeric,
+    SmallInteger,
+    String,
+    Text,
+    Uuid,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -46,6 +56,10 @@ class Match(Base):
     operator_note: Mapped[str | None] = mapped_column(Text)
     decided_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # the caregiver's word, asked before the family is contacted (#85)
+    ask_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)  # open emailed question, one answer
+    caregiver_asked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    caregiver_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # outcome sent to the family
     sent_channel: Mapped[ContactChannel | None] = mapped_column(
         str_enum(ContactChannel, "contact_channel")

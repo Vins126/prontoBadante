@@ -1666,6 +1666,155 @@
             }
           }
         }
+      },
+      "delete": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Undo Decision",
+        "description": "Choose again, before the family is contacted. The link already emailed stops working.",
+        "operationId": "undo_decision_matches__match_id__decision_delete",
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/matches/{match_id}/caregiver-ask": {
+      "post": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Ask Caregiver",
+        "description": "Emails the chosen caregiver a link to say yes or no. Again: a new link, the old one stops.",
+        "operationId": "ask_caregiver_matches__match_id__caregiver_ask_post",
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/matches/{match_id}/caregiver-answer": {
+      "post": {
+        "tags": [
+          "matching"
+        ],
+        "summary": "Record Caregiver Answer",
+        "description": "The operator called the caregiver and records her answer. A no goes back to the choice.",
+        "operationId": "record_caregiver_answer_matches__match_id__caregiver_answer_post",
+        "parameters": [
+          {
+            "name": "match_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Match Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaregiverAnswerIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/matches/{match_id}/send": {
@@ -1821,6 +1970,89 @@
                 }
               }
             }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/proposal/view": {
+      "post": {
+        "tags": [
+          "proposal"
+        ],
+        "summary": "View",
+        "description": "Opening the link answers nothing: mail scanners open links too.",
+        "operationId": "view_proposal_view_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaregiverAskIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaregiverAskOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/proposal/answer": {
+      "post": {
+        "tags": [
+          "proposal"
+        ],
+        "summary": "Answer",
+        "description": "One answer per link.",
+        "operationId": "answer_proposal_answer_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaregiverAskAnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
           },
           "501": {
             "description": "Not implemented yet (see the spec named in `detail`)"
@@ -2958,6 +3190,20 @@
         "title": "CareRequestTermsIn",
         "description": "What the family can agree to change. Care needs and contacts are not editable here."
       },
+      "CaregiverAnswerIn": {
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "available"
+        ],
+        "title": "CaregiverAnswerIn"
+      },
       "CaregiverApplicationIn": {
         "properties": {
           "first_name": {
@@ -3128,6 +3374,153 @@
         ],
         "title": "CaregiverApplicationIn",
         "description": "Public sign-up form of a caregiver (creates an account + a `candidate` profile)."
+      },
+      "CaregiverAskAnswerIn": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Token"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "token",
+          "available"
+        ],
+        "title": "CaregiverAskAnswerIn"
+      },
+      "CaregiverAskIn": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Token"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "CaregiverAskIn"
+      },
+      "CaregiverAskOut": {
+        "properties": {
+          "care_type": {
+            "$ref": "#/components/schemas/AvailabilityType"
+          },
+          "weekdays": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Weekdays"
+          },
+          "start_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time"
+          },
+          "end_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Time"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "municipality_name": {
+            "type": "string",
+            "title": "Municipality Name"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/Skill"
+            },
+            "type": "array",
+            "title": "Skills"
+          },
+          "needs_driver": {
+            "type": "boolean",
+            "title": "Needs Driver"
+          },
+          "private_room_available": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Private Room Available",
+            "description": "Live-in care only"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "care_type",
+          "weekdays",
+          "start_time",
+          "end_time",
+          "start_date",
+          "end_date",
+          "municipality_name",
+          "distance_km",
+          "skills",
+          "needs_driver",
+          "private_room_available"
+        ],
+        "title": "CaregiverAskOut",
+        "description": "What a caregiver sees before answering: the work, never who the family is."
       },
       "CaregiverOut": {
         "properties": {
@@ -4273,6 +4666,32 @@
             ],
             "title": "Operator Note"
           },
+          "caregiver_asked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caregiver Asked At",
+            "description": "The caregiver got the question by email and has not answered yet"
+          },
+          "caregiver_confirmed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caregiver Confirmed At",
+            "description": "The caregiver said yes: only now can the proposal be sent"
+          },
           "sent_channel": {
             "anyOf": [
               {
@@ -4363,6 +4782,14 @@
             "title": "Declined Caregivers",
             "description": "Declined by the family for this request: left out of new searches"
           },
+          "unavailable_caregivers": {
+            "items": {
+              "$ref": "#/components/schemas/DeclinedCaregiverOut"
+            },
+            "type": "array",
+            "title": "Unavailable Caregivers",
+            "description": "Said no to this request; they can be asked again"
+          },
           "missing_private_room": {
             "type": "boolean",
             "title": "Missing Private Room",
@@ -4382,6 +4809,8 @@
           "candidates",
           "selected_candidate_id",
           "operator_note",
+          "caregiver_asked_at",
+          "caregiver_confirmed_at",
           "sent_channel",
           "sent_at",
           "outcome",
@@ -4391,6 +4820,7 @@
           "completed_at",
           "error",
           "declined_caregivers",
+          "unavailable_caregivers",
           "missing_private_room"
         ],
         "title": "MatchOut"

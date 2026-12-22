@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { api, toApiError, unwrap, useApi, useApiMutation } from "@/lib/api/client";
+import { CAREGIVER_RESERVED } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
 
 import {
@@ -95,6 +96,28 @@ export function MatchCard({ requestId, matchId, jobId }: MatchCardProps) {
         }),
       ),
   );
+  const askByEmail = useApiMutation<void, MatchOut>(async () =>
+    unwrap(
+      await api.POST("/matches/{match_id}/caregiver-ask", {
+        params: { path: { match_id: matchId } },
+      }),
+    ),
+  );
+  const caregiverAnswer = useApiMutation<boolean, MatchOut>(async (available) =>
+    unwrap(
+      await api.POST("/matches/{match_id}/caregiver-answer", {
+        params: { path: { match_id: matchId } },
+        body: { available },
+      }),
+    ),
+  );
+  const undo = useApiMutation<void, MatchOut>(async () =>
+    unwrap(
+      await api.DELETE("/matches/{match_id}/decision", {
+        params: { path: { match_id: matchId } },
+      }),
+    ),
+  );
   const send = useApiMutation<ContactChannel, MatchOut>(async (channel) =>
     unwrap(
       await api.POST("/matches/{match_id}/send", {
@@ -119,7 +142,9 @@ export function MatchCard({ requestId, matchId, jobId }: MatchCardProps) {
       }),
     ),
   );
-  const pending = decision.isPending || send.isPending || answer.isPending || followUp.isPending;
+  const pending = [decision, askByEmail, caregiverAnswer, undo, send, answer, followUp].some(
+    (mutation) => mutation.isPending,
+  );
 
   async function run(action: () => Promise<MatchOut>, done: string) {
     setConflictNotice(null);
@@ -134,7 +159,9 @@ export function MatchCard({ requestId, matchId, jobId }: MatchCardProps) {
         // A colleague moved the match on, or the caregiver is no longer available.
         setOverride(null);
         setConflictNotice(
-          "Non è stato possibile: nel frattempo la proposta o la badante sono cambiate. Ora vedi lo stato aggiornato.",
+          apiError.message === CAREGIVER_RESERVED
+            ? CAREGIVER_RESERVED
+            : "Non è stato possibile: nel frattempo la proposta o la badante sono cambiate. Ora vedi lo stato aggiornato.",
         );
         refetch();
         return;
@@ -203,15 +230,35 @@ export function MatchCard({ requestId, matchId, jobId }: MatchCardProps) {
 
       {match && step !== "running" && step !== "failed" && step !== "empty" ? (
         <ProposalView
+          key={match.selected_candidate_id ?? "choosing"}
           match={match}
           step={step!}
           pending={pending}
           onDecide={(candidateId, note) =>
             void run(
               () => decision.mutate({ candidateId, note }),
-              "Scelta salvata. Ora puoi inviare la proposta alla famiglia.",
+              "Scelta salvata. Ora chiedi alla badante se è disponibile.",
             )
           }
+          onRefresh={() => {
+            setOverride(null);
+            refetch();
+          }}
+          onAsk={() =>
+            void run(
+              () => askByEmail.mutate(),
+              "Email inviata alla badante. Aspettiamo la risposta.",
+            )
+          }
+          onCaregiverAnswer={(available) =>
+            void run(
+              () => caregiverAnswer.mutate(available),
+              available
+                ? "Risposta registrata. Ora puoi inviare la proposta alla famiglia."
+                : "Risposta registrata. Scegli un'altra badante.",
+            )
+          }
+          onUndo={() => void run(() => undo.mutate(), "Scelta annullata.")}
           onSend={(channel) =>
             void run(
               () => send.mutate(channel),
@@ -297,6 +344,10 @@ interface ProposalViewProps {
   step: ReturnType<typeof matchStep>;
   pending: boolean;
   onDecide: (candidateId: string, note: string) => void;
+  onRefresh: () => void;
+  onAsk: () => void;
+  onCaregiverAnswer: (available: boolean) => void;
+  onUndo: () => void;
   onSend: (channel: ContactChannel) => void;
   onAnswer: (outcome: MatchOutcome, note: string) => void;
   onFollowUp: (status: FollowUpStatus) => void;
@@ -307,12 +358,17 @@ function ProposalView({
   step,
   pending,
   onDecide,
+  onRefresh,
+  onAsk,
+  onCaregiverAnswer,
+  onUndo,
   onSend,
   onAnswer,
   onFollowUp,
 }: ProposalViewProps) {
   const candidates = [...match.candidates].sort((a, b) => a.rank - b.rank);
   const declinedIds = new Set(match.declined_caregivers.map((c) => c.caregiver_id));
+  const unavailableIds = new Set(match.unavailable_caregivers.map((c) => c.caregiver_id));
   const [choice, setChoice] = useState<string | null>(null);
   const [note, setNote] = useStaffDraft(
     `match:${match.id}:note`,
@@ -351,6 +407,7 @@ function ProposalView({
                 candidate={candidate}
                 choosing={choosing}
                 declined={declinedIds.has(candidate.caregiver_id)}
+                unavailable={unavailableIds.has(candidate.caregiver_id)}
                 checked={
                   choosing ? choice === candidate.id : candidate.id === match.selected_candidate_id
                 }
@@ -389,11 +446,23 @@ function ProposalView({
         </Card>
       ) : null}
 
+      {step === "ask" && selected ? (
+        <AskCard
+          name={selected.caregiver_display_name}
+          askedAt={match.caregiver_asked_at}
+          pending={pending}
+          onRefresh={onRefresh}
+          onAsk={onAsk}
+          onCaregiverAnswer={onCaregiverAnswer}
+          onUndo={onUndo}
+        />
+      ) : null}
+
       {step === "send" && selected ? (
         <Card>
           <CardContent className="flex flex-col gap-3 py-5">
             <p>
-              Hai scelto <strong>{selected.caregiver_display_name}</strong>. Come avvisi la
+              <strong>{selected.caregiver_display_name}</strong> è disponibile. Come avvisi la
               famiglia?
             </p>
             <div className="flex flex-wrap gap-3">
@@ -415,6 +484,9 @@ function ProposalView({
               >
                 <Phone className="size-4" aria-hidden="true" />
                 Ho telefonato alla famiglia
+              </Button>
+              <Button type="button" variant="ghost" disabled={pending} onClick={onUndo}>
+                Cambia scelta
               </Button>
             </div>
           </CardContent>
@@ -463,6 +535,88 @@ function ProposalView({
         </p>
       ) : null}
     </div>
+  );
+}
+
+const ASKED_AT = new Intl.DateTimeFormat("it-IT", {
+  dateStyle: "long",
+  timeStyle: "short",
+  timeZone: "Europe/Rome",
+});
+
+/** The caregiver says yes before the family hears her name. */
+function AskCard({
+  name,
+  askedAt,
+  pending,
+  onRefresh,
+  onAsk,
+  onCaregiverAnswer,
+  onUndo,
+}: Pick<ProposalViewProps, "pending" | "onRefresh" | "onAsk" | "onCaregiverAnswer" | "onUndo"> & {
+  name: string;
+  askedAt: string | null;
+}) {
+  return (
+    <Card>
+      <CardContent className="flex flex-col gap-4 py-5">
+        <p>
+          Hai scelto <strong>{name}</strong>. Prima di avvisare la famiglia, chiedile se è
+          disponibile.
+        </p>
+        {askedAt ? (
+          <p className="rounded-lg border bg-muted/40 px-3.5 py-2.5 text-sm">
+            Email inviata il {ASKED_AT.format(new Date(askedAt))}. Non ha ancora risposto: il link
+            vale 3 giorni. Se ne mandi un&apos;altra, il link precedente smette di funzionare.
+          </p>
+        ) : null}
+        <div className="flex flex-wrap gap-3">
+          {askedAt ? (
+            <Button type="button" disabled={pending} onClick={onRefresh}>
+              Controlla se ha risposto
+            </Button>
+          ) : null}
+          <Button
+            type="button"
+            variant={askedAt ? "outline" : "default"}
+            disabled={pending}
+            onClick={onAsk}
+            className="gap-2"
+          >
+            <Mail className="size-4" aria-hidden="true" />
+            {askedAt ? "Invia di nuovo l'email" : "Chiedi per email"}
+          </Button>
+        </div>
+        <div
+          role="group"
+          aria-label="Risposta al telefono"
+          className="flex flex-wrap items-center gap-3"
+        >
+          <span className="text-sm">L&apos;hai chiamata?</span>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={pending}
+            onClick={() => onCaregiverAnswer(true)}
+          >
+            Ha detto di sì
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={pending}
+            onClick={() => onCaregiverAnswer(false)}
+          >
+            Ha detto di no
+          </Button>
+        </div>
+        <div>
+          <Button type="button" variant="ghost" disabled={pending} onClick={onUndo}>
+            Cambia scelta
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -521,11 +675,20 @@ interface CandidateCardProps {
   candidate: MatchCandidateOut;
   choosing: boolean;
   declined: boolean;
+  /** She said no to this request. The operator can still ask her again. */
+  unavailable: boolean;
   checked: boolean;
   onChoose: () => void;
 }
 
-function CandidateCard({ candidate, choosing, declined, checked, onChoose }: CandidateCardProps) {
+function CandidateCard({
+  candidate,
+  choosing,
+  declined,
+  unavailable,
+  checked,
+  onChoose,
+}: CandidateCardProps) {
   const radioId = useId();
   const distance = formatDistance(candidate.distance_km);
   return (
@@ -549,6 +712,9 @@ function CandidateCard({ candidate, choosing, declined, checked, onChoose }: Can
           Compatibilità{distance ? ` · a ${distance}` : ""}
         </p>
         {declined ? <p className="text-sm font-medium">Non accettata dalla famiglia</p> : null}
+        {unavailable && !declined ? (
+          <p className="text-sm font-medium">Ha detto di no a questa richiesta</p>
+        ) : null}
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <div role="group" aria-label="Punteggi per criterio">

@@ -19,7 +19,8 @@ spiega, un operatore decide.**
    (convivenza, giorno, notte, a ore); un operatore le verifica di persona.
 3. Per ogni richiesta il sistema propone le **3 badanti più adatte**, con percentuale di
    compatibilità, punti di forza e di debolezza.
-4. L'**operatore** valuta, decide e invia la proposta; esito e controllo a 30 giorni misurano
+4. L'**operatore** sceglie; la badante risponde sì o no da un link nell'email o al telefono, e solo
+   allora la famiglia riceve la proposta. Esito e controllo a 30 giorni misurano
    la qualità degli abbinamenti.
 
 ## Come funziona il matching

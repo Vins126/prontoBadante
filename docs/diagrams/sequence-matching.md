@@ -35,8 +35,11 @@ sequenceDiagram
   K->>DB: INSERT match_candidates, matches.status=completed, request.status=proposed (in_review if empty)
   W->>A: GET /matches/{match_id}
   A-->>W: top 3 with %, criterion scores, strengths, weaknesses
-  Op->>W: selects candidate, sends outcome
-  W->>A: POST /matches/{id}/decision, /send
+  Op->>W: selects candidate, asks the caregiver
+  W->>A: POST /matches/{id}/decision, /caregiver-ask (or /caregiver-answer after a call)
+  Note over W,A: the caregiver answers from her link: POST /proposal/view, /proposal/answer
+  Op->>W: after her yes, sends the proposal to the family
+  W->>A: POST /matches/{id}/send
 ```
 
 No DB transaction is held open during LLM calls; the job can be retried from the start

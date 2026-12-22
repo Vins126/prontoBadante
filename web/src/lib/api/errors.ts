@@ -142,6 +142,10 @@ const FIELD_LABELS: ReadonlyMap<string, string> = new Map([
   ["job_id", "Identificativo elaborazione"],
 ]);
 
+/** One proposal at a time: another family may be about to answer (#85). */
+export const CAREGIVER_RESERVED =
+  "Questa badante è già stata scelta per un'altra richiesta. Scegline un'altra, oppure aspetta la risposta di quella famiglia.";
+
 /** Known service-level 422 string `detail` values (normalized lowercase) -> Italian message + field. */
 const DETAIL_422_EXACT: ReadonlyMap<string, DetailMapping> = new Map([
   [
@@ -625,6 +629,9 @@ function matchStringDetail(rawDetail: string, status: number): DetailMapping | n
       return {
         message: "Il matching si può avviare solo su una richiesta in revisione o già proposta.",
       };
+    }
+    if (normalized.startsWith("caregiver is already chosen for another request")) {
+      return { message: CAREGIVER_RESERVED };
     }
     if (normalized.startsWith("caregiver has no main qualification")) {
       return {

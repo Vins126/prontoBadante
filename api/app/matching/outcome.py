@@ -17,7 +17,14 @@ from sqlalchemy.orm import Session, selectinload
 from app.audit import audit
 from app.config import get_settings
 from app.mail import MailError, send_email
+from app.matching.caregiver_ask import clear_ask, ensure_not_reserved
 from app.matching.declined import OUTCOME_ACTION, declined_caregivers
+from app.matching.outcome_errors import (
+    MatchMailDeliveryError,
+    MatchNotFoundError,
+    MatchOutcomeValidationError,
+    MatchTransitionConflictError,
+)
 from app.models import Availability, Caregiver, CareRequest, Match, MatchCandidate, User
 from app.models.enums import (
     AvailabilityType,
@@ -53,22 +60,6 @@ _WEEKDAY_SHORT_IT: dict[int, str] = {
     6: "Sab",
     7: "Dom",
 }
-
-
-class MatchNotFoundError(LookupError):
-    """The match or selected candidate does not exist (HTTP 404)."""
-
-
-class MatchTransitionConflictError(ValueError):
-    """The requested transition is forbidden by the state machine (HTTP 409)."""
-
-
-class MatchOutcomeValidationError(ValueError):
-    """A free-text note or message failed validation (HTTP 422)."""
-
-
-class MatchMailDeliveryError(RuntimeError):
-    """Proposal email could not be delivered (HTTP 503)."""
 
 
 def _normalize_text(value: str | None, *, field_name: str, max_length: int) -> str | None:
@@ -249,12 +240,14 @@ def decide_match(
         raise MatchTransitionConflictError(
             f"caregiver is {caregiver.status.value}: only active caregivers can be selected"
         )
+    ensure_not_reserved(session, caregiver.id, care_request.id)
 
     if redecide:
         match.sent_channel = None
         match.sent_at = None
         match.outcome = None
         match.outcome_at = None
+    clear_ask(match)
     match.selected_candidate_id = candidate.id
     match.operator_note = note
     match.decided_by = actor.id
@@ -319,6 +312,9 @@ def send_match_proposal(
         raise MatchTransitionConflictError(
             f"caregiver is {caregiver.status.value}: only active caregivers can be proposed"
         )
+    if match.caregiver_confirmed_at is None:
+        raise MatchTransitionConflictError("the caregiver has not confirmed yet")
+    ensure_not_reserved(session, caregiver.id, care_request.id)
 
     if body.channel is ContactChannel.EMAIL:
         note_for_email = custom_message if custom_message is not None else match.operator_note

@@ -58,8 +58,15 @@ stateDiagram-v2
   state completed {
     [*] --> undecided
     undecided --> decided: operator selects a candidate
-    decided --> sent: email / phone recorded
+    decided --> confirmed: caregiver says yes, by email link or phone (K3)
+    decided --> undecided: caregiver says no, or operator changes choice
+    confirmed --> undecided: operator changes choice
+    confirmed --> sent: email / phone recorded
     sent --> answered: accepted / declined / no_answer
     answered --> followed_up: 30-day check
   }
 ```
+
+The family hears a caregiver's name only after her yes (`409` otherwise). A caregiver chosen for a
+request, until its family answers or it closes, cannot be chosen for another. Editing the request
+cancels a yes not used yet: it was given to the old terms.
