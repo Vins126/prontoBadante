@@ -223,14 +223,17 @@ def care_type_compatible(requested: AvailabilityType, offered: AvailabilityType)
     return requested == offered or (requested in _DAYTIME and offered in _DAYTIME)
 
 
-def _availability_failures(req: RequestFacts, slots: Iterable[Slot]) -> set[HardFilter]:
-    """Care type, schedule and period must hold for the SAME slot.
+def availability_gaps(
+    req: RequestFacts, slots: Iterable[Slot]
+) -> dict[HardFilter, tuple[Slot, ...]]:
+    """Failed availability filters, each with the slots that came closest to passing it.
 
-    Checked as a funnel: schedule is checked on the slots of the right type, period on the
-    slots that also cover the schedule. When a stage leaves no slot, the next stage is still
-    evaluated on the previous pool, so the operator sees every independent reason.
+    Care type, schedule and period must hold for the SAME slot. Checked as a funnel: schedule
+    is checked on the slots of the right type, period on the slots that also cover the
+    schedule. When a stage leaves no slot, the next stage is still evaluated on the previous
+    pool, so the operator sees every independent reason.
     """
-    failed: set[HardFilter] = set()
+    gaps: dict[HardFilter, tuple[Slot, ...]] = {}
     pool = list(slots)
     stages: tuple[tuple[HardFilter, Callable[[Slot], bool]], ...] = (
         (HardFilter.CARE_TYPE, lambda s: care_type_compatible(req.care_type, s.type)),
@@ -242,12 +245,16 @@ def _availability_failures(req: RequestFacts, slots: Iterable[Slot]) -> set[Hard
         if passing:
             pool = passing
         else:
-            failed.add(hard_filter)
-    return failed
+            gaps[hard_filter] = tuple(pool)
+    return gaps
+
+
+def required_skills(req: RequestFacts) -> frozenset[Skill]:
+    return frozenset(CONDITION_SKILLS[n] for n in req.needs if n in CONDITION_SKILLS)
 
 
 def _failures(req: RequestFacts, cg: CaregiverFacts, distance_km: float) -> set[HardFilter]:
-    failed = _availability_failures(req, cg.availabilities)
+    failed = set(availability_gaps(req, cg.availabilities))
     if cg.status is not CaregiverStatus.ACTIVE:
         failed.add(HardFilter.STATUS_ACTIVE)
     if distance_km > cg.max_distance_km:
@@ -258,8 +265,7 @@ def _failures(req: RequestFacts, cg: CaregiverFacts, distance_km: float) -> set[
         failed.add(HardFilter.SMOKING)
     if req.needs_driver and not (cg.has_driving_license and cg.has_car):
         failed.add(HardFilter.DRIVER)
-    required = {CONDITION_SKILLS[n] for n in req.needs if n in CONDITION_SKILLS}
-    if not required <= cg.skills:
+    if not required_skills(req) <= cg.skills:
         failed.add(HardFilter.CONDITION_SKILLS)
     return failed
 

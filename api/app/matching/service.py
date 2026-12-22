@@ -319,7 +319,8 @@ def execute_match(
     request = session.get(CareRequest, pool.request_id)
     assert request is not None
     request.extracted = needs_data
-    request.status = RequestStatus.PROPOSED
+    # Nothing to propose: back to the operator, who contacts the family or edits the request.
+    request.status = RequestStatus.PROPOSED if top else RequestStatus.IN_REVIEW
     session.commit()
     progress(100, "Completato")
     return match

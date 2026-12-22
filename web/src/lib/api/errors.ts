@@ -290,6 +290,13 @@ const DETAIL_422_EXACT: ReadonlyMap<string, DetailMapping> = new Map([
     },
   ],
   [
+    "message_it is required for email",
+    {
+      field: "message_it",
+      message: "Scrivi il messaggio per la famiglia.",
+    },
+  ],
+  [
     "period.start must be today or later",
     {
       field: "start",

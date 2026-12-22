@@ -3,8 +3,10 @@ from datetime import datetime
 
 from pydantic import EmailStr, Field
 
+from app.matching.criteria import HardFilter
 from app.models.enums import (
     AvailabilityType,
+    ContactChannel,
     Diet,
     FunctionalNeed,
     Gender,
@@ -92,6 +94,55 @@ class CareRequestOut(ApiModel):
     consent_declared_at: datetime
     consent_confirmed_at: datetime | None
     created_at: datetime
+
+
+class DifferenceOut(ApiModel):
+    """One requirement the caregiver does not meet: what was asked, what they offer."""
+
+    filter: HardFilter
+    requested_it: str
+    offered_it: str
+    health_related: bool = Field(description="Reveals a care need: never write it in an email")
+
+
+class AlternativeOut(ApiModel):
+    caregiver_id: uuid.UUID
+    caregiver_display_name: str
+    caregiver_first_name: str
+    distance_km: float
+    differences: list[DifferenceOut] = Field(min_length=1)
+
+
+class FamilyContactOut(ApiModel):
+    channel: ContactChannel
+    contacted_at: datetime
+
+
+class AlternativesOut(ApiModel):
+    """Active caregivers closest to a request, computed by code on the current data."""
+
+    matching_now: int = Field(ge=0, description="Caregivers who meet every requirement now")
+    alternatives: list[AlternativeOut] = Field(max_length=3)
+    last_contact: FamilyContactOut | None
+
+
+class FamilyContactIn(FormInput):
+    channel: ContactChannel
+    message_it: str | None = Field(
+        None, max_length=4000, description="Text of the email; required for `email` only"
+    )
+
+
+class CareRequestTermsIn(FormInput):
+    """What the family can agree to change. Care needs and contacts are not editable here."""
+
+    care_type: AvailabilityType
+    schedule: Schedule
+    period: Period
+    private_room_available: bool | None
+    needs_driver: bool
+    pets_at_home: bool
+    smoking_ok: bool
 
 
 class FamilyRequestView(ApiModel):

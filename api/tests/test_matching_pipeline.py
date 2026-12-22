@@ -269,6 +269,8 @@ def test_empty_pool_completes_with_no_candidates(session) -> None:
     match = session.get(Match, match.id)
     assert match.status is MatchStatus.COMPLETED
     assert match.candidates == [] and match.candidates_after_filters == 0
+    # Nothing to propose: the family must not read "Proposta pronta".
+    assert session.get(CareRequest, request.id).status is RequestStatus.IN_REVIEW
     assert [p.name for p in client.prompts] == ["extract"]
 
 

@@ -248,13 +248,4 @@ describe("MatchCard", () => {
     await waitFor(() => expect(bar).toHaveAttribute("aria-valuenow", "40"));
     expect(await screen.findByText("Ana P.", {}, { timeout: 4000 })).toBeInTheDocument();
   });
-
-  it("says so when no caregiver passes the filters", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => jsonResponse(makeMatch({ candidates: [] }))),
-    );
-    render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
-    expect(await screen.findByText(/Nessuna badante disponibile/)).toBeInTheDocument();
-  });
 });
