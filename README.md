@@ -70,6 +70,7 @@ to measure quality; it has not been run on the real model yet, so there are no s
 - **Needs, not diagnoses.** No names or contacts are ever sent to the LLM.
 - Designed with the AI Act in mind (Annex III, employment): a human decides, matches keep model,
   prompt and weights versions, design choices are documented.
+- [Fairness check](docs/fairness.md) by gender and age band, on synthetic data, with its limits.
 - GDPR, in place: explicit consent confirmed by an operator, cancellation and consent withdrawal
   by the family before the search starts, audit log, [draft DPIA](docs/dpia.md).
 - GDPR, **planned**: automatic deletion after 12 / 6 months

@@ -13,6 +13,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from decimal import Decimal
+from typing import Any
 
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, selectinload
@@ -133,7 +134,7 @@ def create_match(
 
 
 @dataclass(frozen=True)
-class _Pool:
+class Pool:
     """Plain data captured inside the first transaction, used while no transaction is open."""
 
     request_id: uuid.UUID
@@ -152,7 +153,7 @@ def _prescore(
     return covered * 2 + sum(c.score for c in code.values())
 
 
-def _load_pool(session: Session, match: Match, today: date) -> _Pool:
+def load_pool(session: Session, match: Match, today: date) -> Pool:
     request = session.scalar(
         select(CareRequest)
         .where(CareRequest.id == match.request_id)
@@ -214,7 +215,7 @@ def _load_pool(session: Session, match: Match, today: date) -> _Pool:
         scored.append((_prescore(cg, req_facts.needs, code), kept, profile, code))
     scored.sort(key=lambda x: (-x[0], x[1].distance_km, x[1].caregiver.id))
     weights = weights_of(session, match.weights_version)
-    return _Pool(
+    return Pool(
         request_id=request.id,
         form=anonymise.request_form(request, today=today),
         free_text=anonymise.free_text(request),
@@ -228,6 +229,30 @@ def _pinned_today() -> date | None:
     """MATCHING_TODAY, only where prompts must match recordings: never with a live model."""
     settings = get_settings()
     return settings.matching_today if settings.llm_mode in ("replay", "record") else None
+
+
+def judge_pool(
+    client: LlmClient,
+    pool: Pool,
+    needs: dict[str, Any],
+    *,
+    match_id: uuid.UUID | None = None,
+    progress: Progress = _no_progress,
+) -> list[ScoredCandidate]:
+    """One LLM call per candidate; the criteria that code can measure are never asked."""
+    candidates = []
+    total = len(pool.kept)
+    for i, (caregiver_id, distance, profile, code) in enumerate(pool.kept, start=1):
+        progress(25 + int(55 * (i - 1) / max(total, 1)), f"Valutazione candidate {i}/{total}")
+        verdict = client.complete_json(
+            judge.build(needs, pool.form, profile),
+            judge.JudgeOut,
+            purpose=LlmPurpose.JUDGE,
+            match_id=match_id,
+        )
+        scores = {c: CriterionScore(j.score, j.reason) for c, j in verdict.by_criterion().items()}
+        candidates.append(ScoredCandidate(caregiver_id, distance, scores={**scores, **code}))
+    return candidates
 
 
 def execute_match(
@@ -248,7 +273,7 @@ def execute_match(
     session.execute(delete(MatchCandidate).where(MatchCandidate.match_id == match_id))
     match.status = MatchStatus.RUNNING
     match.error = None
-    pool = _load_pool(session, match, today)
+    pool = load_pool(session, match, today)
     session.commit()  # the match row exists before any LLM call (DbCallLogger FK)
 
     # 2. LLM steps, no transaction open.
@@ -262,21 +287,8 @@ def execute_match(
     needs_data = needs.model_dump()
     progress(25, "Filtri")
 
-    candidates: list[ScoredCandidate] = []
-    profiles: dict[uuid.UUID, dict[str, object]] = {}
-    total = len(pool.kept)
-    for i, (caregiver_id, distance, profile, code) in enumerate(pool.kept, start=1):
-        progress(25 + int(55 * (i - 1) / max(total, 1)), f"Valutazione candidate {i}/{total}")
-        verdict = client.complete_json(
-            judge.build(needs_data, pool.form, profile),
-            judge.JudgeOut,
-            purpose=LlmPurpose.JUDGE,
-            match_id=match_id,
-        )
-        scores = {c: CriterionScore(j.score, j.reason) for c, j in verdict.by_criterion().items()}
-        candidates.append(ScoredCandidate(caregiver_id, distance, scores={**scores, **code}))
-        profiles[caregiver_id] = profile
-
+    candidates = judge_pool(client, pool, needs_data, match_id=match_id, progress=progress)
+    profiles = {caregiver_id: profile for caregiver_id, _, profile, _ in pool.kept}
     top = decide(candidates, pool.weights)
     explanations: dict[str, explain.CandidateExplanation] = {}
     if top:
