@@ -466,6 +466,7 @@ describe("MatchCard", () => {
     stubApi(vi.fn(async () => jsonResponse(makeMatch())));
     render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
     expect(await screen.findByRole("button", { name: "Scegli Ana P." })).toBeEnabled();
-    expect(screen.queryByText(/Non riproposte|stanza privata/)).toBeNull();
+    await screen.findByText(/^Persona assistita:/);
+    expect(screen.queryByText(/Non riproposte|non ha una stanza privata/)).toBeNull();
   });
 });
