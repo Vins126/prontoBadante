@@ -633,6 +633,12 @@ function matchStringDetail(rawDetail: string, status: number): DetailMapping | n
     if (normalized.startsWith("caregiver is already chosen for another request")) {
       return { message: CAREGIVER_RESERVED };
     }
+    if (normalized.startsWith("last verified main qualification")) {
+      return {
+        message:
+          "È la tua unica qualifica principale verificata. Aggiungi prima quella nuova e falla controllare da un operatore.",
+      };
+    }
     if (normalized.startsWith("caregiver has no main qualification")) {
       return {
         message:

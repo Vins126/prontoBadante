@@ -109,6 +109,9 @@ export default function Home() {
           <Link href="/privacy" className={FOOTER_LINK}>
             Privacy
           </Link>
+          <Link href="/login?next=/badante" className={FOOTER_LINK}>
+            Area badanti
+          </Link>
           <Link href="/login" className={FOOTER_LINK}>
             Accesso operatori
           </Link>

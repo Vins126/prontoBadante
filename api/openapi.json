@@ -440,6 +440,133 @@
             "description": "Not implemented yet (see the spec named in `detail`)"
           }
         }
+      },
+      "put": {
+        "tags": [
+          "caregivers"
+        ],
+        "summary": "Update My Profile",
+        "operationId": "update_my_profile_caregivers_me_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaregiverProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaregiverOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/caregivers/me/qualifications": {
+      "post": {
+        "tags": [
+          "caregivers"
+        ],
+        "summary": "Add My Qualification",
+        "description": "Unverified until an operator checks it in person.",
+        "operationId": "add_my_qualification_caregivers_me_qualifications_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QualificationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualificationOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/caregivers/me/qualifications/{qualification_id}": {
+      "delete": {
+        "tags": [
+          "caregivers"
+        ],
+        "summary": "Remove My Qualification",
+        "description": "409 for the last verified main one of an approved caregiver.",
+        "operationId": "remove_my_qualification_caregivers_me_qualifications__qualification_id__delete",
+        "parameters": [
+          {
+            "name": "qualification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Qualification Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/caregivers/me/availabilities": {
@@ -724,6 +851,109 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/QualificationOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/caregivers/{caregiver_id}/contacts": {
+      "put": {
+        "tags": [
+          "caregivers"
+        ],
+        "summary": "Update Caregiver Contacts",
+        "operationId": "update_caregiver_contacts_caregivers__caregiver_id__contacts_put",
+        "parameters": [
+          {
+            "name": "caregiver_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Caregiver Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaregiverContactsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaregiverOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/caregivers/{caregiver_id}/skills-check": {
+      "post": {
+        "tags": [
+          "caregivers"
+        ],
+        "summary": "Check Caregiver Skills",
+        "description": "The operator has looked at the skills the caregiver changed after the approval.",
+        "operationId": "check_caregiver_skills_caregivers__caregiver_id__skills_check_post",
+        "parameters": [
+          {
+            "name": "caregiver_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Caregiver Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaregiverOut"
                 }
               }
             }
@@ -3522,6 +3752,55 @@
         "title": "CaregiverAskOut",
         "description": "What a caregiver sees before answering: the work, never who the family is."
       },
+      "CaregiverContactsIn": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+?[0-9 ]{6,20}$",
+            "title": "Phone"
+          },
+          "municipality_code": {
+            "type": "string",
+            "pattern": "^\\d{6}$",
+            "title": "Municipality Code",
+            "examples": [
+              "037006"
+            ]
+          },
+          "address": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AddressIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Empty: municipality only"
+          },
+          "max_distance_km": {
+            "type": "integer",
+            "maximum": 300.0,
+            "minimum": 0.0,
+            "title": "Max Distance Km"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email",
+          "phone",
+          "municipality_code",
+          "max_distance_km"
+        ],
+        "title": "CaregiverContactsIn",
+        "description": "What an operator changes for a caregiver. The email is also her login."
+      },
       "CaregiverOut": {
         "properties": {
           "id": {
@@ -3551,6 +3830,19 @@
           },
           "status": {
             "$ref": "#/components/schemas/CaregiverStatus"
+          },
+          "skills_changed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skills Changed At",
+            "description": "Skills changed after the approval, to be checked by an operator"
           },
           "created_at": {
             "type": "string",
@@ -3688,6 +3980,7 @@
           "municipality_code",
           "municipality_name",
           "status",
+          "skills_changed_at",
           "created_at",
           "birth_date",
           "gender",
@@ -3710,6 +4003,115 @@
           "review_note"
         ],
         "title": "CaregiverOut"
+      },
+      "CaregiverProfileIn": {
+        "properties": {
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+?[0-9 ]{6,20}$",
+            "title": "Phone"
+          },
+          "municipality_code": {
+            "type": "string",
+            "pattern": "^\\d{6}$",
+            "title": "Municipality Code",
+            "examples": [
+              "037006"
+            ]
+          },
+          "address": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AddressIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Empty: municipality only"
+          },
+          "max_distance_km": {
+            "type": "integer",
+            "maximum": 300.0,
+            "minimum": 0.0,
+            "title": "Max Distance Km"
+          },
+          "has_driving_license": {
+            "type": "boolean",
+            "title": "Has Driving License"
+          },
+          "has_car": {
+            "type": "boolean",
+            "title": "Has Car"
+          },
+          "ok_with_pets": {
+            "type": "boolean",
+            "title": "Ok With Pets"
+          },
+          "smoker": {
+            "type": "boolean",
+            "title": "Smoker"
+          },
+          "cooking_styles": {
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "type": "array",
+            "title": "Cooking Styles"
+          },
+          "diets_handled": {
+            "items": {
+              "$ref": "#/components/schemas/Diet"
+            },
+            "type": "array",
+            "title": "Diets Handled"
+          },
+          "bio": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bio"
+          },
+          "languages": {
+            "items": {
+              "$ref": "#/components/schemas/LanguageIn"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Languages"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/SkillIn"
+            },
+            "type": "array",
+            "title": "Skills"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "phone",
+          "municipality_code",
+          "max_distance_km",
+          "has_driving_license",
+          "has_car",
+          "ok_with_pets",
+          "smoker",
+          "cooking_styles",
+          "diets_handled",
+          "languages",
+          "skills"
+        ],
+        "title": "CaregiverProfileIn",
+        "description": "What a caregiver changes by herself. Name, birth date and email go through an operator."
       },
       "CaregiverReviewIn": {
         "properties": {
@@ -3787,6 +4189,19 @@
           "status": {
             "$ref": "#/components/schemas/CaregiverStatus"
           },
+          "skills_changed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skills Changed At",
+            "description": "Skills changed after the approval, to be checked by an operator"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -3802,6 +4217,7 @@
           "municipality_code",
           "municipality_name",
           "status",
+          "skills_changed_at",
           "created_at"
         ],
         "title": "CaregiverSummary"

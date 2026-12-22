@@ -54,7 +54,7 @@ describe("LoginForm helpers", () => {
   it("maps roles to default landing routes", () => {
     expect(getDefaultRouteForRole("admin")).toBe("/admin");
     expect(getDefaultRouteForRole("operator")).toBe("/operatore");
-    expect(getDefaultRouteForRole("caregiver")).toBe("/");
+    expect(getDefaultRouteForRole("caregiver")).toBe("/badante");
   });
 });
 

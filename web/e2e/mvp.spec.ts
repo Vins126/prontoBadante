@@ -496,6 +496,41 @@ test("2. a caregiver applies and the operator approves the application", async (
   await detail.getByLabel(/Livello CCNL/).selectOption({ label: "CS" });
   await detail.getByRole("button", { name: "Conferma decisione" }).click();
   await expect(detail.getByText("Attiva", { exact: true }).first()).toBeVisible();
+
+  // Her own page, on a phone: a new distance and a new skill, which the operator then checks.
+  await page.setViewportSize({ width: 375, height: 740 });
+  await main.getByRole("link", { name: "Vai al tuo profilo" }).click();
+  await page.getByLabel("Email").fill(CAREGIVER_EMAIL);
+  await page.getByLabel("Password", { exact: true }).fill("badante-e2e-password-1");
+  await page.getByRole("button", { name: "Accedi" }).click();
+  await page.waitForURL(/\/badante$/);
+  await expect(main.getByText("Attivo", { exact: true })).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "caregiver page");
+  await main.getByRole("button", { name: "Modifica zona e spostamenti" }).click();
+  await main.getByLabel(/Raggio massimo/).fill("40");
+  await expectNoSeriousA11yViolations(page, "caregiver page, zone form");
+  await main.getByRole("button", { name: "Salva" }).click();
+  await expect(main.getByText("Fino a 40 km")).toBeVisible();
+  await main.getByRole("button", { name: "Modifica competenze" }).click();
+  await tick(page, "Mobilizzazione e trasferimenti");
+  await page.reload(); // what is being written stays
+  await expect(main.getByLabel("Mobilizzazione e trasferimenti").first()).toBeChecked();
+  await main.getByRole("button", { name: "Salva" }).click();
+  await expect(main.getByText(/controllerà le competenze/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+  await page.goto("/operatore/badanti");
+  await expect(page.getByRole("heading", { name: "Accesso non autorizzato" })).toBeVisible();
+
+  await operator.reload();
+  await expect(detail.getByText(/Raggio di 40 km/)).toBeVisible();
+  await expectNoSeriousA11yViolations(operator, "caregiver with changed skills");
+  await detail.getByRole("button", { name: "Modifica contatti e raggio" }).click();
+  await expectNoSeriousA11yViolations(operator, "contacts form");
+  await detail.getByRole("button", { name: "Annulla" }).click();
+  await detail.getByRole("button", { name: "Ho controllato le competenze" }).click();
+  await expect(detail.getByText("Competenze segnate come controllate.")).toBeVisible();
 });
 
 /** From the request page: confirm consent if needed, start the match, open its card. */
