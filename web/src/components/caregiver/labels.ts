@@ -265,11 +265,14 @@ export function formatTimeRange(
   startTime: string | null | undefined,
   endTime: string | null | undefined,
 ): string {
+  // The API sends seconds ("09:00:00"), the form does not.
+  const start = startTime?.slice(0, 5);
+  const end = endTime?.slice(0, 5);
   if (type === "live_in") {
-    return startTime ? `dalle ${startTime} (convivenza)` : "convivenza";
+    return start ? `dalle ${start} (convivenza)` : "convivenza";
   }
-  if (startTime && endTime) return `${startTime} – ${endTime}`;
-  if (startTime) return `dalle ${startTime}`;
-  if (endTime) return `fino alle ${endTime}`;
+  if (start && end) return `${start} – ${end}`;
+  if (start) return `dalle ${start}`;
+  if (end) return `fino alle ${end}`;
   return "orario non indicato";
 }

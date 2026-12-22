@@ -40,6 +40,9 @@ sequenceDiagram
   Note over W,A: the caregiver answers from her link: POST /proposal/view, /proposal/answer
   Op->>W: after her yes, sends the proposal to the family
   W->>A: POST /matches/{id}/send
+  Note over W,A: the family answers from its page, after the code: GET /family/request/proposal, POST .../answer
+  Op->>W: calls the family and confirms its yes (a no needs no confirmation)
+  W->>A: POST /matches/{id}/outcome
 ```
 
 No DB transaction is held open during LLM calls; the job can be retried from the start

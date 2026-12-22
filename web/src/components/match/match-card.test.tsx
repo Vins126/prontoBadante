@@ -107,6 +107,7 @@ function makeMatch(overrides: Partial<MatchOut> = {}): MatchOut {
     caregiver_confirmed_at: null,
     sent_channel: null,
     sent_at: null,
+    family_accepted_at: null,
     outcome: null,
     outcome_note: null,
     follow_up_status: null,
@@ -347,6 +348,22 @@ describe("MatchCard", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/nel frattempo/);
     expect(await screen.findByText(/Cosa ha risposto la famiglia/)).toBeInTheDocument();
+  });
+
+  it("shows a yes given from the family's page and leaves the confirmation to the operator", async () => {
+    const sent = makeMatch({
+      selected_candidate_id: candidate(1, "Ana P.").id,
+      sent_channel: "email",
+      sent_at: "2026-12-16T11:00:00Z",
+      family_accepted_at: "2026-12-16T12:30:00Z",
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => jsonResponse(sent)),
+    );
+    render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
+    expect(await screen.findByText(/ha accettato dalla sua pagina/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "La famiglia ha accettato" })).toBeEnabled();
   });
 
   it("records the family's answer and then the follow-up", async () => {

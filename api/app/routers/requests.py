@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi import status as http_status
 from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
-from sqlalchemy import ColumnElement, and_, case, func, or_, select, true
+from sqlalchemy import ColumnElement, and_, case, exists, func, or_, select, true
 from sqlalchemy.orm import Session, contains_eager, joinedload
 
 from app.addresses import address_of
@@ -25,7 +25,7 @@ from app.families.follow_up import (
 )
 from app.families.service import FamilyRequestValidationError
 from app.matching.alternatives import find_alternatives
-from app.models import CareRecipient, CareRequest, Municipality, Requester
+from app.models import CareRecipient, CareRequest, Match, Municipality, Requester
 from app.models.enums import RequestStatus
 from app.routers import PENDING
 from app.schemas.common import Period, Schedule
@@ -128,6 +128,10 @@ def _reject_request_body(request: Request) -> None:
 
 # Project only summary fields: names, but no contact details and no care needs.
 _REQUESTER_NAME = Requester.first_name + " " + Requester.last_name
+# Only while its answer waits for the operator: later the status says it.
+_FAMILY_ACCEPTED = (CareRequest.status == RequestStatus.OUTCOME_SENT) & exists().where(
+    Match.request_id == CareRequest.id, Match.family_accepted_at.is_not(None)
+)
 _REQUEST_SUMMARY = (
     select(
         CareRequest.id,
@@ -139,6 +143,7 @@ _REQUEST_SUMMARY = (
         _REQUESTER_NAME.label("requester_name"),
         CareRecipient.first_name.label("care_recipient_first_name"),
         CareRequest.start_date,
+        _FAMILY_ACCEPTED.label("family_accepted"),
         CareRequest.created_at,
         CareRequest.assigned_operator_id,
     )
@@ -258,7 +263,9 @@ def list_requests(
         # Also keeps an absurd page number away from PostgreSQL's OFFSET.
         return CareRequestQueue(items=[], total=total, counts=counts)
 
-    submitted_first = case((CareRequest.status == RequestStatus.SUBMITTED, 0), else_=1)
+    submitted_first = case(
+        (CareRequest.status == RequestStatus.SUBMITTED, 0), (_FAMILY_ACCEPTED, 0), else_=1
+    )
     rows = session.execute(
         _REQUEST_SUMMARY.where(CareRequest.status.in_(wanted), search)
         .order_by(submitted_first, CareRequest.created_at.asc(), CareRequest.id.asc())

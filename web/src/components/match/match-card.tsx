@@ -5,6 +5,7 @@ import { Info, Mail, Phone } from "lucide-react";
 import { toast } from "sonner";
 
 import { isString } from "@/components/staff/drafts";
+import { formatDateTimeIt } from "@/components/requests/labels";
 import { useStaffDraft } from "@/components/staff/use-staff-draft";
 import { BackLink } from "@/components/staff/back-link";
 import { Button } from "@/components/ui/button";
@@ -640,6 +641,13 @@ function AnswerCard({
   return (
     <Card>
       <CardContent className="flex flex-col gap-3 py-5">
+        {match.family_accepted_at && (
+          <p className="rounded-lg border border-brand bg-brand/5 p-3 font-bold">
+            La famiglia ha accettato dalla sua pagina il{" "}
+            {formatDateTimeIt(match.family_accepted_at)}. Chiamala, poi conferma qui:
+            l&apos;assistenza parte solo dopo la tua conferma.
+          </p>
+        )}
         <p>
           Proposta inviata per {channelLabel[channel]}
           {match.outcome === "no_answer" ? ". Ancora nessuna risposta." : "."} Cosa ha risposto la

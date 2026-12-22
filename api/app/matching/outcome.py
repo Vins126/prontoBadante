@@ -14,8 +14,9 @@ from fastapi import Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from app.audit import audit
+from app.audit import audit, audit_family
 from app.config import get_settings
+from app.families.service import magic_link_url
 from app.mail import MailError, send_email
 from app.matching.caregiver_ask import clear_ask, ensure_not_reserved
 from app.matching.declined import OUTCOME_ACTION, declined_caregivers
@@ -103,6 +104,7 @@ def render_proposal_email(
     caregiver_first_name: str,
     availabilities: list[Availability],
     operator_note: str | None,
+    page_url: str,
 ) -> tuple[str, str]:
     """Render the Italian proposal email sent to the family.
 
@@ -135,15 +137,18 @@ def render_proposal_email(
     ]
     if operator_note:
         paragraphs.append(f"Note dell'operatore:\n{operator_note}")
+    paragraphs.append(
+        "Per rispondere apri la tua pagina personale: ti manderemo un codice per email, poi potrai "
+        f"accettare o chiedere un'altra proposta.\n{page_url}\n"
+        "Il link è valido per 7 giorni. Non condividerlo con altre persone."
+    )
     # Replies reach someone only when a Reply-To mailbox is configured.
     contact = (
         "rispondi a questa email oppure contatta il nostro servizio."
         if get_settings().mail_reply_to
         else "contatta il nostro servizio."
     )
-    paragraphs.append(
-        f"Per confermare, chiedere informazioni o valutare un'altra soluzione, {contact}"
-    )
+    paragraphs.append(f"Preferisci parlare con noi o vuoi altre informazioni? Allora {contact}")
     paragraphs.append("Un cordiale saluto,\nIl team di prontoBadante")
     return PROPOSAL_EMAIL_SUBJECT, "\n\n".join(paragraphs) + "\n"
 
@@ -247,6 +252,8 @@ def decide_match(
         match.sent_at = None
         match.outcome = None
         match.outcome_at = None
+        match.sent_note = None
+        match.family_accepted_at = None
     clear_ask(match)
     match.selected_candidate_id = candidate.id
     match.operator_note = note
@@ -317,12 +324,12 @@ def send_match_proposal(
     ensure_not_reserved(session, caregiver.id, care_request.id)
 
     if body.channel is ContactChannel.EMAIL:
-        note_for_email = custom_message if custom_message is not None else match.operator_note
         subject, body_text = render_proposal_email(
             requester_first_name=care_request.requester.first_name,
             caregiver_first_name=caregiver.first_name,
             availabilities=list(caregiver.availabilities),
-            operator_note=note_for_email,
+            operator_note=custom_message if custom_message is not None else match.operator_note,
+            page_url=magic_link_url(care_request.id),
         )
         try:
             send_email(care_request.requester.email, subject, body_text)
@@ -335,6 +342,7 @@ def send_match_proposal(
 
     previous_request_status = care_request.status
     match.sent_channel = body.channel
+    match.sent_note = custom_message if custom_message is not None else match.operator_note
     match.sent_at = datetime.now(UTC)
     care_request.status = RequestStatus.OUTCOME_SENT
 
@@ -360,10 +368,13 @@ def record_match_outcome(
     session: Session,
     match_id: uuid.UUID,
     body: OutcomeIn,
-    actor: User,
+    actor: User | None,
     request: Request | None = None,
 ) -> Match:
-    """Record the family's answer (`accepted`, `declined`, `no_answer`)."""
+    """Record the family's answer (`accepted`, `declined`, `no_answer`).
+
+    `actor=None`: the family itself declined from its page (`family_answer.py`).
+    """
     note = _normalize_text(body.note, field_name="note", max_length=MAX_NOTE_LENGTH)
     care_request, match = _lock_request_and_match(session, match_id)
 
@@ -413,15 +424,10 @@ def record_match_outcome(
     match.outcome_note = note
     audit_details["request_to_status"] = care_request.status.value
 
-    audit(
-        session,
-        actor,
-        OUTCOME_ACTION,
-        "match",
-        str(match.id),
-        request,
-        **audit_details,
-    )
+    if actor is None:
+        audit_family(session, OUTCOME_ACTION, "match", str(match.id), request, **audit_details)
+    else:
+        audit(session, actor, OUTCOME_ACTION, "match", str(match.id), request, **audit_details)
     session.commit()
     return match
 

@@ -15,7 +15,7 @@
 - OTP: 6 digits, 10 min, 5 attempts, stored hashed. MVP: "SMS" is simulated by logging and by
   an email to Mailpit; keep an `OtpSender` protocol so a real SMS provider can be plugged in.
 - Data beyond the status (e.g. the proposed caregiver after `outcome_sent`) requires a verified
-  OTP in the session: not exposed in the MVP contract yet; just set the session flag.
+  OTP in the session. Used by the proposal and its answer (#105).
 - Status labels: same Italian strings as `web/src/lib/labels.ts`.
 
 ## Files

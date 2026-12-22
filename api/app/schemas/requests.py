@@ -16,6 +16,7 @@ from app.models.enums import (
     Relationship,
     RequestStatus,
 )
+from app.schemas.caregivers import AvailabilityIn
 from app.schemas.common import (
     AddressIn,
     ApiModel,
@@ -104,6 +105,7 @@ class CareRequestSummary(ApiModel):
     requester_name: str
     care_recipient_first_name: str
     start_date: date
+    family_accepted: bool = Field(description="A yes from the family's page, to be confirmed")
     created_at: datetime
     assigned_operator_id: uuid.UUID | None
 
@@ -229,6 +231,21 @@ class FamilyRequestView(ApiModel):
     status: RequestStatus
     status_label_it: str
     updated_at: datetime
+
+
+class FamilyProposalOut(ApiModel):
+    """The proposed caregiver, only after the one-time code: first name, no contacts."""
+
+    caregiver_first_name: str
+    availabilities: list[AvailabilityIn]
+    operator_note: str | None
+    accepted_at: datetime | None = Field(
+        description="The family already said yes: an operator calls to confirm"
+    )
+
+
+class FamilyAnswerIn(ApiModel):
+    answer: Literal["accepted", "declined"]
 
 
 class MagicLinkIn(ApiModel):

@@ -1207,6 +1207,76 @@
         }
       }
     },
+    "/family/request/proposal": {
+      "get": {
+        "tags": [
+          "family"
+        ],
+        "summary": "My Proposal",
+        "description": "The caregiver proposed by the operator. Needs the one-time code (403 without).",
+        "operationId": "my_proposal_family_request_proposal_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyProposalOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          }
+        }
+      }
+    },
+    "/family/request/proposal/answer": {
+      "post": {
+        "tags": [
+          "family"
+        ],
+        "summary": "Answer My Proposal",
+        "description": "A yes waits for the operator's confirmation; a no goes back to the choice at once.",
+        "operationId": "answer_my_proposal_family_request_proposal_answer_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyAnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyRequestView"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/family/otp": {
       "post": {
         "tags": [
@@ -3498,6 +3568,11 @@
             "format": "date",
             "title": "Start Date"
           },
+          "family_accepted": {
+            "type": "boolean",
+            "title": "Family Accepted",
+            "description": "A yes from the family's page, to be confirmed"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -3528,6 +3603,7 @@
           "requester_name",
           "care_recipient_first_name",
           "start_date",
+          "family_accepted",
           "created_at",
           "assigned_operator_id"
         ],
@@ -4600,6 +4676,24 @@
         "title": "DifferenceOut",
         "description": "One requirement the caregiver does not meet: what was asked, what they offer."
       },
+      "FamilyAnswerIn": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "declined"
+            ],
+            "title": "Answer"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "answer"
+        ],
+        "title": "FamilyAnswerIn"
+      },
       "FamilyCancelIn": {
         "properties": {
           "reason": {
@@ -4664,6 +4758,55 @@
           "contacted_at"
         ],
         "title": "FamilyContactOut"
+      },
+      "FamilyProposalOut": {
+        "properties": {
+          "caregiver_first_name": {
+            "type": "string",
+            "title": "Caregiver First Name"
+          },
+          "availabilities": {
+            "items": {
+              "$ref": "#/components/schemas/AvailabilityIn"
+            },
+            "type": "array",
+            "title": "Availabilities"
+          },
+          "operator_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operator Note"
+          },
+          "accepted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted At",
+            "description": "The family already said yes: an operator calls to confirm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "caregiver_first_name",
+          "availabilities",
+          "operator_note",
+          "accepted_at"
+        ],
+        "title": "FamilyProposalOut",
+        "description": "The proposed caregiver, only after the one-time code: first name, no contacts."
       },
       "FamilyRequestView": {
         "properties": {
@@ -5292,6 +5435,19 @@
             ],
             "title": "Sent At"
           },
+          "family_accepted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Family Accepted At",
+            "description": "The family said yes from its page: the operator confirms it"
+          },
           "outcome": {
             "anyOf": [
               {
@@ -5391,6 +5547,7 @@
           "caregiver_confirmed_at",
           "sent_channel",
           "sent_at",
+          "family_accepted_at",
           "outcome",
           "outcome_note",
           "follow_up_status",

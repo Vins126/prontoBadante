@@ -58,6 +58,9 @@ class MatchOut(ApiModel):
     )
     sent_channel: ContactChannel | None
     sent_at: datetime | None
+    family_accepted_at: datetime | None = Field(
+        description="The family said yes from its page: the operator confirms it"
+    )
     outcome: MatchOutcome | None
     outcome_note: str | None = Field(
         description="Internal note on the family's last answer; kept while another is chosen"
