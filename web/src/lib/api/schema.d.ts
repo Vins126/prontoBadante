@@ -55,6 +55,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reference/addresses/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Search Addresses
+         * @description Suggestions while typing a street. Nothing is stored.
+         */
+        post: operations["search_addresses_reference_addresses_search_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reference/addresses/nearby": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Nearby Addresses
+         * @description Addresses around the browser's position. The position is not stored.
+         */
+        post: operations["nearby_addresses_reference_addresses_nearby_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/login": {
         parameters: {
             query?: never;
@@ -724,6 +764,50 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AddressIn
+         * @description A street chosen in the form, with the point the map gives for it (ADR 0007).
+         */
+        AddressIn: {
+            /** Street */
+            street: string;
+            /** House Number */
+            house_number?: string | null;
+            /** Postal Code */
+            postal_code?: string | null;
+            /**
+             * Lat
+             * @description Italy only
+             */
+            lat: number;
+            /**
+             * Lon
+             * @description Italy only
+             */
+            lon: number;
+        };
+        /** AddressOut */
+        AddressOut: {
+            /** Street */
+            street: string;
+            /** House Number */
+            house_number: string | null;
+            /** Postal Code */
+            postal_code: string | null;
+            municipality: components["schemas"]["MunicipalityOut"];
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+        };
+        /**
+         * AddressSearchIn
+         * @description In the body, not in the URL: addresses must not end up in access logs.
+         */
+        AddressSearchIn: {
+            /** Query */
+            query: string;
+        };
         /** AlternativeOut */
         AlternativeOut: {
             /**
@@ -815,6 +899,8 @@ export interface components {
              * @example 037006
              */
             municipality_code: string;
+            /** @description Empty: municipality only */
+            address?: components["schemas"]["AddressIn"] | null;
             /** Functional Needs */
             functional_needs: components["schemas"]["FunctionalNeed"][];
             /** Languages */
@@ -987,6 +1073,8 @@ export interface components {
              * @example 037006
              */
             municipality_code: string;
+            /** @description Empty: municipality only */
+            address?: components["schemas"]["AddressIn"] | null;
             /**
              * Max Distance Km
              * @default 20
@@ -1083,6 +1171,7 @@ export interface components {
             phone: string;
             /** Max Distance Km */
             max_distance_km: number;
+            address: components["schemas"]["AddressIn"] | null;
             /** Has Driving License */
             has_driving_license: boolean;
             /** Has Car */
@@ -1572,6 +1661,13 @@ export interface components {
             /** End */
             end?: string | null;
         };
+        /** PositionIn */
+        PositionIn: {
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+        };
         /**
          * QualificationIn
          * @description If supplied, expires_on must be on or after issued_on.
@@ -1860,6 +1956,86 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    search_addresses_reference_addresses_search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressSearchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddressOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description No map server: ask for the municipality instead */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    nearby_addresses_reference_addresses_nearby_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PositionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddressOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description No map server: ask for the municipality instead */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

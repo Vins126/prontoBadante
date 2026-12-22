@@ -36,7 +36,7 @@ export const APPLICATION_STEPS: readonly StepDefinition[] = [
     number: 2,
     shortTitle: "Zona e spostamenti",
     title: "Dove vivi e quanto ti sposti",
-    description: "Indica il comune in cui abiti e fino a che distanza puoi lavorare.",
+    description: "Indica dove abiti e fino a che distanza puoi lavorare.",
   },
   {
     number: 3,

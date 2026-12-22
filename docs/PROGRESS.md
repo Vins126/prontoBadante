@@ -2,6 +2,20 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: street addresses on our own map server (ADR 0007)
+- Families and caregivers type street, number and town, or share their position, and pick the
+  address from a list. Who does not find the street picks only the municipality, as before.
+- Photon (`--profile maps`, OpenStreetMap data for Italy) runs on our server and only the API
+  calls it. Addresses are never in API URLs, logs or prompts, and are removed from free text.
+- The full address is stored and staff see it. Distances run from it, otherwise from the
+  municipality centre. The closest caregivers of an empty search use the same distances. Migration 0004; the LLM
+  recordings stay valid.
+- Checked: API and web suites; the end-to-end flows in Chromium without the map server; search
+  and position with the real map of Italy (98% of a sample of 89,000 streets has a known
+  municipality).
+- **Not verified:** the `photon` image (no Docker where this was written; its script ran on a
+  small map), the import on arm64, Safari. #67 must also delete the new columns.
+
 ## 2026-12-22: J1 a search with no result is no longer a dead end (#76)
 - When nobody passes the hard filters, the operator sees up to three closest caregivers with
   every requirement they do not meet (asked / offered). Computed by code, no LLM, no percentage.

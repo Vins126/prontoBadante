@@ -2,6 +2,8 @@
  * State, client-side validation (mirroring CaregiverApplicationIn + B1 service rules),
  * payload builder, and server-error mapping for the caregiver application wizard (spec B3).
  */
+import { addressPayload, type AddressIn } from "@/components/address/address";
+
 import type {
   AvailabilityIn,
   AvailabilityType,
@@ -62,6 +64,8 @@ export interface CaregiverFormState {
   // Step 2: Zona e spostamenti
   municipality_code: string;
   municipality: MunicipalityOut | null;
+  /** Null when only the municipality is known. */
+  address: AddressIn | null;
   max_distance_km: string;
   has_driving_license: boolean;
   has_car: boolean;
@@ -147,6 +151,7 @@ export function createInitialFormState(): CaregiverFormState {
     password: "",
     municipality_code: "",
     municipality: null,
+    address: null,
     max_distance_km: "20",
     has_driving_license: false,
     has_car: false,
@@ -302,7 +307,8 @@ export function validateStep(
 
   if (step === 2) {
     if (!state.municipality_code || !ISTAT_RE.test(state.municipality_code)) {
-      errors.municipality_code = "Seleziona un comune dall'elenco.";
+      errors.municipality_code =
+        "Scrivi l'indirizzo e sceglilo dall'elenco, oppure scegli il comune.";
     }
 
     const distance = parseStrictInt(state.max_distance_km);
@@ -616,6 +622,7 @@ export function buildCaregiverApplicationPayload(
     phone: state.phone.trim(),
     password: state.password,
     municipality_code: state.municipality_code.trim(),
+    address: addressPayload(state.address),
     max_distance_km: Number(state.max_distance_km.trim()),
     has_driving_license: state.has_driving_license,
     has_car: state.has_car,
@@ -694,6 +701,8 @@ export function stepForErrorKey(key: string): StepNumber {
   }
   if (
     key === "municipality_code" ||
+    key === "address" ||
+    key.startsWith("address.") ||
     key === "max_distance_km" ||
     key === "has_driving_license" ||
     key === "has_car"
@@ -740,7 +749,7 @@ export function fieldIdForErrorKey(key: string): string {
   if (key === "languages") return "lang-0-language";
   if (key === "availabilities") return "avail-0-type-live_in";
   if (key === "cooking_styles") return "cooking-style-input";
-  if (key === "municipality_code") return "municipality-input";
+  if (key === "municipality_code" || key.startsWith("address")) return "municipality-input";
 
   const langMatch = /^languages\.(\d+)\.(language|level)$/.exec(key);
   if (langMatch) return `lang-${langMatch[1]}-${langMatch[2]}`;

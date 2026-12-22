@@ -12,7 +12,7 @@ import {
   formatWeekdays,
   genderLabel,
   languageLabel,
-  municipalityLabel,
+  staffAddress,
 } from "@/components/requests/labels";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -41,7 +41,8 @@ function Profile({ profile }: { profile: Caregiver }) {
         <p>Telefono: {profile.phone}</p>
         <p>Email: {profile.email}</p>
         <p>
-          Comune: {municipalityLabel(profile.municipality_name)} · Raggio di{" "}
+          {profile.address ? "Indirizzo" : "Comune"}:{" "}
+          {staffAddress(profile.address, profile.municipality_name)} · Raggio di{" "}
           {profile.max_distance_km} km
         </p>
         {profile.bio && (

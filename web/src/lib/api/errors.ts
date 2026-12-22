@@ -64,6 +64,9 @@ const FIELD_LABELS: ReadonlyMap<string, string> = new Map([
   ["gender", "Genere"],
   ["phone", "Telefono"],
   ["municipality_code", "Comune"],
+  ["address", "Indirizzo"],
+  ["street", "Via"],
+  ["house_number", "Numero civico"],
   ["max_distance_km", "Distanza massima (km)"],
   ["has_driving_license", "Patente di guida"],
   ["has_car", "Auto propria"],
@@ -189,6 +192,13 @@ const DETAIL_422_EXACT: ReadonlyMap<string, DetailMapping> = new Map([
     {
       field: "municipality_code",
       message: "Il comune selezionato non è valido.",
+    },
+  ],
+  [
+    "address is not in the municipality",
+    {
+      field: "municipality_code",
+      message: "L'indirizzo non corrisponde al comune. Cercalo di nuovo.",
     },
   ],
   [
