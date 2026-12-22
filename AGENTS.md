@@ -28,7 +28,8 @@ Full design (Italian): [docs/design.md](docs/design.md). Diagrams: [docs/diagram
 | Alternatives when nobody matches | done | J1 |
 | Operator and admin web | done | E1-E4 |
 | End-to-end MVP: Playwright scenarios, e2e CI job | done | I1 |
-| Deploy and backups, retention, data export | todo | #94, #67, #96 |
+| Production stack, encrypted backups | done, not on a real server yet | #94 |
+| Retention, data export | todo | #67, #96 |
 | Everything else, in order | todo | #115 |
 
 Live progress: [docs/PROGRESS.md](docs/PROGRESS.md). Update it in every PR.

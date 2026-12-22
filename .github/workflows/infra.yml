@@ -1,0 +1,26 @@
+name: Infra
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - infra/**
+      - api/Dockerfile
+      - web/Dockerfile
+      - api/migrations/**
+      - .github/workflows/infra.yml
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+jobs:
+  production-stack:
+    name: Production stack (HTTPS, backup, restore)
+    runs-on: ubuntu-24.04-arm # same architecture as the server
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y age
+      - run: infra/smoke-test.sh

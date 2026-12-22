@@ -2,6 +2,20 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: K9 production stack, encrypted backups, demo reset (#94)
+- `infra/compose.prod.yml`: nginx with HTTPS is the only thing reachable; certbot renews; API,
+  worker, web and database stay inside. Steps for a clean server in `infra/README.md`.
+- Daily `pg_dump` encrypted with a public key, 14 days, optional copy elsewhere. The restore refuses
+  a database with tables.
+- `demo` profile: invented data, wiped every night at 02:30 UTC, emails in Mailpit, a notice on
+  every page.
+- `infra/smoke-test.sh` starts it all and checks HTTPS, ports, client address, logs, restore and
+  reset; the new `Infra` workflow runs it on arm64. It found two mistakes: another container could
+  take the address of nginx, and the access log kept the tokens of the email links.
+- The web calls `/api` on its own origin in production, so the image does not know the domain.
+- **Not verified:** a real server, a real certificate and its renewal, the upload to Object Storage.
+  There is no command yet to create the first admin without the demo data.
+
 ## 2026-12-22: K18 fairness check on the proposals (#103)
 - `python -m app.matching.fairness`: selection rate and average percentage by gender and age band,
   from the recorded answers. Results and limits in `docs/fairness.md`; a test keeps it current.

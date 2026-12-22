@@ -15,5 +15,6 @@ describe("resolveApiBaseUrl", () => {
     );
     expect(resolveApiBaseUrl("http://localhost:8000", "example.org")).toBe("http://localhost:8000");
     expect(resolveApiBaseUrl("http://localhost:8000", undefined)).toBe("http://localhost:8000");
+    expect(resolveApiBaseUrl("/api", "localhost")).toBe("/api");
   });
 });

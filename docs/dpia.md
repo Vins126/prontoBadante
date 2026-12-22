@@ -102,14 +102,14 @@ Likelihood and severity are the team's estimate for a real service, with today's
 
 | Risk | Measures in place | Still missing | Risk today |
 |---|---|---|---|
-| **Unauthorised access to health data or home addresses** | argon2 passwords, mandatory 2FA for staff, roles checked by the API, signed links and cookies that expire, one family session per request (7 days), a browser remembered for 30 days skips the 2FA code but not the password, audit of staff access to requests, caregiver profiles and matches | Encrypted backups and production setup (#94), list and removal of remembered browsers (#120), access log pages for the admin (#98), encryption at rest | High |
+| **Unauthorised access to health data or home addresses** | argon2 passwords, mandatory 2FA for staff, roles checked by the API, signed links and cookies that expire, one family session per request (7 days), a browser remembered for 30 days skips the 2FA code but not the password, audit of staff access to requests, caregiver profiles and matches | List and removal of remembered browsers (#120), access log pages for the admin (#98), encryption at rest | High |
 | **Data sent to the LLM is reused or leaked** | No identifiers, free text cleaned, prompts and answers not stored in the call log, replay mode by default | Agreement with an EU provider or a self-hosted model | High |
 | **Discrimination in the choice of caregivers** (art. 10 D.Lgs. 276/2003) | No protected characteristics (a test enforces it), age and gender hidden from the LLM, fixed rubric, weights visible and versioned, gender only as a preference for intimate care, a test that another gender or age gives the same score, [selection rates by gender and age](fairness.md) | An acceptable threshold and a check on enough cases, evaluation on the real model (#93) | Medium |
 | **Decisions left to the machine** (art. 22) | Code computes the ranking, the operator chooses and sends, strengths and weaknesses shown with reasons, a notice reminds to check | Caregivers excluded by the filters or ranked fourth are not told why, and have no way to contest (#110 helps the operator only) | Medium |
 | **Wrong or invented explanations** | Schema validation, reasons shown for each score, operator check | Faithfulness never measured on the real model (#93) | Medium |
 | **Manipulation through free text** (prompt injection) | Text passed as delimited data, output validated, percentage computed by code, dedicated eval case | Live evaluation (#93) | Low |
 | **Data kept too long** | None that runs today | Retention job (#67) | High |
-| **Loss of data** | Database volume kept across restarts | Backups and a restore test (#94) | High |
+| **Loss of data** | Database volume kept across restarts, daily encrypted copies kept 14 days (the server has only the public key), restore tested in CI | Copies outside the server: ready, to be configured | Medium |
 | **Unsuitable caregiver near a vulnerable person** | Identity and qualification checked in person by an operator, main qualification required and not expired | Reminder of expiring qualifications (#101) | Medium |
 
 ## 6. Before any real data
@@ -117,7 +117,8 @@ Likelihood and severity are the team's estimate for a real service, with today's
 1. Name the controller and sign the agreements with every processor **[legal check]**.
 2. Replace the LLM endpoint: EU provider with a GDPR agreement, or self-hosted model.
 3. Automatic deletion (#67), export (#96), complete privacy notices **[legal check]**.
-4. Production setup with HTTPS, encrypted backups and a tested restore (#94).
+4. The production setup of `infra/` on a real server, with backups copied elsewhere and a restore
+   tried by whoever will have to do it.
 5. A retention period for logs.
 6. Live evaluation (#93) and fairness check (`docs/fairness.md`) on enough cases, with acceptable
    thresholds decided first.
