@@ -1474,6 +1474,7 @@
           "matching"
         ],
         "summary": "List Matches For Request",
+        "description": "Runs of a request, newest first. Open one for its scores and reasons.",
         "operationId": "list_matches_for_request_requests__request_id__matches_get",
         "parameters": [
           {
@@ -1495,7 +1496,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/MatchOut"
+                    "$ref": "#/components/schemas/MatchSummary"
                   },
                   "title": "Response List Matches For Request Requests  Request Id  Matches Get"
                 }
@@ -1570,6 +1571,7 @@
           "matching"
         ],
         "summary": "Get Match",
+        "description": "Scores and reasons can reveal care needs: a completed match writes an audit entry.\n\nA queued, running or failed one has nothing to show and is polled: no entry.",
         "operationId": "get_match_matches__match_id__get",
         "parameters": [
           {
@@ -4432,6 +4434,56 @@
           "failed"
         ],
         "title": "MatchStatus"
+      },
+      "MatchSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MatchStatus"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MatchOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "sent_at",
+          "outcome",
+          "created_at"
+        ],
+        "title": "MatchSummary",
+        "description": "A run in the request's list: no scores or reasons, which can reveal care needs."
       },
       "MeOut": {
         "properties": {

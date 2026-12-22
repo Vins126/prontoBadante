@@ -66,6 +66,16 @@ class MatchOut(ApiModel):
     )
 
 
+class MatchSummary(ApiModel):
+    """A run in the request's list: no scores or reasons, which can reveal care needs."""
+
+    id: uuid.UUID
+    status: MatchStatus
+    sent_at: datetime | None
+    outcome: MatchOutcome | None
+    created_at: datetime
+
+
 class MatchStarted(ApiModel):
     match_id: uuid.UUID
     job_id: uuid.UUID

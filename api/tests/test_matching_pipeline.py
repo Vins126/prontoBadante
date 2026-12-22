@@ -320,7 +320,8 @@ def test_start_on_submitted_request_is_409(client, as_role, session) -> None:
 
 
 def test_api_and_worker_end_to_end(client, as_role, session) -> None:
-    as_role(Role.OPERATOR)
+    session.add(as_role(Role.OPERATOR))  # the audit row of the opened match references it
+    session.commit()
     request = _request_with(session, lambda n: n >= 3)
     started = client.post(f"/requests/{request.id}/matches")
     assert started.status_code == 202

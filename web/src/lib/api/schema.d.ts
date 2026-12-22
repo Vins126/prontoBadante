@@ -593,7 +593,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Matches For Request */
+        /**
+         * List Matches For Request
+         * @description Runs of a request, newest first. Open one for its scores and reasons.
+         */
         get: operations["list_matches_for_request_requests__request_id__matches_get"];
         put?: never;
         /**
@@ -631,7 +634,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Match */
+        /**
+         * Get Match
+         * @description Scores and reasons can reveal care needs: a completed match writes an audit entry.
+         *
+         *     A queued, running or failed one has nothing to show and is polled: no entry.
+         */
         get: operations["get_match_matches__match_id__get"];
         put?: never;
         post?: never;
@@ -1695,6 +1703,26 @@ export interface components {
          * @enum {string}
          */
         MatchStatus: "queued" | "running" | "completed" | "failed";
+        /**
+         * MatchSummary
+         * @description A run in the request's list: no scores or reasons, which can reveal care needs.
+         */
+        MatchSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            status: components["schemas"]["MatchStatus"];
+            /** Sent At */
+            sent_at: string | null;
+            outcome: components["schemas"]["MatchOutcome"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** MeOut */
         MeOut: {
             /**
@@ -3157,7 +3185,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MatchOut"][];
+                    "application/json": components["schemas"]["MatchSummary"][];
                 };
             };
             /** @description Validation Error */

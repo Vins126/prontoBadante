@@ -2,6 +2,13 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: K31 opening a match is audited (#124)
+- `GET /matches/{id}` writes `match.viewed`, with ids only, when the match has a result to show.
+  The polling of a running search writes nothing.
+- `GET /requests/{id}/matches` answers with id, dates, status and outcome only: scores and reasons
+  need the match to be opened.
+- **Not verified:** every reload of the page writes a row; nobody has judged if it is too many.
+
 ## 2026-12-22: U4 the operator queue says who and what next (#84)
 - Five groups by next action, each with its count: to call, ready for the search, caregiver to
   choose, waiting for the family, closed. The page opens on who to call, oldest first.
@@ -207,6 +214,7 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   rows now store the client IP in `audit_logs.ip`, like the family and admin rows. Never in
   `details`. `app.audit.ip_or_none()` and `request_ip()` are the shared helpers.
 - **Not verified:** real client IPs behind nginx (#32): until then the API sees the proxy.
+
 ## 2026-12-16: R7 operator queue municipality names and phone preference (#57)
 - The queue shows municipality names and a “Chiamare” badge when the requester prefers
   a call. The detail page and “Punti salienti” also show the name. Blank names display
@@ -217,6 +225,7 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   live browser session comparing all 30 seeded requests with their details.
 - **Not verified** with a screen reader or behind the production proxy. Uvicorn access
   logs include request paths and query strings.
+
 ## 2026-12-16: E4 admin dashboard, weights and LLM costs (issue #17)
 - Added status counts, 30-day match volume and LLM spend, acceptance among explicit
   replies and average duration of completed matches. The Italian admin page includes
@@ -228,6 +237,7 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   Exercised the editor and pagination in Chromium against Next.js, Uvicorn and PostgreSQL 16.
 - **Not verified** with a live LLM, production proxy or screen reader. After first-time
   TOTP verification I opened `/admin` directly because the login page remained visible.
+
 ## 2026-12-16: C3 guided family form and status page (#6)
 - `/richiesta`: one question per screen (18, or 19 for live-in care), editable summary, answers kept
   in `sessionStorage` and cleared after sending. `/richiesta/stato`: opens the session from the
@@ -240,6 +250,7 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
 - **Not verified:** a real screen reader, a real phone, tests with elderly users, a legal check of the
   consent text. The 12-month erasure it promises has no job yet. The status page does not use the OTP:
   the API has nothing to show behind it.
+
 ## 2026-12-16: E3 match card (#16)
 - `POST /matches/{id}/decision`, `/send`, `/outcome` and `/follow-up` move a completed match
   through choose, notify the family (email or phone), record the answer and the one-month check.
@@ -264,6 +275,7 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
 - After review: a follow-up of "going_well" or "issues" is no longer final, so "ended" can still
   be recorded and the caregiver goes back to `active`. The request page links to the saved
   proposal on every visit, not only right after starting the search.
+
 ## 2026-12-16: B3 caregiver application web form (issue #4)
 - Implemented the 8-step Italian caregiver application wizard at `/candidatura`
   (`web/src/app/(badante)/candidatura/page.tsx` and `web/src/components/caregiver/`),
@@ -285,6 +297,7 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
 - After review: step 7 now shows the privacy notice the caregiver accepts (purpose, who sees the
   data, AI service without identifiers, 6-month erasure). The text needs a legal check, the name of
   the data controller and the retention job. The confirmation no longer points to the staff login.
+
 ## 2026-12-16: R8 operator caregiver review (issue #65)
 - Added the Italian caregiver list and full profile under `/operatore/badanti`. Returning
   from a profile restores the name search, status and page in memory. Search rejects
@@ -308,6 +321,7 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   attempts, a successful staff challenge from a second IP and the one-second delay.
 - **Not verified:** client IP forwarding behind production nginx (#32), the browser flow
   and the E4 dashboard. Uvicorn's default access log still includes the peer IP.
+
 ## 2026-12-16: E2 operator request queue (issue #15)
 - Implemented `GET /requests` (filtered by status, paginated, oldest `submitted` first, overflow-safe),
   `GET /requests/{id}` (full request detail + `request.viewed` audit row with no PII/health data in
@@ -338,6 +352,7 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   reports pipeline and judge cost.
 - CI runs the PostgreSQL eval tests (`EVAL_TEST_DATABASE_URL`).
 - **Not verified:** a live eval with the real model (no API key here).
+
 ## 2026-12-16: R5 validation errors without submitted values (#46)
 - The API now omits `input` from every request validation error, including missing-field
   errors that could return the entire form. Field paths and constraints remain available.
@@ -350,6 +365,7 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
 - Wrong TOTP codes were limited to 5 per challenge, but each login opens a new challenge: who
   knew the password could keep guessing. Now 10 wrong codes in 15 minutes block the user's
   second factor (429) until the window slides.
+
 ## 2026-12-16: B2 caregiver review API (issue #3)
 - Operators and admins can list caregivers by status and name search with pagination,
   view a full profile with a `caregiver.viewed` audit row, apply the B2 status
@@ -364,6 +380,7 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   Italian web mappings for the new B2 error details (the generic status message is shown
   until then), and production access-log handling for search terms and caregiver IDs in
   request URLs.
+
 ## 2026-12-16: C2 family session, OTP and status (issue #13)
 - The magic-link token (reusable until expiry) now exchanges for a signed
   `pb_family` cookie (HttpOnly, Secure, SameSite=Lax, 2 h) bound to exactly
@@ -396,6 +413,7 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
 - Verified with PostgreSQL, live Uvicorn requests and a local SMTP sink.
 - **Not verified:** browser form flows, external email delivery or accounts with pre-existing
   passwords over 128 characters.
+
 ## 2026-12-16: A2 staff two-factor authentication (issue #11)
 - Operators and admins now receive a five-minute TOTP challenge. First-time staff can
   set up an authenticator and verify a code before gaining access to staff routes.
@@ -407,12 +425,14 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   code right after the password for staff who have not set up 2FA yet.
 - **Not verified:** QR scanning on a physical device, production HTTPS. A new `SECRET_KEY`
   makes the stored TOTP secrets unreadable: staff would have to enrol again.
+
 ## 2026-12-16: anonymisation and worker retries after the D3 review
 - Cooking styles (free text of the public form) reached the prompts as written: now they are
   scrubbed and wrapped like the bio. Compound names are hidden also in part ("Maria" of "Maria
   Elena"); year ranges such as "2015-2020" are no longer taken for phone numbers.
 - A job whose worker dies at every attempt now fails after 3 attempts and frees the request;
   before, it was claimed again forever.
+
 ## 2026-12-16: A3 roles, audit log, admin users (#12)
 - `app/audit.py`: `audit(session, actor, action, entity_type, entity_id, request, **details)`
   adds a row to the caller's session (committed with the change). IP from the socket peer only.
@@ -421,9 +441,11 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   (newest first).
 - **Not verified:** no admin web page yet; real client IPs behind nginx (#32); FastAPI's
   default 422 body echoes the rejected input, password included, to the caller.
+
 ## 2026-12-16: no recipient in email error logs
 - When the SMTP server refused a message, the log contained the family's email address. Now
   `send_email` raises `MailError` with only the kind of error.
+
 ## 2026-12-16: R2 Italian messages for API errors (#34)
 - `web/src/lib/api/errors.ts` maps API errors to Italian: known English `detail` strings,
   FastAPI/Pydantic 422 items by field and type, then a fallback per HTTP status. The English
@@ -431,6 +453,7 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
 - Convention: API `detail` strings stay in English; a new user-facing error needs a mapping
   here, otherwise the UI shows the generic Italian message for its status.
 - **Not verified:** pages B3, C3, E2-E4 are still placeholders.
+
 ## 2026-12-16: D3 matching pipeline (#14)
 - `app/matching/service.py`: `create_match` (request must be `in_review`/`proposed`, else 409;
   match + `run_match` job; request -> `matching`) and `execute_match`: anonymised inputs ->
