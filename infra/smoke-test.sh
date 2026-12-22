@@ -28,6 +28,7 @@ trap finish EXIT
 ok() { echo "ok: $*"; }
 fail() { echo "FAILED: $*" >&2; exit 1; }
 
+./pull-images.sh compose.prod.yml backup/Dockerfile ../api/Dockerfile ../web/Dockerfile
 # In place of the first certbot request.
 dc run --rm --no-deps --entrypoint sh certbot -c '
   d=/etc/letsencrypt/live/demo.example.org && mkdir -p "$d"
