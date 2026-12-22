@@ -170,22 +170,24 @@ def _age_on(birth_date: date, on: date) -> int:
     return years
 
 
+def validate_languages_and_skills(languages: list[LanguageIn], skills: list[SkillIn]) -> None:
+    if len({item.language for item in languages}) != len(languages):
+        raise CaregiverValidationError("languages must not contain duplicates")
+    if len({item.skill for item in skills}) != len(skills):
+        raise CaregiverValidationError("skills must not contain duplicates")
+
+
 def validate_application(application: CaregiverApplicationIn) -> None:
     if not application.privacy_accepted:
         raise CaregiverValidationError("privacy_accepted must be true")
     today = datetime.now(ZoneInfo("Europe/Rome")).date()
     if _age_on(application.birth_date, today) < 18:
         raise CaregiverValidationError("caregiver must be at least 18 years old")
-    languages = [item.language for item in application.languages]
-    if len(set(languages)) != len(languages):
-        raise CaregiverValidationError("languages must not contain duplicates")
-    skills = [item.skill for item in application.skills]
-    if len(set(skills)) != len(skills):
-        raise CaregiverValidationError("skills must not contain duplicates")
+    validate_languages_and_skills(application.languages, application.skills)
     validate_availabilities(application.availabilities)
 
 
-def _email_taken(session: Session, email: str) -> bool:
+def email_taken(session: Session, email: str) -> bool:
     stmt = select(User.id).where(func.lower(User.email) == email)
     return session.scalar(stmt) is not None
 
@@ -195,7 +197,7 @@ def create_application(
 ) -> CaregiverSummary:
     validate_application(application)
     email = str(application.email).lower()
-    if _email_taken(session, email):
+    if email_taken(session, email):
         raise CaregiverConflictError("email already registered")
     municipality = session.get(Municipality, application.municipality_code)
     if municipality is None:
@@ -236,7 +238,7 @@ def create_application(
         session.commit()
     except IntegrityError:
         session.rollback()
-        if _email_taken(session, email):
+        if email_taken(session, email):
             raise CaregiverConflictError("email already registered") from None
         raise
     session.refresh(caregiver)
@@ -259,6 +261,7 @@ def caregiver_summary(caregiver: Caregiver, municipality_name: str) -> Caregiver
         municipality_code=caregiver.municipality_code,
         municipality_name=municipality_name,
         status=caregiver.status,
+        skills_changed_at=caregiver.skills_changed_at,
         created_at=caregiver.created_at,
     )
 
@@ -330,11 +333,22 @@ def caregiver_out(caregiver: Caregiver, municipality_name: str) -> CaregiverOut:
 
 
 def replace_availabilities(
-    session: Session, user: User, items: list[AvailabilityIn]
+    session: Session, user: User, items: list[AvailabilityIn], client_ip: str | None = None
 ) -> list[AvailabilityIn]:
     validate_availabilities(items)
     caregiver, _ = get_own_caregiver(session, user)
     saved = [availability_from_input(item) for item in items]
     caregiver.availabilities = saved
+    session.add(
+        AuditLog(
+            actor_user_id=user.id,
+            actor_kind="user",
+            action="caregiver.updated",
+            entity_type="caregiver",
+            entity_id=str(caregiver.id),
+            ip=ip_or_none(client_ip),
+            details={"fields": ["availabilities"]},
+        )
+    )
     session.commit()
     return [availability_to_input(item) for item in saved]

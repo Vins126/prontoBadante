@@ -2,6 +2,22 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: K4 caregivers keep their profile up to date (#88)
+- `/badante`: status in plain words, availability, phone, address and distance, languages, skills,
+  qualifications, habits. One section at a time; what is being written survives a reload and an
+  ended session. The login brings caregivers here.
+- Saving reads the profile again first, so it never undoes what an operator changed meanwhile.
+- New qualifications start unverified; saved ones can only be removed, and the last verified main
+  one of an approved caregiver stays until its replacement is verified (`409`).
+- Skills changed after the approval are flagged in the operator's list and page until an operator
+  confirms them. The caregiver keeps being proposed meanwhile.
+- Operators can change email (also the login), phone, address and distance.
+- Every change writes an audit row with field names, never values. The operators' internal note is
+  no longer in the caregiver's own profile. Migration `0007`.
+- Steps 2-7 of the application form moved to `caregiver-fields.tsx`, shared by both pages.
+- **Not verified:** Safari, a real phone, a screen reader. Name and birth date still cannot be
+  changed by anybody, and there is no "forgotten password" for caregivers.
+
 ## 2026-12-22: U6 a home page that explains the service (#87)
 - Headline, the two paths as large buttons, a link to check a request, three steps, an
   illustration drawn for the project, and a footer with privacy and staff access.

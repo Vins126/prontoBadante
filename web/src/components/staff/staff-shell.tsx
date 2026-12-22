@@ -220,7 +220,7 @@ export function StaffShell({ children, requiredRole = "staff" }: StaffShellProps
               </Button>
             ) : (
               <Button asChild>
-                <Link href="/">Torna alla home</Link>
+                <Link href="/badante">Vai al tuo profilo</Link>
               </Button>
             )}
             <Button

@@ -270,6 +270,7 @@ def test_filter_search_and_pagination(client, session, staff) -> None:
         "municipality_name",
         "status",
         "created_at",
+        "skills_changed_at",
     }
 
     candidates = client.get("/caregivers", params={"status": "candidate"})

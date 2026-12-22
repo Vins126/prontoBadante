@@ -55,6 +55,20 @@ function toStep(value: unknown): StepNumber {
   return step ? step.number : 1;
 }
 
+/** A form state read back from the browser. The password always starts empty. */
+export function restoreFormState(saved: unknown): CaregiverFormState {
+  const state = restore(createInitialFormState(), saved);
+  return {
+    ...state,
+    password: "",
+    languages: restoreRows(state.languages, createEmptyLanguage),
+    qualifications: restoreRows(state.qualifications, createEmptyQualification),
+    availabilities: restoreRows(state.availabilities, createEmptyAvailability).map(
+      withSuggestedAvailability,
+    ),
+  };
+}
+
 export function loadCaregiverDraft(): StoredApplication | null {
   if (typeof window === "undefined") return null;
   try {
@@ -62,19 +76,7 @@ export function loadCaregiverDraft(): StoredApplication | null {
     if (!raw) return null;
     const saved: unknown = JSON.parse(raw);
     if (!isRecord(saved) || !isRecord(saved.state)) return null;
-    const state = restore(createInitialFormState(), saved.state);
-    return {
-      step: toStep(saved.step),
-      state: {
-        ...state,
-        password: "",
-        languages: restoreRows(state.languages, createEmptyLanguage),
-        qualifications: restoreRows(state.qualifications, createEmptyQualification),
-        availabilities: restoreRows(state.availabilities, createEmptyAvailability).map(
-          withSuggestedAvailability,
-        ),
-      },
-    };
+    return { step: toStep(saved.step), state: restoreFormState(saved.state) };
   } catch {
     return null;
   }

@@ -107,6 +107,7 @@ def list_caregivers(
                 Caregiver.last_name,
                 Caregiver.municipality_code,
                 Caregiver.status,
+                Caregiver.skills_changed_at,
                 Caregiver.created_at,
                 raiseload=True,
             )

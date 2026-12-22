@@ -89,7 +89,8 @@ processed. That is why ADR 0006 allows synthetic data only.
   rejected. **Not enforced yet** (#67), although both forms already state a deletion.
   Audit logs, LLM call logs and emails have no defined retention yet.
 - **Access, rectification, erasure, portability.** No function for export (#96) or erasure (#67):
-  today someone would have to work on the database by hand. An operator can correct the hours,
+  today someone would have to work on the database by hand. Caregivers correct
+  their own profile, except name and birth date. An operator can correct their contacts, the hours,
   the period and a few other terms of a request.
 - **Information.** Both forms say in plain Italian that an AI service is used and that a person
   decides. A complete notice (arts. 13-14), with controller and rights, is missing.

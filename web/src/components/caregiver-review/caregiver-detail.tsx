@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { api, unwrap, useApi } from "@/lib/api/client";
 
+import { ContactsEditor, SkillsCheck } from "./contacts";
 import { languageLevel, skillLabel, statusLabel, type Caregiver } from "./labels";
 import { Qualification, Review } from "./review";
 
@@ -31,7 +32,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Profile({ profile }: { profile: Caregiver }) {
+interface ProfileProps {
+  profile: Caregiver;
+  onRefresh: (message: string) => void;
+}
+
+function Profile({ profile, onRefresh }: ProfileProps) {
   return (
     <Card className="min-w-0 gap-5 p-5">
       <Section title="Dati personali">
@@ -45,6 +51,10 @@ function Profile({ profile }: { profile: Caregiver }) {
           {staffAddress(profile.address, profile.municipality_name)} · Raggio di{" "}
           {profile.max_distance_km} km
         </p>
+        <ContactsEditor
+          profile={profile}
+          onSaved={() => onRefresh("Contatti e raggio aggiornati.")}
+        />
         {profile.bio && (
           <blockquote className="border-l-4 border-brand pl-3 whitespace-pre-wrap">
             {profile.bio}
@@ -52,6 +62,12 @@ function Profile({ profile }: { profile: Caregiver }) {
         )}
       </Section>
       <Section title="Competenze ed esperienza">
+        {profile.skills_changed_at && (
+          <SkillsCheck
+            profile={profile}
+            onChecked={() => onRefresh("Competenze segnate come controllate.")}
+          />
+        )}
         {profile.skills.length ? (
           <ul className="space-y-1">
             {profile.skills.map(({ skill, years_experience: years }) => (
@@ -184,7 +200,7 @@ export function CaregiverDetail({ id }: { id: string }) {
               )}
             </div>
             <div className="grid items-start gap-5 lg:grid-cols-[3fr_2fr]">
-              <Profile profile={profile} />
+              <Profile profile={profile} onRefresh={refreshProfile} />
               <div className="min-w-0 space-y-5">
                 <Card className="p-5">
                   <Section title="Qualifiche">

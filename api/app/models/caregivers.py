@@ -58,6 +58,8 @@ class Caregiver(AddressMixin, Base):
     reviewed_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     review_note: Mapped[str | None] = mapped_column(Text)
+    # Set when an approved caregiver changes her skills, cleared when an operator has checked them.
+    skills_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # GDPR: when the caregiver accepted the privacy notice (set by the application endpoint).
     privacy_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = created_at()
