@@ -33,6 +33,7 @@ const profile: Caregiver = {
   max_distance_km: 15,
   ccnl_level: null,
   review_note: null,
+  skills_changed_at: null,
   has_car: false,
   has_driving_license: true,
   smoker: false,
@@ -301,7 +302,8 @@ it.each(["busy", "rejected"])(
     render(<CaregiverDetail id={id} />);
     await screen.findByText("Nessuna qualifica indicata.");
     expect(screen.getByText("Nessuna competenza indicata.")).toBeVisible();
-    expect(screen.queryByRole("button")).toBeNull();
+    // Contacts can always be corrected; nothing else can be done.
+    expect(screen.getAllByRole("button")).toEqual([button("Modifica contatti e raggio")]);
   },
 );
 
@@ -331,3 +333,56 @@ it.each(["", "me", "bad\0id", profile.email, "x".repeat(100)])(
     expect(fetcher).not.toHaveBeenCalled();
   },
 );
+
+it("changes contacts and distance, keeping the saved address", async () => {
+  const user = userEvent.setup();
+  const address = { street: "Via Prova", house_number: "1", lat: 44.5, lon: 11.3 };
+  let refused = true;
+  const bodies: unknown[] = [];
+  vi.stubGlobal("fetch", async (request: Request) => {
+    if (request.method === "GET") return Response.json({ ...profile, address });
+    expect(new URL(request.url).pathname).toBe(path + "/contacts");
+    bodies.push(await request.json());
+    if (!refused) return Response.json(profile);
+    refused = false;
+    return Response.json({ detail: "email already registered" }, { status: 409 });
+  });
+  render(<CaregiverDetail id={id} />);
+  await user.click(await screen.findByRole("button", { name: "Modifica contatti e raggio" }));
+  const distance = screen.getByLabelText("Raggio (km)");
+  await user.clear(distance);
+  await user.type(distance, "301");
+  await user.click(button("Salva contatti"));
+  expect(screen.getByRole("alert")).toHaveTextContent("da 0 a 300");
+  expect(bodies).toEqual([]);
+  await user.clear(distance);
+  await user.type(distance, "30");
+  await user.click(button("Salva contatti"));
+  expect(await screen.findByText("Questo indirizzo email è già registrato.")).toBeVisible();
+  expect(distance).toHaveValue("30");
+  await user.click(button("Salva contatti"));
+  expect(await screen.findByText("Contatti e raggio aggiornati.")).toBeVisible();
+  expect(bodies[1]).toEqual({
+    email: profile.email,
+    phone: profile.phone,
+    municipality_code: "037006",
+    address,
+    max_distance_km: 30,
+  });
+});
+
+it("asks to check the skills changed after the approval", async () => {
+  const user = userEvent.setup();
+  let changed: string | null = "2026-02-01T10:00:00Z";
+  vi.stubGlobal("fetch", async (request: Request) => {
+    if (request.method === "POST") {
+      expect(new URL(request.url).pathname).toBe(path + "/skills-check");
+      changed = null;
+    }
+    return Response.json({ ...profile, status: "active", skills_changed_at: changed });
+  });
+  render(<CaregiverDetail id={id} />);
+  await user.click(await screen.findByRole("button", { name: "Ho controllato le competenze" }));
+  expect(await screen.findByText("Competenze segnate come controllate.")).toBeVisible();
+  expect(screen.queryByText(/ha cambiato le competenze/)).toBeNull();
+});

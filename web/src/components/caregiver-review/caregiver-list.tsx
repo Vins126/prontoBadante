@@ -143,6 +143,11 @@ export function CaregiverList() {
                       >
                         <span className="font-bold text-brand underline underline-offset-4 wrap-anywhere">
                           {item.first_name} {item.last_name}
+                          {item.skills_changed_at && (
+                            <Badge variant="outline" className="ml-2 no-underline">
+                              Competenze da ricontrollare
+                            </Badge>
+                          )}
                         </span>
                         <Badge variant={item.status === "active" ? "default" : "secondary"}>
                           {statusLabel[item.status]}

@@ -217,9 +217,50 @@ export interface paths {
         };
         /** My Profile */
         get: operations["my_profile_caregivers_me_get"];
-        put?: never;
+        /** Update My Profile */
+        put: operations["update_my_profile_caregivers_me_put"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/caregivers/me/qualifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add My Qualification
+         * @description Unverified until an operator checks it in person.
+         */
+        post: operations["add_my_qualification_caregivers_me_qualifications_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/caregivers/me/qualifications/{qualification_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove My Qualification
+         * @description 409 for the last verified main one of an approved caregiver.
+         */
+        delete: operations["remove_my_qualification_caregivers_me_qualifications__qualification_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -304,6 +345,43 @@ export interface paths {
         put?: never;
         /** Verify Qualification */
         post: operations["verify_qualification_caregivers__caregiver_id__qualifications__qualification_id__verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/caregivers/{caregiver_id}/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Caregiver Contacts */
+        put: operations["update_caregiver_contacts_caregivers__caregiver_id__contacts_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/caregivers/{caregiver_id}/skills-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Caregiver Skills
+         * @description The operator has looked at the skills the caregiver changed after the approval.
+         */
+        post: operations["check_caregiver_skills_caregivers__caregiver_id__skills_check_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1337,6 +1415,28 @@ export interface components {
              */
             private_room_available: boolean | null;
         };
+        /**
+         * CaregiverContactsIn
+         * @description What an operator changes for a caregiver. The email is also her login.
+         */
+        CaregiverContactsIn: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /** Phone */
+            phone: string;
+            /**
+             * Municipality Code
+             * @example 037006
+             */
+            municipality_code: string;
+            /** @description Empty: municipality only */
+            address?: components["schemas"]["AddressIn"] | null;
+            /** Max Distance Km */
+            max_distance_km: number;
+        };
         /** CaregiverOut */
         CaregiverOut: {
             /**
@@ -1356,6 +1456,11 @@ export interface components {
             /** Municipality Name */
             municipality_name: string;
             status: components["schemas"]["CaregiverStatus"];
+            /**
+             * Skills Changed At
+             * @description Skills changed after the approval, to be checked by an operator
+             */
+            skills_changed_at: string | null;
             /**
              * Created At
              * Format: date-time
@@ -1403,6 +1508,41 @@ export interface components {
             /** Review Note */
             review_note: string | null;
         };
+        /**
+         * CaregiverProfileIn
+         * @description What a caregiver changes by herself. Name, birth date and email go through an operator.
+         */
+        CaregiverProfileIn: {
+            /** Phone */
+            phone: string;
+            /**
+             * Municipality Code
+             * @example 037006
+             */
+            municipality_code: string;
+            /** @description Empty: municipality only */
+            address?: components["schemas"]["AddressIn"] | null;
+            /** Max Distance Km */
+            max_distance_km: number;
+            /** Has Driving License */
+            has_driving_license: boolean;
+            /** Has Car */
+            has_car: boolean;
+            /** Ok With Pets */
+            ok_with_pets: boolean;
+            /** Smoker */
+            smoker: boolean;
+            /** Cooking Styles */
+            cooking_styles: string[];
+            /** Diets Handled */
+            diets_handled: components["schemas"]["Diet"][];
+            /** Bio */
+            bio?: string | null;
+            /** Languages */
+            languages: components["schemas"]["LanguageIn"][];
+            /** Skills */
+            skills: components["schemas"]["SkillIn"][];
+        };
         /** CaregiverReviewIn */
         CaregiverReviewIn: {
             /** @description active | rejected | suspended */
@@ -1435,6 +1575,11 @@ export interface components {
             /** Municipality Name */
             municipality_name: string;
             status: components["schemas"]["CaregiverStatus"];
+            /**
+             * Skills Changed At
+             * @description Skills changed after the approval, to be checked by an operator
+             */
+            skills_changed_at: string | null;
             /**
              * Created At
              * Format: date-time
@@ -2584,6 +2729,122 @@ export interface operations {
             };
         };
     };
+    update_my_profile_caregivers_me_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaregiverProfileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaregiverOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    add_my_qualification_caregivers_me_qualifications_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QualificationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualificationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    remove_my_qualification_caregivers_me_qualifications__qualification_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qualification_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     update_my_availabilities_caregivers_me_availabilities_put: {
         parameters: {
             query?: never;
@@ -2764,6 +3025,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QualificationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_caregiver_contacts_caregivers__caregiver_id__contacts_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                caregiver_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaregiverContactsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaregiverOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    check_caregiver_skills_caregivers__caregiver_id__skills_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                caregiver_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaregiverOut"];
                 };
             };
             /** @description Validation Error */

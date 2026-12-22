@@ -18,6 +18,7 @@ describe("Home", () => {
       ["Sono una badante", "/candidatura"],
       ["Controlla la tua richiesta", "/richiesta/stato"],
       ["Privacy", "/privacy"],
+      ["Area badanti", "/login?next=/badante"],
       ["Accesso operatori", "/login"],
     ]) {
       expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);

@@ -10,6 +10,14 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
 from sqlalchemy.orm import Session
 
+from app.caregivers.profile import (
+    add_qualification,
+    confirm_skills,
+    own_profile,
+    remove_qualification,
+    update_contacts,
+    update_own_profile,
+)
 from app.caregivers.review import (
     CaregiverReviewConflictError,
     CaregiverReviewNotFoundError,
@@ -31,9 +39,7 @@ from app.caregivers.service import (
     CaregiverConflictError,
     CaregiverNotFoundError,
     CaregiverValidationError,
-    caregiver_out,
     create_application,
-    get_own_caregiver,
     replace_availabilities,
 )
 from app.db import get_session
@@ -43,9 +49,12 @@ from app.routers import PENDING
 from app.schemas.caregivers import (
     AvailabilityIn,
     CaregiverApplicationIn,
+    CaregiverContactsIn,
     CaregiverOut,
+    CaregiverProfileIn,
     CaregiverReviewIn,
     CaregiverSummary,
+    QualificationIn,
     QualificationOut,
 )
 from app.schemas.common import Page
@@ -144,20 +153,66 @@ def my_profile(
     session: Annotated[Session, Depends(get_session)],
 ) -> CaregiverOut:
     try:
-        caregiver, municipality_name = get_own_caregiver(session, user)
+        return own_profile(session, user)
     except CaregiverNotFoundError as exc:
         raise HTTPException(http_status.HTTP_404_NOT_FOUND, str(exc)) from exc
-    return caregiver_out(caregiver, municipality_name)
+
+
+@router.put("/me")
+def update_my_profile(
+    user: CaregiverUser,
+    body: CaregiverProfileIn,
+    request: Request,
+    session: Annotated[Session, Depends(get_session)],
+) -> CaregiverOut:
+    try:
+        return update_own_profile(session, user, body, request)
+    except CaregiverValidationError as exc:
+        raise HTTPException(http_status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    except CaregiverNotFoundError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, str(exc)) from exc
+
+
+@router.post("/me/qualifications", status_code=201)
+def add_my_qualification(
+    user: CaregiverUser,
+    body: QualificationIn,
+    request: Request,
+    session: Annotated[Session, Depends(get_session)],
+) -> QualificationOut:
+    """Unverified until an operator checks it in person."""
+    try:
+        return add_qualification(session, user, body, request)
+    except CaregiverNotFoundError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, str(exc)) from exc
+
+
+@router.delete("/me/qualifications/{qualification_id}", status_code=204)
+def remove_my_qualification(
+    user: CaregiverUser,
+    qualification_id: uuid.UUID,
+    request: Request,
+    session: Annotated[Session, Depends(get_session)],
+) -> None:
+    """409 for the last verified main one of an approved caregiver."""
+    try:
+        remove_qualification(session, user, qualification_id, request)
+    except CaregiverNotFoundError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except CaregiverConflictError as exc:
+        raise HTTPException(http_status.HTTP_409_CONFLICT, str(exc)) from exc
 
 
 @router.put("/me/availabilities")
 def update_my_availabilities(
     user: CaregiverUser,
     body: list[AvailabilityIn],
+    request: Request,
     session: Annotated[Session, Depends(get_session)],
 ) -> list[AvailabilityIn]:
+    host = request.client.host if request.client else None
     try:
-        return replace_availabilities(session, user, body)
+        return replace_availabilities(session, user, body, client_ip=host)
     except CaregiverValidationError as exc:
         raise HTTPException(http_status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
     except CaregiverNotFoundError as exc:
@@ -236,6 +291,37 @@ def verify_qualification(
         raise HTTPException(http_status.HTTP_404_NOT_FOUND, str(exc)) from exc
 
 
+def update_caregiver_contacts(
+    request: Request,
+    caregiver_id: uuid.UUID,
+    body: CaregiverContactsIn,
+    user: StaffUser,
+    session: Annotated[Session, Depends(get_session)],
+) -> CaregiverOut:
+    try:
+        return update_contacts(session, caregiver_id, body, user, request)
+    except CaregiverNotFoundError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, "caregiver not found") from exc
+    except CaregiverConflictError as exc:
+        raise HTTPException(http_status.HTTP_409_CONFLICT, str(exc)) from exc
+    except CaregiverValidationError as exc:
+        raise HTTPException(http_status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+
+
+def check_caregiver_skills(
+    request: Request,
+    caregiver_id: uuid.UUID,
+    user: StaffUser,
+    session: Annotated[Session, Depends(get_session)],
+) -> CaregiverOut:
+    """The operator has looked at the skills the caregiver changed after the approval."""
+    _reject_request_body(request)
+    try:
+        return confirm_skills(session, caregiver_id, user, request)
+    except CaregiverNotFoundError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, "caregiver not found") from exc
+
+
 # add_api_route is used only here so the B2 validation-error route class does
 # not change the B1 endpoints that share this router.
 router.add_api_route(
@@ -261,6 +347,18 @@ router.add_api_route(
 router.add_api_route(
     "/{caregiver_id}/qualifications/{qualification_id}/verify",
     verify_qualification,
+    methods=["POST"],
+    route_class_override=CaregiverReviewRoute,
+)
+router.add_api_route(
+    "/{caregiver_id}/contacts",
+    update_caregiver_contacts,
+    methods=["PUT"],
+    route_class_override=CaregiverReviewRoute,
+)
+router.add_api_route(
+    "/{caregiver_id}/skills-check",
+    check_caregiver_skills,
     methods=["POST"],
     route_class_override=CaregiverReviewRoute,
 )

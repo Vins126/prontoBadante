@@ -61,7 +61,7 @@ export function getDefaultRouteForRole(role: MeOut["role"]): string {
     case "operator":
       return "/operatore";
     case "caregiver":
-      return "/";
+      return "/badante";
   }
 }
 

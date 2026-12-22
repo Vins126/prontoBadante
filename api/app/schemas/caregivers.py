@@ -104,6 +104,34 @@ class CaregiverApplicationIn(FormInput):
     privacy_accepted: bool = Field(description="Must be true")
 
 
+class CaregiverProfileIn(FormInput):
+    """What a caregiver changes by herself. Name, birth date and email go through an operator."""
+
+    phone: str = Field(pattern=r"^\+?[0-9 ]{6,20}$")
+    municipality_code: IstatCode
+    address: AddressIn | None = Field(None, description="Empty: municipality only")
+    max_distance_km: int = Field(ge=0, le=300)
+    has_driving_license: bool
+    has_car: bool
+    ok_with_pets: bool
+    smoker: bool
+    cooking_styles: list[Annotated[str, Field(max_length=40)]]
+    diets_handled: list[Diet]
+    bio: str | None = Field(None, max_length=2000)
+    languages: list[LanguageIn] = Field(min_length=1)
+    skills: list[SkillIn]
+
+
+class CaregiverContactsIn(FormInput):
+    """What an operator changes for a caregiver. The email is also her login."""
+
+    email: EmailStr
+    phone: str = Field(pattern=r"^\+?[0-9 ]{6,20}$")
+    municipality_code: IstatCode
+    address: AddressIn | None = Field(None, description="Empty: municipality only")
+    max_distance_km: int = Field(ge=0, le=300)
+
+
 class CaregiverSummary(ApiModel):
     id: uuid.UUID
     first_name: str
@@ -111,6 +139,9 @@ class CaregiverSummary(ApiModel):
     municipality_code: IstatCode
     municipality_name: str
     status: CaregiverStatus
+    skills_changed_at: datetime | None = Field(
+        description="Skills changed after the approval, to be checked by an operator"
+    )
     created_at: datetime
 
 
