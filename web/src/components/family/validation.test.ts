@@ -169,6 +169,11 @@ describe("validateStep", () => {
     expect(validateStep(step, draft, TODAY)).toHaveProperty(field);
   });
 
+  it.each(["day", "hourly"] as const)("%s: the end must come after the start", (careType) => {
+    const draft = makeDraft({ careType, startTime: "15:30", endTime: "12:30" });
+    expect(validateStep("schedule", draft, TODAY).endTime).toMatch(/dopo quello di inizio/);
+  });
+
   it("accepts a night shift that ends the next morning", () => {
     const draft = makeDraft({ careType: "night", startTime: "21:00", endTime: "07:00" });
     expect(validateStep("schedule", draft, TODAY)).toEqual({});

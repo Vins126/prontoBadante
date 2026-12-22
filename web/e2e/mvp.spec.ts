@@ -46,8 +46,8 @@ test("1. a family fills in the form, gets the email and opens the status page", 
   await tick(page, /Di giorno/);
   await next(page);
   for (const day of ["Lunedì", "Mercoledì", "Venerdì"]) await tick(page, day);
-  await main.getByLabel(/Orario di inizio/).fill("09:00");
-  await main.getByLabel(/Orario di fine/).fill("13:00");
+  await main.getByLabel(/Orario di inizio/).selectOption("09:00");
+  await main.getByLabel(/Orario di fine/).selectOption("13:00");
   await next(page);
   await main.getByLabel(/Data di inizio/).fill("2027-02-01");
   await next(page);

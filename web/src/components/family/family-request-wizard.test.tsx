@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { FamilyRequestWizard } from "./family-request-wizard";
 import { FAMILY_DRAFT_STORAGE_KEY, saveFamilyDraft } from "./storage";
 import { DEFAULT_DRAFT, type FamilyFormDraft, type StepId } from "./types";
-import { getActiveSteps } from "./validation";
+import { getActiveSteps, todayInRomeIso } from "./validation";
 
 const BOLOGNA = { istat_code: "037006", name: "Bologna", province: "BO", cap: "40121" };
 
@@ -67,7 +67,7 @@ describe("FamilyRequestWizard", () => {
       if (step !== "summary") {
         expect(container.querySelectorAll("fieldset, h2 > label")).toHaveLength(1);
       }
-      for (const field of container.querySelectorAll("input, textarea")) {
+      for (const field of container.querySelectorAll("input, select, textarea")) {
         expect(field).toHaveAccessibleName();
       }
       expect(
@@ -85,6 +85,39 @@ describe("FamilyRequestWizard", () => {
       "Inserisci il nome della persona da assistere.",
     );
     expect(screen.getAllByRole("alert")).toHaveLength(2);
+    expect(await seriousViolations(container)).toEqual([]);
+  });
+
+  it("shows the hours and the start date already filled in", async () => {
+    const user = userEvent.setup();
+    const empty = {
+      ...COMPLETE,
+      careType: "" as const,
+      startTime: "",
+      endTime: "",
+      periodStart: "",
+    };
+    openAt("care_type", empty);
+    await user.click(screen.getByLabelText(/Di giorno/));
+    await user.click(screen.getByRole("button", { name: "Avanti" }));
+    expect(screen.getByLabelText(/Orario di inizio/)).toHaveValue("08:00");
+    expect(screen.getByLabelText(/Orario di fine/)).toHaveValue("14:00");
+    expect(screen.getByText("Dalle 08:00 alle 14:00: 6 ore.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Avanti" }));
+    expect(screen.getByLabelText(/Data di inizio/)).toHaveValue(todayInRomeIso());
+    await user.click(screen.getByRole("button", { name: "Avanti" }));
+    expect(screen.queryByLabelText(/Data di inizio/)).not.toBeInTheDocument();
+  });
+
+  it("explains an end before the start and focuses it", async () => {
+    const user = userEvent.setup();
+    const draft = { ...COMPLETE, careType: "day" as const, startTime: "15:30", endTime: "18:00" };
+    const { container } = openAt("schedule", draft);
+    await user.selectOptions(screen.getByLabelText(/Orario di fine/), "12:30");
+    await user.click(screen.getByRole("button", { name: "Avanti" }));
+    const end = screen.getByLabelText(/Orario di fine/);
+    expect(end).toHaveAccessibleDescription(/deve essere dopo quello di inizio/);
+    await waitFor(() => expect(end).toHaveFocus());
     expect(await seriousViolations(container)).toEqual([]);
   });
 
