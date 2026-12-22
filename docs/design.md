@@ -53,7 +53,7 @@ Omnibus). Human oversight, decision logs, model documentation, bias and accuracy
 DPIA in [dpia.md](dpia.md); explicit consent (form declaration + operator confirmation);
 retention 12 months for requests, 6 months for rejected applications; export and erasure
 from the admin panel; argon2, TOTP, audit, encryption at rest, prompt-injection defences,
-gitleaks/Semgrep/Trivy/Dependabot in CI.
+gitleaks/Semgrep/Trivy/Dependabot in CI. This is the target: the DPIA says what exists today.
 
 ## Stack
 Modular monolith in docker compose: FastAPI + PostgreSQL (data, jobs, audit, LLM log) +

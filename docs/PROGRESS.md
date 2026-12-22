@@ -15,6 +15,15 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
 - **Not verified:** Safari, a screen reader, thousands of requests. As in the caregiver list, the
   searched text is in the API address, so a server access log can contain it.
 
+## 2026-12-22: K7 README and DPIA say only what exists (#92)
+- README (both languages): deletion, export, backups, deployment and live evaluation are marked
+  as planned, each with its issue.
+- `docs/dpia.md` describes the system as it is, risk by risk, and lists what must change before
+  real data. The data controller is an open point; what needs a lawyer is marked.
+- Status in `AGENTS.md` and `eval/README.md` refreshed. Found on the way: opening a match writes
+  no audit row (#124).
+- **Not verified:** no lawyer or DPO has read the DPIA.
+
 ## 2026-12-22: K30 continue the family form later (#121)
 - "Continua più tardi" on every question: it explains what saving means, and only "Salva su
   questo dispositivo" writes anything beyond the tab (ADR 0008). Later changes are saved too.
