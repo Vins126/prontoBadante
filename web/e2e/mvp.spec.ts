@@ -87,6 +87,38 @@ test("1. a family fills in the form, gets the email and opens the status page", 
   await expectNoSeriousA11yViolations(page, "family status page");
 });
 
+test("the family form fits a phone and shows typed text as large as its labels", async ({
+  page,
+}) => {
+  await page.goto("/richiesta");
+  const main = page.locator("main:visible");
+  await tick(page, "Per un genitore (sono figlio/a)");
+  await next(page);
+  const fontSize = (el: HTMLElement) => getComputedStyle(el).fontSize;
+  const name = main.getByLabel(/Nome della persona/);
+  expect(await name.evaluate(fontSize)).toBe(
+    await main.locator("label[for=recipient-first-name]").evaluate(fontSize),
+  );
+  await name.fill("Teresa");
+  await main.getByLabel(/Anno di nascita/).fill("1940");
+  await next(page);
+  await main.getByRole("button", { name: /scelgo solo il comune/ }).click(); // no map server in CI
+  await main.getByRole("combobox").fill("Bolo");
+  await main.getByRole("option", { name: /^Bologna \(BO\)/ }).click();
+  await next(page);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(main.getByText("Domanda 4 di 18")).toBeVisible();
+  const overflow = await main
+    .locator("form")
+    .evaluate(
+      (form) =>
+        Math.max(...[...form.querySelectorAll("*")].map((el) => el.getBoundingClientRect().right)) -
+        form.getBoundingClientRect().right,
+    );
+  expect(overflow).toBeLessThanOrEqual(1);
+});
+
 test("4. the admin changes the weights and the next match uses the new version", async ({
   browser,
 }) => {

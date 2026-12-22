@@ -973,7 +973,7 @@ function renderQuestionStep({
             </div>
           )}
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {FUNCTIONAL_NEED_OPTIONS.map((need) => {
               const id = `need-${need.value}`;
               const checked = draft.functionalNeeds.includes(need.value);
@@ -990,20 +990,20 @@ function renderQuestionStep({
                   />
                   <label
                     htmlFor={id}
-                    className={`flex min-h-20 cursor-pointer items-start gap-3 rounded-xl border-2 p-4 transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand motion-reduce:transition-none ${
+                    className={`flex min-h-20 cursor-pointer items-start gap-3 rounded-xl border-2 p-3 sm:p-4 transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand motion-reduce:transition-none ${
                       checked
                         ? "border-brand bg-accent text-foreground"
                         : "border-input bg-card text-foreground hover:bg-muted/60"
                     }`}
                   >
                     <span
-                      className={`mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-lg ${
+                      className={`mt-0.5 hidden size-10 shrink-0 items-center justify-center rounded-lg sm:flex ${
                         checked ? "bg-brand text-white" : "bg-muted text-brand"
                       }`}
                     >
                       <NeedIcon name={need.icon} className="size-6" />
                     </span>
-                    <span className="flex flex-1 flex-col gap-1">
+                    <span className="flex min-w-0 flex-1 flex-col gap-1 break-words">
                       <span className="text-lg font-bold leading-snug">{need.label}</span>
                       <span className="text-base leading-snug text-muted-foreground">
                         {need.description}

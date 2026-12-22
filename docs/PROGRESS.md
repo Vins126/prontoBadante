@@ -8,13 +8,21 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
 - Photon (`--profile maps`, OpenStreetMap data for Italy) runs on our server and only the API
   calls it. Addresses are never in API URLs, logs or prompts, and are removed from free text.
 - The full address is stored and staff see it. Distances run from it, otherwise from the
-  municipality centre. The closest caregivers of an empty search use the same distances. Migration 0004; the LLM
-  recordings stay valid.
+  municipality centre, also for the closest caregivers of an empty search. Migration 0004; the
+  LLM recordings stay valid.
 - Checked: API and web suites; the end-to-end flows in Chromium without the map server; search
   and position with the real map of Italy (98% of a sample of 89,000 streets has a known
   municipality).
 - **Not verified:** the `photon` image (no Docker where this was written; its script ran on a
   small map), the import on arm64, Safari. #67 must also delete the new columns.
+
+## 2026-12-22: U1 UI defects found in the review (#80)
+- Text typed in form fields is as large as on phones on every screen (it shrank on computers).
+- Family needs tiles and the operator's consent button no longer run off a phone screen; the
+  tile icons show only from 640 px up, to leave room for the words.
+- Font: Atkinson Hyperlegible Next (variable), so medium and semibold text has its real weight.
+- New e2e test: typed text size and no overflow on the family form at 390 px.
+- **Not verified:** Safari, a real phone.
 
 ## 2026-12-22: J1 a search with no result is no longer a dead end (#76)
 - When nobody passes the hard filters, the operator sees up to three closest caregivers with
