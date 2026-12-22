@@ -28,9 +28,11 @@ release() {
   cp -r . "$ROOT/releases/$1/infra"
   for image in api web backup; do docker tag "prontobadante-$image:local" "prontobadante-$image:$1"; done
 }
+# Who holds the two ports of nginx.
+ports() { sudo -n ss -tanp '( sport = :80 or sport = :443 )' || true; }
 finish() {
   code=$?
-  [ $code = 0 ] || { dc ps -a; dc logs --no-color --tail 40; }
+  [ $code = 0 ] || { dc ps -a; dc logs --no-color --tail 40; ports; }
   dc down --volumes --remove-orphans >/dev/null 2>&1 || true
   rm -rf ../.env "$work"
   docker image rm prontobadante-{api,web,backup}:{1.0.0,1.0.1,1.0.2} >/dev/null 2>&1 || true
@@ -40,6 +42,7 @@ trap finish EXIT
 ok() { echo "ok: $*"; }
 fail() { echo "FAILED: $*" >&2; exit 1; }
 
+ports
 ./pull-images.sh compose.prod.yml backup/Dockerfile ../api/Dockerfile ../web/Dockerfile
 [ "${SMOKE_BUILD:-1}" = 0 ] || docker compose -f compose.prod.yml --env-file ../.env build
 release 1.0.0
