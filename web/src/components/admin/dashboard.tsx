@@ -75,7 +75,7 @@ export function Dashboard() {
       note: "Su accettazioni e rifiuti",
     },
     {
-      label: "Costo LLM",
+      label: "Costo dell'AI",
       icon: CircleDollarSign,
       value: usd.format(Number(data.llm_cost_usd_last_30d)),
       note: "Ultimi 30 giorni",

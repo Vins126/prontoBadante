@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowLeft, Info, Mail, Phone } from "lucide-react";
+import { Info, Mail, Phone } from "lucide-react";
 import { toast } from "sonner";
 
 import { isString } from "@/components/staff/drafts";
 import { useStaffDraft } from "@/components/staff/use-staff-draft";
+import { BackLink } from "@/components/staff/back-link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -176,21 +176,10 @@ export function MatchCard({ requestId, matchId, jobId }: MatchCardProps) {
   const backHref = `/operatore/richieste/${requestId}`;
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-6 py-8">
-      <div>
-        <Button variant="ghost" size="sm" asChild className="-ml-2 gap-1.5">
-          <Link href={backHref}>
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            Torna alla richiesta
-          </Link>
-        </Button>
-      </div>
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-8 sm:px-6">
+      <BackLink href={backHref}>Torna alla richiesta</BackLink>
 
-      <h1
-        ref={titleRef}
-        tabIndex={-1}
-        className="text-2xl font-semibold tracking-tight outline-none"
-      >
+      <h1 ref={titleRef} tabIndex={-1} className="text-2xl font-bold tracking-tight outline-none">
         Proposta di badanti
       </h1>
 

@@ -2,6 +2,16 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: U7 staff pages that look alike (#89)
+- One `BackLink`, one `StatusBadge` for caregivers (same colour in the list and in the profile),
+  the same width and title size on every operator and admin page.
+- "Approva" is the main button of the caregiver review until another decision is picked.
+- The admin page says "AI", not "LLM". The name of the `LLM_MODE` setting stays as it is.
+- A test reads the source of the staff pages, so a new page that breaks these rules fails.
+- New README screenshots and GIF. They still show the recorded reasons with English terms: to be
+  taken again after #72.
+- **Not verified:** Safari, a real phone, a screen reader.
+
 ## 2026-12-22: U5 the proposed caregivers side by side (#86)
 - One table instead of three cards: a row for each criterion on which they differ, the reason one
   press away, strengths and points to check, then "Scegli". Equal scores are in one line below.
