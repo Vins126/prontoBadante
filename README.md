@@ -75,8 +75,7 @@ to measure quality; it has not been run on the real model yet, so there are no s
   by the family before the search starts, audit log, [draft DPIA](docs/dpia.md).
 - GDPR, **planned**: automatic deletion after 12 / 6 months
   ([#67](https://github.com/Vins126/prontoBadante/issues/67)), export of a person's data
-  ([#96](https://github.com/Vins126/prontoBadante/issues/96)), encrypted backups
-  ([#94](https://github.com/Vins126/prontoBadante/issues/94)), an LLM provider with a GDPR
+  ([#96](https://github.com/Vins126/prontoBadante/issues/96)), an LLM provider with a GDPR
   agreement or a self-hosted model.
 - Security: argon2, TOTP 2FA for staff, signed magic links for families, gitleaks, Semgrep,
   Trivy and Dependabot in CI.
@@ -110,8 +109,8 @@ Development without Docker, tests and conventions: see [AGENTS.md](AGENTS.md).
 
 ## Architecture
 
-Modular monolith in one `docker compose`. It runs on a laptop today; the deployment on an Oracle
-Cloud free ARM VM is planned ([#94](https://github.com/Vins126/prontoBadante/issues/94)).
+Modular monolith in one `docker compose`. It runs on a laptop, or on one small server
+with HTTPS and encrypted backups ([infra](infra/README.md)). It is not online yet.
 
 | Layer | Choice |
 |---|---|
@@ -135,7 +134,7 @@ web/        Next.js app: family, caregiver, operator and admin areas
 eval/       matching eval cases and runner
 fixtures/   synthetic data (seeded, reproducible)
 docs/       design, diagrams, ADRs, specs, draft DPIA, progress log
-infra/      nginx draft and map server
+infra/      production stack, backups and map server
 ```
 
 ## How this project is built

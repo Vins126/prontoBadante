@@ -40,6 +40,11 @@ services:
     ports: ["8000:8000"]
     depends_on:
       migrate: { condition: service_completed_successfully }
+    # Not in the image: the worker runs the same one and opens no port.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 5s
+      retries: 20
 
   worker:
     build: ./api

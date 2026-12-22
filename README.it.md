@@ -39,8 +39,7 @@ staff, [bozza di DPIA](docs/dpia.md); progetto pensato per l'AI Act. Nella repo 
 
 **Previsti, non ancora presenti**: cancellazione automatica dopo 12 / 6 mesi
 ([#67](https://github.com/Vins126/prontoBadante/issues/67)), export dei dati di una persona
-([#96](https://github.com/Vins126/prontoBadante/issues/96)), backup cifrati
-([#94](https://github.com/Vins126/prontoBadante/issues/94)), un fornitore LLM con accordo GDPR o un
+([#96](https://github.com/Vins126/prontoBadante/issues/96)), un fornitore LLM con accordo GDPR o un
 modello ospitato in proprio.
 
 ## Avvio rapido

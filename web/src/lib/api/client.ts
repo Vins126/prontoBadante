@@ -14,7 +14,8 @@ const LOOPBACK = new Set(["localhost", "127.0.0.1"]);
  * sent: call the API on the host of the page.
  */
 export function resolveApiBaseUrl(configured: string, pageHost: string | undefined): string {
-  if (!pageHost || !LOOPBACK.has(pageHost)) return configured;
+  // "/api": same origin as the page, as in production behind nginx.
+  if (configured.startsWith("/") || !pageHost || !LOOPBACK.has(pageHost)) return configured;
   const url = new URL(configured);
   if (!LOOPBACK.has(url.hostname) || url.hostname === pageHost) return configured;
   url.hostname = pageHost;
