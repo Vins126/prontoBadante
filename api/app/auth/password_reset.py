@@ -16,6 +16,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.audit import ip_or_none
+from app.auth import devices
 from app.auth.passwords import email_key_of, peer
 from app.config import get_settings
 from app.db import get_engine
@@ -117,6 +118,7 @@ def set_password(session: Session, token: str, password: str, host: str | None) 
     if user is None:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "reset link is invalid or expired")
     user.password_hash = _hasher.hash(password)
+    devices.forget(session, user.id)
     session.add(
         AuditLog(
             actor_user_id=user.id,

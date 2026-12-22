@@ -645,6 +645,9 @@ test("the admin gives a family its data and erases it", async ({ browser }) => {
   await admin.goto("/admin/utenti");
   await expect(admin.getByRole("list", { name: "Account" })).toContainText("Operatore Demo");
   await expectNoSeriousA11yViolations(admin, "accounts");
+  await admin.getByRole("link", { name: "Admin Demo" }).click();
+  await expect(admin.getByRole("heading", { name: "Computer ricordati" })).toBeVisible();
+  await expectNoSeriousA11yViolations(admin, "own account");
   await admin.goto(`/operatore/richieste/${REQUEST_FOR_WEIGHTS}`);
 
   await admin.getByRole("button", { name: "Cancella i dati" }).click();

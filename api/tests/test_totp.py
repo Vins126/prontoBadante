@@ -2,15 +2,18 @@
 
 import logging
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
 from time import time
 from uuid import uuid4
 
 import pyotp
 import pytest
 from argon2 import PasswordHasher
+from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from app.auth import tokens, totp
+from app.auth import devices, tokens, totp
+from app.main import app
 from app.models import AuditLog, User
 from app.models.enums import Role
 from tests.test_auth import browser as browser
@@ -292,7 +295,7 @@ def remember(browser, staff, clock):
     body = {"challenge_token": token, "code": otp.at(clock()), "remember_device": True}
     response = browser.post("/auth/totp/verify", json=body)
     assert response.status_code == 204
-    return otp, tokens.device_cookie(staff)
+    return otp, devices.cookie_name(staff)
 
 
 def test_remembered_browser_skips_the_code_but_never_the_password(browser, db, staff, clock):
@@ -313,7 +316,7 @@ def test_remembered_browser_skips_the_code_but_never_the_password(browser, db, s
 def test_browser_is_not_remembered_unless_asked(browser, staff, clock):
     token = challenge(browser, staff)
     assert verify(browser, token, setup(browser).at(clock())).status_code == 204
-    assert tokens.device_cookie(staff) not in browser.cookies
+    assert devices.cookie_name(staff) not in browser.cookies
     browser.post("/auth/logout")
     challenge(browser, staff)
 
@@ -324,7 +327,9 @@ def test_remembered_browser_is_forgotten(browser, db, staff, clock, change):
     browser.post("/auth/logout")
     value = browser.cookies[cookie]
     if change == "expired":
-        clock(tokens.DEVICE_SECONDS)
+        [device] = devices.of_user(db, staff.id)
+        device.expires_at = datetime.now(UTC)
+        db.commit()
     elif change == "password":
         # Same password, new salt: any password change replaces the hash.
         staff.password_hash = PasswordHasher().hash("correct horse battery staple")
@@ -334,10 +339,124 @@ def test_remembered_browser_is_forgotten(browser, db, staff, clock, change):
         db.commit()
     else:
         value = value[:-1] + ("0" if value[-1] != "0" else "1")
-    assert tokens.is_trusted_device(staff, value) is False
+    assert devices.find(db, staff, value) is None
 
 
-def test_remembered_browser_is_only_for_its_account(browser, staff, clock):
+def test_remembered_browser_is_only_for_its_account(browser, db, staff, clock):
     _, cookie = remember(browser, staff, clock)
     other = User(id=uuid4(), password_hash="x", totp_enabled=True, role=Role.ADMIN)
-    assert tokens.is_trusted_device(other, browser.cookies[cookie]) is False
+    assert devices.find(db, other, browser.cookies[cookie]) is None
+
+
+SAFARI = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Version/19.0 Safari/605.1.15"
+
+
+def test_a_revoked_computer_is_asked_for_the_code(browser, db, staff, clock):
+    browser.headers["user-agent"] = SAFARI
+    remember(browser, staff, clock)
+    [mine] = browser.get("/auth/devices").json()
+    assert (mine["label"], mine["current"]) == ("Safari su Mac", True)
+    with TestClient(app, base_url="https://testserver") as other:
+        # Another browser of the same person sees it, and that it is not itself.
+        token = challenge(other, staff)
+        clock(60)
+        otp = pyotp.TOTP(totp._cipher(staff).decrypt(_secret(db, staff)).decode())
+        assert verify(other, token, otp.at(clock())).status_code == 204
+        [seen] = other.get("/auth/devices").json()
+        assert (seen["id"], seen["current"]) == (mine["id"], False)
+        assert other.delete(f"/auth/devices/{mine['id']}").status_code == 204
+        assert other.delete(f"/auth/devices/{mine['id']}").status_code == 404
+        assert other.get("/auth/devices").json() == []
+    browser.post("/auth/logout")
+    assert login(browser, staff.email).json()["requires_totp"] is True
+    assert "auth.devices_forgotten" in [event.action for event in events(db, staff)]
+
+
+def _secret(db, staff) -> str:
+    db.expire_all()
+    return db.get_one(User, staff.id).totp_secret_encrypted
+
+
+def test_each_use_is_written_and_remembering_again_keeps_one_row(browser, db, staff, clock):
+    otp, _ = remember(browser, staff, clock)
+    [device] = devices.of_user(db, staff.id)
+    device.last_used_at = device.created_at = datetime(2026, 1, 1, tzinfo=UTC)
+    db.commit()
+    browser.post("/auth/logout")
+    assert login(browser, staff.email).json()["requires_totp"] is False
+    [row] = browser.get("/auth/devices").json()
+    assert row["created_at"].startswith("2026-01-01")
+    assert not row["last_used_at"].startswith("2026-01-01")
+
+    device_id, clean = device.id, browser.cookies[devices.cookie_name(staff)]
+    del browser.cookies[tokens.COOKIE]
+    # Asked for the code again after the row expired: a new row.
+    device.expires_at = datetime.now(UTC)
+    db.commit()
+    token = challenge(browser, staff)
+    clock(60)
+    body = {"challenge_token": token, "code": otp.at(clock()), "remember_device": True}
+    assert browser.post("/auth/totp/verify", json=body).status_code == 204
+    db.expire_all()
+    assert [d.id for d in devices.of_user(db, staff.id)] != [device_id]
+    assert browser.cookies[devices.cookie_name(staff)] != clean
+    assert devices.forget_expired(db) >= 1
+    db.commit()
+
+
+def test_a_user_cannot_touch_the_computers_of_another(browser, db, staff, clock, client, as_role):
+    remember(browser, staff, clock)
+    [mine] = browser.get("/auth/devices").json()
+    as_role(Role.OPERATOR)
+    assert client.get("/auth/devices").json() == []
+    assert client.delete(f"/auth/devices/{mine['id']}").status_code == 404
+    assert client.delete("/auth/devices").status_code == 204
+    assert client.delete(f"/admin/users/{staff.id}/devices").status_code == 403
+    as_role(Role.CAREGIVER)
+    assert client.get("/auth/devices").status_code == 403
+    app.dependency_overrides.clear()
+    assert len(devices.of_user(db, staff.id)) == 1
+
+
+def test_an_admin_forgets_the_computers_of_another(browser, db, staff, clock, client, as_role):
+    remember(browser, staff, clock)
+    admin = as_role(Role.ADMIN)
+    db.add(
+        User(
+            id=admin.id,
+            email=f"{admin.id}@example.org",
+            full_name="A",
+            password_hash="x",
+            role=Role.ADMIN,
+        )
+    )
+    db.commit()
+    assert client.delete(f"/admin/users/{staff.id}/devices").status_code == 204
+    assert client.delete(f"/admin/users/{uuid4()}/devices").status_code == 404
+    app.dependency_overrides.clear()
+    browser.post("/auth/logout")
+    assert login(browser, staff.email).json()["requires_totp"] is True
+    row = db.scalars(
+        select(AuditLog).where(
+            AuditLog.action == "admin.devices_forgotten", AuditLog.entity_id == str(staff.id)
+        )
+    ).one()
+    assert (row.actor_user_id, row.details) == (admin.id, {"count": 1})
+
+
+@pytest.mark.parametrize(
+    ("user_agent", "label"),
+    [
+        (SAFARI, "Safari su Mac"),
+        ("Mozilla/5.0 (iPhone; CPU iPhone OS 19_0) CriOS/140.0 Safari/604.1", "Chrome su iPhone"),
+        ("Mozilla/5.0 (Windows NT 10.0) Chrome/140.0 Safari/537.36 Edg/140.0", "Edge su Windows"),
+        (
+            "Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0",
+            "Firefox su Linux",
+        ),
+        ("curl/8", "Browser"),
+        (None, "Browser"),
+    ],
+)
+def test_the_name_of_a_computer(user_agent, label):
+    assert devices.describe(user_agent) == label

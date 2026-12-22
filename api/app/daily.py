@@ -12,6 +12,7 @@ from sqlalchemy import text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from app.auth import devices
 from app.families.callbacks import forget_expired
 from app.models import Job
 from app.retention import erase_expired
@@ -48,6 +49,7 @@ def ensure_scheduled(session: Session, now: datetime | None = None) -> bool:
 def run(session: Session) -> None:
     """Every step can be repeated: a retry finds nothing left to do."""
     callbacks = forget_expired(session)
+    devices.forget_expired(session)
     session.commit()
     requests, applications = erase_expired(session)
     log.info(

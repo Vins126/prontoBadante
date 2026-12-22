@@ -2,6 +2,17 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: remembered computers can be seen and revoked (#120)
+- "Il tuo account" (the name in the header): the browsers that skip the second factor, with first and
+  last use, and "Dimentica" for one or all. An admin forgets those of another account from
+  `/admin/utenti`.
+- New table `remembered_devices` (migration `0012`), with "Safari su Mac" and not the whole user agent.
+  A new password, a new second factor or a disabled account delete the rows; so does the night job
+  when they expire.
+- Computers remembered before this change are asked for the code once.
+- **Not verified:** Safari. Forgetting a computer does not close a session already open there: that
+  takes a new password.
+
 ## 2026-12-22: pages for the accounts and the access log (#98)
 - `/admin/utenti`: staff accounts, a new one, disable and enable, a new second factor after a lost
   phone. Every change asks for a confirmation; nobody can touch the own account.

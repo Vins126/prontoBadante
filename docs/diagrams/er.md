@@ -14,6 +14,7 @@ erDiagram
   caregivers ||--o{ availabilities : offers
   users ||--o{ qualifications : "verified by"
   requesters ||--o{ care_recipients : "cares for"
+  users ||--o{ remembered_devices : "skips the code on"
   requesters ||--o{ care_requests : submits
   care_recipients ||--o{ care_requests : "is subject of"
   users ||--o{ care_requests : "assigned operator"
@@ -40,6 +41,7 @@ erDiagram
   matches { uuid id PK uuid request_id FK string status string model string prompt_version int weights_version FK uuid selected_candidate_id FK string sent_channel text sent_note timestamptz family_accepted_at string outcome string follow_up_status }
   match_candidates { uuid id PK uuid match_id FK uuid caregiver_id FK int rank numeric score_percent jsonb criterion_scores jsonb strengths jsonb weaknesses }
   llm_calls { uuid id PK uuid match_id FK string purpose string model string prompt_version int input_tokens int output_tokens numeric cost_usd int latency_ms bool success }
+  remembered_devices { uuid id PK uuid user_id FK string label timestamptz last_used_at timestamptz expires_at }
   past_outcomes { uuid id PK int year string care_type string outcome string follow_up_status int rank jsonb criterion_scores string model string prompt_version int weights_version }
   audit_logs { bigint id PK uuid actor_user_id FK string action string entity_type string entity_id }
   jobs { uuid id PK string kind jsonb payload string status int progress int attempts }
