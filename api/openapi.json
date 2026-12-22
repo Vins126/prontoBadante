@@ -4208,6 +4208,10 @@
               }
             ],
             "title": "Verified At"
+          },
+          "allows_activation": {
+            "type": "boolean",
+            "title": "Allows Activation"
           }
         },
         "additionalProperties": false,
@@ -4217,7 +4221,8 @@
           "issuer",
           "issued_on",
           "id",
-          "verified_at"
+          "verified_at",
+          "allows_activation"
         ],
         "title": "QualificationOut"
       },

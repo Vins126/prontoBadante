@@ -231,7 +231,13 @@ test("2. a caregiver applies and the operator approves the application", async (
     await tick(page, skill);
   }
   await next(page);
-  await next(page); // qualifications: optional
+  await main.getByRole("button", { name: "Aggiungi una qualifica" }).click();
+  await main
+    .getByLabel(/Tipo di qualifica/)
+    .selectOption({ label: "OSS (Operatore Socio-Sanitario)" });
+  await main.getByLabel(/^Ente/).fill("Ente di formazione demo");
+  await main.getByLabel(/Data di rilascio/).fill("2020-06-15");
+  await next(page);
   await tick(page, "Giorno");
   await main.getByRole("button", { name: /Lun–Ven/ }).click();
   await main.getByLabel(/Orario di inizio/).fill("08:00");
@@ -249,7 +255,10 @@ test("2. a caregiver applies and the operator approves the application", async (
   await list.getByRole("link", { name: /Elena Provadati/ }).click();
   const detail = operator.locator("main:visible");
   await expect(detail.getByRole("heading", { name: "Elena Provadati" })).toBeVisible();
-  await detail.getByRole("button", { name: "Approva" }).click();
+  const approve = detail.getByRole("button", { name: "Approva" });
+  await expect(approve).toBeDisabled(); // no verified qualification yet
+  await detail.getByRole("button", { name: /^Verifica/ }).click();
+  await approve.click();
   await detail.getByLabel(/Livello CCNL/).selectOption({ label: "CS" });
   await detail.getByRole("button", { name: "Conferma decisione" }).click();
   await expect(detail.getByText("Attiva", { exact: true }).first()).toBeVisible();
