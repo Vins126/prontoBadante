@@ -23,6 +23,7 @@ from app.config import get_settings
 
 PURPOSE = "family"
 SESSION_PURPOSE = "family_session"
+ASK_PURPOSE = "caregiver_ask"
 FAMILY_COOKIE = "pb_family"
 TOKEN_LIFETIME = timedelta(days=7)
 # As long as the email link: the session shows nothing the link does not already open (the status
@@ -30,6 +31,8 @@ TOKEN_LIFETIME = timedelta(days=7)
 SESSION_LIFETIME = TOKEN_LIFETIME
 # A verified OTP is meant for more sensitive data: that session stays short.
 OTP_SESSION_LIFETIME = timedelta(hours=2)
+# The question to a caregiver (#85): a family is waiting, so it expires sooner.
+ASK_LIFETIME = timedelta(days=3)
 _CLOCK_SKEW = timedelta(minutes=1)
 # Real tokens are well under 300 characters; refuse anything huge before
 # spending CPU on signature checks or JSON decoding.
@@ -111,13 +114,13 @@ def _aware(value: datetime) -> datetime:
 
 
 def _timestamps(
-    payload: dict[str, Any], now: datetime | None
+    payload: dict[str, Any], now: datetime | None, id_key: str = "request_id"
 ) -> tuple[datetime, datetime, uuid.UUID]:
     current = _aware(now or datetime.now(UTC))
     try:
         issued_at = datetime.fromtimestamp(int(payload["iat"]), tz=UTC)
         expires_at = datetime.fromtimestamp(int(payload["exp"]), tz=UTC)
-        request_id = uuid.UUID(str(payload["request_id"]))
+        subject_id = uuid.UUID(str(payload[id_key]))
     except (KeyError, TypeError, ValueError, OverflowError, OSError) as exc:
         raise InvalidFamilyTokenError("Malformed family token payload") from exc
 
@@ -125,7 +128,7 @@ def _timestamps(
         raise InvalidFamilyTokenError("Family token is not valid yet")
     if expires_at <= current:
         raise InvalidFamilyTokenError("Family token has expired")
-    return issued_at, expires_at, request_id
+    return issued_at, expires_at, subject_id
 
 
 def create_family_token(
@@ -156,6 +159,42 @@ def verify_family_token(
     if payload.get("purpose") != PURPOSE:
         raise InvalidFamilyTokenError("Invalid family token purpose")
     return _timestamps(payload, now)[2]
+
+
+def create_ask_token(
+    match_id: uuid.UUID,
+    ask_id: uuid.UUID,
+    *,
+    now: datetime | None = None,
+    secret: str | None = None,
+) -> str:
+    """The link a caregiver gets by email. `ask_id` makes it work for one answer only."""
+    issued_at = _aware(now or datetime.now(UTC))
+    payload: dict[str, Any] = {
+        "purpose": ASK_PURPOSE,
+        "match_id": str(match_id),
+        "ask_id": str(ask_id),
+        "iat": int(issued_at.timestamp()),
+        "exp": int((issued_at + ASK_LIFETIME).timestamp()),
+    }
+    return _encode_token(payload, secret)
+
+
+def verify_ask_token(
+    token: str,
+    *,
+    now: datetime | None = None,
+    secret: str | None = None,
+) -> tuple[uuid.UUID, uuid.UUID]:
+    """Return ``(match_id, ask_id)``; the caller checks that the question is still open."""
+    payload = _decode_token(token, secret)
+    if payload.get("purpose") != ASK_PURPOSE:
+        raise InvalidFamilyTokenError("Invalid token purpose")
+    match_id = _timestamps(payload, now, "match_id")[2]
+    try:
+        return match_id, uuid.UUID(str(payload["ask_id"]))
+    except (KeyError, ValueError) as exc:
+        raise InvalidFamilyTokenError("Malformed token payload") from exc
 
 
 def issue_family_session(

@@ -20,7 +20,7 @@ class AuditLog(Base):
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     at: Mapped[datetime] = created_at()
     actor_user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
-    actor_kind: Mapped[str] = mapped_column(String(20))  # user | family | system
+    actor_kind: Mapped[str] = mapped_column(String(20))  # user | family | caregiver | system
     action: Mapped[str] = mapped_column(String(60))  # e.g. caregiver.view_health_data
     entity_type: Mapped[str] = mapped_column(String(40))
     entity_id: Mapped[str | None] = mapped_column(String(64))

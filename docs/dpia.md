@@ -40,13 +40,14 @@ the free text. Nationality, religion and ethnicity are not fields, filters or cr
 **Flow.** The family fills in the form and declares consent → an operator calls and confirms it →
 code applies the hard filters → the LLM scores each remaining caregiver on a fixed rubric → code
 computes percentage and top 3 → the LLM explains strengths and weaknesses → an operator chooses,
-and contacts the family.
+asks the caregiver if she is available, and only after her yes contacts the family.
 
 **Recipients.**
 
 | Who | Receives |
 |---|---|
 | Operators and admins | Requests, caregiver profiles, matches |
+| The chosen caregiver | From a link in an email (3 days, one answer): type of care, days, hours, period, town, distance and the skills needed, never who the family is |
 | The family | By email: first name and availability of the proposed caregiver, and the operator's note |
 | OpenRouter and the model provider (Muse Ember 1.1) | Section 3, only with `LLM_MODE=live` |
 | The email provider | Address, first name and text of each email |

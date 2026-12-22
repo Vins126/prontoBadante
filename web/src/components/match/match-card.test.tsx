@@ -53,6 +53,8 @@ function makeMatch(overrides: Partial<MatchOut> = {}): MatchOut {
     candidates: [candidate(2, "Maria R."), candidate(1, "Ana P."), candidate(3, "Elena S.")],
     selected_candidate_id: null,
     operator_note: null,
+    caregiver_asked_at: null,
+    caregiver_confirmed_at: null,
     sent_channel: null,
     sent_at: null,
     outcome: null,
@@ -62,6 +64,7 @@ function makeMatch(overrides: Partial<MatchOut> = {}): MatchOut {
     completed_at: "2026-12-16T10:01:00Z",
     error: null,
     declined_caregivers: [],
+    unavailable_caregivers: [],
     missing_private_room: false,
     ...overrides,
   };
@@ -125,7 +128,7 @@ describe("MatchCard", () => {
     expect(details).toHaveAttribute("open");
   });
 
-  it("saves the choice with the note, then offers to send", async () => {
+  it("saves the choice with the note, then asks the caregiver", async () => {
     const decided = makeMatch({
       selected_candidate_id: candidate(1, "Ana P.").id,
       operator_note: "Disponibile da gennaio",
@@ -154,10 +157,81 @@ describe("MatchCard", () => {
     await user.type(screen.getByLabelText(/Nota per la famiglia/), "Disponibile da gennaio");
     await user.click(confirm);
 
+    expect(await screen.findByRole("button", { name: "Chiedi per email" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /famiglia/ })).not.toBeInTheDocument();
+  });
+
+  it("asks the caregiver before the family can be contacted", async () => {
+    const first = candidate(1, "Ana P.");
+    const chosen = makeMatch({ selected_candidate_id: first.id });
+    const asked = { ...chosen, caregiver_asked_at: "2026-12-16T11:00:00Z" };
+    const confirmed = { ...chosen, caregiver_confirmed_at: "2026-12-16T12:00:00Z" };
+    const refused = makeMatch({
+      unavailable_caregivers: [
+        { caregiver_id: first.caregiver_id, caregiver_display_name: "Ana P." },
+      ],
+    });
+    const calls: string[] = [];
+    let current = chosen;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (request: Request) => {
+        const path = new URL(request.url).pathname;
+        if (request.method !== "GET") calls.push(`${request.method} ${path.split("/").at(-1)}`);
+        if (path.endsWith("/caregiver-ask")) current = asked;
+        if (path.endsWith("/caregiver-answer")) {
+          current = (await request.json()).available ? confirmed : refused;
+        }
+        if (request.method === "DELETE") current = makeMatch();
+        return jsonResponse(current);
+      }),
+    );
+    const user = userEvent.setup();
+    render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
+    await user.click(await screen.findByRole("button", { name: "Chiedi per email" }));
+    expect(await screen.findByText(/Non ha ancora risposto/)).toHaveTextContent("16 dicembre 2026");
+    expect(screen.queryByRole("button", { name: /famiglia/ })).not.toBeInTheDocument();
+
+    // She answered from the link in the meantime.
+    current = confirmed;
+    await user.click(screen.getByRole("button", { name: "Controlla se ha risposto" }));
     expect(
       await screen.findByRole("button", { name: /Invia alla famiglia per email/ }),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Ho telefonato alla famiglia/ })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Cambia scelta" }));
+    expect(await screen.findByRole("button", { name: "Conferma la scelta" })).toBeDisabled();
+
+    cleanup();
+    current = chosen;
+    render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
+    await user.click(await screen.findByRole("button", { name: "Ha detto di no" }));
+    expect(await screen.findByText("Ha detto di no a questa richiesta")).toBeInTheDocument();
+    expect(screen.getByLabelText("Scegli Ana P.")).toBeEnabled();
+    expect(calls).toEqual(["POST caregiver-ask", "DELETE decision", "POST caregiver-answer"]);
+  });
+
+  it("says why a caregiver already chosen elsewhere cannot be picked", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (request: Request) =>
+        request.method === "POST"
+          ? jsonResponse(
+              {
+                detail:
+                  "caregiver is already chosen for another request: pick another or wait for its answer",
+              },
+              409,
+            )
+          : jsonResponse(makeMatch()),
+      ),
+    );
+    const user = userEvent.setup();
+    render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
+    await user.click(await screen.findByLabelText("Scegli Ana P."));
+    await user.click(screen.getByRole("button", { name: "Conferma la scelta" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/già stata scelta per un'altra/);
   });
 
   it("on 409 refetches and shows a notice instead of an error", async () => {

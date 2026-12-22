@@ -1,16 +1,18 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime, time
 from decimal import Decimal
 
 from pydantic import Field
 
 from app.matching.criteria import SoftCriterion
 from app.models.enums import (
+    AvailabilityType,
     ContactChannel,
     FollowUpStatus,
     JobStatus,
     MatchOutcome,
     MatchStatus,
+    Skill,
 )
 from app.schemas.common import ApiModel
 
@@ -48,6 +50,12 @@ class MatchOut(ApiModel):
     candidates: list[MatchCandidateOut]
     selected_candidate_id: uuid.UUID | None
     operator_note: str | None
+    caregiver_asked_at: datetime | None = Field(
+        description="The caregiver got the question by email and has not answered yet"
+    )
+    caregiver_confirmed_at: datetime | None = Field(
+        description="The caregiver said yes: only now can the proposal be sent"
+    )
     sent_channel: ContactChannel | None
     sent_at: datetime | None
     outcome: MatchOutcome | None
@@ -60,6 +68,9 @@ class MatchOut(ApiModel):
     error: str | None
     declined_caregivers: list[DeclinedCaregiverOut] = Field(
         description="Declined by the family for this request: left out of new searches"
+    )
+    unavailable_caregivers: list[DeclinedCaregiverOut] = Field(
+        description="Said no to this request; they can be asked again"
     )
     missing_private_room: bool = Field(
         description="Live-in care without a private room: to be checked with the caregiver"
@@ -93,6 +104,34 @@ class JobOut(ApiModel):
 class DecisionIn(ApiModel):
     candidate_id: uuid.UUID
     note: str | None = Field(None, max_length=2000)
+
+
+class CaregiverAnswerIn(ApiModel):
+    available: bool
+
+
+class CaregiverAskIn(ApiModel):
+    token: str = Field(min_length=1, max_length=1024)
+
+
+class CaregiverAskAnswerIn(CaregiverAskIn):
+    available: bool
+
+
+class CaregiverAskOut(ApiModel):
+    """What a caregiver sees before answering: the work, never who the family is."""
+
+    care_type: AvailabilityType
+    weekdays: list[int]
+    start_time: time | None
+    end_time: time | None
+    start_date: date
+    end_date: date | None
+    municipality_name: str
+    distance_km: int | None
+    skills: list[Skill]
+    needs_driver: bool
+    private_room_available: bool | None = Field(description="Live-in care only")
 
 
 class SendIn(ApiModel):

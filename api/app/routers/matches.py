@@ -9,23 +9,32 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.audit import audit
 from app.db import get_session
+from app.matching.caregiver_ask import (
+    ask_by_email,
+    record_phone_answer,
+    unavailable_caregivers,
+    undo_choice,
+)
 from app.matching.criteria import SoftCriterion
 from app.matching.declined import declined_caregivers
 from app.matching.outcome import (
-    MatchMailDeliveryError,
-    MatchNotFoundError,
-    MatchOutcomeValidationError,
-    MatchTransitionConflictError,
     decide_match,
     record_match_follow_up,
     record_match_outcome,
     send_match_proposal,
+)
+from app.matching.outcome_errors import (
+    MatchMailDeliveryError,
+    MatchNotFoundError,
+    MatchOutcomeValidationError,
+    MatchTransitionConflictError,
 )
 from app.matching.service import MatchConflictError, create_match
 from app.models import Caregiver, CareRequest, Job, Match
 from app.models.enums import AvailabilityType, MatchStatus
 from app.routers import PENDING
 from app.schemas.matching import (
+    CaregiverAnswerIn,
     CriterionScoreOut,
     DecisionIn,
     DeclinedCaregiverOut,
@@ -47,11 +56,19 @@ DbSession = Annotated[Session, Depends(get_session)]
 def match_out(session: Session, match: Match) -> MatchOut:
     care_request = session.get_one(CareRequest, match.request_id)
     declined = declined_caregivers(session, match.request_id)
-    ids = {c.caregiver_id for c in match.candidates} | declined
+    unavailable = unavailable_caregivers(session, match.request_id)
+    ids = {c.caregiver_id for c in match.candidates} | declined | unavailable
     names = {
         c.id: f"{c.first_name} {c.last_name}"
         for c in session.scalars(select(Caregiver).where(Caregiver.id.in_(ids)))
     }
+
+    def people(caregivers: frozenset[uuid.UUID]) -> list[DeclinedCaregiverOut]:
+        return [
+            DeclinedCaregiverOut(caregiver_id=i, caregiver_display_name=names.get(i, "?"))
+            for i in sorted(caregivers, key=lambda i: names.get(i, "?"))
+        ]
+
     return MatchOut(
         id=match.id,
         request_id=match.request_id,
@@ -79,6 +96,8 @@ def match_out(session: Session, match: Match) -> MatchOut:
         ],
         selected_candidate_id=match.selected_candidate_id,
         operator_note=match.operator_note,
+        caregiver_asked_at=match.caregiver_asked_at,
+        caregiver_confirmed_at=match.caregiver_confirmed_at,
         sent_channel=match.sent_channel,
         sent_at=match.sent_at,
         outcome=match.outcome,
@@ -87,10 +106,8 @@ def match_out(session: Session, match: Match) -> MatchOut:
         created_at=match.created_at,
         completed_at=match.completed_at,
         error=match.error,
-        declined_caregivers=[
-            DeclinedCaregiverOut(caregiver_id=i, caregiver_display_name=names.get(i, "?"))
-            for i in sorted(declined, key=lambda i: names.get(i, "?"))
-        ],
+        declined_caregivers=people(declined),
+        unavailable_caregivers=people(unavailable),
         missing_private_room=care_request.care_type is AvailabilityType.LIVE_IN
         and care_request.private_room_available is False,
     )
@@ -184,6 +201,58 @@ def decide(
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
     except MatchOutcomeValidationError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    response.headers["Cache-Control"] = "no-store"
+    return match_out(session, match)
+
+
+@router.delete("/matches/{match_id}/decision")
+def undo_decision(
+    request: Request, response: Response, match_id: uuid.UUID, user: StaffUser, session: DbSession
+) -> MatchOut:
+    """Choose again, before the family is contacted. The link already emailed stops working."""
+    try:
+        match = undo_choice(session, match_id, user, request)
+    except MatchNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except MatchTransitionConflictError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+    response.headers["Cache-Control"] = "no-store"
+    return match_out(session, match)
+
+
+@router.post("/matches/{match_id}/caregiver-ask")
+def ask_caregiver(
+    request: Request, response: Response, match_id: uuid.UUID, user: StaffUser, session: DbSession
+) -> MatchOut:
+    """Emails the chosen caregiver a link to say yes or no. Again: a new link, the old one stops."""
+    try:
+        match = ask_by_email(session, match_id, user, request)
+    except MatchNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except MatchTransitionConflictError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+    except MatchMailDeliveryError as exc:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from exc
+    response.headers["Cache-Control"] = "no-store"
+    return match_out(session, match)
+
+
+@router.post("/matches/{match_id}/caregiver-answer")
+def record_caregiver_answer(
+    request: Request,
+    response: Response,
+    match_id: uuid.UUID,
+    body: CaregiverAnswerIn,
+    user: StaffUser,
+    session: DbSession,
+) -> MatchOut:
+    """The operator called the caregiver and records her answer. A no goes back to the choice."""
+    try:
+        match = record_phone_answer(session, match_id, body.available, user, request)
+    except MatchNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except MatchTransitionConflictError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
     response.headers["Cache-Control"] = "no-store"
     return match_out(session, match)
 
