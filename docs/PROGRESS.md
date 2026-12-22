@@ -2,6 +2,18 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: J1 a search with no result is no longer a dead end (#76)
+- When nobody passes the hard filters, the operator sees up to three closest caregivers with
+  every requirement they do not meet (asked / offered). Computed by code, no LLM, no percentage.
+- From the same page: email the family (editable draft, no health data) or record a phone call,
+  then edit the request and search again. The hard filters stay hard.
+- New endpoints: `GET /requests/{id}/alternatives`, `POST /requests/{id}/family-contact`,
+  `PUT /requests/{id}/terms`. No migration: the last contact is read from `audit_logs`.
+- An empty search returns the request to `in_review`: the family no longer reads
+  "Proposta pronta" when there is no proposal.
+- **Not verified:** a new search with a live model after an edit (replay has no recording for
+  edited requests), a real mail provider, Safari, a screen reader.
+
 ## 2026-12-22: easier hours in the family form
 - Hours are lists with a suggestion already chosen for the care type (day 08:00-14:00, night
   22:00-06:00, by the hour 09:00-12:00) and a plain summary of the duration. The start date is

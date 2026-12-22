@@ -10,6 +10,8 @@ export const DEMO_PASSWORD = process.env.DEMO_PASSWORD ?? "demo-password-123";
 /** Seed-42 requests (stable uuid5 ids, see api/app/synthetic/load.py), both with 3 candidates. */
 export const REQUEST_FOR_WEIGHTS = "fe672150-ccb1-5e61-94ef-40f7cbb83836";
 export const REQUEST_FOR_PLACEMENT = "a1ff5348-54b5-5450-8d5c-ed3d2ab762c3";
+/** Seed-42 request that no caregiver can take: the closest ones differ only in the hours. */
+export const REQUEST_WITHOUT_MATCH = "2319d5ef-c1af-57fd-b528-e19a30b0e53b";
 
 // ---- TOTP (RFC 6238, SHA-1, 6 digits, 30 s), as the staff authenticator app would do.
 

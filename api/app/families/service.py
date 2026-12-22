@@ -14,6 +14,7 @@ from app.families.tokens import create_family_token
 from app.mail import send_email
 from app.models import AuditLog, CareRecipient, CareRequest, Municipality, Requester
 from app.models.enums import AvailabilityType, RequestStatus
+from app.schemas.common import Period, Schedule
 from app.schemas.requests import CareRequestIn, FamilyRequestView
 
 OPEN_REQUEST_STATUSES = (
@@ -104,22 +105,39 @@ def validate_family_request(session: Session, form: CareRequestIn, *, today: dat
     if session.get(Municipality, form.care_recipient.municipality_code) is None:
         raise FamilyRequestValidationError("municipality_code does not exist")
 
-    is_live_in = form.care_type is AvailabilityType.LIVE_IN
-    if is_live_in and form.schedule.end_time is not None:
+    validate_care_terms(
+        form.care_type, form.schedule, form.period, form.private_room_available, today=today
+    )
+
+
+def validate_care_terms(
+    care_type: AvailabilityType,
+    schedule: Schedule,
+    period: Period,
+    private_room_available: bool | None,
+    *,
+    today: date | None,
+) -> None:
+    """Rules on type, hours and dates, shared by the form and by the operator's edits.
+
+    `today=None` accepts a start in the past (an edit that leaves the start as it was).
+    """
+    is_live_in = care_type is AvailabilityType.LIVE_IN
+    if is_live_in and schedule.end_time is not None:
         raise FamilyRequestValidationError("end_time must be empty for live-in care")
-    if not is_live_in and form.schedule.end_time is None:
+    if not is_live_in and schedule.end_time is None:
         raise FamilyRequestValidationError("end_time is required unless care is live-in")
     if not is_live_in:
         # Without a start the matching would read the request as "any hour".
-        if form.schedule.start_time is None:
+        if schedule.start_time is None:
             raise FamilyRequestValidationError("start_time is required unless care is live-in")
-        if form.schedule.start_time == form.schedule.end_time:
+        if schedule.start_time == schedule.end_time:
             raise FamilyRequestValidationError("start_time and end_time must differ")
-    if is_live_in and form.private_room_available is None:
+    if is_live_in and private_room_available is None:
         raise FamilyRequestValidationError("private_room_available is required for live-in care")
-    if form.period.start < today:
+    if today is not None and period.start < today:
         raise FamilyRequestValidationError("period.start must be today or later")
-    if form.period.end is not None and form.period.end < form.period.start:
+    if period.end is not None and period.end < period.start:
         raise FamilyRequestValidationError("period end must not be before period start")
 
 

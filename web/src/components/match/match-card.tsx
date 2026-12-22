@@ -26,6 +26,7 @@ import {
   type MatchOut,
   type MatchOutcome,
 } from "./labels";
+import { NoMatchPanel } from "./no-match-panel";
 
 const POLL_MS = 2000;
 
@@ -194,12 +195,7 @@ export function MatchCard({ requestId, matchId, jobId }: MatchCardProps) {
         </p>
       ) : null}
 
-      {match && step === "empty" ? (
-        <p className="rounded-lg border bg-muted/40 px-3.5 py-2.5 text-sm">
-          Nessuna badante disponibile rispetta i requisiti di questa richiesta. Contatta la famiglia
-          per valutare insieme cosa cambiare.
-        </p>
-      ) : null}
+      {match && step === "empty" ? <NoMatchPanel key={matchId} requestId={requestId} /> : null}
 
       {match && step !== "running" && step !== "failed" && step !== "empty" ? (
         <ProposalView

@@ -36,7 +36,7 @@ MAX_MESSAGE_LENGTH = 4000
 
 PROPOSAL_EMAIL_SUBJECT = "prontoBadante — Proposta di assistenza per la tua richiesta"
 
-_AVAILABILITY_TYPE_IT: dict[AvailabilityType, str] = {
+AVAILABILITY_TYPE_IT: dict[AvailabilityType, str] = {
     AvailabilityType.LIVE_IN: "Convivenza",
     AvailabilityType.DAY: "Assistenza diurna",
     AvailabilityType.NIGHT: "Assistenza notturna",
@@ -80,7 +80,7 @@ def _normalize_text(value: str | None, *, field_name: str, max_length: int) -> s
     return value.strip() or None
 
 
-def _format_weekdays_it(weekdays: list[int]) -> str:
+def format_weekdays_it(weekdays: list[int]) -> str:
     days = sorted({d for d in weekdays if 1 <= d <= 7})
     if not days:
         return "giorni da concordare"
@@ -93,8 +93,8 @@ def _format_weekdays_it(weekdays: list[int]) -> str:
 
 def _format_availability_it(item: Availability) -> str:
     parts = [
-        _AVAILABILITY_TYPE_IT[item.type],
-        _format_weekdays_it(list(item.weekdays)),
+        AVAILABILITY_TYPE_IT[item.type],
+        format_weekdays_it(list(item.weekdays)),
     ]
     if item.start_time is not None and item.end_time is not None:
         parts.append(f"{item.start_time.strftime('%H:%M')}-{item.end_time.strftime('%H:%M')}")

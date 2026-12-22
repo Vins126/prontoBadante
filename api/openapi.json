@@ -1015,6 +1015,167 @@
         }
       }
     },
+    "/requests/{request_id}/alternatives": {
+      "get": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Get Alternatives",
+        "description": "Closest caregivers when none meets every requirement, with each difference.\n\nComputed by code, no LLM. Shows health-related data (needed skills): writes an audit entry.",
+        "operationId": "get_alternatives_requests__request_id__alternatives_get",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlternativesOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/requests/{request_id}/family-contact": {
+      "post": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Record Family Contact",
+        "description": "Email the family about changing the request; `phone` just records that they were called.",
+        "operationId": "record_family_contact_requests__request_id__family_contact_post",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyContactIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyContactOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/requests/{request_id}/terms": {
+      "put": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Update Terms",
+        "description": "Apply the changes agreed with the family. The request goes back to in_review.",
+        "operationId": "update_terms_requests__request_id__terms_put",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CareRequestTermsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareRequestSummary"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/requests/{request_id}/matches": {
       "post": {
         "tags": [
@@ -1710,6 +1871,82 @@
   },
   "components": {
     "schemas": {
+      "AlternativeOut": {
+        "properties": {
+          "caregiver_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Caregiver Id"
+          },
+          "caregiver_display_name": {
+            "type": "string",
+            "title": "Caregiver Display Name"
+          },
+          "caregiver_first_name": {
+            "type": "string",
+            "title": "Caregiver First Name"
+          },
+          "distance_km": {
+            "type": "number",
+            "title": "Distance Km"
+          },
+          "differences": {
+            "items": {
+              "$ref": "#/components/schemas/DifferenceOut"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Differences"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "caregiver_id",
+          "caregiver_display_name",
+          "caregiver_first_name",
+          "distance_km",
+          "differences"
+        ],
+        "title": "AlternativeOut"
+      },
+      "AlternativesOut": {
+        "properties": {
+          "matching_now": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Matching Now",
+            "description": "Caregivers who meet every requirement now"
+          },
+          "alternatives": {
+            "items": {
+              "$ref": "#/components/schemas/AlternativeOut"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Alternatives"
+          },
+          "last_contact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FamilyContactOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "matching_now",
+          "alternatives",
+          "last_contact"
+        ],
+        "title": "AlternativesOut",
+        "description": "Active caregivers closest to a request, computed by code on the current data."
+      },
       "AuditEntryOut": {
         "properties": {
           "id": {
@@ -2241,6 +2478,55 @@
           "assigned_operator_id"
         ],
         "title": "CareRequestSummary"
+      },
+      "CareRequestTermsIn": {
+        "properties": {
+          "care_type": {
+            "$ref": "#/components/schemas/AvailabilityType"
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/Schedule"
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "private_room_available": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Private Room Available"
+          },
+          "needs_driver": {
+            "type": "boolean",
+            "title": "Needs Driver"
+          },
+          "pets_at_home": {
+            "type": "boolean",
+            "title": "Pets At Home"
+          },
+          "smoking_ok": {
+            "type": "boolean",
+            "title": "Smoking Ok"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "care_type",
+          "schedule",
+          "period",
+          "private_room_available",
+          "needs_driver",
+          "pets_at_home",
+          "smoking_ok"
+        ],
+        "title": "CareRequestTermsIn",
+        "description": "What the family can agree to change. Care needs and contacts are not editable here."
       },
       "CaregiverApplicationIn": {
         "properties": {
@@ -2815,6 +3101,81 @@
         ],
         "title": "Diet"
       },
+      "DifferenceOut": {
+        "properties": {
+          "filter": {
+            "$ref": "#/components/schemas/HardFilter"
+          },
+          "requested_it": {
+            "type": "string",
+            "title": "Requested It"
+          },
+          "offered_it": {
+            "type": "string",
+            "title": "Offered It"
+          },
+          "health_related": {
+            "type": "boolean",
+            "title": "Health Related",
+            "description": "Reveals a care need: never write it in an email"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "filter",
+          "requested_it",
+          "offered_it",
+          "health_related"
+        ],
+        "title": "DifferenceOut",
+        "description": "One requirement the caregiver does not meet: what was asked, what they offer."
+      },
+      "FamilyContactIn": {
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/ContactChannel"
+          },
+          "message_it": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message It",
+            "description": "Text of the email; required for `email` only"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "channel"
+        ],
+        "title": "FamilyContactIn"
+      },
+      "FamilyContactOut": {
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/ContactChannel"
+          },
+          "contacted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Contacted At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "channel",
+          "contacted_at"
+        ],
+        "title": "FamilyContactOut"
+      },
       "FamilyRequestView": {
         "properties": {
           "id": {
@@ -2936,6 +3297,21 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "HardFilter": {
+        "type": "string",
+        "enum": [
+          "status_active",
+          "within_distance",
+          "care_type",
+          "schedule_overlap",
+          "period",
+          "pets",
+          "smoking",
+          "driver",
+          "condition_skills"
+        ],
+        "title": "HardFilter"
       },
       "HealthOut": {
         "properties": {

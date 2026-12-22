@@ -439,6 +439,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/requests/{request_id}/alternatives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Alternatives
+         * @description Closest caregivers when none meets every requirement, with each difference.
+         *
+         *     Computed by code, no LLM. Shows health-related data (needed skills): writes an audit entry.
+         */
+        get: operations["get_alternatives_requests__request_id__alternatives_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/requests/{request_id}/family-contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Family Contact
+         * @description Email the family about changing the request; `phone` just records that they were called.
+         */
+        post: operations["record_family_contact_requests__request_id__family_contact_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/requests/{request_id}/terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Terms
+         * @description Apply the changes agreed with the family. The request goes back to in_review.
+         */
+        put: operations["update_terms_requests__request_id__terms_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/requests/{request_id}/matches": {
         parameters: {
             query?: never;
@@ -662,6 +724,36 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AlternativeOut */
+        AlternativeOut: {
+            /**
+             * Caregiver Id
+             * Format: uuid
+             */
+            caregiver_id: string;
+            /** Caregiver Display Name */
+            caregiver_display_name: string;
+            /** Caregiver First Name */
+            caregiver_first_name: string;
+            /** Distance Km */
+            distance_km: number;
+            /** Differences */
+            differences: components["schemas"]["DifferenceOut"][];
+        };
+        /**
+         * AlternativesOut
+         * @description Active caregivers closest to a request, computed by code on the current data.
+         */
+        AlternativesOut: {
+            /**
+             * Matching Now
+             * @description Caregivers who meet every requirement now
+             */
+            matching_now: number;
+            /** Alternatives */
+            alternatives: components["schemas"]["AlternativeOut"][];
+            last_contact: components["schemas"]["FamilyContactOut"] | null;
+        };
         /** AuditEntryOut */
         AuditEntryOut: {
             /** Id */
@@ -848,6 +940,23 @@ export interface components {
             created_at: string;
             /** Assigned Operator Id */
             assigned_operator_id: string | null;
+        };
+        /**
+         * CareRequestTermsIn
+         * @description What the family can agree to change. Care needs and contacts are not editable here.
+         */
+        CareRequestTermsIn: {
+            care_type: components["schemas"]["AvailabilityType"];
+            schedule: components["schemas"]["Schedule"];
+            period: components["schemas"]["Period"];
+            /** Private Room Available */
+            private_room_available: boolean | null;
+            /** Needs Driver */
+            needs_driver: boolean;
+            /** Pets At Home */
+            pets_at_home: boolean;
+            /** Smoking Ok */
+            smoking_ok: boolean;
         };
         /**
          * CaregiverApplicationIn
@@ -1091,6 +1200,40 @@ export interface components {
          */
         Diet: "vegetarian" | "vegan" | "no_pork" | "halal" | "kosher" | "gluten_free" | "diabetic" | "low_salt" | "soft_food";
         /**
+         * DifferenceOut
+         * @description One requirement the caregiver does not meet: what was asked, what they offer.
+         */
+        DifferenceOut: {
+            filter: components["schemas"]["HardFilter"];
+            /** Requested It */
+            requested_it: string;
+            /** Offered It */
+            offered_it: string;
+            /**
+             * Health Related
+             * @description Reveals a care need: never write it in an email
+             */
+            health_related: boolean;
+        };
+        /** FamilyContactIn */
+        FamilyContactIn: {
+            channel: components["schemas"]["ContactChannel"];
+            /**
+             * Message It
+             * @description Text of the email; required for `email` only
+             */
+            message_it?: string | null;
+        };
+        /** FamilyContactOut */
+        FamilyContactOut: {
+            channel: components["schemas"]["ContactChannel"];
+            /**
+             * Contacted At
+             * Format: date-time
+             */
+            contacted_at: string;
+        };
+        /**
          * FamilyRequestView
          * @description What the family sees: status only, no other people's data.
          */
@@ -1143,6 +1286,11 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /**
+         * HardFilter
+         * @enum {string}
+         */
+        HardFilter: "status_active" | "within_distance" | "care_type" | "schedule_overlap" | "period" | "pets" | "smoking" | "driver" | "condition_skills";
         /** HealthOut */
         HealthOut: {
             /** Status */
@@ -2437,6 +2585,128 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareRequestSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_alternatives_requests__request_id__alternatives_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlternativesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    record_family_contact_requests__request_id__family_contact_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FamilyContactIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyContactOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_terms_requests__request_id__terms_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CareRequestTermsIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

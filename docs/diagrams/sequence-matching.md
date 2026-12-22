@@ -32,7 +32,7 @@ sequenceDiagram
   K->>K: decide(): weighted percent, top 3 (code)
   K->>L: explain@N (top 3)
   L-->>K: strengths / weaknesses (validated)
-  K->>DB: INSERT match_candidates, matches.status=completed, request.status=proposed
+  K->>DB: INSERT match_candidates, matches.status=completed, request.status=proposed (in_review if empty)
   W->>A: GET /matches/{match_id}
   A-->>W: top 3 with %, criterion scores, strengths, weaknesses
   Op->>W: selects candidate, sends outcome

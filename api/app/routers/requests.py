@@ -14,14 +14,27 @@ from sqlalchemy.orm import Session, contains_eager, joinedload
 
 from app.audit import audit
 from app.db import get_session
+from app.families.follow_up import (
+    FamilyContactMailError,
+    RequestConflictError,
+    amend_request,
+    contact_family,
+    last_family_contact,
+)
+from app.families.service import FamilyRequestValidationError
+from app.matching.alternatives import find_alternatives
 from app.models import CareRecipient, CareRequest, Municipality, Requester
 from app.models.enums import RequestStatus
 from app.routers import PENDING
 from app.schemas.common import Page, Period, Schedule
 from app.schemas.requests import (
+    AlternativesOut,
     CareRecipientIn,
     CareRequestOut,
     CareRequestSummary,
+    CareRequestTermsIn,
+    FamilyContactIn,
+    FamilyContactOut,
     RequesterIn,
 )
 from app.security import StaffUser
@@ -33,6 +46,17 @@ _SAFE_VALIDATION_LOCATIONS = {
     "page",
     "size",
     "request_id",
+    "body",
+    "channel",
+    "message_it",
+    "care_type",
+    "schedule",
+    "weekdays",
+    "start_time",
+    "end_time",
+    "period",
+    "start",
+    "end",
 }
 
 
@@ -276,3 +300,86 @@ def confirm_consent(
     session.commit()
     response.headers["Cache-Control"] = "no-store"
     return result
+
+
+@router.get("/{request_id}/alternatives")
+def get_alternatives(
+    request: Request,
+    response: Response,
+    request_id: uuid.UUID,
+    user: StaffUser,
+    session: DbSession,
+) -> AlternativesOut:
+    """Closest caregivers when none meets every requirement, with each difference.
+
+    Computed by code, no LLM. Shows health-related data (needed skills): writes an audit entry.
+    """
+    _reject_request_body(request)
+    try:
+        found = find_alternatives(session, request_id)
+    except LookupError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, "Request not found") from exc
+    result = AlternativesOut(
+        matching_now=found.matching_now,
+        alternatives=found.alternatives,
+        last_contact=last_family_contact(session, request_id),
+    )
+    audit(
+        session,
+        user,
+        "request.alternatives_viewed",
+        "care_request",
+        str(request_id),
+        request,
+        caregiver_ids=[str(a.caregiver_id) for a in found.alternatives],
+    )
+    session.commit()
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.post("/{request_id}/family-contact")
+def record_family_contact(
+    request: Request,
+    response: Response,
+    request_id: uuid.UUID,
+    body: FamilyContactIn,
+    user: StaffUser,
+    session: DbSession,
+) -> FamilyContactOut:
+    """Email the family about changing the request; `phone` just records that they were called."""
+    try:
+        result = contact_family(session, request_id, body, user, request)
+    except LookupError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, "Request not found") from exc
+    except RequestConflictError as exc:
+        raise HTTPException(http_status.HTTP_409_CONFLICT, str(exc)) from exc
+    except FamilyRequestValidationError as exc:
+        raise HTTPException(http_status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    except FamilyContactMailError as exc:
+        raise HTTPException(http_status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from exc
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.put("/{request_id}/terms")
+def update_terms(
+    request: Request,
+    response: Response,
+    request_id: uuid.UUID,
+    body: CareRequestTermsIn,
+    user: StaffUser,
+    session: DbSession,
+) -> CareRequestSummary:
+    """Apply the changes agreed with the family. The request goes back to in_review."""
+    try:
+        amend_request(session, request_id, body, user, request)
+    except LookupError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, "Request not found") from exc
+    except RequestConflictError as exc:
+        raise HTTPException(http_status.HTTP_409_CONFLICT, str(exc)) from exc
+    except FamilyRequestValidationError as exc:
+        raise HTTPException(http_status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    row = session.execute(_REQUEST_SUMMARY.where(CareRequest.id == request_id)).mappings().one()
+    response.headers["Cache-Control"] = "no-store"
+    return CareRequestSummary.model_validate(row)

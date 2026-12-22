@@ -9,6 +9,7 @@ import {
   API_URL,
   REQUEST_FOR_PLACEMENT,
   REQUEST_FOR_WEIGHTS,
+  REQUEST_WITHOUT_MATCH,
   expectNoSeriousA11yViolations,
   staffLogin,
   tick,
@@ -143,6 +144,37 @@ test("3. the operator confirms consent, runs the match, sends the proposal and r
   await expect(main.getByRole("button", { name: "Va tutto bene" })).toBeVisible();
 });
 
+test("5. nobody fits: the operator proposes the closest caregiver and edits the request", async ({
+  browser,
+}) => {
+  const operator = await staffLogin(browser, "operatore@example.org");
+  await openSearch(operator, REQUEST_WITHOUT_MATCH);
+  const main = operator.locator("main:visible");
+  const choices = main.getByRole("checkbox", { name: /^Proponi / });
+  await expect(choices).toHaveCount(3, { timeout: 60_000 });
+  await expect(main.getByText("Giorni e orari").first()).toBeVisible();
+  await choices.first().check();
+  await expectNoSeriousA11yViolations(operator, "search with no result");
+  await main.getByRole("button", { name: "Invia per email" }).click();
+  await expect(main.getByText(/Ultimo contatto: email/)).toBeVisible();
+
+  const url = `${API_URL}/requests/${REQUEST_WITHOUT_MATCH}`;
+  const request = await (await operator.request.get(url)).json();
+  expect(request.status).toBe("in_review");
+  const email = await waitForEmail(operator, request.requester.email, /Alternative/);
+  expect(email).toContain("Giorni e orari: richiesto");
+
+  // The family agrees to the hours of the closest caregiver.
+  await main.getByRole("button", { name: "Modifica la richiesta" }).click();
+  await main.getByLabel("Sabato").uncheck();
+  await expectNoSeriousA11yViolations(operator, "edit of the request");
+  const before = operator.url();
+  await main.getByRole("button", { name: "Salva e cerca di nuovo" }).click();
+  await operator.waitForURL((next) => next.href !== before && next.pathname.includes("/match/"));
+  const found = await (await operator.request.get(`${url}/alternatives`)).json();
+  expect(found.matching_now).toBeGreaterThan(0);
+});
+
 test("2. a caregiver applies and the operator approves the application", async ({
   page,
   browser,
@@ -193,7 +225,7 @@ test("2. a caregiver applies and the operator approves the application", async (
 });
 
 /** From the request page: confirm consent if needed, start the match, open its card. */
-async function startMatch(operator: Page, requestId: string): Promise<string> {
+async function openSearch(operator: Page, requestId: string): Promise<void> {
   await operator.goto(`/operatore/richieste/${requestId}`);
   const main = operator.locator("main:visible");
   const find = main.getByRole("button", { name: "Trova badanti" });
@@ -204,6 +236,10 @@ async function startMatch(operator: Page, requestId: string): Promise<string> {
   await find.click();
   await main.getByRole("link", { name: "Apri scheda proposta" }).click();
   await operator.waitForURL(/\/match\/[0-9a-f-]{36}/);
+}
+
+async function startMatch(operator: Page, requestId: string): Promise<string> {
+  await openSearch(operator, requestId);
   await expect(
     operator.locator("main:visible").getByRole("radio", { name: /^Scegli / }),
   ).toHaveCount(3, { timeout: 60_000 });

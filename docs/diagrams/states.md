@@ -27,8 +27,9 @@ stateDiagram-v2
   submitted --> in_review: operator confirms consent at first contact (E2)
   in_review --> matching: operator starts matching (D3)
   matching --> proposed: match run completed (D3)
-  matching --> in_review: match run failed
+  matching --> in_review: match run failed, or nobody passed the filters
   proposed --> matching: operator re-runs
+  proposed --> in_review: operator edits the request with the family (J1)
   proposed --> outcome_sent: operator sends proposal (E3)
   outcome_sent --> placed: family accepts (E3)
   outcome_sent --> proposed: family declines, operator picks another
