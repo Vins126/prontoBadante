@@ -479,3 +479,32 @@ def test_outcome_note_is_saved_and_stays_out_of_the_audit(
         select(AuditLog.details).where(AuditLog.entity_id == str(proposed.id))
     )
     assert not any(text in str(d) for d in details for text in (note, declined))
+
+
+def test_opening_a_match_is_audited_and_polling_is_not(client, session, operator, proposed):
+    def views() -> list[AuditLog]:
+        query = select(AuditLog).where(AuditLog.action == "match.viewed").order_by(AuditLog.id)
+        return list(session.scalars(query))
+
+    before = len(views())
+    for status in (MatchStatus.QUEUED, MatchStatus.RUNNING, MatchStatus.FAILED):
+        proposed.status = status
+        session.commit()
+        assert client.get(f"/matches/{proposed.id}").status_code == 200
+    assert client.get(f"/matches/{uuid.uuid4()}").status_code == 404
+    assert len(views()) == before
+
+    proposed.status = MatchStatus.COMPLETED
+    session.commit()
+    r = client.get(f"/matches/{proposed.id}")
+    assert r.headers["cache-control"] == "no-store"
+    row = views()[-1]
+    assert len(views()) == before + 1
+    assert (row.actor_user_id, row.entity_id) == (operator.id, str(proposed.id))
+    assert row.details == {"request_id": str(proposed.request_id)}
+
+
+def test_the_list_of_runs_has_no_scores_or_reasons(client, session, operator, proposed):
+    (run,) = client.get(f"/requests/{proposed.request_id}/matches").json()
+    assert run["id"] == str(proposed.id)
+    assert set(run) == {"id", "status", "sent_at", "outcome", "created_at"}

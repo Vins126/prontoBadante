@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from app.audit import audit
 from app.db import get_session
 from app.matching.criteria import SoftCriterion
 from app.matching.declined import declined_caregivers
@@ -22,7 +23,7 @@ from app.matching.outcome import (
 )
 from app.matching.service import MatchConflictError, create_match
 from app.models import Caregiver, CareRequest, Job, Match
-from app.models.enums import AvailabilityType
+from app.models.enums import AvailabilityType, MatchStatus
 from app.routers import PENDING
 from app.schemas.matching import (
     CriterionScoreOut,
@@ -33,6 +34,7 @@ from app.schemas.matching import (
     MatchCandidateOut,
     MatchOut,
     MatchStarted,
+    MatchSummary,
     OutcomeIn,
     SendIn,
 )
@@ -122,26 +124,47 @@ def _load_match(session: Session, match_id: uuid.UUID) -> Match | None:
 
 
 @router.get("/matches/{match_id}")
-def get_match(match_id: uuid.UUID, user: StaffUser, session: DbSession) -> MatchOut:
+def get_match(
+    request: Request,
+    response: Response,
+    match_id: uuid.UUID,
+    user: StaffUser,
+    session: DbSession,
+) -> MatchOut:
+    """Scores and reasons can reveal care needs: a completed match writes an audit entry.
+
+    A queued, running or failed one has nothing to show and is polled: no entry.
+    """
     match = _load_match(session, match_id)
     if match is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Match not found")
-    return match_out(session, match)
+    result = match_out(session, match)
+    if match.status is MatchStatus.COMPLETED:
+        audit(
+            session,
+            user,
+            "match.viewed",
+            "match",
+            str(match.id),
+            request,
+            request_id=str(match.request_id),
+        )
+        session.commit()
+    response.headers["Cache-Control"] = "no-store"
+    return result
 
 
 @router.get("/requests/{request_id}/matches")
 def list_matches_for_request(
     request_id: uuid.UUID, user: StaffUser, session: DbSession
-) -> list[MatchOut]:
+) -> list[MatchSummary]:
+    """Runs of a request, newest first. Open one for its scores and reasons."""
     if session.get(CareRequest, request_id) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Request not found")
     matches = session.scalars(
-        select(Match)
-        .where(Match.request_id == request_id)
-        .options(selectinload(Match.candidates))
-        .order_by(Match.created_at.desc())
+        select(Match).where(Match.request_id == request_id).order_by(Match.created_at.desc())
     ).all()
-    return [match_out(session, m) for m in matches]
+    return [MatchSummary.model_validate(m) for m in matches]
 
 
 @router.post("/matches/{match_id}/decision")

@@ -99,7 +99,7 @@ Likelihood and severity are the team's estimate for a real service, with today's
 
 | Risk | Measures in place | Still missing | Risk today |
 |---|---|---|---|
-| **Unauthorised access to health data or home addresses** | argon2 passwords, mandatory 2FA for staff, roles checked by the API, signed links and cookies that expire, one family session per request (7 days), a browser remembered for 30 days skips the 2FA code but not the password, audit of staff access to requests and caregiver profiles | Audit of match pages (#124), encrypted backups and production setup (#94), list and removal of remembered browsers (#120), access log pages for the admin (#98), encryption at rest | High |
+| **Unauthorised access to health data or home addresses** | argon2 passwords, mandatory 2FA for staff, roles checked by the API, signed links and cookies that expire, one family session per request (7 days), a browser remembered for 30 days skips the 2FA code but not the password, audit of staff access to requests, caregiver profiles and matches | Encrypted backups and production setup (#94), list and removal of remembered browsers (#120), access log pages for the admin (#98), encryption at rest | High |
 | **Data sent to the LLM is reused or leaked** | No identifiers, free text cleaned, prompts and answers not stored in the call log, replay mode by default | Agreement with an EU provider or a self-hosted model | High |
 | **Discrimination in the choice of caregivers** (art. 10 D.Lgs. 276/2003) | No protected characteristics (a test enforces it), age and gender hidden from the LLM, fixed rubric, weights visible and versioned, gender only as a preference for intimate care | Measured fairness check (#103), evaluation on the real model (#93) | Medium |
 | **Decisions left to the machine** (art. 22) | Code computes the ranking, the operator chooses and sends, strengths and weaknesses shown with reasons, a notice reminds to check | Caregivers excluded by the filters or ranked fourth are not told why, and have no way to contest (#110 helps the operator only) | Medium |
@@ -115,7 +115,7 @@ Likelihood and severity are the team's estimate for a real service, with today's
 2. Replace the LLM endpoint: EU provider with a GDPR agreement, or self-hosted model.
 3. Automatic deletion (#67), export (#96), complete privacy notices **[legal check]**.
 4. Production setup with HTTPS, encrypted backups and a tested restore (#94).
-5. Audit of match pages (#124) and a retention period for logs.
+5. A retention period for logs.
 6. Live evaluation (#93) and fairness check (#103), with acceptable thresholds decided first.
 7. Clarify whether the service is job placement (*intermediazione*), which needs an authorisation
    and registration under D.Lgs. 276/2003 **[legal check]**.
