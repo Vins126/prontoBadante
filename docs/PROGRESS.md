@@ -2,6 +2,17 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: old data is erased (#67)
+- Every night: requests closed or cancelled 12 months before, with the family, and applications
+  rejected 6 months before, with the account. `python -m app.retention` only counts.
+- `past_outcomes` keeps year, care type, scores and outcome, with no id. Audit rows lose details,
+  LLM calls lose the link to the match. A test looks for the person in every table.
+- Migration `0011`: `care_requests.closed_at`, set when the status changes. For requests already
+  closed it is the last change, so they may be erased later than 12 months, never earlier.
+- **Not decided:** the data controller in the privacy texts, and how long to keep requests never
+  closed and candidates never reviewed. They are not touched.
+- **Not verified:** a legal check. Erased data stays in the backups until they expire (14 days).
+
 ## 2026-12-22: K16 the run of every night and "Da fare oggi" (#101)
 - The worker queues one `daily` job at 03:00 in Rome, on the `jobs` table. A unique index (migration
   `0010`) keeps one run however many workers there are; after days off, one run catches up.

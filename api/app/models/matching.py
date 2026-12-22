@@ -86,6 +86,23 @@ class Match(Base):
     )
 
 
+class PastOutcome(Base):
+    """What stays of a proposal after its request is erased: nothing that leads to a person."""
+
+    __tablename__ = "past_outcomes"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    year: Mapped[int] = mapped_column(SmallInteger)
+    care_type: Mapped[str] = mapped_column(String(20))
+    outcome: Mapped[str] = mapped_column(String(20))
+    follow_up_status: Mapped[str | None] = mapped_column(String(20))
+    rank: Mapped[int | None] = mapped_column(SmallInteger)
+    criterion_scores: Mapped[dict[str, int]] = mapped_column(JSONB)  # {criterion: 1..5}
+    model: Mapped[str] = mapped_column(String(120))
+    prompt_version: Mapped[str] = mapped_column(String(40))
+    weights_version: Mapped[int] = mapped_column(Integer)
+
+
 class MatchCandidate(Base):
     __tablename__ = "match_candidates"
 

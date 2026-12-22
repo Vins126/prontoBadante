@@ -72,9 +72,9 @@ to measure quality; it has not been run on the real model yet, so there are no s
   prompt and weights versions, design choices are documented.
 - [Fairness check](docs/fairness.md) by gender and age band, on synthetic data, with its limits.
 - GDPR, in place: explicit consent confirmed by an operator, cancellation and consent withdrawal
-  by the family before the search starts, audit log, [draft DPIA](docs/dpia.md).
-- GDPR, **planned**: automatic deletion after 12 / 6 months
-  ([#67](https://github.com/Vins126/prontoBadante/issues/67)), export of a person's data
+  by the family before the search starts, automatic erasure 12 months after a request is closed and
+  6 months after an application is rejected, audit log, [draft DPIA](docs/dpia.md).
+- GDPR, **planned**: export of a person's data
   ([#96](https://github.com/Vins126/prontoBadante/issues/96)), an LLM provider with a GDPR
   agreement or a self-hosted model.
 - Security: argon2, TOTP 2FA for staff, signed magic links for families, gitleaks, Semgrep,

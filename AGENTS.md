@@ -29,7 +29,8 @@ Full design (Italian): [docs/design.md](docs/design.md). Diagrams: [docs/diagram
 | Operator and admin web | done | E1-E4 |
 | End-to-end MVP: Playwright scenarios, e2e CI job | done | I1 |
 | Production stack, encrypted backups, releases, alerts | done, not on a real server yet | #94, #95 |
-| Retention, data export | todo | #67, #96 |
+| Erasure after 12 / 6 months (`api/app/retention.py`) | done | #67 |
+| Data export and erasure on request | todo | #96 |
 | Everything else, in order | todo | #115 |
 
 Live progress: [docs/PROGRESS.md](docs/PROGRESS.md). Update it in every PR.
