@@ -60,6 +60,8 @@ function makeMatch(overrides: Partial<MatchOut> = {}): MatchOut {
     created_at: "2026-12-16T10:00:00Z",
     completed_at: "2026-12-16T10:01:00Z",
     error: null,
+    declined_caregivers: [],
+    missing_private_room: false,
     ...overrides,
   };
 }
@@ -247,5 +249,38 @@ describe("MatchCard", () => {
     const bar = await screen.findByRole("progressbar");
     await waitFor(() => expect(bar).toHaveAttribute("aria-valuenow", "40"));
     expect(await screen.findByText("Ana P.", {}, { timeout: 4000 })).toBeInTheDocument();
+  });
+
+  it("names who was declined, blocks a second choice and warns about the missing room", async () => {
+    const declined = candidate(1, "Ana P.");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        jsonResponse(
+          makeMatch({
+            declined_caregivers: [
+              { caregiver_id: declined.caregiver_id, caregiver_display_name: "Ana P." },
+              { caregiver_id: "other", caregiver_display_name: "Rosa Tosi" },
+            ],
+            missing_private_room: true,
+          }),
+        ),
+      ),
+    );
+    render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
+    expect(await screen.findByRole("radio", { name: "Scegli Ana P." })).toBeDisabled();
+    expect(screen.getByRole("radio", { name: "Scegli Maria R." })).toBeEnabled();
+    expect(screen.getByText(/^Non riproposte/)).toHaveTextContent(/accettate: Rosa Tosi\.$/);
+    expect(screen.getByText(/non ha una stanza privata/)).toBeInTheDocument();
+  });
+
+  it("shows no notice when there is nothing to say", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => jsonResponse(makeMatch())),
+    );
+    render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
+    expect(await screen.findByRole("radio", { name: "Scegli Ana P." })).toBeEnabled();
+    expect(screen.queryByText(/Non riproposte|stanza privata/)).toBeNull();
   });
 });
