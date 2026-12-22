@@ -19,6 +19,7 @@ import { api, toApiError, unwrap, useApi, useApiMutation, type components } from
 import { requestStatusLabel } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
+import { CloseRequest } from "./close-request";
 import {
   availabilityTypeLabel,
   buildRequestHighlights,
@@ -167,6 +168,18 @@ export function RequestDetail({ requestId }: RequestDetailProps) {
     } catch (err: unknown) {
       handleActionError(err, matchMutation.reset);
     }
+  }
+
+  function handleClosed(summary: CareRequestSummary) {
+    setConflictNotice(null);
+    setOverride((prev) => ({
+      ...(prev?.requestId === requestId ? prev : { requestId }),
+      status: summary.status,
+      startedMatch: undefined,
+    }));
+    const message = summary.status === "cancelled" ? "Richiesta annullata." : "Richiesta chiusa.";
+    setStatusAnnouncement(message);
+    toast.success(message);
   }
 
   if (isLoading) {
@@ -637,6 +650,14 @@ export function RequestDetail({ requestId }: RequestDetailProps) {
           )}
         </CardContent>
       </Card>
+
+      <CloseRequest
+        key={request.status}
+        requestId={requestId}
+        status={request.status}
+        onClosed={handleClosed}
+        onError={(err) => handleActionError(err, () => {})}
+      />
     </main>
   );
 }

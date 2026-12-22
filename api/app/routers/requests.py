@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session, contains_eager, joinedload
 from app.addresses import address_of
 from app.audit import audit
 from app.db import get_session
+from app.families.closing import close_request
 from app.families.follow_up import (
     FamilyContactMailError,
     RequestConflictError,
@@ -34,6 +35,7 @@ from app.schemas.requests import (
     CareRequestOut,
     CareRequestSummary,
     CareRequestTermsIn,
+    CloseRequestIn,
     FamilyContactIn,
     FamilyContactOut,
     RequesterIn,
@@ -382,6 +384,27 @@ def update_terms(
         raise HTTPException(http_status.HTTP_409_CONFLICT, str(exc)) from exc
     except FamilyRequestValidationError as exc:
         raise HTTPException(http_status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    row = session.execute(_REQUEST_SUMMARY.where(CareRequest.id == request_id)).mappings().one()
+    response.headers["Cache-Control"] = "no-store"
+    return CareRequestSummary.model_validate(row)
+
+
+@router.post("/{request_id}/close")
+def close(
+    request: Request,
+    response: Response,
+    request_id: uuid.UUID,
+    body: CloseRequestIn,
+    user: StaffUser,
+    session: DbSession,
+) -> CareRequestSummary:
+    """`cancelled` before a proposal exists, `closed` after. A running match answers 409."""
+    try:
+        close_request(session, request_id, body.reason, user, request)
+    except LookupError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, "Request not found") from exc
+    except RequestConflictError as exc:
+        raise HTTPException(http_status.HTTP_409_CONFLICT, str(exc)) from exc
     row = session.execute(_REQUEST_SUMMARY.where(CareRequest.id == request_id)).mappings().one()
     response.headers["Cache-Control"] = "no-store"
     return CareRequestSummary.model_validate(row)

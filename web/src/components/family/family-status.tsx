@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { api, isUnauthorizedError, toApiError, unwrap, unwrapVoid } from "@/lib/api/client";
 import { requestStatusLabel } from "@/lib/labels";
 
+import { CancelRequest } from "./cancel-request";
 import { REQUEST_STATUS_DESCRIPTION, STATUS_TIMELINE_ORDER } from "./labels";
 import type { FamilyRequestView } from "./types";
 import { isValidEmail } from "./validation";
@@ -113,15 +114,30 @@ export function FamilyStatus() {
 
   if (view.kind === "need_link") return <NewLinkForm linkRejected={view.linkRejected} />;
 
-  return <StatusCard request={view.request} onReload={handleReload} />;
+  return (
+    <StatusCard
+      request={view.request}
+      onReload={handleReload}
+      onChange={(request) => setView({ kind: "ready", request })}
+    />
+  );
 }
 
-function StatusCard({ request, onReload }: { request: FamilyRequestView; onReload: () => void }) {
+function StatusCard({
+  request,
+  onReload,
+  onChange,
+}: {
+  request: FamilyRequestView;
+  onReload: () => void;
+  onChange: (request: FamilyRequestView) => void;
+}) {
+  const canCancel = request.status === "submitted" || request.status === "in_review";
   const currentIndex = STATUS_TIMELINE_ORDER.indexOf(request.status);
   return (
     <Card className="border-2 border-border bg-card">
       <CardContent className="flex flex-col gap-6 p-6 sm:p-8">
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2" aria-live="polite">
           <h2 className="text-2xl font-bold text-foreground">{request.status_label_it}</h2>
           <p className="text-lg leading-relaxed text-foreground">
             {REQUEST_STATUS_DESCRIPTION[request.status]}
@@ -167,7 +183,7 @@ function StatusCard({ request, onReload }: { request: FamilyRequestView; onReloa
           </ol>
         )}
 
-        <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <Button
             type="button"
             variant="outline"
@@ -177,6 +193,7 @@ function StatusCard({ request, onReload }: { request: FamilyRequestView; onReloa
             <RefreshCw className="size-5" aria-hidden="true" />
             Aggiorna
           </Button>
+          {canCancel && <CancelRequest onCancelled={onChange} onConflict={onReload} />}
         </div>
       </CardContent>
     </Card>

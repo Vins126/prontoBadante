@@ -1,7 +1,7 @@
 /** Italian UI labels for API enums. Keep in sync with api/app/models/enums.py. */
 import type { components } from "./api/schema";
 
-type RequestStatus = components["schemas"]["CareRequestSummary"]["status"];
+export type RequestStatus = components["schemas"]["CareRequestSummary"]["status"];
 type Role = components["schemas"]["MeOut"]["role"];
 
 export const requestStatusLabel: Record<RequestStatus, string> = {

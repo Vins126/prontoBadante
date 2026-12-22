@@ -243,7 +243,8 @@ export const REQUEST_STATUS_DESCRIPTION: Record<RequestStatus, string> = {
   placed:
     "Ottima notizia: avete confermato la scelta della badante. L'operatore resta a disposizione per il supporto.",
   closed: "Questa richiesta è stata chiusa. Se hai bisogno di nuovo aiuto puoi inviarne una nuova.",
-  cancelled: "Questa richiesta è stata annullata.",
+  cancelled:
+    "Questa richiesta è stata annullata: non stiamo più cercando una badante. Se ne hai di nuovo bisogno puoi inviarne una nuova.",
 };
 
 export const STATUS_TIMELINE_ORDER: readonly RequestStatus[] = [

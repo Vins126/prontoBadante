@@ -884,6 +884,51 @@
         }
       }
     },
+    "/family/request/cancel": {
+      "post": {
+        "tags": [
+          "family"
+        ],
+        "summary": "Cancel My Request",
+        "description": "The family gives up or withdraws the consent, before the search starts.",
+        "operationId": "cancel_my_request_family_request_cancel_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyCancelIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyRequestView"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/family/otp": {
       "post": {
         "tags": [
@@ -1243,6 +1288,63 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CareRequestTermsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareRequestSummary"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/requests/{request_id}/close": {
+      "post": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Close",
+        "description": "`cancelled` before a proposal exists, `closed` after. A running match answers 409.",
+        "operationId": "close_requests__request_id__close_post",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseRequestIn"
               }
             }
           }
@@ -3228,6 +3330,32 @@
         "title": "CcnlLevel",
         "description": "Indicative level of the domestic work national contract (CCNL lavoro domestico)."
       },
+      "CloseReason": {
+        "type": "string",
+        "enum": [
+          "no_longer_needed",
+          "found_elsewhere",
+          "consent_withdrawn",
+          "no_suitable_caregiver",
+          "family_unreachable",
+          "duplicate"
+        ],
+        "title": "CloseReason",
+        "description": "Why a request was cancelled or closed early. Written in `audit_logs`, never free text."
+      },
+      "CloseRequestIn": {
+        "properties": {
+          "reason": {
+            "$ref": "#/components/schemas/CloseReason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "CloseRequestIn"
+      },
       "ContactChannel": {
         "type": "string",
         "enum": [
@@ -3388,6 +3516,26 @@
         ],
         "title": "DifferenceOut",
         "description": "One requirement the caregiver does not meet: what was asked, what they offer."
+      },
+      "FamilyCancelIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "no_longer_needed",
+              "found_elsewhere",
+              "consent_withdrawn"
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "FamilyCancelIn",
+        "description": "The reasons a family can give; the others are for the operator."
       },
       "FamilyContactIn": {
         "properties": {

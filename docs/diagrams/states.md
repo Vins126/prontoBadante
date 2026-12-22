@@ -35,12 +35,16 @@ stateDiagram-v2
   proposed --> outcome_sent: operator sends proposal (E3)
   outcome_sent --> placed: family accepts (E3)
   outcome_sent --> proposed: family declines, operator picks another
-  outcome_sent --> closed: family declines and stops
+  proposed --> closed: operator closes, with a reason (K2)
+  outcome_sent --> closed: family declines and stops, operator closes (K2)
   placed --> closed: placement ends
-  submitted --> cancelled: family or operator cancels
-  in_review --> cancelled
+  submitted --> cancelled: family or operator cancels (K2)
+  in_review --> cancelled: family or operator cancels (K2)
   closed --> [*]: erased after 12 months, outcome kept anonymised
 ```
+
+Withdrawing the consent on health data is a cancellation with its own reason. A request in
+`matching` cannot be closed until the run ends, nor one `placed`: that ends with the follow-up.
 
 ## Match run (`MatchStatus`) and its decision
 
