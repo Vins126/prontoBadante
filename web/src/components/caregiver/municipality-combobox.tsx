@@ -180,7 +180,7 @@ export function MunicipalityCombobox({
       <Label htmlFor={id} className="text-base font-medium">
         Comune di residenza <span aria-hidden="true">*</span>
       </Label>
-      <p id={hintId} className="text-sm text-muted-foreground">
+      <p id={hintId} className="text-base text-muted-foreground">
         Scrivi almeno 2 lettere del tuo comune (es. Bologna, Modena, Parma) e selezionalo
         dall&apos;elenco.
       </p>
@@ -270,7 +270,7 @@ export function MunicipalityCombobox({
       {showEmptyOrError && (
         <div
           role={searchError ? "alert" : "status"}
-          className={`rounded-lg border px-3 py-2.5 text-sm ${
+          className={`rounded-lg border px-3 py-2.5 text-base ${
             searchError
               ? "border-destructive/40 bg-destructive/10 text-destructive"
               : "border-border bg-muted/40 text-muted-foreground"
@@ -291,13 +291,13 @@ export function MunicipalityCombobox({
       </div>
 
       {selected && (
-        <p className="text-sm font-medium text-brand">
+        <p className="text-base font-medium text-brand">
           Comune selezionato: {selected.name} ({selected.province}), CAP {selected.cap}.
         </p>
       )}
 
       {error && (
-        <p id={errorId} className="text-sm font-medium text-destructive">
+        <p id={errorId} className="text-base font-medium text-destructive">
           {error}
         </p>
       )}

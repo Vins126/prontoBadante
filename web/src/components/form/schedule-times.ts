@@ -1,5 +1,6 @@
-import type { AvailabilityType, FamilyFormDraft } from "./types";
-import { isValidTime } from "./validation";
+import type { components } from "@/lib/api/schema";
+
+type AvailabilityType = components["schemas"]["AvailabilityType"];
 
 type TimedCareType = Exclude<AvailabilityType, "live_in">;
 
@@ -9,6 +10,12 @@ export const SUGGESTED_TIMES: Readonly<Record<TimedCareType, { start: string; en
   night: { start: "22:00", end: "06:00" },
   hourly: { start: "09:00", end: "12:00" },
 };
+
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export function isValidTime(value: string): boolean {
+  return TIME_RE.test(value);
+}
 
 const HALF_HOURS: readonly string[] = Array.from(
   { length: 48 },
@@ -26,7 +33,7 @@ export function timesForCareType(
   careType: AvailabilityType | "",
   startTime: string,
   endTime: string,
-): Pick<FamilyFormDraft, "startTime" | "endTime"> {
+): { startTime: string; endTime: string } {
   if (careType === "" || careType === "live_in") return { startTime, endTime };
   const suggested = SUGGESTED_TIMES[careType];
   const isSuggestion = Object.values(SUGGESTED_TIMES).some(
@@ -34,16 +41,6 @@ export function timesForCareType(
   );
   if (isSuggestion) return { startTime: suggested.start, endTime: suggested.end };
   return { startTime: startTime || suggested.start, endTime: endTime || suggested.end };
-}
-
-/** Fills the empty hours and start date, so that what is on screen is already an answer. */
-export function withSuggestedAnswers(draft: FamilyFormDraft, todayIso: string): FamilyFormDraft {
-  const hasBothTimes = draft.startTime !== "" && draft.endTime !== "";
-  return {
-    ...draft,
-    ...(hasBothTimes ? {} : timesForCareType(draft.careType, draft.startTime, draft.endTime)),
-    periodStart: draft.periodStart || todayIso,
-  };
 }
 
 function minutes(time: string): number {

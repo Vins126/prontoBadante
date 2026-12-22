@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6 sm:py-14">
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pt-1 sm:px-6 sm:py-5">
       <CaregiverApplicationForm />
     </main>
   );

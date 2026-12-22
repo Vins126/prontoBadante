@@ -2,6 +2,8 @@ import type { ComponentProps, ReactNode, RefObject } from "react";
 
 import { AddressPicker } from "@/components/address/address-picker";
 import { ChoiceTile } from "@/components/form/choice-tile";
+import { describeTimes } from "@/components/form/schedule-times";
+import { TimeSelect } from "@/components/form/time-select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -16,7 +18,6 @@ import {
 } from "./labels";
 import { MunicipalityCombobox } from "./municipality-combobox";
 import { NeedIcon } from "./need-icon";
-import { describeTimes, timeOptions } from "./schedule-times";
 import type { FamilyFormDraft, StepId } from "./types";
 import {
   MAX_COOKING_LENGTH,
@@ -191,48 +192,6 @@ function LongAnswer({
       )}
       <FieldError id={`${id}-error`}>{error}</FieldError>
     </>
-  );
-}
-
-/** A native list instead of a time input: always shows its real value, no typing needed. */
-function TimeSelect({
-  id,
-  name,
-  label,
-  value,
-  error,
-  onChange,
-}: {
-  id: string;
-  name: string;
-  label: string;
-  value: string;
-  error?: string;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={id} className="text-lg font-bold text-foreground">
-        {label}
-      </Label>
-      <select
-        id={id}
-        name={name}
-        required
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        aria-invalid={error ? "true" : "false"}
-        aria-describedby={describedBy(id, false, error)}
-        className="min-h-14 w-full rounded-lg border border-input bg-background px-4 text-xl font-bold text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
-      >
-        {timeOptions(value).map((time) => (
-          <option key={time} value={time}>
-            {time}
-          </option>
-        ))}
-      </select>
-      <FieldError id={`${id}-error`}>{error}</FieldError>
-    </div>
   );
 }
 
