@@ -43,7 +43,9 @@ docker compose up --build
 ```
 
 App su http://localhost:3000, API su http://localhost:8000/docs, email di prova su
-http://localhost:8025. Regole di lavoro e comandi: [AGENTS.md](AGENTS.md).
+http://localhost:8025. Se la porta 3000 è occupata, cambia `WEB_PORT` nel `.env`. L'AI usa
+risposte registrate, valide solo per le richieste di esempio: per abbinare una richiesta scritta
+da te servono `LLM_MODE=live` e una chiave OpenRouter. Regole di lavoro e comandi: [AGENTS.md](AGENTS.md).
 
 ## Licenza
 

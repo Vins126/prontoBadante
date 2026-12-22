@@ -3,11 +3,10 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app import municipalities
 from app.db import get_session
-from app.models import Municipality
 from app.models.enums import Skill
 from app.schemas.reference import MunicipalityOut, SkillOut
 
@@ -41,10 +40,5 @@ def search_municipalities(
     q: Annotated[str, Query(min_length=2, max_length=60)],
     limit: Annotated[int, Query(ge=1, le=50)] = 10,
 ) -> list[MunicipalityOut]:
-    stmt = (
-        select(Municipality)
-        .where(Municipality.name.ilike(f"{q}%"))
-        .order_by(Municipality.name)
-        .limit(limit)
-    )
-    return [MunicipalityOut.model_validate(m) for m in session.scalars(stmt)]
+    found = municipalities.search_municipalities(session, q, limit)
+    return [MunicipalityOut.model_validate(m) for m in found]

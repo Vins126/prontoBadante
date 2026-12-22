@@ -188,7 +188,9 @@ export function MatchCard({ requestId, matchId, jobId }: MatchCardProps) {
           role="alert"
           className="rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
         >
-          La ricerca non è andata a buon fine. Torna alla richiesta e avviala di nuovo.
+          {match.error?.startsWith("MissingRecordingError")
+            ? "L'intelligenza artificiale è in modalità dimostrativa e conosce solo le richieste di esempio. Per cercare una badante per questa richiesta, chi gestisce il sistema deve attivare la modalità reale (LLM_MODE=live)."
+            : "La ricerca non è andata a buon fine. Torna alla richiesta e avviala di nuovo."}
         </p>
       ) : null}
 

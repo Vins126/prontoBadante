@@ -34,8 +34,6 @@ def seeded():
             patch.setattr(load, "get_engine", lambda: scratch)
             Base.metadata.create_all(scratch)
             load.load_all(generate(42, 200, 30), _municipalities(), datetime.now(UTC))
-            with Session(scratch) as session, session.begin():
-                session.add(ScoringWeights(version=1, weights=WEIGHTS, is_active=True))
             yield scratch
     finally:
         scratch.dispose()

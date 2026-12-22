@@ -15,6 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.audit import audit
+from app.config import get_settings
 from app.mail import MailError, send_email
 from app.models import Availability, Caregiver, CareRequest, Match, MatchCandidate, User
 from app.models.enums import (
@@ -142,9 +143,14 @@ def render_proposal_email(
     ]
     if operator_note:
         paragraphs.append(f"Note dell'operatore:\n{operator_note}")
-    paragraphs.append(
-        "Per confermare, chiedere informazioni o valutare un'altra soluzione, "
+    # Replies reach someone only when a Reply-To mailbox is configured.
+    contact = (
         "rispondi a questa email oppure contatta il nostro servizio."
+        if get_settings().mail_reply_to
+        else "contatta il nostro servizio."
+    )
+    paragraphs.append(
+        f"Per confermare, chiedere informazioni o valutare un'altra soluzione, {contact}"
     )
     paragraphs.append("Un cordiale saluto,\nIl team di prontoBadante")
     return PROPOSAL_EMAIL_SUBJECT, "\n\n".join(paragraphs) + "\n"

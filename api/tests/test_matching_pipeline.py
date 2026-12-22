@@ -24,7 +24,8 @@ from app import worker
 from app.config import get_settings
 from app.db import get_engine
 from app.llm import DbCallLogger, LlmOutputError, Prompt
-from app.llm.calllog import CallLogger, CallRecord
+from app.llm.calllog import CallLogger, CallRecord, MemoryCallLogger
+from app.llm.replay import ReplayClient
 from app.matching import anonymise, service
 from app.matching.filters import CaregiverFacts, RequestFacts, apply_hard_filters
 from app.matching.prompts import explain, extract, judge
@@ -405,6 +406,20 @@ def test_job_fails_after_max_attempts_and_request_goes_back_to_review(session) -
     assert session.get(Job, job.id).status is JobStatus.FAILED
     failed = session.get(Match, match.id)
     assert failed.status is MatchStatus.FAILED and "worker killed" in (failed.error or "")
+    assert session.get(CareRequest, request.id).status is RequestStatus.IN_REVIEW
+
+
+def test_missing_recording_fails_at_once_with_its_reason(session, tmp_path) -> None:
+    request = _request_with(session, lambda n: n >= 3)
+    match, job = service.create_match(session, request.id)
+    _only_job(session, job.id)
+    client = ReplayClient(tmp_path, MemoryCallLogger())
+    assert worker.claim(session, "w") == job.id
+    assert worker.run_job(session, job.id, client, progress=lambda *_: None) is JobStatus.FAILED
+    session.expire_all()
+    assert session.get(Job, job.id).attempts == 1
+    # The web shows a dedicated message for this prefix.
+    assert session.get(Match, match.id).error.startswith("MissingRecordingError")
     assert session.get(CareRequest, request.id).status is RequestStatus.IN_REVIEW
 
 

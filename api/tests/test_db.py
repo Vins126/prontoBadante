@@ -31,6 +31,46 @@ def test_synthetic_data_loads(client) -> None:
     from app.synthetic.load import load_all
 
     load_all(generate(3, 30, 5), _municipalities(), now=datetime.now(UTC))
-    r = client.get("/reference/municipalities", params={"q": "Bol"})
+    r = client.get("/reference/municipalities", params={"q": "Bologna"})
     assert r.status_code == 200
-    assert [m["name"] for m in r.json()] == ["Bologna"]
+    assert r.json()[0] == {
+        "istat_code": "037006",
+        "name": "Bologna",
+        "province": "BO",
+        "cap": "40121",
+    }
+
+
+def test_seed_restores_missing_weights_and_keeps_saved_ones(client) -> None:
+    from datetime import UTC, datetime
+
+    from sqlalchemy import delete, select, update
+    from sqlalchemy.orm import Session
+
+    from app.db import get_engine
+    from app.matching.criteria import DEFAULT_WEIGHTS
+    from app.models import Match, MatchCandidate, ScoringWeights
+    from app.synthetic.generate import _municipalities, generate
+    from app.synthetic.load import load_all
+
+    command.upgrade(_cfg(), "head")
+    seed = (generate(3, 5, 2), _municipalities())
+    with Session(get_engine()) as session:
+        session.execute(update(Match).values(selected_candidate_id=None))
+        for model in (MatchCandidate, Match, ScoringWeights):
+            session.execute(delete(model))
+        session.commit()
+        active = select(ScoringWeights).where(ScoringWeights.is_active)
+
+        load_all(*seed, now=datetime.now(UTC))
+        restored = session.scalars(active).one()
+        assert restored.weights == {k.value: v for k, v in DEFAULT_WEIGHTS.items()}
+
+        saved = restored.weights | {"skills_fit": 0.30, "experience": 0.10}
+        restored.weights = saved
+        session.commit()
+        load_all(*seed, now=datetime.now(UTC))
+        session.expire_all()
+        assert session.scalars(active).one().weights == saved
+        restored.weights = {k.value: v for k, v in DEFAULT_WEIGHTS.items()}
+        session.commit()

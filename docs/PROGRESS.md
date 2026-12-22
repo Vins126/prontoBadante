@@ -2,6 +2,25 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: fixes from the 18 December check
+- Web port: `WEB_PORT` in `.env` moves the web app, the links in emails and the CORS origin
+  together. In development CORS accepts both `localhost` and `127.0.0.1`.
+- The API reads the `.env` in the repository root from any working directory; `api/.env` wins.
+- All 7,894 Italian municipalities instead of 40 (`app/data/README.md` has source and licence).
+  The search ignores accents and punctuation, matches any word of the name and every postal
+  code. The demo towns keep their coordinates, so the LLM recordings stay valid.
+- Email: SMTP login, STARTTLS or TLS with certificate checks, `MAIL_REPLY_TO`. Without it the
+  proposal email no longer asks the family to reply.
+- Replay mode on a request without recordings fails at the first attempt and the operator reads
+  why, instead of three retries behind a progress bar.
+- Tests run on `<database>_test` and ignore `.env`: they no longer wipe the development data.
+  The seed restores the default weights when none is active.
+- Checked: API, eval and web suites; the four end-to-end flows and the replay message in
+  Chromium with the web on port 3100, the API started from `api/` and a fake mail server.
+- **Not verified:** a real mail provider, `docker compose` with another `WEB_PORT` (only its
+  resolved configuration), Safari (session cookies are `Secure`), a live model. Staff and family
+  sessions still need `localhost`: from `127.0.0.1` the browser does not send the cookie.
+
 ## 2026-12-17: I1 MVP integration, end-to-end tests and real model recordings (#18, #32)
 - Playwright runs the four MVP flows against `docker compose` on every PR (family form and
   status page with axe, caregiver application and approval, operator match and proposal

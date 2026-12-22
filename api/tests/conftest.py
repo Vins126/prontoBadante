@@ -1,13 +1,39 @@
 import os
 import uuid
 
+import psycopg
 import pytest
 from fastapi.testclient import TestClient
+from psycopg import sql
+from sqlalchemy import make_url
 
-from app.main import app
-from app.models import User
-from app.models.enums import Role
-from app.security import current_user
+from app.config import Settings
+
+
+def _use_test_database() -> None:
+    """Tests truncate tables: move them from DATABASE_URL to a sibling `<name>_test` database."""
+    configured = os.environ.get("DATABASE_URL")
+    if not configured:
+        return
+    url = make_url(configured)
+    if not (url.database or "").endswith("_test"):
+        url = url.set(database=f"{url.database}_test")
+    server = url.set(drivername="postgresql", database="postgres")
+    with psycopg.connect(server.render_as_string(hide_password=False), autocommit=True) as conn:
+        found = conn.execute("SELECT 1 FROM pg_database WHERE datname = %s", [url.database])
+        if found.fetchone() is None:
+            conn.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(url.database or "")))
+    os.environ["DATABASE_URL"] = url.render_as_string(hide_password=False)
+
+
+# Before the app reads its settings: a developer's .env (live LLM, real SMTP) never reaches tests.
+Settings.model_config["env_file"] = None
+_use_test_database()
+
+from app.main import app  # noqa: E402
+from app.models import User  # noqa: E402
+from app.models.enums import Role  # noqa: E402
+from app.security import current_user  # noqa: E402
 
 
 def make_user(role: Role) -> User:
