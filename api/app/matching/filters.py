@@ -4,8 +4,8 @@ Every `HardFilter` in criteria.py is implemented here. The result keeps the dist
 kept caregiver (used for the proximity score and tie-breaking) and, for each excluded one,
 every filter it failed, so the operator UI can answer "why not X".
 
-Inputs are small immutable "facts" objects instead of ORM rows: they carry the municipality
-centroid needed for the distance and nothing personal (no names, no contacts). Build them
+Inputs are small immutable "facts" objects instead of ORM rows: they carry the point
+needed for the distance and nothing else personal (no names, no contacts). Build them
 from ORM rows with `CaregiverFacts.from_model` and `RequestFacts.from_model`.
 """
 
@@ -68,7 +68,7 @@ class Slot:
 class CaregiverFacts:
     id: uuid.UUID
     status: CaregiverStatus
-    lat: float  # centroid of the caregiver's municipality
+    lat: float  # caregiver's address, or centroid of the municipality
     lon: float
     max_distance_km: int
     gender: Gender
@@ -82,7 +82,7 @@ class CaregiverFacts:
 
     @classmethod
     def from_model(cls, c: Caregiver, lat: float, lon: float) -> "CaregiverFacts":
-        """`lat`/`lon`: centroid of `c.municipality_code` (from `municipalities`)."""
+        """`lat`/`lon`: see `app.addresses.point_of`."""
         return cls(
             id=c.id,
             status=c.status,
@@ -102,7 +102,7 @@ class CaregiverFacts:
 
 @dataclass(frozen=True)
 class RequestFacts:
-    lat: float  # centroid of the care recipient's municipality
+    lat: float  # care recipient's address, or centroid of the municipality
     lon: float
     care_type: AvailabilityType
     weekdays: frozenset[int]
@@ -118,7 +118,7 @@ class RequestFacts:
 
     @classmethod
     def from_model(cls, r: CareRequest, lat: float, lon: float) -> "RequestFacts":
-        """`lat`/`lon`: centroid of the care recipient's municipality."""
+        """`lat`/`lon`: see `app.addresses.point_of`."""
         recipient = r.care_recipient
         return cls(
             lat=lat,

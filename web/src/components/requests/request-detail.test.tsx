@@ -68,6 +68,22 @@ function makeFixture(overrides: Partial<CareRequestOut> = {}): CareRequestOut {
 }
 
 describe("RequestDetail", () => {
+  it("shows staff the full address when the family gave it", async () => {
+    const fixture = makeFixture();
+    const address = {
+      street: "Via Indipendenza",
+      house_number: "5",
+      postal_code: "40121",
+      lat: 44.5,
+      lon: 11.34,
+    };
+    const care_recipient = { ...fixture.care_recipient, address };
+    vi.stubGlobal("fetch", async () => jsonResponse({ ...fixture, care_recipient }));
+    render(<RequestDetail requestId={REQUEST_ID} />);
+    expect(await screen.findByText("Via Indipendenza 5, 40121 Bologna")).toBeInTheDocument();
+    expect(screen.getByText("Indirizzo")).toBeInTheDocument();
+  });
+
   it("renders Italian highlights, schedule, preferences, quoted free text, and transitions consent -> Trova badanti", async () => {
     const user = userEvent.setup();
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {

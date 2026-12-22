@@ -28,6 +28,7 @@ from app.llm.calllog import CallLogger, CallRecord, MemoryCallLogger
 from app.llm.replay import ReplayClient
 from app.matching import anonymise, service
 from app.matching.filters import CaregiverFacts, RequestFacts, apply_hard_filters
+from app.matching.geo import haversine_km
 from app.matching.prompts import explain, extract, judge
 from app.models import (
     Caregiver,
@@ -531,3 +532,40 @@ def test_matching_today_is_ignored_with_a_live_model(session, monkeypatch) -> No
     extract_prompt = next(p for p in client.prompts if p.name == "extract")
     age = datetime.now(UTC).year - request.care_recipient.birth_year
     assert f'"eta_assistito": {age}' in extract_prompt.user
+
+
+def test_distance_uses_the_addresses_and_prompts_never_contain_them(session) -> None:
+    request = _request_with(session, lambda n: n >= 3)
+    recipient = request.care_recipient
+    town = session.get(Municipality, recipient.municipality_code)
+    recipient.street, recipient.house_number = "Via Segretissima", "12"
+    recipient.lat, recipient.lon = town.lat + 0.01, town.lon
+    request.free_text = "Abita in via segretissima 12/B, suonare forte."
+    client = FakeLlm()
+    session.commit()
+    match = _run(session, request.id, client)
+
+    top = match.candidates[0]
+    caregiver = session.get(Caregiver, top.caregiver_id)
+    home = session.get(Municipality, caregiver.municipality_code)
+    expected = haversine_km(recipient.lat, recipient.lon, home.lat, home.lon)
+    assert float(top.distance_km) == pytest.approx(expected, abs=0.051)
+    text = "\n".join(p.system + p.user for p in client.prompts)
+    assert "segretissima" not in text.lower()
+    assert "[indirizzo], suonare forte" in text
+
+
+def test_radius_zero_still_means_the_whole_municipality(session) -> None:
+    request = _request_with(session, lambda n: n >= 3)
+    match, _ = service.create_match(session, request.id, enqueue=False)
+    today = date(2026, 12, 16)
+    pool = service._load_pool(session, match, today)
+    caregiver = session.get(Caregiver, pool.kept[0][0])
+    recipient = request.care_recipient
+    town = session.get(Municipality, recipient.municipality_code)
+    caregiver.municipality_code = town.istat_code
+    caregiver.max_distance_km = 0
+    caregiver.lat, caregiver.lon = town.lat + 0.02, town.lon
+    session.flush()
+    kept = {k[0]: k[1] for k in service._load_pool(session, match, today).kept}
+    assert kept[caregiver.id] == 0

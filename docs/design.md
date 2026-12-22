@@ -27,7 +27,8 @@ human operator stays in charge.
 - **Needs, not diagnoses.** No nationality, religion or ethnicity (art. 10 D.Lgs. 276/2003):
   language, habits (cooking, diet) and respect for the recipient's religious practices instead.
   Gender only as a preference for intimate care.
-- Distances from ISTAT municipality centroids; no exact addresses.
+- Distances from the street address when given, otherwise from the ISTAT municipality centroid
+  (ADR 0007). Only staff see addresses.
 - Money and contracts: phase 2.
 
 ## Matching pipeline

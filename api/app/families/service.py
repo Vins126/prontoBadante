@@ -9,8 +9,10 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.addresses import address_columns
 from app.config import get_settings
 from app.families.tokens import create_family_token
+from app.geocoding import is_near_municipality
 from app.mail import send_email
 from app.models import AuditLog, CareRecipient, CareRequest, Municipality, Requester
 from app.models.enums import AvailabilityType, RequestStatus
@@ -70,6 +72,7 @@ def request_from_form(form: CareRequestIn, now: datetime) -> CareRequest:
         first_name=recipient_in.first_name,
         birth_year=recipient_in.birth_year,
         municipality_code=recipient_in.municipality_code,
+        **address_columns(recipient_in.address),
         functional_needs=list(recipient_in.functional_needs),
         languages=recipient_in.languages,
         diet=list(recipient_in.diet),
@@ -104,6 +107,11 @@ def validate_family_request(session: Session, form: CareRequestIn, *, today: dat
         raise FamilyRequestValidationError("consent_health_data must be true")
     if session.get(Municipality, form.care_recipient.municipality_code) is None:
         raise FamilyRequestValidationError("municipality_code does not exist")
+    address = form.care_recipient.address
+    if address and not is_near_municipality(
+        form.care_recipient.municipality_code, address.lat, address.lon
+    ):
+        raise FamilyRequestValidationError("address is not in the municipality")
 
     validate_care_terms(
         form.care_type, form.schedule, form.period, form.private_room_available, today=today

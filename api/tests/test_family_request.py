@@ -535,3 +535,35 @@ def test_missing_field_does_not_echo_family_data(client, caplog):
     for value in (body["requester"]["email"], body["free_text"]):
         assert value not in response.text
         assert value not in caplog.text
+
+
+def test_address_is_stored_with_the_request(client, family_db, sent_emails) -> None:
+    body = payload()
+    address = {
+        "street": " Via Emilia Est ",
+        "house_number": "",
+        "postal_code": "41121",
+        "lat": 44.6405,
+        "lon": 10.9405,
+    }
+    body["care_recipient"] |= {"municipality_code": "036023", "address": address}
+    submit(client, body)
+    with family_db() as session:
+        stored = session.scalars(select(CareRecipient)).one()
+        assert (stored.street, stored.house_number) == ("Via Emilia Est", None)
+        assert (stored.postal_code, stored.lat, stored.lon) == ("41121", 44.6405, 10.9405)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"lat": 41.9, "lon": 12.5}, {"street": " "}, {"lat": 0}, {"postal_code": "ABC"}],
+    ids=["other-town", "blank-street", "abroad", "bad-cap"],
+)
+def test_wrong_address_is_rejected_without_echo(client, family_db, sent_emails, change) -> None:
+    body = payload()
+    address = {"street": "Via Segretissima", "lat": 44.6405, "lon": 10.9405} | change
+    body["care_recipient"] |= {"municipality_code": "036023", "address": address}
+    response = client.post("/family/requests", json=body)
+    assert response.status_code == 422
+    assert "Segretissima" not in response.text
+    assert sent_emails == []

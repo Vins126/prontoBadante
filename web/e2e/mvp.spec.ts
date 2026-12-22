@@ -38,6 +38,7 @@ test("1. a family fills in the form, opens the status page from the email and ca
   await main.getByLabel(/Nome della persona/).fill("Teresa");
   await main.getByLabel(/Anno di nascita/).fill("1940");
   await next(page);
+  await main.getByRole("button", { name: /scelgo solo il comune/ }).click(); // no map server in CI
   await main.getByRole("combobox").fill("Bolo");
   await main.getByRole("option", { name: /^Bologna \(BO\)/ }).click();
   await next(page);
@@ -108,6 +109,7 @@ test("the family form fits a phone and shows typed text as large as its labels",
   await name.fill("Teresa");
   await main.getByLabel(/Anno di nascita/).fill("1940");
   await next(page);
+  await main.getByRole("button", { name: /scelgo solo il comune/ }).click(); // no map server in CI
   await main.getByRole("combobox").fill("Bolo");
   await main.getByRole("option", { name: /^Bologna \(BO\)/ }).click();
   await next(page);
@@ -227,6 +229,7 @@ test("2. a caregiver applies and the operator approves the application", async (
   await main.getByLabel(/^Telefono/).fill("+39 000 7654321");
   await main.getByLabel(/^Password/).fill("badante-e2e-password-1");
   await next(page);
+  await main.getByRole("button", { name: /scelgo solo il comune/ }).click(); // no map server in CI
   await main.getByLabel(/Comune di residenza/).fill("Imola");
   await main.getByRole("option", { name: /^Imola \(BO\)/ }).click();
   await main.getByLabel(/Raggio massimo/).fill("15");

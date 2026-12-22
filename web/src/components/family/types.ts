@@ -1,3 +1,4 @@
+import type { AddressIn } from "@/components/address/address";
 import type { components } from "@/lib/api/schema";
 
 export type AvailabilityType = components["schemas"]["AvailabilityType"];
@@ -51,6 +52,8 @@ export interface FamilyFormDraft {
   recipientFirstName: string;
   recipientBirthYear: string;
   municipality: SelectedMunicipality | null;
+  /** Null when only the municipality is known. */
+  address: AddressIn | null;
   functionalNeeds: FunctionalNeed[];
   careType: AvailabilityType | "";
   weekdays: number[];
@@ -87,6 +90,7 @@ export const DEFAULT_DRAFT: FamilyFormDraft = {
   recipientFirstName: "",
   recipientBirthYear: "",
   municipality: null,
+  address: null,
   functionalNeeds: [],
   careType: "",
   weekdays: [],

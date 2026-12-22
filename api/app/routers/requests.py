@@ -12,6 +12,7 @@ from fastapi.routing import APIRoute
 from sqlalchemy import ColumnElement, case, func, select
 from sqlalchemy.orm import Session, contains_eager, joinedload
 
+from app.addresses import address_of
 from app.audit import audit
 from app.db import get_session
 from app.families.closing import close_request
@@ -156,6 +157,7 @@ def _care_request_out(care_request: CareRequest, municipality_name: str) -> Care
             first_name=recipient.first_name,
             birth_year=recipient.birth_year,
             municipality_code=recipient.municipality_code,
+            address=address_of(recipient),
             functional_needs=list(recipient.functional_needs),
             languages=list(recipient.languages),
             diet=list(recipient.diet),

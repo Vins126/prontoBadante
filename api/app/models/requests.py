@@ -16,6 +16,7 @@ from app.models.enums import (
     Relationship,
     RequestStatus,
 )
+from app.models.geo import AddressMixin
 
 
 class Requester(Base):
@@ -33,7 +34,7 @@ class Requester(Base):
     created_at: Mapped[datetime] = created_at()
 
 
-class CareRecipient(Base):
+class CareRecipient(AddressMixin, Base):
     __tablename__ = "care_recipients"
 
     id: Mapped[uuid.UUID] = uuid_pk()

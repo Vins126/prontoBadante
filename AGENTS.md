@@ -33,8 +33,10 @@ Live progress: [docs/PROGRESS.md](docs/PROGRESS.md). Update it in every PR.
 
 - Monorepo: `api/` (Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, uv),
   `web/` (Next.js 16, TypeScript, Tailwind), `eval/`, `docs/`, `infra/`, `fixtures/`.
-- PostgreSQL only: jobs in a `jobs` table (no Redis), distances from ISTAT municipality
-  centroids (no PostGIS, no exact addresses).
+- PostgreSQL only: jobs in a `jobs` table (no Redis), distances computed in code (no
+  PostGIS) from the street address, or from the ISTAT municipality centroid without one.
+- Street search: our own Photon server behind `api/app/geocoding.py`, never a public geocoder
+  (ADR 0007). Addresses never go in API URLs, logs or prompts.
 - LLM: Muse Ember 1.1 via OpenRouter behind `api/app/llm/`; model = one string in `.env`
   (ADR 0002, 0006). The only non open-source component, declared and isolated.
 - Auth written in the API: argon2, TOTP (pyotp) for staff, signed magic links for families.

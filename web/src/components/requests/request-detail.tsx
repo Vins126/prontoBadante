@@ -32,7 +32,7 @@ import {
   functionalNeedLabel,
   genderLabel,
   languageLabel,
-  municipalityLabel,
+  staffAddress,
   relationshipLabel,
   shortRequestCode,
   statusBadgeClassName,
@@ -540,9 +540,11 @@ export function RequestDetail({ requestId }: RequestDetailProps) {
               <dd className="mt-0.5 font-medium">{request.care_recipient.birth_year}</dd>
             </div>
             <div>
-              <dt className="text-muted-foreground">Comune</dt>
+              <dt className="text-muted-foreground">
+                {request.care_recipient.address ? "Indirizzo" : "Comune"}
+              </dt>
               <dd className="mt-0.5 font-medium wrap-anywhere">
-                {municipalityLabel(request.municipality_name)}
+                {staffAddress(request.care_recipient.address, request.municipality_name)}
               </dd>
             </div>
           </dl>

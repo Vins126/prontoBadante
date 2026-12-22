@@ -17,6 +17,7 @@ from decimal import Decimal
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.addresses import caregiver_point, point_of
 from app.config import get_settings
 from app.llm import LlmClient, LlmOutputError
 from app.matching import anonymise
@@ -161,8 +162,10 @@ def _load_pool(session: Session, match: Match, today: date) -> _Pool:
     )
     assert request is not None
     recipient = request.care_recipient
-    geo = {m.istat_code: (m.lat, m.lon) for m in session.scalars(select(Municipality))}
-    req_facts = RequestFacts.from_model(request, *geo[recipient.municipality_code])
+    towns = {m.istat_code: m for m in session.scalars(select(Municipality))}
+    req_facts = RequestFacts.from_model(
+        request, *point_of(recipient, towns[recipient.municipality_code])
+    )
     caregivers = session.scalars(
         select(Caregiver)
         .where(Caregiver.status == CaregiverStatus.ACTIVE)
@@ -174,7 +177,9 @@ def _load_pool(session: Session, match: Match, today: date) -> _Pool:
         )
     ).all()
     by_id = {c.id: c for c in caregivers}
-    facts = [CaregiverFacts.from_model(c, *geo[c.municipality_code]) for c in caregivers]
+    facts = [
+        CaregiverFacts.from_model(c, *caregiver_point(c, recipient, towns)) for c in caregivers
+    ]
     result = apply_hard_filters(req_facts, facts)
 
     scored = []

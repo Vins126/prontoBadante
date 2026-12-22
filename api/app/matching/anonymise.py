@@ -2,8 +2,8 @@
 
 Never included: first/last names, emails, phones, addresses, birth dates, ids, and nothing about
 the caregiver's age or gender (not criteria: age would open the door to discrimination; gender
-is only a code-scored preference for intimate care). Free text written
-by families or caregivers is scrubbed (known names, emails, phone numbers) and wrapped with
+is only a code-scored preference for intimate care). Free text written by families or
+caregivers is scrubbed (known names and streets, emails, phone numbers) and wrapped with
 `wrap_user_text`, so it reaches the model as data, never as instructions.
 """
 
@@ -41,19 +41,25 @@ def _name_parts(names: Iterable[str]) -> list[str]:
     return sorted(found, key=lambda n: (-len(n), n))  # longest first
 
 
-def scrub(text: str | None, names: Iterable[str] = ()) -> str | None:
-    """Remove emails, phone numbers and the given names, also in part (whole words, any case)."""
+def scrub(
+    text: str | None, names: Iterable[str] = (), streets: Iterable[str | None] = ()
+) -> str | None:
+    """Remove emails, phone numbers, the given streets (with the house number) and the given
+    names, also in part (whole words, any case)."""
     if not text:
         return None
     out = _EMAIL.sub("[email]", text)
+    for street in filter(None, streets):
+        number = r"(?:,?\s*(?:n\.?\s*)?\d+(?:\s?/\s?\w+|[a-z])?\b)?"
+        out = re.sub(rf"\b{re.escape(street)}\b{number}", "[indirizzo]", out, flags=re.IGNORECASE)
     out = _PHONE.sub(_hide_phone, out)
     for name in _name_parts(names):
         out = re.sub(rf"\b{re.escape(name)}\b", "[nome]", out, flags=re.IGNORECASE)
     return out
 
 
-def _wrapped(text: str | None, names: Iterable[str]) -> str | None:
-    cleaned = scrub(text, names)
+def _wrapped(text: str | None, names: Iterable[str], *streets: str | None) -> str | None:
+    cleaned = scrub(text, names, streets)
     return wrap_user_text(cleaned) if cleaned else None
 
 
@@ -74,9 +80,9 @@ def request_form(request: CareRequest, *, today: date) -> dict[str, Any]:
         "bisogni": sorted(str(n) for n in recipient.functional_needs),
         "lingue_assistito": sorted(recipient.languages),
         "dieta": sorted(str(d) for d in recipient.diet),
-        "abitudini_cucina": _wrapped(recipient.cooking_habits, names),
+        "abitudini_cucina": _wrapped(recipient.cooking_habits, names, recipient.street),
         "pratiche_religiose_da_rispettare": _wrapped(
-            recipient.religious_practices_to_respect, names
+            recipient.religious_practices_to_respect, names, recipient.street
         ),
         "animali_in_casa": recipient.pets_at_home,
         "fumo_consentito": recipient.smoking_ok,
@@ -96,7 +102,8 @@ def request_form(request: CareRequest, *, today: date) -> dict[str, Any]:
 
 
 def free_text(request: CareRequest) -> str:
-    return wrap_user_text(scrub(request.free_text, request_names(request)))
+    street = request.care_recipient.street
+    return wrap_user_text(scrub(request.free_text, request_names(request), [street]))
 
 
 def caregiver_profile(
@@ -127,9 +134,9 @@ def caregiver_profile(
             q.type.value for q in caregiver.qualifications if not is_valid_qualification(q, today)
         ),
         # Free text from the public form, like the bio: scrubbed and wrapped as data.
-        "cucina": _wrapped(", ".join(sorted(caregiver.cooking_styles)), names),
+        "cucina": _wrapped(", ".join(sorted(caregiver.cooking_styles)), names, caregiver.street),
         "diete_gestite": sorted(str(d) for d in caregiver.diets_handled),
         "ok_animali": caregiver.ok_with_pets,
         "patente_e_auto": caregiver.has_driving_license and caregiver.has_car,
-        "presentazione": _wrapped(caregiver.bio, names),
+        "presentazione": _wrapped(caregiver.bio, names, caregiver.street),
     }

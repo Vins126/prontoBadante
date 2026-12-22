@@ -155,13 +155,47 @@ describe("FamilyRequestWizard", () => {
       vi.fn(async () => jsonResponse([BOLOGNA])),
     );
     const { container } = openAt("municipality", { ...COMPLETE, municipality: null });
-    const box = screen.getByRole("combobox");
+    await user.click(screen.getByRole("button", { name: /scelgo solo il comune/ }));
+    const box = screen.getByRole("combobox", { name: "Dove vive la persona assistita?" });
     await user.type(box, "bolo");
     expect(await screen.findByRole("option", { name: /Bologna/ })).toBeInTheDocument();
     expect(await seriousViolations(container)).toEqual([]);
     await user.keyboard("{Enter}");
     expect(screen.getByText("Comune selezionato")).toBeInTheDocument();
     expect(screen.queryByRole("option")).not.toBeInTheDocument();
+  });
+
+  it("chooses the street, completes the house number and sends it", async () => {
+    const user = userEvent.setup();
+    const street = {
+      street: "Via Emilia Est",
+      house_number: null,
+      postal_code: "41121",
+      municipality: { istat_code: "036023", name: "Modena", province: "MO", cap: "41121" },
+      lat: 44.64,
+      lon: 10.94,
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => jsonResponse([street])),
+    );
+    const { container } = openAt("municipality", { ...COMPLETE, municipality: null });
+    await user.type(screen.getByRole("combobox"), "via emilia est, modena");
+    const label = "Via Emilia Est, 41121 Modena (MO)";
+    expect(await screen.findByRole("option", { name: label })).toBeInTheDocument();
+    expect(await seriousViolations(container)).toEqual([]);
+    await user.keyboard("{Enter}");
+    await waitFor(() => expect(screen.getByLabelText(/Numero civico/)).toHaveFocus());
+    await user.keyboard("100");
+    expect(screen.getByText("Via Emilia Est 100, 41121 Modena (MO)")).toBeInTheDocument();
+    expect(await seriousViolations(container)).toEqual([]);
+
+    const stored = JSON.parse(window.sessionStorage.getItem(FAMILY_DRAFT_STORAGE_KEY)!);
+    expect(stored.draft.municipality.istat_code).toBe("036023");
+    expect(stored.draft.address).toMatchObject({ house_number: "100", lat: 44.64, lon: 10.94 });
+    // Falling back to the municipality forgets the street.
+    await user.click(screen.getByRole("button", { name: "Cambia indirizzo" }));
+    expect(screen.getByRole("combobox")).toHaveValue("");
   });
 
   it("saves the phone preference and says that nothing was sent", async () => {

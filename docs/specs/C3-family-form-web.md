@@ -14,7 +14,7 @@ Also `/richiesta/stato` page that reads `?token=`, calls `POST /family/session`,
 (needs C2 for live data; build it against the contract).
 
 ## Questions (Italian, plain language)
-Per chi cerchi assistenza? → Nome e anno di nascita della persona → In quale comune vive? →
+Per chi cerchi assistenza? → Nome e anno di nascita della persona → Dove vive? (via, o solo il comune: ADR 0007) →
 Di cosa ha bisogno? (needs as big toggle cards with icons) → Che tipo di presenza?
 (convivenza / di giorno / di notte / a ore) → Quali giorni e orari? → Da quando, per quanto?
 → (convivenza) C'è una stanza per la badante? → Lingue parlate → Abitudini a tavola e dieta

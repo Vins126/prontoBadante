@@ -64,6 +64,7 @@ async function completeSteps1To7(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: /Avanti/i }));
 
   // Step 2: Zona e spostamenti (keyboard combobox selection)
+  await user.click(await screen.findByRole("button", { name: /scelgo solo il comune/i }));
   const cityInput = await screen.findByRole("combobox", { name: /Comune di residenza/i });
   await user.type(cityInput, "Bo");
   await screen.findByRole("option", { name: /Bologna/i });
@@ -187,6 +188,7 @@ describe("CaregiverApplicationForm", () => {
       phone: "+39 000 1234567",
       password: "sicura-password-2026",
       municipality_code: "037006",
+      address: null,
       max_distance_km: 25,
       has_driving_license: true,
       has_car: false,
@@ -248,7 +250,7 @@ describe("CaregiverApplicationForm", () => {
     await screen.findByRole("heading", { name: /2\. Dove vivi e quanto ti sposti/i });
     await user.click(screen.getByRole("button", { name: /Avanti/i }));
     expect(screen.getByRole("heading", { name: /2\. Dove vivi/i })).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: /Comune di residenza/i })).toHaveAttribute(
+    expect(screen.getByRole("combobox", { name: /Indirizzo di casa/i })).toHaveAttribute(
       "aria-invalid",
       "true",
     );
@@ -261,6 +263,7 @@ describe("CaregiverApplicationForm", () => {
     await user.click(screen.getByRole("button", { name: /Avanti/i }));
 
     // Fill Step 2 and advance
+    await user.click(await screen.findByRole("button", { name: /scelgo solo il comune/i }));
     const cityInput = await screen.findByRole("combobox", { name: /Comune di residenza/i });
     await user.type(cityInput, "Bo");
     await user.click(await screen.findByRole("option", { name: /Bologna/i }));
