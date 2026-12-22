@@ -1,338 +1,330 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Phone, RefreshCw } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { ChevronLeft, ChevronRight, Phone, RefreshCw, Search, X } from "lucide-react";
 
 import { isPositiveInteger } from "@/components/staff/drafts";
 import { useStaffUser } from "@/components/staff/staff-shell";
 import { useStaffDraft } from "@/components/staff/use-staff-draft";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { api, unwrap, useApi, type components } from "@/lib/api/client";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { api, unwrap, useApi } from "@/lib/api/client";
 import { requestStatusLabel } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
 import {
-  REQUEST_STATUSES,
+  REQUEST_GROUPS,
   availabilityTypeLabel,
+  formatDateIt,
   formatDateTimeIt,
   formatRequestAge,
   municipalityLabel,
-  shortRequestCode,
+  nextActionLabel,
+  requestGroupLabel,
   statusBadgeClassName,
-  type RequestStatus,
+  type CareRequestSummary,
+  type RequestGroup,
 } from "./labels";
 
-type CareRequestPage = components["schemas"]["Page_CareRequestSummary_"];
-
 const DEFAULT_PAGE_SIZE = 25;
+const ROW_COLUMNS = "md:grid-cols-[minmax(0,2fr)_minmax(0,1.6fr)_minmax(0,1fr)_13rem]";
 
-const isStatusFilter = (value: unknown): value is RequestStatus | "all" =>
-  value === "all" || REQUEST_STATUSES.some((status) => status === value);
+/** "all" is where a search lands: the person looked for can be in any group. */
+type Selection = RequestGroup | "all";
+
+const isSelection = (value: unknown): value is Selection =>
+  value === "all" || REQUEST_GROUPS.some((group) => group === value);
 
 export interface RequestQueueProps {
   pageSize?: number;
 }
 
 export function RequestQueue({ pageSize = DEFAULT_PAGE_SIZE }: RequestQueueProps) {
-  const currentUser = useStaffUser();
-  const [selectedStatus, setSelectedStatus] = useStaffDraft("queue:status", "all", isStatusFilter);
+  const [savedGroup, setGroup] = useStaffDraft<Selection>("queue:group", "to_call", isSelection);
   const [page, setPage] = useStaffDraft("queue:page", 1, isPositiveInteger);
+  // The searched name stays out of the page address and of the browser storage.
+  const [text, setText] = useState("");
+  const [q, setQuery] = useState("");
+  const [invalid, setInvalid] = useState(false);
+  // After a reload the search is gone, and with it the list of its results.
+  const group = savedGroup === "all" && !q ? "to_call" : savedGroup;
 
-  const { data, error, isLoading, isValidating, refetch } = useApi<CareRequestPage>(
+  const { data, error, isValidating, refetch } = useApi(
     async (signal) =>
       unwrap(
         await api.GET("/requests", {
           params: {
             query: {
-              status: selectedStatus === "all" ? undefined : selectedStatus,
+              group: group === "all" ? undefined : group,
+              q: q || undefined,
               page,
               size: pageSize,
             },
           },
           signal,
+          cache: "no-store",
         }),
       ),
-    [selectedStatus, page, pageSize],
+    [group, q, page, pageSize],
   );
-
-  const items = data?.items ?? [];
   const total = data?.total ?? 0;
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  const rangeStart = total === 0 ? 0 : (page - 1) * pageSize + 1;
-  const rangeEnd = total === 0 ? 0 : Math.min(page * pageSize, total);
+  const pages = Math.max(1, Math.ceil(total / pageSize));
 
-  function handleSelectStatus(next: RequestStatus | "all") {
-    setSelectedStatus(next);
+  function open(next: Selection) {
+    setGroup(next);
     setPage(1);
   }
 
-  return (
-    <main className="mx-auto w-full max-w-6xl px-6 py-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Richieste da gestire
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Le richieste ricevute in attesa di contatto appaiono per prime, dalla più vecchia alla
-            più recente.
-          </p>
-        </div>
+  function handleSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    // Sent in a GET query: never phone numbers, emails or control characters.
+    if (/[^\p{L}\p{M} '’\-]/u.test(text)) {
+      setInvalid(true);
+      return;
+    }
+    const next = text.trim();
+    setQuery(next);
+    open(next ? "all" : "to_call");
+  }
 
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          onClick={refetch}
-          disabled={isValidating}
-          className="h-9 gap-2"
+  function clearSearch() {
+    setText("");
+    setQuery("");
+    setInvalid(false);
+    open("to_call");
+  }
+
+  return (
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 sm:px-6 sm:py-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h1 className="text-2xl font-bold tracking-tight">Richieste da gestire</h1>
+        <form
+          role="search"
+          onSubmit={handleSearch}
+          className="flex w-full flex-wrap items-end gap-2 sm:w-auto"
         >
-          <RefreshCw className={cn("size-4", isValidating && "animate-spin")} aria-hidden="true" />
-          <span>{isValidating ? "Aggiornamento..." : "Aggiorna"}</span>
-        </Button>
+          <label className="min-w-0 flex-1 text-base font-medium sm:w-72 sm:flex-none">
+            Cerca per nome o comune
+            <Input
+              type="search"
+              className="mt-1 h-11"
+              autoComplete="off"
+              maxLength={80}
+              value={text}
+              aria-invalid={invalid}
+              aria-describedby={invalid ? "queue-search-error" : undefined}
+              onChange={(event) => {
+                setText(event.target.value);
+                setInvalid(false);
+              }}
+            />
+          </label>
+          <Button type="submit" className="h-11 px-4 text-base">
+            <Search aria-hidden="true" /> Cerca
+          </Button>
+          {invalid && (
+            <p id="queue-search-error" role="alert" className="w-full text-base text-destructive">
+              Scrivi solo un nome o un comune, senza numeri.
+            </p>
+          )}
+        </form>
       </div>
 
-      <section aria-label="Filtri per stato" className="mt-6">
-        <div role="group" aria-label="Filtra richieste per stato" className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant={selectedStatus === "all" ? "default" : "outline"}
-            size="lg"
-            aria-pressed={selectedStatus === "all"}
-            onClick={() => handleSelectStatus("all")}
-            className="h-9"
-          >
-            Tutte
-          </Button>
-          {REQUEST_STATUSES.map((status) => {
-            const active = selectedStatus === status;
-            return (
-              <Button
-                key={status}
-                type="button"
-                variant={active ? "default" : "outline"}
-                size="lg"
-                aria-pressed={active}
-                onClick={() => handleSelectStatus(status)}
-                className="h-9"
-              >
-                {requestStatusLabel[status]}
-              </Button>
-            );
-          })}
-        </div>
-      </section>
-
-      <div className="mt-6">
-        {isLoading ? (
-          <Card>
-            <CardContent className="py-12 text-center text-base text-muted-foreground">
-              Caricamento richieste in corso...
-            </CardContent>
-          </Card>
-        ) : error ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>
-                <h2 className="text-lg font-semibold">Impossibile caricare le richieste</h2>
-              </CardTitle>
-              <CardDescription role="alert" className="text-base text-destructive">
-                {error.message}
-              </CardDescription>
-            </CardHeader>
-            <CardFooter>
-              <Button type="button" onClick={refetch} size="lg" className="h-9">
-                Riprova
-              </Button>
-            </CardFooter>
-          </Card>
-        ) : items.length === 0 ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>
-                <h2 className="text-lg font-semibold">Nessuna richiesta trovata</h2>
-              </CardTitle>
-              <CardDescription className="text-base">
-                {selectedStatus === "all"
-                  ? "Al momento non ci sono richieste di assistenza in coda."
-                  : `Non ci sono richieste nello stato "${requestStatusLabel[selectedStatus]}".`}
-              </CardDescription>
-            </CardHeader>
-            {selectedStatus !== "all" ? (
-              <CardFooter>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="lg"
-                  className="h-9"
-                  onClick={() => handleSelectStatus("all")}
-                >
-                  Mostra tutte le richieste
-                </Button>
-              </CardFooter>
-            ) : null}
-          </Card>
-        ) : (
-          <Card className="py-0">
-            <div
-              tabIndex={0}
-              role="region"
-              aria-labelledby="requests-queue-caption"
-              className="overflow-x-auto"
+      <div
+        role="group"
+        aria-label="Richieste per prossima azione"
+        className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5"
+      >
+        {REQUEST_GROUPS.map((item) => {
+          const active = group === item;
+          return (
+            <button
+              key={item}
+              type="button"
+              aria-pressed={active}
+              onClick={() => open(item)}
+              className={cn(
+                "flex cursor-pointer flex-col items-start gap-1 last:col-span-2 sm:last:col-span-1 rounded-xl border-2 px-4 py-3 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring",
+                active
+                  ? "border-brand bg-brand text-white"
+                  : "border-border bg-card hover:border-brand",
+              )}
             >
-              <Table>
-                <TableCaption id="requests-queue-caption" className="sr-only">
-                  Elenco delle richieste di assistenza
-                </TableCaption>
-                <TableHeader className="bg-muted/40">
-                  <TableRow>
-                    <TableHead scope="col" className="px-4 py-3">
-                      Richiesta
-                    </TableHead>
-                    <TableHead scope="col" className="px-4 py-3">
-                      Stato
-                    </TableHead>
-                    <TableHead scope="col" className="px-4 py-3">
-                      Assistenza
-                    </TableHead>
-                    <TableHead scope="col" className="px-4 py-3">
-                      Comune
-                    </TableHead>
-                    <TableHead scope="col" className="px-4 py-3">
-                      In coda da
-                    </TableHead>
-                    <TableHead scope="col" className="px-4 py-3">
-                      Assegnazione
-                    </TableHead>
-                    <TableHead scope="col" className="px-4 py-3 text-right">
-                      Dettaglio
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {items.map((item) => {
-                    const code = shortRequestCode(item.id);
-                    const assignedToMe =
-                      currentUser !== null && item.assigned_operator_id === currentUser.id;
-                    const assignmentText = assignedToMe
-                      ? "Assegnata a te"
-                      : item.assigned_operator_id
-                        ? "Assegnata"
-                        : "Da assegnare";
+              <span className="text-3xl leading-none font-extrabold">
+                {data ? data.counts[item] : "–"}
+              </span>{" "}
+              <span className="text-base leading-tight font-semibold">
+                {requestGroupLabel[item]}
+              </span>
+            </button>
+          );
+        })}
+      </div>
 
-                    return (
-                      <TableRow key={item.id}>
-                        <th
-                          scope="row"
-                          className="p-4 text-left align-middle font-mono text-sm font-medium whitespace-nowrap text-foreground"
-                        >
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span>#{code}</span>
-                            {item.prefers_phone_call ? (
-                              <Badge
-                                variant="outline"
-                                className="border-amber-400 bg-amber-50 font-sans text-amber-950"
-                              >
-                                <Phone className="size-3" aria-hidden="true" />
-                                <span>Chiamare</span>
-                              </Badge>
-                            ) : null}
-                          </div>
-                        </th>
-                        <TableCell className="px-4 py-3">
-                          <Badge
-                            variant="outline"
-                            className={cn("h-6 px-2.5", statusBadgeClassName(item.status))}
-                          >
-                            {requestStatusLabel[item.status]}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="px-4 py-3">
-                          {availabilityTypeLabel[item.care_type]}
-                        </TableCell>
-                        <TableCell className="max-w-56 px-4 py-3 whitespace-normal wrap-anywhere">
-                          {municipalityLabel(item.municipality_name)}
-                        </TableCell>
-                        <TableCell className="px-4 py-3">
-                          <time
-                            dateTime={item.created_at}
-                            title={formatDateTimeIt(item.created_at)}
-                          >
-                            {formatRequestAge(item.created_at)}
-                          </time>
-                        </TableCell>
-                        <TableCell className="px-4 py-3 text-muted-foreground">
-                          {assignmentText}
-                        </TableCell>
-                        <TableCell className="px-4 py-3 text-right">
-                          <Button variant="outline" size="sm" asChild className="h-8">
-                            <Link href={`/operatore/richieste/${item.id}`}>
-                              Apri <span className="sr-only">richiesta #{code}</span>
-                            </Link>
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
+      <Card className="gap-0 py-0 text-base">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
+          <h2 className="text-lg font-bold wrap-anywhere">
+            {group === "all" ? "Risultati" : requestGroupLabel[group]}
+            {q && ` per «${q}»`}
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            {q && (
+              <Button variant="outline" onClick={clearSearch} className="h-10 text-base">
+                <X aria-hidden="true" /> Togli la ricerca
+              </Button>
+            )}
+            <Button
+              variant="outline"
+              onClick={refetch}
+              disabled={isValidating}
+              className="h-10 text-base"
+            >
+              <RefreshCw className={cn(isValidating && "animate-spin")} aria-hidden="true" />
+              Aggiorna
+            </Button>
+          </div>
+        </div>
+
+        {isValidating ? (
+          <p role="status" className="p-6">
+            Caricamento richieste…
+          </p>
+        ) : error ? (
+          <div className="flex flex-col items-start gap-3 p-6">
+            <p role="alert" className="text-destructive">
+              {error.message}
+            </p>
+            <Button onClick={refetch} className="h-10 text-base">
+              Riprova
+            </Button>
+          </div>
+        ) : data?.items.length ? (
+          <ul aria-label="Elenco delle richieste, dalla più vecchia" className="divide-y">
+            <li
+              aria-hidden="true"
+              className={cn("hidden gap-4 bg-muted/40 px-4 py-3 font-medium md:grid", ROW_COLUMNS)}
+            >
+              <span>Famiglia</span>
+              <span>Cosa serve</span>
+              <span>Arrivata</span>
+              <span>Prossima azione</span>
+            </li>
+            {data.items.map((item) => (
+              <QueueRow
+                key={item.id}
+                item={item}
+                // Inside a group with one status, the group name already says it.
+                showStatus={group === "all" || group === "to_match" || group === "closed"}
+              />
+            ))}
+          </ul>
+        ) : (
+          <p role="status" className="p-6">
+            {total > 0
+              ? "Non ci sono più richieste in questa pagina."
+              : q
+                ? "Nessuna richiesta trovata. Controlla i numeri qui sopra: potrebbe essere in un altro gruppo."
+                : "Nessuna richiesta in questo gruppo."}
+          </p>
+        )}
+
+        {!isValidating && data && total > 0 && (
+          <nav
+            aria-label="Paginazione richieste"
+            className="flex flex-wrap items-center justify-between gap-2 border-t p-4"
+          >
+            <p aria-live="polite" className="w-full text-muted-foreground sm:w-auto">
+              {total} {total === 1 ? "richiesta" : "richieste"}
+              {page <= pages && ` · Pagina ${page} di ${pages}`}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                className="h-10 text-base"
+                disabled={page === 1}
+                onClick={() => setPage(Math.min(page - 1, pages))}
+              >
+                <ChevronLeft aria-hidden="true" /> Precedente
+              </Button>
+              <Button
+                variant="outline"
+                className="h-10 text-base"
+                disabled={page >= pages}
+                onClick={() => setPage(page + 1)}
+              >
+                Successiva <ChevronRight aria-hidden="true" />
+              </Button>
             </div>
+          </nav>
+        )}
+      </Card>
+    </main>
+  );
+}
 
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border px-4 py-3 text-sm">
-              <p className="text-muted-foreground" aria-live="polite">
-                Mostrate {rangeStart}–{rangeEnd} di {total}{" "}
-                {total === 1 ? "richiesta" : "richieste"}
-              </p>
-
-              <nav aria-label="Paginazione richieste" className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="h-9 gap-1"
-                  onClick={() => setPage(Math.max(1, page - 1))}
-                  disabled={page <= 1 || isValidating}
-                >
-                  <ChevronLeft className="size-4" aria-hidden="true" />
-                  <span>Precedente</span>
-                </Button>
-                <span className="px-2 text-muted-foreground">
-                  Pagina {page} di {totalPages}
-                </span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="h-9 gap-1"
-                  onClick={() => setPage(Math.min(totalPages, page + 1))}
-                  disabled={page >= totalPages || isValidating}
-                >
-                  <span>Successiva</span>
-                  <ChevronRight className="size-4" aria-hidden="true" />
-                </Button>
-              </nav>
-            </div>
-          </Card>
+function QueueRow({ item, showStatus }: { item: CareRequestSummary; showStatus: boolean }) {
+  const currentUser = useStaffUser();
+  const over = ["placed", "closed", "cancelled"].includes(item.status);
+  const wantsCall = item.prefers_phone_call && !over;
+  const urgent = wantsCall && item.status === "submitted";
+  return (
+    <li className={cn("grid gap-x-4 gap-y-2 p-4 md:items-center", ROW_COLUMNS)}>
+      <div className="flex flex-col items-start gap-1">
+        <p className="text-lg leading-snug font-bold wrap-anywhere">{item.requester_name}</p>
+        <p className="text-muted-foreground wrap-anywhere">per {item.care_recipient_first_name}</p>
+        {wantsCall && (
+          <Badge
+            variant="outline"
+            className="h-7 border-amber-400 bg-amber-50 px-2.5 text-base text-amber-950"
+          >
+            <Phone aria-hidden="true" /> Vuole una telefonata
+          </Badge>
+        )}
+        {showStatus && (
+          <Badge
+            variant="outline"
+            className={cn("h-7 px-2.5 text-base", statusBadgeClassName(item.status))}
+          >
+            {requestStatusLabel[item.status]}
+          </Badge>
         )}
       </div>
-    </main>
+      <div className="wrap-anywhere">
+        <p>
+          {availabilityTypeLabel[item.care_type]}, {municipalityLabel(item.municipality_name)}
+        </p>
+        <p className="text-muted-foreground">dal {formatDateIt(item.start_date)}</p>
+      </div>
+      <div>
+        <time
+          dateTime={item.created_at}
+          title={formatDateTimeIt(item.created_at)}
+          className="font-semibold"
+        >
+          <span className="font-normal md:sr-only">Arrivata </span>
+          {formatRequestAge(item.created_at)}
+        </time>
+        {item.assigned_operator_id && (
+          <p className="text-muted-foreground">
+            {item.assigned_operator_id === currentUser?.id
+              ? "Assegnata a te"
+              : "Assegnata a un collega"}
+          </p>
+        )}
+      </div>
+      <Button
+        asChild
+        variant={urgent ? "default" : "outline"}
+        className={cn("h-11 text-base font-bold", !urgent && "border-2 border-brand text-brand")}
+      >
+        <Link href={`/operatore/richieste/${item.id}`}>
+          {nextActionLabel[item.status]}
+          <span className="sr-only">: {item.requester_name}</span>
+        </Link>
+      </Button>
+    </li>
   );
 }

@@ -1005,6 +1005,7 @@
           "requests"
         ],
         "summary": "List Requests",
+        "description": "Shows who asks for care, by name: writes an audit entry with the ids listed.",
         "operationId": "list_requests_requests_get",
         "parameters": [
           {
@@ -1022,6 +1023,42 @@
               ],
               "title": "Status"
             }
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/RequestGroup"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Group"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80,
+                  "pattern": "^[^\\x00]*$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Name or municipality",
+              "title": "Q"
+            },
+            "description": "Name or municipality"
           },
           {
             "name": "page",
@@ -1053,7 +1090,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Page_CareRequestSummary_"
+                  "$ref": "#/components/schemas/CareRequestQueue"
                 }
               }
             }
@@ -2766,6 +2803,33 @@
         ],
         "title": "CareRequestOut"
       },
+      "CareRequestQueue": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CareRequestSummary"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/RequestGroupCounts",
+            "description": "Requests in each group that match the search, whatever group is listed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "counts"
+        ],
+        "title": "CareRequestQueue"
+      },
       "CareRequestSummary": {
         "properties": {
           "id": {
@@ -2795,6 +2859,19 @@
             "type": "boolean",
             "title": "Prefers Phone Call"
           },
+          "requester_name": {
+            "type": "string",
+            "title": "Requester Name"
+          },
+          "care_recipient_first_name": {
+            "type": "string",
+            "title": "Care Recipient First Name"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -2822,6 +2899,9 @@
           "municipality_code",
           "municipality_name",
           "prefers_phone_call",
+          "requester_name",
+          "care_recipient_first_name",
+          "start_date",
           "created_at",
           "assigned_operator_id"
         ],
@@ -4482,28 +4562,6 @@
         ],
         "title": "Page[AuditEntryOut]"
       },
-      "Page_CareRequestSummary_": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/CareRequestSummary"
-            },
-            "type": "array",
-            "title": "Items"
-          },
-          "total": {
-            "type": "integer",
-            "title": "Total"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "items",
-          "total"
-        ],
-        "title": "Page[CareRequestSummary]"
-      },
       "Page_CaregiverSummary_": {
         "properties": {
           "items": {
@@ -4746,6 +4804,52 @@
           "other"
         ],
         "title": "Relationship"
+      },
+      "RequestGroup": {
+        "type": "string",
+        "enum": [
+          "to_call",
+          "to_match",
+          "to_choose",
+          "waiting_family",
+          "closed"
+        ],
+        "title": "RequestGroup",
+        "description": "The operator's queue, by what to do next. Not stored: computed from the status."
+      },
+      "RequestGroupCounts": {
+        "properties": {
+          "to_call": {
+            "type": "integer",
+            "title": "To Call"
+          },
+          "to_match": {
+            "type": "integer",
+            "title": "To Match"
+          },
+          "to_choose": {
+            "type": "integer",
+            "title": "To Choose"
+          },
+          "waiting_family": {
+            "type": "integer",
+            "title": "Waiting Family"
+          },
+          "closed": {
+            "type": "integer",
+            "title": "Closed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "to_call",
+          "to_match",
+          "to_choose",
+          "waiting_family",
+          "closed"
+        ],
+        "title": "RequestGroupCounts"
       },
       "RequestStatus": {
         "type": "string",

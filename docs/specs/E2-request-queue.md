@@ -6,14 +6,16 @@
 Backend + frontend for the operator's list of care requests and request detail.
 
 ## Contract (do not change)
-`GET /requests?status&page&size` → `Page[CareRequestSummary]` (oldest `submitted` first),
+`GET /requests?status&group&q&page&size` → `CareRequestQueue` (oldest `submitted` first, counts by
+group, audit `request.listed`; changed in #84),
 `GET /requests/{id}` → `CareRequestOut` (writes audit `request.viewed`: health data),
 `POST /requests/{id}/consent-confirmation` → `CareRequestSummary` (`submitted` → `in_review`,
 sets `consent_confirmed_at/by`, assigns the operator; other states → 409).
 
 ## Frontend
-- `/operatore`: table with status badges (`requestStatusLabel`), filters by status, age of the
-  request, "Chiamare" badge when `prefers_phone_call`.
+- `/operatore`: groups by next action with counts, search by name or municipality, one row per
+  request with the family, the need, its age and the next action (#84). "Vuole una telefonata"
+  badge when `prefers_phone_call`.
 - `/operatore/richieste/[id]`: summary of needs in plain Italian ("punti salienti"),
   schedule, preferences, free text in a quoted box, consent block with "Confermo il consenso
   raccolto al telefono" button, "Trova badanti" button (calls D3 contract; disabled until

@@ -11,16 +11,35 @@ export type Diet = NonNullable<CareRequestOut["care_recipient"]["diet"]>[number]
 export type Relationship = CareRequestOut["requester"]["relationship_to_recipient"];
 export type Gender = NonNullable<CareRequestOut["intimate_care_gender_preference"]>;
 
-export const REQUEST_STATUSES: readonly RequestStatus[] = [
-  "submitted",
-  "in_review",
-  "matching",
-  "proposed",
-  "outcome_sent",
-  "placed",
+export type RequestGroup = keyof components["schemas"]["RequestGroupCounts"];
+
+/** The queue by what to do next, in the order of the work. The API maps statuses to groups. */
+export const REQUEST_GROUPS: readonly RequestGroup[] = [
+  "to_call",
+  "to_match",
+  "to_choose",
+  "waiting_family",
   "closed",
-  "cancelled",
 ];
+
+export const requestGroupLabel: Record<RequestGroup, string> = {
+  to_call: "Da chiamare",
+  to_match: "Pronte per la ricerca",
+  to_choose: "Badante da scegliere",
+  waiting_family: "In attesa della famiglia",
+  closed: "Concluse",
+};
+
+export const nextActionLabel: Record<RequestStatus, string> = {
+  submitted: "Chiama la famiglia",
+  in_review: "Cerca le badanti",
+  matching: "Segui la ricerca",
+  proposed: "Scegli la badante",
+  outcome_sent: "Registra la risposta",
+  placed: "Apri",
+  closed: "Apri",
+  cancelled: "Apri",
+};
 
 export const availabilityTypeLabel: Record<AvailabilityType, string> = {
   live_in: "Convivenza",

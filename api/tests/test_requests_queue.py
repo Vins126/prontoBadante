@@ -33,12 +33,14 @@ from app.models.enums import (
     RequestStatus,
     Role,
 )
+from app.schemas.requests import REQUEST_GROUPS
 from app.security import current_user
 
 pytestmark = pytest.mark.db
 
 API = Path(__file__).resolve().parents[1]
 MUNICIPALITY_CODE = "037006"
+NO_COUNTS = {"to_call": 0, "to_match": 0, "to_choose": 0, "waiting_family": 0, "closed": 0}
 
 
 def _truncate(engine: Engine) -> None:
@@ -152,13 +154,16 @@ def make_request(
     assigned_operator_id: uuid.UUID | None = None,
     consent_confirmed_at: datetime | None = None,
     consent_confirmed_by: uuid.UUID | None = None,
+    requester_name: tuple[str, str] | None = None,
+    recipient_first_name: str = "Giovanni",
 ) -> CareRequest:
     suffix = uuid.uuid4().hex[:8]
     now = created_at or datetime.now(UTC)
+    first_name, last_name = requester_name or (f"Laura{suffix}", "Bianchi")
     requester = Requester(
         id=uuid.uuid4(),
-        first_name=f"Laura{suffix}",
-        last_name="Bianchi",
+        first_name=first_name,
+        last_name=last_name,
         email=f"famiglia-{suffix}@example.org",
         phone="+39 000 1234567",
         relationship_to_recipient=Relationship.CHILD,
@@ -170,7 +175,7 @@ def make_request(
     recipient = CareRecipient(
         id=uuid.uuid4(),
         requester_id=requester.id,
-        first_name="Giovanni",
+        first_name=recipient_first_name,
         birth_year=1938,
         municipality_code=municipality_code,
         functional_needs=[FunctionalNeed.PERSONAL_HYGIENE, FunctionalNeed.COOKING],
@@ -240,7 +245,7 @@ def test_list_requests_empty_and_oldest_submitted_first(
     empty = client.get("/requests")
     assert empty.status_code == 200
     assert empty.headers["cache-control"] == "no-store"
-    assert empty.json() == {"items": [], "total": 0}
+    assert empty.json() == {"items": [], "total": 0, "counts": NO_COUNTS}
 
     base = datetime(2026, 12, 1, 9, 0, tzinfo=UTC)
     old_in_review = make_request(
@@ -280,9 +285,15 @@ def test_list_requests_empty_and_oldest_submitted_first(
     assert body["items"][0]["municipality_code"] == MUNICIPALITY_CODE
     assert body["items"][3]["assigned_operator_id"] == str(staff.id)
 
-    # Listing the queue must never write health-data view audit rows.
-    audit_rows = session.scalars(select(AuditLog)).all()
-    assert audit_rows == []
+    # The list names who asks for care: one row says who saw which requests, and no name.
+    audit_row = session.scalars(select(AuditLog)).one()
+    assert audit_row.action == "request.listed"
+    assert audit_row.actor_user_id == staff.id
+    assert audit_row.details == {
+        "group": None,
+        "searched": False,
+        "request_ids": [item["id"] for item in body["items"]],
+    }
 
 
 def test_queue_resolves_names_and_call_preferences_in_constant_queries(
@@ -316,7 +327,8 @@ def test_queue_resolves_names_and_call_preferences_in_constant_queries(
             assert response.status_code == 200
             items = response.json()["items"]
             assert len(items) == size
-            assert len(statements) == 2  # count and page, regardless of page size
+            # Counts, page and audit row, regardless of page size.
+            assert len(statements) == 3
     finally:
         event.remove(engine, "before_cursor_execute", record_sql)
 
@@ -364,16 +376,104 @@ def test_list_requests_filters_and_pagination(
 
     beyond = client.get("/requests", params={"status": "submitted", "page": 4, "size": 2})
     assert beyond.status_code == 200
-    assert beyond.json() == {"items": [], "total": 5}
+    assert beyond.json()["items"] == []
+    assert beyond.json()["total"] == 5
 
     huge_page = client.get("/requests", params={"page": 999_999_999_999_999_999_999, "size": 25})
     assert huge_page.status_code == 200
-    assert huge_page.json() == {"items": [], "total": 6}
+    assert huge_page.json()["items"] == []
+    assert huge_page.json()["total"] == 6
 
     only_review = client.get("/requests", params={"status": "in_review"})
     assert only_review.status_code == 200
     assert only_review.json()["total"] == 1
     assert only_review.json()["items"][0]["id"] == str(in_review.id)
+
+
+def test_groups_and_counts_match_the_statuses_oldest_first(
+    client: TestClient, session: Session, staff: User
+) -> None:
+    assert sorted(s for members in REQUEST_GROUPS.values() for s in members) == sorted(
+        RequestStatus
+    )
+    base = datetime(2026, 12, 1, 8, 0, tzinfo=UTC)
+    ids: dict[RequestStatus, list[str]] = {}
+    # Two per status, the newer one first.
+    for hours, status in enumerate(RequestStatus):
+        ids[status] = [
+            str(make_request(session, status=status, created_at=base + timedelta(hours=h)).id)
+            for h in (100 - hours, hours)
+        ][::-1]
+
+    for group, members in REQUEST_GROUPS.items():
+        response = client.get("/requests", params={"group": group.value})
+        assert response.status_code == 200
+        body = response.json()
+        assert body["counts"] == {
+            "to_call": 2,
+            "to_match": 4,
+            "to_choose": 2,
+            "waiting_family": 2,
+            "closed": 6,
+        }
+        assert body["total"] == body["counts"][group.value]
+        assert {item["id"] for item in body["items"]} == {i for m in members for i in ids[m]}
+        created = [item["created_at"] for item in body["items"]]
+        assert created == sorted(created)
+
+    mixed = client.get("/requests", params={"group": "to_call", "status": "closed"}).json()
+    assert (mixed["items"], mixed["total"]) == ([], 0)
+
+
+def test_search_by_name_or_municipality(client: TestClient, session: Session, staff: User) -> None:
+    session.add(
+        Municipality(
+            istat_code="036023",
+            name="Modena",
+            province="MO",
+            region="Emilia-Romagna",
+            cap="41121",
+            lat=44.6471,
+            lon=10.9252,
+        )
+    )
+    gloria = make_request(
+        session, requester_name=("Gloria", "Volta"), recipient_first_name="Giancarlo"
+    )
+    rita = make_request(
+        session,
+        requester_name=("Rita", "Fabbri"),
+        municipality_code="036023",
+        status=RequestStatus.PROPOSED,
+    )
+
+    def search(q: str, **params: str) -> list[str]:
+        body = client.get("/requests", params={"q": q, **params}).json()
+        assert body["total"] == len(body["items"])
+        return [item["id"] for item in body["items"]]
+
+    for q in ("gloria", "VOLTA", "Volta Gloria", " gloria  volta ", "gianc", "volta bologna"):
+        assert search(q) == [str(gloria.id)], q
+    assert search("modena") == [str(rita.id)]
+    assert search("rita bologna") == []
+    # LIKE wildcards are plain characters.
+    assert search("%") == search("_") == []
+    assert search("  ") == [str(gloria.id), str(rita.id)]
+
+    # The counts follow the search, whatever group is open.
+    body = client.get("/requests", params={"q": "rita", "group": "to_call"}).json()
+    assert (body["items"], body["total"]) == ([], 0)
+    assert body["counts"] == {**NO_COUNTS, "to_choose": 1}
+
+    item = client.get("/requests", params={"q": "gloria"}).json()["items"][0]
+    assert item["requester_name"] == "Gloria Volta"
+    assert item["care_recipient_first_name"] == "Giancarlo"
+    assert item["start_date"] == gloria.start_date.isoformat()
+
+    session.expire_all()
+    details = [row.details for row in session.scalars(select(AuditLog)) if row.details]
+    assert any(d["searched"] for d in details)
+    assert "gloria" not in str(details).lower()
 
 
 def test_list_requests_validation_does_not_echo_input(
@@ -385,7 +485,15 @@ def test_list_requests_validation_does_not_echo_input(
     assert secret not in r.text
     assert "input" not in r.json()["detail"][0]
 
-    for params in ({"page": 0}, {"size": 0}, {"size": 101}, {"page": "not-an-int"}):
+    for params in (
+        {"page": 0},
+        {"size": 0},
+        {"size": 101},
+        {"page": "not-an-int"},
+        {"group": secret},
+        {"q": "x" * 81},
+        {"q": "Gloria\x00"},
+    ):
         resp = client.get("/requests", params=params)
         assert resp.status_code == 422
         assert "input" not in resp.json()["detail"][0]

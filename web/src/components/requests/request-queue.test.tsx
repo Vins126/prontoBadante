@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { formatRequestAge, formatWeekdays, type CareRequestSummary } from "./labels";
@@ -28,6 +29,9 @@ const FIXTURE_ITEMS: CareRequestSummary[] = [
     care_type: "live_in",
     municipality_code: "037006",
     municipality_name: "Bologna",
+    requester_name: "Gloria Volta",
+    care_recipient_first_name: "Giancarlo",
+    start_date: "2027-01-17",
     created_at: hoursAgo(50),
     assigned_operator_id: null,
     prefers_phone_call: true,
@@ -38,6 +42,9 @@ const FIXTURE_ITEMS: CareRequestSummary[] = [
     care_type: "day",
     municipality_code: "036023",
     municipality_name: "Modena",
+    requester_name: "Rita Fabbri",
+    care_recipient_first_name: "Anna",
+    start_date: "2027-01-10",
     prefers_phone_call: false,
     created_at: hoursAgo(4),
     assigned_operator_id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
@@ -62,101 +69,119 @@ describe("labels helpers", () => {
   });
 });
 
-describe("RequestQueue", () => {
-  it("renders request fixtures with status badges, age, Chiamare badge and links", async () => {
-    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
-      const req = input instanceof Request ? input : new Request(input);
-      const url = new URL(req.url);
+const COUNTS = { to_call: 12, to_match: 5, to_choose: 3, waiting_family: 6, closed: 4 };
+
+/** Answers GET /requests and records the query of every call. */
+function stubQueue(
+  answer: (query: URLSearchParams) => { items: CareRequestSummary[]; total: number },
+) {
+  const queries: Record<string, string>[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = new URL((input instanceof Request ? input : new Request(input)).url);
       expect(url.pathname).toBe("/requests");
-      expect(url.searchParams.get("page")).toBe("1");
-      expect(url.searchParams.get("size")).toBe("25");
-      expect(url.searchParams.get("status")).toBeNull();
-      return jsonResponse({ items: FIXTURE_ITEMS, total: 2 });
-    });
-    vi.stubGlobal("fetch", fetchMock);
+      queries.push(Object.fromEntries(url.searchParams));
+      return jsonResponse({ ...answer(url.searchParams), counts: COUNTS });
+    }),
+  );
+  return queries;
+}
 
-    render(<RequestQueue />);
+describe("RequestQueue", () => {
+  it("opens on who to call, with counts, names and the next action", async () => {
+    const queries = stubQueue(() => ({ items: FIXTURE_ITEMS, total: 2 }));
+    const { container } = render(<RequestQueue />);
 
-    const table = await screen.findByRole("table", {
-      name: "Elenco delle richieste di assistenza",
-    });
-    const rows = within(table).getAllByRole("row");
-    // 1 header row + 2 data rows
-    expect(rows).toHaveLength(3);
-    expect(within(table).getByRole("columnheader", { name: "Comune" })).toBeInTheDocument();
-    expect(table).not.toHaveTextContent(/ISTAT|037006|036023/);
-
-    expect(within(rows[1]).getByText("#11111111")).toBeInTheDocument();
-    expect(within(rows[1]).getByText("Ricevuta")).toBeInTheDocument();
-    expect(within(rows[1]).getByText("Convivenza")).toBeInTheDocument();
-    expect(within(rows[1]).getByText("Bologna")).toBeInTheDocument();
-    expect(within(rows[1]).getByText("2 giorni fa")).toBeInTheDocument();
-    expect(within(rows[1]).getByText("Chiamare")).toBeInTheDocument();
-    expect(within(rows[1]).getByText("Da assegnare")).toBeInTheDocument();
-    expect(within(rows[1]).getByRole("link", { name: "Apri richiesta #11111111" })).toHaveAttribute(
-      "href",
-      "/operatore/richieste/11111111-1111-1111-1111-111111111111",
-    );
-
-    expect(within(rows[2]).getByText("#22222222")).toBeInTheDocument();
-    expect(within(rows[2]).getByText("In lavorazione")).toBeInTheDocument();
-    expect(within(rows[2]).getByText("Diurna")).toBeInTheDocument();
-    expect(within(rows[2]).getByText("Modena")).toBeInTheDocument();
-    expect(within(rows[2]).getByText("4 ore fa")).toBeInTheDocument();
-    expect(within(rows[2]).getByText("Assegnata")).toBeInTheDocument();
-    expect(within(rows[2]).queryByText("Chiamare")).not.toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-  });
-
-  it("filters by status and paginates requests", async () => {
-    const user = userEvent.setup();
-    const seenCalls: Array<{ status: string | null; page: string | null }> = [];
-
-    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
-      const req = input instanceof Request ? input : new Request(input);
-      const url = new URL(req.url);
-      const status = url.searchParams.get("status");
-      const page = url.searchParams.get("page");
-      seenCalls.push({ status, page });
-
-      if (status === "cancelled") {
-        return jsonResponse({ items: [], total: 0 });
-      }
-      if (page === "2") {
-        return jsonResponse({ items: [FIXTURE_ITEMS[1]], total: 3 });
-      }
-      return jsonResponse({ items: [FIXTURE_ITEMS[0]], total: 3 });
-    });
-    vi.stubGlobal("fetch", fetchMock);
-
-    render(<RequestQueue pageSize={2} />);
-
-    await screen.findByText("#11111111");
-    expect(screen.getByText("Pagina 1 di 2")).toBeInTheDocument();
-
-    // Go to page 2
-    await user.click(screen.getByRole("button", { name: "Successiva" }));
-    await screen.findByText("#22222222");
-    expect(screen.getByText("Pagina 2 di 2")).toBeInTheDocument();
-
-    // Filtering resets page back to 1
-    await user.click(screen.getByRole("button", { name: "Annullata" }));
-    expect(await screen.findByText("Nessuna richiesta trovata")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Annullata" })).toHaveAttribute(
+    const list = await screen.findByRole("list", { name: /Elenco delle richieste/ });
+    expect(queries).toEqual([{ group: "to_call", page: "1", size: "25" }]);
+    expect(screen.getByRole("button", { name: "12 Da chiamare" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
+    for (const name of [
+      "5 Pronte per la ricerca",
+      "3 Badante da scegliere",
+      "6 In attesa della famiglia",
+      "4 Concluse",
+    ]) {
+      expect(screen.getByRole("button", { name })).toHaveAttribute("aria-pressed", "false");
+    }
 
-    // Reset filter from empty state
-    await user.click(screen.getByRole("button", { name: "Mostra tutte le richieste" }));
-    await screen.findByText("#11111111");
+    const [gloria, rita] = within(list).getAllByRole("listitem");
+    expect(gloria).toHaveTextContent("Gloria Volta");
+    expect(gloria).toHaveTextContent("per Giancarlo");
+    expect(gloria).toHaveTextContent("Convivenza, Bologna");
+    expect(gloria).toHaveTextContent("dal 17 gennaio 2027");
+    expect(gloria).toHaveTextContent("2 giorni fa");
+    expect(gloria).toHaveTextContent("Vuole una telefonata");
+    expect(gloria).not.toHaveTextContent("Assegnata");
+    expect(
+      within(gloria).getByRole("link", { name: "Chiama la famiglia: Gloria Volta" }),
+    ).toHaveAttribute("href", "/operatore/richieste/11111111-1111-1111-1111-111111111111");
+    expect(rita).toHaveTextContent("Diurna, Modena");
+    expect(rita).toHaveTextContent("Assegnata a un collega");
+    expect(rita).not.toHaveTextContent("Vuole una telefonata");
+    expect(within(rita).getByRole("link", { name: /^Cerca le badanti/ })).toBeInTheDocument();
+    expect(list).not.toHaveTextContent(/037006|#1111/);
 
-    expect(seenCalls).toEqual([
-      { status: null, page: "1" },
-      { status: null, page: "2" },
-      { status: "cancelled", page: "1" },
-      { status: null, page: "1" },
+    const { violations } = await axe.run(container, {
+      rules: { "color-contrast": { enabled: false }, region: { enabled: false } },
+    });
+    expect(violations.map((v) => v.id)).toEqual([]);
+  });
+
+  it("changes group and page", async () => {
+    const user = userEvent.setup();
+    const queries = stubQueue((query) =>
+      query.get("group") === "closed"
+        ? { items: [], total: 0 }
+        : { items: [FIXTURE_ITEMS[query.get("page") === "2" ? 1 : 0]], total: 3 },
+    );
+    render(<RequestQueue pageSize={2} />);
+
+    await screen.findByText("Gloria Volta");
+    expect(screen.getByText(/Pagina 1 di 2/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Successiva" }));
+    await screen.findByText("Rita Fabbri");
+    expect(screen.getByRole("button", { name: "Successiva" })).toBeDisabled();
+
+    await user.click(screen.getByRole("button", { name: /Concluse/ }));
+    expect(await screen.findByText("Nessuna richiesta in questo gruppo.")).toBeInTheDocument();
+    expect(queries.map(({ group, page }) => [group, page])).toEqual([
+      ["to_call", "1"],
+      ["to_call", "2"],
+      ["closed", "1"],
     ]);
+  });
+
+  it("searches in every group, shows the status and goes back", async () => {
+    const user = userEvent.setup();
+    const queries = stubQueue(() => ({ items: [FIXTURE_ITEMS[1]], total: 1 }));
+    render(<RequestQueue />);
+    await screen.findByText("Rita Fabbri");
+    expect(screen.queryByText("In lavorazione")).not.toBeInTheDocument();
+
+    const field = screen.getByRole("searchbox", { name: "Cerca per nome o comune" });
+    await user.type(field, "rita@example.org{Enter}");
+    expect(screen.getByRole("alert")).toHaveTextContent("Scrivi solo un nome o un comune");
+    expect(queries).toHaveLength(1);
+
+    await user.clear(field);
+    await user.type(field, " Rita {Enter}");
+    expect(await screen.findByText("In lavorazione")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Risultati per «Rita»" })).toBeInTheDocument();
+    expect(queries.at(-1)).toEqual({ q: "Rita", page: "1", size: "25" });
+    expect(JSON.stringify({ ...window.sessionStorage })).not.toContain("Rita");
+
+    await user.click(screen.getByRole("button", { name: /Badante da scegliere/ }));
+    await screen.findByText("Rita Fabbri");
+    expect(queries.at(-1)).toMatchObject({ q: "Rita", group: "to_choose" });
+
+    await user.click(screen.getByRole("button", { name: "Togli la ricerca" }));
+    await screen.findByText("Rita Fabbri");
+    expect(field).toHaveValue("");
+    expect(queries.at(-1)).toEqual({ group: "to_call", page: "1", size: "25" });
   });
 
   it("shows an Italian error alert and retries on failure", async () => {
@@ -164,7 +189,7 @@ describe("RequestQueue", () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(jsonResponse({ detail: "Internal database failure" }, 500))
-      .mockResolvedValueOnce(jsonResponse({ items: [FIXTURE_ITEMS[0]], total: 1 }));
+      .mockResolvedValueOnce(jsonResponse({ items: [FIXTURE_ITEMS[0]], total: 1, counts: COUNTS }));
     vi.stubGlobal("fetch", fetchMock);
 
     render(<RequestQueue />);
@@ -174,8 +199,6 @@ describe("RequestQueue", () => {
     expect(alert).not.toHaveTextContent("Internal database failure");
 
     await user.click(screen.getByRole("button", { name: "Riprova" }));
-    await waitFor(() => {
-      expect(screen.getByText("#11111111")).toBeInTheDocument();
-    });
+    expect(await screen.findByText("Gloria Volta")).toBeInTheDocument();
   });
 });
