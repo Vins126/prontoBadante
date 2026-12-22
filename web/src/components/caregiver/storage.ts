@@ -7,6 +7,7 @@ import {
   createEmptyLanguage,
   createEmptyQualification,
   createInitialFormState,
+  withSuggestedAvailability,
   type CaregiverFormState,
 } from "./form-state";
 import { APPLICATION_STEPS, type StepNumber } from "./labels";
@@ -15,7 +16,6 @@ export const CAREGIVER_DRAFT_STORAGE_KEY = "pb:caregiver-application-draft:v1";
 
 export interface StoredApplication {
   step: StepNumber;
-  highestStepVisited: StepNumber;
   state: CaregiverFormState;
 }
 
@@ -63,17 +63,16 @@ export function loadCaregiverDraft(): StoredApplication | null {
     const saved: unknown = JSON.parse(raw);
     if (!isRecord(saved) || !isRecord(saved.state)) return null;
     const state = restore(createInitialFormState(), saved.state);
-    const step = toStep(saved.step);
-    const highest = toStep(saved.highestStepVisited);
     return {
-      step,
-      highestStepVisited: highest > step ? highest : step,
+      step: toStep(saved.step),
       state: {
         ...state,
         password: "",
         languages: restoreRows(state.languages, createEmptyLanguage),
         qualifications: restoreRows(state.qualifications, createEmptyQualification),
-        availabilities: restoreRows(state.availabilities, createEmptyAvailability),
+        availabilities: restoreRows(state.availabilities, createEmptyAvailability).map(
+          withSuggestedAvailability,
+        ),
       },
     };
   } catch {

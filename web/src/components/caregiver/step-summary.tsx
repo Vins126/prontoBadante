@@ -50,10 +50,10 @@ export function SummaryStep({ state, skillLabels, onEditStep }: SummaryStepProps
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            size="lg"
             onClick={() => onEditStep(1)}
             aria-label="Modifica dati personali"
-            className="min-h-10 gap-1.5"
+            className="min-h-11 gap-1.5 text-base"
           >
             <Pencil className="size-3.5" aria-hidden="true" />
             Modifica
@@ -61,33 +61,33 @@ export function SummaryStep({ state, skillLabels, onEditStep }: SummaryStepProps
         </div>
         <dl className="mt-3 grid gap-2 text-base sm:grid-cols-2">
           <div>
-            <dt className="text-sm text-muted-foreground">Nome e cognome</dt>
+            <dt className="text-base text-muted-foreground">Nome e cognome</dt>
             <dd className="font-medium">
               {state.first_name.trim()} {state.last_name.trim()}
             </dd>
           </div>
           <div>
-            <dt className="text-sm text-muted-foreground">Data di nascita</dt>
+            <dt className="text-base text-muted-foreground">Data di nascita</dt>
             <dd className="font-medium">
               {state.birth_date ? formatDateIt(state.birth_date) : "—"}
             </dd>
           </div>
           <div>
-            <dt className="text-sm text-muted-foreground">Genere</dt>
+            <dt className="text-base text-muted-foreground">Genere</dt>
             <dd className="font-medium">
               {state.gender ? GENDER_LABELS[state.gender as Gender] : "—"}
             </dd>
           </div>
           <div>
-            <dt className="text-sm text-muted-foreground">Email</dt>
+            <dt className="text-base text-muted-foreground">Email</dt>
             <dd className="break-all font-medium">{state.email.trim()}</dd>
           </div>
           <div>
-            <dt className="text-sm text-muted-foreground">Telefono</dt>
+            <dt className="text-base text-muted-foreground">Telefono</dt>
             <dd className="font-medium">{state.phone.trim()}</dd>
           </div>
           <div>
-            <dt className="text-sm text-muted-foreground">Password</dt>
+            <dt className="text-base text-muted-foreground">Password</dt>
             <dd className="font-medium">Impostata (nascosta per sicurezza)</dd>
           </div>
         </dl>
@@ -101,10 +101,10 @@ export function SummaryStep({ state, skillLabels, onEditStep }: SummaryStepProps
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            size="lg"
             onClick={() => onEditStep(2)}
             aria-label="Modifica zona e spostamenti"
-            className="min-h-10 gap-1.5"
+            className="min-h-11 gap-1.5 text-base"
           >
             <Pencil className="size-3.5" aria-hidden="true" />
             Modifica
@@ -112,7 +112,7 @@ export function SummaryStep({ state, skillLabels, onEditStep }: SummaryStepProps
         </div>
         <dl className="mt-3 grid gap-2 text-base sm:grid-cols-2">
           <div>
-            <dt className="text-sm text-muted-foreground">Indirizzo</dt>
+            <dt className="text-base text-muted-foreground">Indirizzo</dt>
             <dd className="font-medium">
               {state.municipality
                 ? formatPlace({ municipality: state.municipality, address: state.address })
@@ -120,15 +120,15 @@ export function SummaryStep({ state, skillLabels, onEditStep }: SummaryStepProps
             </dd>
           </div>
           <div>
-            <dt className="text-sm text-muted-foreground">Raggio di spostamento</dt>
+            <dt className="text-base text-muted-foreground">Raggio di spostamento</dt>
             <dd className="font-medium">Fino a {state.max_distance_km.trim()} km</dd>
           </div>
           <div>
-            <dt className="text-sm text-muted-foreground">Patente di guida</dt>
+            <dt className="text-base text-muted-foreground">Patente di guida</dt>
             <dd className="font-medium">{state.has_driving_license ? "Sì" : "No"}</dd>
           </div>
           <div>
-            <dt className="text-sm text-muted-foreground">Auto propria</dt>
+            <dt className="text-base text-muted-foreground">Auto propria</dt>
             <dd className="font-medium">{state.has_car ? "Sì" : "No"}</dd>
           </div>
         </dl>
@@ -142,10 +142,10 @@ export function SummaryStep({ state, skillLabels, onEditStep }: SummaryStepProps
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            size="lg"
             onClick={() => onEditStep(3)}
             aria-label="Modifica lingue"
-            className="min-h-10 gap-1.5"
+            className="min-h-11 gap-1.5 text-base"
           >
             <Pencil className="size-3.5" aria-hidden="true" />
             Modifica
@@ -154,7 +154,7 @@ export function SummaryStep({ state, skillLabels, onEditStep }: SummaryStepProps
         <ul className="mt-3 flex flex-wrap gap-2">
           {state.languages.map((item) => (
             <li key={item.id}>
-              <Badge variant="secondary" className="px-3 py-1 text-sm">
+              <Badge variant="secondary" className="px-3 py-1 text-base">
                 {languageLabel(item.language)} —{" "}
                 {item.level ? LANGUAGE_LEVEL_LABELS[item.level as LanguageLevel] : "—"}
               </Badge>
@@ -171,10 +171,10 @@ export function SummaryStep({ state, skillLabels, onEditStep }: SummaryStepProps
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            size="lg"
             onClick={() => onEditStep(4)}
             aria-label="Modifica competenze"
-            className="min-h-10 gap-1.5"
+            className="min-h-11 gap-1.5 text-base"
           >
             <Pencil className="size-3.5" aria-hidden="true" />
             Modifica
@@ -190,7 +190,7 @@ export function SummaryStep({ state, skillLabels, onEditStep }: SummaryStepProps
               return (
                 <li key={code} className="flex items-baseline justify-between gap-2">
                   <span>{skillLabels.get(code)?.label_it ?? code}</span>
-                  <span className="text-sm font-medium text-muted-foreground">{yearsText}</span>
+                  <span className="text-base font-medium text-muted-foreground">{yearsText}</span>
                 </li>
               );
             })}
@@ -209,10 +209,10 @@ export function SummaryStep({ state, skillLabels, onEditStep }: SummaryStepProps
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            size="lg"
             onClick={() => onEditStep(5)}
             aria-label="Modifica qualifiche"
-            className="min-h-10 gap-1.5"
+            className="min-h-11 gap-1.5 text-base"
           >
             <Pencil className="size-3.5" aria-hidden="true" />
             Modifica
@@ -228,7 +228,7 @@ export function SummaryStep({ state, skillLabels, onEditStep }: SummaryStepProps
                   {item.type ? QUALIFICATION_TYPE_LABELS[item.type as QualificationType] : "—"}
                   {item.title.trim() ? ` — ${item.title.trim()}` : ""}
                 </p>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-base text-muted-foreground">
                   Ente: {item.issuer.trim()} · Rilasciata il {formatDateIt(item.issued_on)}
                   {item.expires_on.trim()
                     ? ` · Scadenza: ${formatDateIt(item.expires_on)}`
@@ -251,10 +251,10 @@ export function SummaryStep({ state, skillLabels, onEditStep }: SummaryStepProps
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            size="lg"
             onClick={() => onEditStep(6)}
             aria-label="Modifica disponibilità"
-            className="min-h-10 gap-1.5"
+            className="min-h-11 gap-1.5 text-base"
           >
             <Pencil className="size-3.5" aria-hidden="true" />
             Modifica
@@ -268,13 +268,13 @@ export function SummaryStep({ state, skillLabels, onEditStep }: SummaryStepProps
                 <p className="font-medium">
                   {AVAILABILITY_TYPE_LABELS[type]} — {formatWeekdays(item.weekdays)}
                 </p>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-base text-muted-foreground">
                   Orario: {formatTimeRange(type, item.start_time, item.end_time)} · Dal{" "}
                   {formatDateIt(item.start)}
                   {item.end.trim() ? ` al ${formatDateIt(item.end)}` : " (a tempo indeterminato)"}
                 </p>
                 {(item.min_weeks.trim() || item.max_weeks.trim()) && (
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-base text-muted-foreground">
                     Durata: {item.min_weeks.trim() ? `min ${item.min_weeks.trim()} sett.` : ""}
                     {item.min_weeks.trim() && item.max_weeks.trim() ? " · " : ""}
                     {item.max_weeks.trim() ? `max ${item.max_weeks.trim()} sett.` : ""}
@@ -294,10 +294,10 @@ export function SummaryStep({ state, skillLabels, onEditStep }: SummaryStepProps
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            size="lg"
             onClick={() => onEditStep(7)}
             aria-label="Modifica abitudini e presentazione"
-            className="min-h-10 gap-1.5"
+            className="min-h-11 gap-1.5 text-base"
           >
             <Pencil className="size-3.5" aria-hidden="true" />
             Modifica
@@ -305,15 +305,15 @@ export function SummaryStep({ state, skillLabels, onEditStep }: SummaryStepProps
         </div>
         <dl className="mt-3 grid gap-3 text-base sm:grid-cols-2">
           <div>
-            <dt className="text-sm text-muted-foreground">Disponibilità con animali</dt>
+            <dt className="text-base text-muted-foreground">Disponibilità con animali</dt>
             <dd className="font-medium">{state.ok_with_pets ? "Sì" : "No"}</dd>
           </div>
           <div>
-            <dt className="text-sm text-muted-foreground">Fumo</dt>
+            <dt className="text-base text-muted-foreground">Fumo</dt>
             <dd className="font-medium">{state.smoker ? "Sì" : "No"}</dd>
           </div>
           <div className="sm:col-span-2">
-            <dt className="text-sm text-muted-foreground">Stili di cucina</dt>
+            <dt className="text-base text-muted-foreground">Stili di cucina</dt>
             <dd className="font-medium">
               {state.cooking_styles.length > 0
                 ? state.cooking_styles.join(", ")
@@ -321,7 +321,7 @@ export function SummaryStep({ state, skillLabels, onEditStep }: SummaryStepProps
             </dd>
           </div>
           <div className="sm:col-span-2">
-            <dt className="text-sm text-muted-foreground">Diete gestite</dt>
+            <dt className="text-base text-muted-foreground">Diete gestite</dt>
             <dd className="font-medium">
               {state.diets_handled.length > 0
                 ? state.diets_handled.map((diet) => DIET_LABELS[diet]).join(", ")
@@ -329,13 +329,13 @@ export function SummaryStep({ state, skillLabels, onEditStep }: SummaryStepProps
             </dd>
           </div>
           <div className="sm:col-span-2">
-            <dt className="text-sm text-muted-foreground">Presentazione</dt>
+            <dt className="text-base text-muted-foreground">Presentazione</dt>
             <dd className="whitespace-pre-wrap font-medium">
               {state.bio.trim() ? state.bio.trim() : "Nessuna presentazione inserita"}
             </dd>
           </div>
           <div className="sm:col-span-2">
-            <dt className="text-sm text-muted-foreground">Informativa sulla privacy</dt>
+            <dt className="text-base text-muted-foreground">Informativa sulla privacy</dt>
             <dd className="font-medium">
               {state.privacy_accepted ? "Accettata" : "Non accettata"}
             </dd>
@@ -356,7 +356,7 @@ export function ConfirmationView({ summary }: ConfirmationViewProps) {
       <CardHeader className="gap-3">
         <div className="flex items-center gap-2 text-brand">
           <CheckCircle2 className="size-7 shrink-0" aria-hidden="true" />
-          <span className="text-sm font-bold tracking-wide uppercase">Candidatura ricevuta</span>
+          <span className="text-base font-bold tracking-wide uppercase">Candidatura ricevuta</span>
         </div>
         <CardTitle>
           <h2 className="text-2xl font-bold text-foreground">

@@ -179,6 +179,46 @@ for (const viewport of [
   });
 }
 
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 1280, height: 800 },
+]) {
+  test(`every caregiver step shows its buttons and readable text at ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/candidatura");
+    const main = page.locator("main:visible");
+    for (let step = 1; step <= 8; step++) {
+      const state = {
+        languages: [{ language: "it", level: "native" }],
+        qualifications: [{ type: "oss", issuer: "Ente demo", issued_on: "2020-06-15" }],
+        availabilities: [{ type: "day", weekdays: [1, 2] }],
+        skills: { household: { selected: true, years_experience: "3" } },
+      };
+      await page.evaluate(
+        (draft) => sessionStorage.setItem("pb:caregiver-application-draft:v1", draft),
+        JSON.stringify({ step, state }),
+      );
+      await page.reload();
+      await expect(main.getByText(`Passo ${step} di 8`)).toBeVisible();
+      if (step === 4) await expect(main.getByRole("checkbox").first()).toBeAttached();
+      const next = step < 8 ? "Avanti" : "Invia candidatura";
+      await expect(main.getByRole("button", { name: next })).toBeInViewport({ ratio: 1 });
+      const { wider, small } = await page.evaluate(() => ({
+        wider: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        small: [...document.querySelectorAll("main *")]
+          .filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue?.trim()))
+          .filter((el) => parseFloat(getComputedStyle(el).fontSize) < 16)
+          .map((el) => el.textContent),
+      }));
+      expect(wider).toBe(0);
+      expect(small).toEqual([]);
+      await expectNoSeriousA11yViolations(page, `caregiver form, step ${step}`);
+    }
+  });
+}
+
 test("4. the admin changes the weights and the next match uses the new version", async ({
   browser,
 }) => {
@@ -301,10 +341,10 @@ test("2. a caregiver applies and the operator approves the application", async (
   await main.getByLabel(/^Ente/).fill("Ente di formazione demo");
   await main.getByLabel(/Data di rilascio/).fill("2020-06-15");
   await next(page);
-  await tick(page, "Giorno");
-  await main.getByRole("button", { name: /Lun–Ven/ }).click();
-  await main.getByLabel(/Orario di inizio/).fill("08:00");
-  await main.getByLabel(/Orario di fine/).fill("14:00");
+  await tick(page, "Di giorno");
+  await main.getByRole("button", { name: "Da lunedì a venerdì" }).click();
+  await expect(main.getByLabel("Orario di inizio")).toHaveValue("08:00");
+  await expect(main.getByLabel("Orario di fine")).toHaveValue("14:00");
   await main.getByLabel(/Disponibile dal/).fill("2027-01-15");
   await next(page);
   await tick(page, /Ho letto e accetto l'informativa/);

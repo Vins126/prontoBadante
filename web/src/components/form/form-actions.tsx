@@ -3,6 +3,13 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
+/**
+ * The box around a step. On phones it fills the page, so that the buttons stay at the bottom. No
+ * overflow-hidden here: it would detach them from the screen.
+ */
+export const FORM_PANEL_CLASS =
+  "flex flex-1 flex-col bg-card sm:flex-none sm:rounded-2xl sm:border-2 sm:border-border sm:px-6 sm:pt-6 sm:shadow-sm";
+
 interface FormActionsProps {
   submitLabel: string;
   submitIcon?: ReactNode;

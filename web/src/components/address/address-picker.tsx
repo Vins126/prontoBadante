@@ -419,7 +419,7 @@ export function AddressPicker({
         Non trovo la via: scelgo solo il comune
       </Button>
 
-      <p className="text-sm text-muted-foreground">
+      <p className="text-base text-muted-foreground">
         Vie di{" "}
         <a
           href="https://www.openstreetmap.org/copyright"

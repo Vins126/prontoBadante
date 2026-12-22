@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  describeTimes,
-  timeOptions,
-  timesForCareType,
-  withSuggestedAnswers,
-} from "./schedule-times";
+import { describeTimes, timeOptions, timesForCareType } from "@/components/form/schedule-times";
+
+import { withSuggestedAnswers } from "./suggested-answers";
 import { DEFAULT_DRAFT } from "./types";
 
 describe("suggested hours", () => {
