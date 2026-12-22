@@ -13,6 +13,7 @@ from app.audit import request_ip
 from app.auth import totp
 from app.auth.passwords import authenticate, requires_totp
 from app.auth.tokens import COOKIE, issue_token, session_identity, set_session_cookie
+from app.config import get_settings
 from app.db import get_session
 from app.models import AuditLog, User
 from app.routers import PENDING
@@ -106,7 +107,9 @@ def logout(request: Request, response: Response, session: DbSession) -> None:
             )
         )
         session.commit()
-    response.delete_cookie(COOKIE, secure=True, httponly=True, samesite="lax")
+    response.delete_cookie(
+        COOKIE, secure=get_settings().secure_cookies, httponly=True, samesite="lax"
+    )
 
 
 @router.get("/me")

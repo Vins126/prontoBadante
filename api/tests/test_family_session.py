@@ -715,3 +715,19 @@ def test_huge_cookie_and_deleted_request_are_401(
         session.commit()
     assert browser.get("/family/request").status_code == 401
     assert browser.post("/family/otp").status_code == 401
+
+
+def test_family_link_opens_over_plain_http_on_localhost(
+    family_db: sessionmaker[Session], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """This client, like Safari, does not send `Secure` cookies over HTTP."""
+    from app.config import get_settings
+    from app.routers import family
+
+    settings = get_settings().model_copy(update={"web_base_url": "http://localhost:3100"})
+    monkeypatch.setattr(family, "get_settings", lambda: settings)
+    request_id = make_request(family_db)
+    with TestClient(app, base_url="http://testserver") as plain:
+        token = create_family_token(request_id)
+        assert plain.post("/family/session", json={"token": token}).status_code == 204
+        assert plain.get("/family/request").status_code == 200

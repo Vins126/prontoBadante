@@ -28,6 +28,8 @@ def _use_test_database() -> None:
 
 # Before the app reads its settings: a developer's .env (live LLM, real SMTP) never reaches tests.
 Settings.model_config["env_file"] = None
+# Same address as the HTTPS test clients: cookies are checked as they are in production.
+os.environ["WEB_BASE_URL"] = "https://testserver"
 _use_test_database()
 
 from app.main import app  # noqa: E402

@@ -2,6 +2,13 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: sign-in from Safari in local development
+- Session cookies are `Secure` everywhere except plain-HTTP `localhost`: Safari drops `Secure`
+  cookies there, so staff never saw the 2FA QR code and family links could not open a session.
+- When the QR code cannot be shown, the login page says why instead of "invalid code".
+- Checked with an HTTP client that drops `Secure` cookies on HTTP, as Safari does, and with the
+  end-to-end flows in Chromium. **Not verified** in Safari itself.
+
 ## 2026-12-22: fixes from the 18 December check
 - Web port: `WEB_PORT` in `.env` moves the web app, the links in emails and the CORS origin
   together. In development CORS accepts both `localhost` and `127.0.0.1`.

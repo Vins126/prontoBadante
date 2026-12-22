@@ -82,6 +82,18 @@ async function generateQrDataUrl(otpauthUri: string): Promise<string> {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
+function formatSetupError(error: ApiError): string {
+  // The API answers 401 when the short-lived setup cookie is missing or expired, 403 when the
+  // account already has an authenticator app.
+  if (error.status === 401) {
+    return "Non riesco a mostrare il codice QR: l'accesso è scaduto o il browser ha bloccato i cookie. Torna all'accesso e reinserisci email e password.";
+  }
+  if (error.status === 403) {
+    return "Questo account ha già un'app di autenticazione collegata: inserisci il codice a 6 cifre che mostra.";
+  }
+  return formatLoginError(error, "totp-setup");
+}
+
 function formatLoginError(error: ApiError, step: LoginStep): string {
   // API details are in English: map the statuses the login can return to Italian.
   if (error.status === 401) {
@@ -149,7 +161,7 @@ export function LoginForm() {
       setStep("totp-setup");
     } catch (err: unknown) {
       const apiError = toApiError(err);
-      setFormError(formatLoginError(apiError, "totp-setup"));
+      setFormError(formatSetupError(apiError));
     } finally {
       setIsLoadingSetup(false);
     }
@@ -171,7 +183,7 @@ export function LoginForm() {
       } catch (err: unknown) {
         if (cancelled) return;
         const apiError = toApiError(err);
-        setFormError(formatLoginError(apiError, "totp-setup"));
+        setFormError(formatSetupError(apiError));
       }
     };
 
@@ -263,7 +275,7 @@ export function LoginForm() {
           const apiErr = toApiError(setupErr);
           // Until A2 (TOTP) lands on the API, /auth/totp/setup returns 501: allow staff to proceed.
           if (apiErr.status !== 501) {
-            setFormError(formatLoginError(apiErr, "totp-setup"));
+            setFormError(formatSetupError(apiErr));
             return;
           }
         }

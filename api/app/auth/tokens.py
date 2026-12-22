@@ -41,7 +41,7 @@ def set_session_cookie(
         issue_token(user, version, purpose),
         max_age=CHALLENGE_SECONDS if pending else SESSION_SECONDS,
         httponly=True,
-        secure=True,
+        secure=get_settings().secure_cookies,
         samesite="lax",
     )
 
