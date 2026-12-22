@@ -115,7 +115,10 @@ export function Review({
                   aria-describedby={
                     action.decision === "active" && notCertified ? missingId : undefined
                   }
-                  variant={decision === action.decision ? "default" : "outline"}
+                  variant={
+                    // Letting her work is the main action, until another one is picked.
+                    (decision ?? "active") === action.decision ? "default" : "outline"
+                  }
                   onClick={() => {
                     setDecision(action.decision);
                     review.reset();

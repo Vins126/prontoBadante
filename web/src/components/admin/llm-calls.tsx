@@ -34,7 +34,7 @@ export function LlmCalls() {
   return (
     <div className="space-y-4">
       <div className="rounded-xl border">
-        <Table aria-label="Chiamate LLM">
+        <Table aria-label="Chiamate all'AI">
           <TableHeader className="bg-muted">
             <TableRow>
               {[

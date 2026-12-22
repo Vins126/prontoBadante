@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft, CheckCircle2, Phone, Search, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Phone, Search, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 
+import { BackLink } from "@/components/staff/back-link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -184,7 +185,7 @@ export function RequestDetail({ requestId }: RequestDetailProps) {
 
   if (isLoading) {
     return (
-      <main className="mx-auto w-full max-w-5xl px-6 py-8">
+      <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
         <p className="text-base text-muted-foreground">Caricamento dettaglio richiesta...</p>
       </main>
     );
@@ -193,13 +194,8 @@ export function RequestDetail({ requestId }: RequestDetailProps) {
   if (error || !request) {
     const isNotFound = error?.status === 404;
     return (
-      <main className="mx-auto w-full max-w-3xl px-6 py-8">
-        <Button variant="ghost" asChild className="mb-4 h-9 gap-2 px-2">
-          <Link href="/operatore">
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            <span>Torna alle richieste</span>
-          </Link>
-        </Button>
+      <main className="mx-auto w-full max-w-6xl space-y-4 px-4 py-8 sm:px-6">
+        <BackLink href="/operatore">Torna alle richieste</BackLink>
         <Card>
           <CardHeader>
             <CardTitle>
@@ -237,14 +233,9 @@ export function RequestDetail({ requestId }: RequestDetailProps) {
   const matchHintId = "start-match-hint";
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-8">
+    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
       <div className="mb-4">
-        <Button variant="ghost" asChild className="h-9 gap-2 px-2">
-          <Link href="/operatore">
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            <span>Torna alle richieste</span>
-          </Link>
-        </Button>
+        <BackLink href="/operatore">Torna alle richieste</BackLink>
       </div>
 
       <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">

@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { api, unwrap, useApi } from "@/lib/api/client";
 
 import { statusLabel, type Status } from "./labels";
+import { StatusBadge } from "./status-badge";
 
 const pageSize = 25;
 const filters = Object.keys(statusLabel) as Status[];
@@ -149,9 +150,7 @@ export function CaregiverList() {
                             </Badge>
                           )}
                         </span>
-                        <Badge variant={item.status === "active" ? "default" : "secondary"}>
-                          {statusLabel[item.status]}
-                        </Badge>
+                        <StatusBadge status={item.status} />
                         <span className="text-muted-foreground wrap-anywhere">
                           {municipalityLabel(item.municipality_name)}
                         </span>

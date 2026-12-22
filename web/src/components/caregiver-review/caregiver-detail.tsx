@@ -1,8 +1,6 @@
 "use client";
 
-import Link from "next/link";
 import { useLayoutEffect, useState, type ReactNode } from "react";
-import { ArrowLeft } from "lucide-react";
 
 import {
   availabilityTypeLabel,
@@ -14,14 +12,15 @@ import {
   languageLabel,
   staffAddress,
 } from "@/components/requests/labels";
-import { Badge } from "@/components/ui/badge";
+import { BackLink } from "@/components/staff/back-link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { api, unwrap, useApi } from "@/lib/api/client";
 
 import { ContactsEditor, SkillsCheck } from "./contacts";
-import { languageLevel, skillLabel, statusLabel, type Caregiver } from "./labels";
+import { languageLevel, skillLabel, type Caregiver } from "./labels";
 import { Qualification, Review } from "./review";
+import { StatusBadge } from "./status-badge";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -157,13 +156,8 @@ export function CaregiverDetail({ id }: { id: string }) {
   }
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-5 px-4 py-6 wrap-anywhere sm:px-6">
-      <Link
-        href="/operatore/badanti"
-        className="inline-flex items-center gap-2 text-sm font-bold text-brand hover:underline"
-      >
-        <ArrowLeft className="size-4" aria-hidden="true" /> Torna alle badanti
-      </Link>
+    <main className="mx-auto w-full max-w-6xl space-y-5 px-4 py-8 wrap-anywhere sm:px-6">
+      <BackLink href="/operatore/badanti">Torna alle badanti</BackLink>
       {!valid || error?.status === 404 ? (
         <h1 role="alert">Profilo badante non trovato.</h1>
       ) : isValidating ? (
@@ -183,7 +177,7 @@ export function CaregiverDetail({ id }: { id: string }) {
                 <h1 className="text-2xl font-bold tracking-tight">
                   {profile.first_name} {profile.last_name}
                 </h1>
-                <Badge>{statusLabel[profile.status]}</Badge>
+                <StatusBadge status={profile.status} />
               </div>
               <p className="text-sm text-muted-foreground">
                 Candidatura del {formatDateIt(profile.created_at)}

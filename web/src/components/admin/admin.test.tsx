@@ -136,7 +136,7 @@ it("distinguishes missing call metrics from zero and pages through calls", async
     });
   });
   render(<LlmCalls />);
-  const table = within(await screen.findByRole("table", { name: "Chiamate LLM" }));
+  const table = within(await screen.findByRole("table", { name: "Chiamate all'AI" }));
   for (const cell of [
     "Valutazione",
     "demo",

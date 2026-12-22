@@ -268,6 +268,20 @@ it("explains why a caregiver without a valid title cannot be approved, until one
   expect(screen.getByRole("textbox")).toHaveValue("Bozza");
 });
 
+it("makes the approval the main action until another decision is picked", async () => {
+  const user = userEvent.setup();
+  vi.stubGlobal("fetch", async () => Response.json(profile));
+  render(<CaregiverDetail id={id} />);
+  const approve = await screen.findByRole("button", { name: "Approva" });
+  expect(approve).toHaveAttribute("data-variant", "default");
+  expect(button("Rifiuta")).toHaveAttribute("data-variant", "outline");
+  expect(approve).toHaveAttribute("aria-pressed", "false");
+
+  await user.click(button("Rifiuta"));
+  expect(button("Rifiuta")).toHaveAttribute("data-variant", "default");
+  expect(approve).toHaveAttribute("data-variant", "outline");
+});
+
 it("shows the certification reason when the API refuses the approval", async () => {
   const user = userEvent.setup();
   vi.stubGlobal("fetch", async (req: Request) =>
