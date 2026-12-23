@@ -804,6 +804,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/requests/{request_id}/replacement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Replacement
+         * @description A new request with the same needs, without the caregiver who is away or has left.
+         *
+         *     `submitted` when the consent has to be confirmed again, `in_review` otherwise. Audited.
+         */
+        post: operations["create_replacement_requests__request_id__replacement_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/requests/{request_id}/alternatives": {
         parameters: {
             query?: never;
@@ -1694,6 +1716,19 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Can Be Replaced
+             * @description A caregiver was placed: she can have a replacement
+             */
+            can_be_replaced: boolean;
+            /** Replaces Request Id */
+            replaces_request_id: string | null;
+            replacement_type: components["schemas"]["ReplacementType"] | null;
+            /**
+             * Replacements
+             * @description Requests that replace this one
+             */
+            replacements: components["schemas"]["ReplacementOut"][];
         };
         /** CareRequestQueue */
         CareRequestQueue: {
@@ -2874,6 +2909,35 @@ export interface components {
          * @enum {string}
          */
         Relationship: "self" | "child" | "spouse" | "relative" | "friend" | "social_worker" | "other";
+        /** ReplacementIn */
+        ReplacementIn: {
+            type: components["schemas"]["ReplacementType"];
+            /** @description Agreed again with the family. Temporary: with an end */
+            period: components["schemas"]["Period"];
+        };
+        /** ReplacementOut */
+        ReplacementOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            status: components["schemas"]["RequestStatus"];
+            type: components["schemas"]["ReplacementType"];
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /** End */
+            end: string | null;
+        };
+        /**
+         * ReplacementType
+         * @description Why a request replaces another one (#108).
+         * @enum {string}
+         */
+        ReplacementType: "temporary" | "permanent";
         /** RequestDiaryOut */
         RequestDiaryOut: {
             /** Assigned Operator Id */
@@ -4672,6 +4736,48 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareRequestSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_replacement_requests__request_id__replacement_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplacementIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };

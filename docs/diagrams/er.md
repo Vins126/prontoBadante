@@ -18,6 +18,7 @@ erDiagram
   requesters ||--o{ care_requests : submits
   care_recipients ||--o{ care_requests : "is subject of"
   users ||--o{ care_requests : "assigned operator"
+  care_requests |o--o{ care_requests : "is replaced by"
   care_requests ||--o{ request_notes : "notes of the staff"
   users ||--o{ request_notes : writes
   care_requests ||--o{ matches : "has runs"

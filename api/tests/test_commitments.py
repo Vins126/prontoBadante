@@ -207,9 +207,12 @@ def anna(session: Session) -> Caregiver:  # noqa: F811
 def _sent(session: Session, caregiver: Caregiver, **hours: Any) -> Match:  # noqa: F811
     """A request whose family has the proposal of this caregiver."""
     request = session.scalars(
-        select(CareRequest).where(
+        select(CareRequest)
+        .where(
             CareRequest.status.in_([RequestStatus.SUBMITTED, RequestStatus.IN_REVIEW]),
+            CareRequest.replaces_request_id.is_(None),  # not the one a test has just made
         )
+        .order_by(CareRequest.id)
     ).first()
     assert request is not None
     base = {

@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.addresses import caregiver_point, point_of
 from app.matching.commitments import Commitment, commitments_of
 from app.matching.criteria import TOP_K, HardFilter
-from app.matching.declined import declined_caregivers
+from app.matching.declined import left_out
 from app.matching.filters import (
     CaregiverFacts,
     Excluded,
@@ -176,18 +176,18 @@ class ActiveCaregivers:
         self._towns = {m.istat_code: m for m in session.scalars(select(Municipality))}
 
     def compare(self, request: CareRequest) -> tuple[RequestFacts, FilterResult]:
-        """The hard filters, without who the family already declined."""
+        """The hard filters, without who the family declined or had before."""
         recipient, towns = request.care_recipient, self._towns
         req = RequestFacts.from_model(
             request, *point_of(recipient, towns[recipient.municipality_code])
         )
-        declined = declined_caregivers(self._session, request.id)
+        skipped = left_out(self._session, request.id)
         facts = [
             CaregiverFacts.from_model(
                 c, *caregiver_point(c, recipient, towns), commitments=self._taken.get(c.id, ())
             )
             for c in self.by_id.values()
-            if c.id not in declined
+            if c.id not in skipped
         ]
         return req, apply_hard_filters(req, facts)
 

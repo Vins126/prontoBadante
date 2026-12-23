@@ -436,6 +436,19 @@ test("3. the operator runs the match, the caregiver says yes, the operator sends
   await expect(main.getByText(/ha accettato dalla sua pagina/)).toBeVisible();
   await main.getByRole("button", { name: "La famiglia ha accettato" }).click();
   await expect(main.getByRole("button", { name: "Va tutto bene" })).toBeVisible();
+
+  // She goes on holiday: a new request with the same needs, ready to be searched.
+  await operator.goto(`/operatore/richieste/${REQUEST_FOR_PLACEMENT}`);
+  const inDays = (days: number) =>
+    new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+  await main.getByLabel("Dal", { exact: true }).fill(inDays(30));
+  await main.getByLabel("Al", { exact: true }).fill(inDays(43));
+  await expectNoSeriousA11yViolations(operator, "replacement");
+  await main.getByRole("button", { name: "Trova una sostituta" }).click();
+  await expect(main.getByText(/cerca una sostituta per un periodo/)).toBeVisible();
+  await expect(main.getByRole("button", { name: "Trova badanti" })).toBeEnabled();
+  await main.getByRole("link", { name: "Apri la prima richiesta" }).click();
+  await expect(main.getByRole("list", { name: "Sostituzioni" })).toContainText("per un periodo");
 });
 
 test("the operator finds a request by the name of the family, on a computer and on a phone", async ({
