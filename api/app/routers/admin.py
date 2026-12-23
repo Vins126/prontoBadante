@@ -1,10 +1,11 @@
 """Lane A (users, audit) and lane E (dashboard, weights, LLM costs)."""
 
 import hashlib
+import uuid
 from typing import Annotated
 
 from argon2 import PasswordHasher
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -14,11 +15,15 @@ from app.audit import audit
 from app.db import get_session
 from app.models import AuditLog, LlmCall, ScoringWeights, User
 from app.models.enums import Role
+from app.personal_data.erase import erase_caregiver_now, erase_request_now
+from app.personal_data.export import export_caregiver, export_request
+from app.retention import StillInUseError
 from app.routers import PENDING
 from app.schemas.admin import (
     AuditEntryOut,
     DashboardOut,
     LlmCallOut,
+    PersonalDataOut,
     UserCreateIn,
     UserOut,
     WeightsIn,
@@ -166,3 +171,64 @@ def list_llm_calls(
         .limit(size)
     )
     return Page[LlmCallOut](items=[LlmCallOut.model_validate(row) for row in rows], total=total)
+
+
+@router.get("/requests/{request_id}/personal-data")
+def export_request_data(
+    request_id: uuid.UUID,
+    user: AdminUser,
+    session: DbSession,
+    request: Request,
+    response: Response,
+) -> PersonalDataOut:
+    """A copy of all we hold on a family, for the family (arts. 15 and 20 GDPR)."""
+    copy = export_request(session, request_id)
+    if copy is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Request not found")
+    audit(session, user, "privacy.request_exported", "care_request", str(request_id), request)
+    session.commit()
+    response.headers["Cache-Control"] = "no-store"
+    return copy
+
+
+@router.get("/caregivers/{caregiver_id}/personal-data")
+def export_caregiver_data(
+    caregiver_id: uuid.UUID,
+    user: AdminUser,
+    session: DbSession,
+    request: Request,
+    response: Response,
+) -> PersonalDataOut:
+    copy = export_caregiver(session, caregiver_id)
+    if copy is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Caregiver not found")
+    audit(session, user, "privacy.caregiver_exported", "caregiver", str(caregiver_id), request)
+    session.commit()
+    response.headers["Cache-Control"] = "no-store"
+    return copy
+
+
+@router.delete("/requests/{request_id}", status_code=204)
+def erase_request_data(
+    request_id: uuid.UUID, user: AdminUser, session: DbSession, request: Request
+) -> None:
+    """Erases the request, the family and the person cared for (art. 17 GDPR). No way back."""
+    try:
+        found = erase_request_now(session, request_id, user, request)
+    except StillInUseError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
+    if not found:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Request not found")
+
+
+@router.delete("/caregivers/{caregiver_id}", status_code=204)
+def erase_caregiver_data(
+    caregiver_id: uuid.UUID, user: AdminUser, session: DbSession, request: Request
+) -> None:
+    """Erases the profile, the account and her place in past searches. No way back."""
+    try:
+        found = erase_caregiver_now(session, caregiver_id, user, request)
+    except StillInUseError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
+    if not found:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Caregiver not found")

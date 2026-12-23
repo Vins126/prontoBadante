@@ -62,6 +62,9 @@ pb up --detach --wait && rm /dev/shm/key
 ```
 
 Drop `before_restore` only after checking the result.
+A restored copy also brings back people erased after it was made: the nightly job erases again what is
+too old, but the erasures asked by a person (`privacy.*_erased` in the audit log of `before_restore`)
+have to be repeated by hand, before dropping it.
 
 ## Automatic releases
 

@@ -2780,6 +2780,179 @@
           }
         }
       }
+    },
+    "/admin/requests/{request_id}/personal-data": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Export Request Data",
+        "description": "A copy of all we hold on a family, for the family (arts. 15 and 20 GDPR).",
+        "operationId": "export_request_data_admin_requests__request_id__personal_data_get",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalDataOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/caregivers/{caregiver_id}/personal-data": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Export Caregiver Data",
+        "operationId": "export_caregiver_data_admin_caregivers__caregiver_id__personal_data_get",
+        "parameters": [
+          {
+            "name": "caregiver_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Caregiver Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalDataOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/requests/{request_id}": {
+      "delete": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Erase Request Data",
+        "description": "Erases the request, the family and the person cared for (art. 17 GDPR). No way back.",
+        "operationId": "erase_request_data_admin_requests__request_id__delete",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/caregivers/{caregiver_id}": {
+      "delete": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Erase Caregiver Data",
+        "description": "Erases the profile, the account and her place in past searches. No way back.",
+        "operationId": "erase_caregiver_data_admin_caregivers__caregiver_id__delete",
+        "parameters": [
+          {
+            "name": "caregiver_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Caregiver Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5937,6 +6110,60 @@
           "start"
         ],
         "title": "Period"
+      },
+      "PersonalDataOut": {
+        "properties": {
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "data": {
+            "additionalProperties": {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Data",
+            "description": "By table, as stored"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary",
+            "description": "The same in Italian, as plain text"
+          },
+          "texts_to_read": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Texts To Read",
+            "description": "Free texts to read before giving the copy: they can name other people"
+          },
+          "other_request_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Other Request Ids",
+            "description": "Other requests sent with the same email address: each has its own copy"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "generated_at",
+          "data",
+          "summary",
+          "texts_to_read",
+          "other_request_ids"
+        ],
+        "title": "PersonalDataOut",
+        "description": "Everything held on one person. Never cached, never written in the audit log."
       },
       "PositionIn": {
         "properties": {

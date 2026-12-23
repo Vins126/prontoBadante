@@ -14,6 +14,7 @@ Open requests are never touched, however old: closing them is a choice of the op
 
 import argparse
 import logging
+import re
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
@@ -22,7 +23,10 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import ColumnElement, Date, cast, delete, func, or_, select, update
 from sqlalchemy.orm import Session
 
+from app.audit import audit
 from app.db import get_engine
+from app.matching.caregiver_ask import ensure_not_reserved
+from app.matching.outcome_errors import MatchTransitionConflictError
 from app.models import (
     AuditLog,
     Caregiver,
@@ -47,7 +51,7 @@ APPLICATION_MONTHS = 6
 
 
 class StillInUseError(Exception):
-    """The person appears in the matches of families: erasing the row would break them."""
+    """The care, or a proposal, is still going on: it has to end first."""
 
 
 @dataclass(frozen=True)
@@ -107,10 +111,27 @@ def _clean_audit(session: Session, ids: list[uuid.UUID], user_id: uuid.UUID | No
         )
 
 
-def _record(session: Session, action: str, entity_type: str, entity_id: uuid.UUID) -> None:
+def _keep_outcome(session: Session, request: CareRequest, match: Match) -> None:
+    """The numbers of an answer, before the caregiver or the family goes."""
+    chosen = next((c for c in match.candidates if c.id == match.selected_candidate_id), None)
+    if match.outcome is None or chosen is None:
+        return
     session.add(
-        AuditLog(
-            actor_kind="system", action=action, entity_type=entity_type, entity_id=str(entity_id)
+        PastOutcome(
+            year=(request.closed_at or request.updated_at).astimezone(ROME).year,
+            care_type=request.care_type.value,
+            outcome=match.outcome.value,
+            follow_up_status=match.follow_up_status.value if match.follow_up_status else None,
+            rank=chosen.rank,
+            # The numbers only: the reasons next to them are sentences about people.
+            criterion_scores={
+                name: value["score"]
+                for name, value in chosen.criterion_scores.items()
+                if isinstance(value, dict)
+            },
+            model=match.model,
+            prompt_version=match.prompt_version,
+            weights_version=match.weights_version,
         )
     )
 
@@ -125,29 +146,8 @@ def erase_request(session: Session, request_id: uuid.UUID) -> bool:
         return False
     matches = list(session.scalars(select(Match).where(Match.request_id == request_id)))
     match_ids = [match.id for match in matches]
-    year = (request.closed_at or request.updated_at).astimezone(ROME).year
     for match in matches:
-        chosen = next((c for c in match.candidates if c.id == match.selected_candidate_id), None)
-        if match.outcome is None or chosen is None:
-            continue
-        session.add(
-            PastOutcome(
-                year=year,
-                care_type=request.care_type.value,
-                outcome=match.outcome.value,
-                follow_up_status=match.follow_up_status.value if match.follow_up_status else None,
-                rank=chosen.rank,
-                # The numbers only: the reasons next to them are sentences about people.
-                criterion_scores={
-                    name: value["score"]
-                    for name, value in chosen.criterion_scores.items()
-                    if isinstance(value, dict)
-                },
-                model=match.model,
-                prompt_version=match.prompt_version,
-                weights_version=match.weights_version,
-            )
-        )
+        _keep_outcome(session, request, match)
     session.flush()
     candidates = list(
         session.scalars(select(MatchCandidate.id).where(MatchCandidate.match_id.in_(match_ids)))
@@ -172,32 +172,63 @@ def erase_request(session: Session, request_id: uuid.UUID) -> bool:
     )
     session.execute(delete(Requester).where(Requester.id == requester_id, ~in_use))
     _clean_audit(session, [request_id, requester_id, recipient_id, *match_ids, *candidates])
-    _record(session, "retention.request_erased", "care_request", request_id)
     session.expire_all()
     return True
 
 
 def erase_caregiver(session: Session, caregiver_id: uuid.UUID) -> bool:
-    """Erase a caregiver who was never proposed, with the account. The caller commits."""
+    """Erase a caregiver, with the account and the place in old matches. The caller commits.
+
+    False: already gone. `StillInUseError`: placed with a family, or in an open proposal.
+    """
     caregiver = session.get(Caregiver, caregiver_id, with_for_update=True, populate_existing=True)
     if caregiver is None:
         return False
-    if session.scalar(
-        select(MatchCandidate.id).where(MatchCandidate.caregiver_id == caregiver_id).limit(1)
-    ):
-        raise StillInUseError(f"caregiver {caregiver_id} appears in matches")
+    if caregiver.status is CaregiverStatus.BUSY:
+        raise StillInUseError("caregiver is placed with a family")
+    try:
+        ensure_not_reserved(session, caregiver_id)
+    except MatchTransitionConflictError:
+        raise StillInUseError("caregiver is in an open proposal") from None
+    candidates = _leave_matches(session, caregiver)
     user_id = caregiver.user_id
     qualifications = list(
         session.scalars(select(Qualification.id).where(Qualification.caregiver_id == caregiver_id))
     )
     session.execute(delete(Caregiver).where(Caregiver.id == caregiver_id))  # her lists follow
-    ids = [caregiver_id, *qualifications, *([user_id] if user_id else [])]
+    ids = [caregiver_id, *candidates, *qualifications, *([user_id] if user_id else [])]
     _clean_audit(session, ids, user_id)
     if user_id is not None:
         session.execute(delete(User).where(User.id == user_id))
-    _record(session, "retention.application_erased", "caregiver", caregiver_id)
     session.expire_all()
     return True
+
+
+def _leave_matches(session: Session, caregiver: Caregiver) -> list[uuid.UUID]:
+    """The families keep their searches, without her row and without the notes that name her."""
+    found = session.execute(
+        select(Match, CareRequest, MatchCandidate)
+        .join(CareRequest, CareRequest.id == Match.request_id)
+        .join(MatchCandidate, MatchCandidate.match_id == Match.id)
+        .where(MatchCandidate.caregiver_id == caregiver.id)
+        .with_for_update(of=Match)
+    ).all()
+    names = re.compile(
+        rf"\b({re.escape(caregiver.first_name)}|{re.escape(caregiver.last_name)})\b", re.IGNORECASE
+    )
+    for match, request, candidate in found:
+        chosen = match.selected_candidate_id == candidate.id
+        if chosen:
+            _keep_outcome(session, request, match)
+            match.selected_candidate_id = None
+        for column in ("operator_note", "sent_note", "outcome_note", "follow_up_note"):
+            note = getattr(match, column)
+            if note and (chosen or names.search(note)):
+                setattr(match, column, None)
+    session.flush()
+    ids = [candidate.id for _, _, candidate in found]
+    session.execute(delete(MatchCandidate).where(MatchCandidate.id.in_(ids)))
+    return ids
 
 
 def erase_expired(session: Session, today: date | None = None) -> tuple[int, int]:
@@ -206,12 +237,16 @@ def erase_expired(session: Session, today: date | None = None) -> tuple[int, int
     session.commit()
     done = [0, 0]
     failed = 0
-    for index, (ids, erase) in enumerate(
-        ((expired.requests, erase_request), (expired.applications, erase_caregiver))
-    ):
+    kinds = (
+        (expired.requests, erase_request, "retention.request_erased", "care_request"),
+        (expired.applications, erase_caregiver, "retention.application_erased", "caregiver"),
+    )
+    for index, (ids, erase, action, entity_type) in enumerate(kinds):
         for entity_id in ids:
             try:
-                done[index] += erase(session, entity_id)
+                if erase(session, entity_id):
+                    audit(session, None, action, entity_type, str(entity_id))
+                    done[index] += 1
                 session.commit()
             except Exception as exc:
                 session.rollback()

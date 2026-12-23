@@ -633,6 +633,19 @@ function matchStringDetail(rawDetail: string, status: number): DetailMapping | n
     if (normalized.startsWith("caregiver is already chosen for another request")) {
       return { message: CAREGIVER_RESERVED };
     }
+    if (normalized === "close the request before erasing it") {
+      return { message: "Prima chiudi la richiesta, poi cancella i dati." };
+    }
+    if (normalized === "caregiver is placed with a family") {
+      return {
+        message: "La badante lavora con una famiglia: prima registra la fine del rapporto.",
+      };
+    }
+    if (normalized === "caregiver is in an open proposal") {
+      return {
+        message: "La badante è in una proposta aperta: prima chiudila o scegline un'altra.",
+      };
+    }
     if (normalized.startsWith("last verified main qualification")) {
       return {
         message:

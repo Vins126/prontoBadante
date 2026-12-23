@@ -13,6 +13,7 @@ import {
   staffAddress,
 } from "@/components/requests/labels";
 import { BackLink } from "@/components/staff/back-link";
+import { PersonalDataCard } from "@/components/staff/personal-data";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { api, unwrap, useApi } from "@/lib/api/client";
@@ -227,6 +228,15 @@ export function CaregiverDetail({ id }: { id: string }) {
                     onRefresh={refreshProfile}
                   />
                 </Card>
+                <PersonalDataCard
+                  kind="caregiver"
+                  id={id}
+                  blocked={
+                    profile.status === "busy"
+                      ? "Per cancellare i dati, prima registra la fine del rapporto con la famiglia."
+                      : undefined
+                  }
+                />
               </div>
             </div>
           </>
