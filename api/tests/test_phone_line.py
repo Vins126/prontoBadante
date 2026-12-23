@@ -47,6 +47,9 @@ class ScriptedSpeech:
         self.heard.append(len(sound))
         return self.script.pop(0)
 
+    def listen_yes_or_no(self, sound: bytes) -> str:
+        return self.listen(sound)
+
     def speak(self, say: Say) -> bytes:
         self.said.append(say.clip or say.text)
         return tone(0.04)

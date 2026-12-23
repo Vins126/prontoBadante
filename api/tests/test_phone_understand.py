@@ -27,12 +27,45 @@ TODAY = date(2026, 12, 23)  # a Wednesday
         ("Esatto", True),
         ("Non lo so", False),
         ("sì, anzi no", None),
+        ("Sì, ma si chiama Carla", None),
         ("Bologna", None),
         ("", None),
     ],
 )
 def test_yes_or_no(text: str, expected: bool | None) -> None:
     assert u.yes_or_no(text) is expected
+
+
+# Written down and measured on invented calls: (words, how likely a yes, how likely a no).
+@pytest.mark.parametrize(
+    ("text", "yes", "no", "expected"),
+    [
+        ("Sì.", 0.0, -7.6, True),
+        ("Sì, è giusto.", -0.6, -7.1, True),
+        ("Va bene.", -5.7, -6.1, True),
+        ("De fatto.", -5.0, -6.6, True),  # "esatto"
+        ("No.", -7.0, 0.0, False),
+        ("Spai ado.", -0.8, -5.9, False),  # "sbagliato"
+        ("Lo.", -4.0, -0.4, False),  # "no"
+        # Written "Sì", but the caller said "no" or something else.
+        ("Sì.", -2.7, -4.2, None),
+        ("Sì. Sì. Sì.", -2.4, -4.5, None),
+        ("Sì, ma è viato.", -2.0, -5.8, None),
+        ("Sietta.", -0.3, -6.2, None),
+        ("È inesatto.", -4.0, -6.0, None),
+        ("La squadra ha vinto due a zero.", -3.1, -3.6, None),
+    ],
+)
+def test_a_yes_needs_the_sound_to_agree(
+    text: str, yes: float, no: float, expected: bool | None
+) -> None:
+    settled = u.settled_yes_or_no(text, yes, no)
+    assert settled  # something was said: never taken for silence
+    assert u.yes_or_no(settled) is expected
+
+
+def test_who_asks_for_a_person_instead_of_a_yes_is_heard() -> None:
+    assert u.wants_a_person(u.settled_yes_or_no("Vorrei un operatore.", -6.0, -7.0))
 
 
 @pytest.mark.parametrize(
@@ -47,6 +80,7 @@ def test_a_person_is_always_reachable(text: str, expected: bool) -> None:
     ("text", "expected"),
     [
         ("Mi chiamo Anna.", "Anna"),
+        ("Restate con noi. Si chiama Maria.", "Maria"),
         ("maria teresa", "Maria Teresa"),
         ("D'Angelo", "D'angelo"),
         ("sì", None),
@@ -85,6 +119,7 @@ def test_relationship(text: str, expected: R | None) -> None:
         ("diciannove quarantadue", 1942),
         ("Milenovecentotrentuno.", 1931),
         ("quaranta e cinque", 1945),
+        ("Milenovecentoquaranta, 5.", 1945),
         ("1.931", 1931),
         ("del trentotto", 1938),
         ("ha 84 anni", 1942),

@@ -2,7 +2,8 @@
 
 `Call.start()` and `Call.hear()` give what to say next and whether the call goes on. The rules are
 the ones of ADR 0011: consent before any question about health, every answer repeated and confirmed,
-a person at any moment, and after two answers not understood in a row.
+a person at any moment. An answer not understood twice is left to the operator, who calls anyway;
+two questions left out in a row, or a caller who says nothing, and the call goes to a person.
 """
 
 import enum
@@ -15,7 +16,8 @@ from app.models.enums import AvailabilityType, Relationship
 from app.phone import understand
 from app.schemas.phone import PhoneAnswers
 
-MAX_FAILURES = 2
+MAX_FAILURES = 2  # for one question; and as many doubtful yes or no for each answer repeated
+MAX_LEFT_OUT = 2  # questions in a row
 
 
 class Next(enum.StrEnum):
@@ -106,8 +108,8 @@ def _not_live_in(answers: dict[str, Any]) -> bool:
 
 FIRST_NAME = Question(
     "requester_first_name",
-    "Come si chiama? Mi dica solo il nome.",
-    "Mi dica solo il suo nome di battesimo, per esempio: Anna.",
+    "Come si chiama? Per esempio: mi chiamo Anna.",
+    "Dica tutta la frase, per esempio: mi chiamo Anna.",
     lambda text, today: understand.person_name(text),
     lambda name: f"Lei si chiama {name}.",
 )
@@ -134,8 +136,8 @@ CARE = (
     ),
     Question(
         "recipient_first_name",
-        "Come si chiama la persona da assistere? Mi dica solo il nome.",
-        "Mi dica solo il nome di battesimo, per esempio: Maria.",
+        "Come si chiama la persona da assistere? Per esempio: si chiama Maria.",
+        "Dica tutta la frase, per esempio: si chiama Maria.",
         lambda text, today: understand.person_name(text),
         lambda name: f"La persona da assistere si chiama {name}.",
         when=lambda answers: answers.get("relationship_to_recipient") is not Relationship.SELF,
@@ -240,6 +242,7 @@ IS_IT_RIGHT = Say("È giusto? Dica sì o no.", "right")
 IS_IT_RIGHT_AGAIN = Say("Dica sì oppure no. Può premere uno per sì e due per no.", "right-again")
 SORRY = Say("Mi scusi, non ho capito.", "sorry")
 LET_US_RETRY = Say("Mi scusi, riproviamo.", "retry")
+LEFT_OUT = Say("Non importa, questo lo chiederà l'operatore. Andiamo avanti.", "left_out")
 TO_A_PERSON = Say("Le passo subito una persona. Resti in linea.", "person")
 WILL_CALL = Say("La richiamerà un operatore. Grazie, arrivederci.", "will_call")
 NO_PROBLEM = Say(
@@ -275,7 +278,7 @@ def fixed_sentences() -> list[Say]:
     ]
     return [
         *(WELCOME, CONSENT, CONSENT_AGAIN, IS_IT_RIGHT, IS_IT_RIGHT_AGAIN, SORRY, LET_US_RETRY),
-        *(TO_A_PERSON, WILL_CALL, NO_PROBLEM, DONE, NO_CONTACT, NOBODY, BUSY),
+        *(LEFT_OUT, TO_A_PERSON, WILL_CALL, NO_PROBLEM, DONE, NO_CONTACT, NOBODY, BUSY),
         *questions,
     ]
 
@@ -295,6 +298,10 @@ class Call:
         self._question: Question | None = None
         self._heard: Any = None  # understood, waiting for the caller's yes
         self._failures = 0
+        self._doubts = 0  # about the yes or no to the answer just repeated
+        self._spoke = False  # since the last answer kept: a noise nobody understood is not silence
+        self._left_out: list[str] = []
+        self._left_in_a_row = 0
         self.finished = False
 
     # -- what is kept -------------------------------------------------------------------------
@@ -325,10 +332,7 @@ class Call:
 
     @property
     def hint(self) -> str | None:
-        """Words that help the recognition. For a yes or no it was tried on sounds that are neither
-        (television, noise, other people talking): it adds no false yes."""
-        if self.expects_yes_or_no:
-            return "Sì. No."
+        """Words that help the recognition of an answer that is not a yes or a no."""
         return self._question.hint if self._question else None
 
     # -- the conversation ----------------------------------------------------------------------
@@ -351,6 +355,7 @@ class Call:
         if self.finished:
             raise RuntimeError("the call is over")
         waiting_for_yes = self.expects_yes_or_no
+        self._spoke = self._spoke or bool(text.strip())
         if text.strip() == "0" or understand.wants_a_person(text):
             return self._to_a_person()
         if waiting_for_yes:
@@ -373,6 +378,7 @@ class Call:
             return self._failed(CONSENT_AGAIN)
         self._asking_consent = False
         self._failures = 0
+        self._spoke = False
         if not answer:
             return self._finish(NO_PROBLEM)
         self._consent = True
@@ -387,6 +393,7 @@ class Call:
         if question.repeat is None:
             return self._keep(value)
         self._heard = value
+        self._doubts = 0
         return Turn((Say(question.repeat(value)), IS_IT_RIGHT))
 
     def _hear_confirmation(self, text: str) -> Turn:
@@ -394,7 +401,10 @@ class Call:
         assert question is not None
         answer = understand.yes_or_no(text)
         if answer is None:
-            return self._failed(IS_IT_RIGHT_AGAIN)
+            self._doubts += 1
+            if self._doubts < MAX_FAILURES:
+                return Turn((SORRY, IS_IT_RIGHT_AGAIN))
+            return self._give_up()
         if answer:
             return self._keep(self._heard)
         self._heard = None
@@ -403,10 +413,15 @@ class Call:
     def _keep(self, value: Any) -> Turn:
         assert self._question is not None
         self._answers[self._question.key] = value
+        self._left_in_a_row = 0
+        return self._next_question()
+
+    def _next_question(self, *before: Say) -> Turn:
         self._question = None
         self._heard = None
         self._failures = 0
-        return self._ask_next()
+        self._spoke = False
+        return self._ask_next(*before)
 
     def _ask_next(self, *before: Say) -> Turn:
         if self._only_contact:
@@ -415,16 +430,27 @@ class Call:
             if question in CARE and not self._consent:
                 self._asking_consent = True
                 return Turn((*before, CONSENT))
-            if question.key not in self._answers and question.when(self._answers):
+            done = question.key in self._answers or question.key in self._left_out
+            if not done and question.when(self._answers):
                 self._question = question
                 return Turn((*before, Say(question.ask, question.key)))
         return self._finish(DONE)
 
     def _failed(self, again: Say, sorry: Say = SORRY) -> Turn:
         self._failures += 1
-        if self._failures >= MAX_FAILURES:
+        if self._failures < MAX_FAILURES:
+            return Turn((sorry, again))
+        return self._give_up()
+
+    def _give_up(self) -> Turn:
+        question = self._question
+        needed = self._asking_consent or question is None or question is PHONE
+        if needed or not self._spoke or self._left_in_a_row + 1 >= MAX_LEFT_OUT:
             return self._to_a_person()
-        return Turn((sorry, again))
+        assert question is not None
+        self._left_out.append(question.key)
+        self._left_in_a_row += 1
+        return self._next_question(LEFT_OUT)
 
     def _to_a_person(self) -> Turn:
         if self._person_available:

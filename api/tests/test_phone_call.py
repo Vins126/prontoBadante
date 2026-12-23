@@ -100,14 +100,47 @@ def test_a_no_repeats_the_question_and_keeps_nothing() -> None:
     assert call.answers.relationship_to_recipient is Relationship.CHILD
 
 
-def test_two_answers_not_understood_in_a_row_reach_a_person() -> None:
-    call, spoken = _call(*ANNA, "sì", "ehm", "", person=True)
+def test_an_answer_not_understood_twice_is_left_to_the_operator() -> None:
+    call, spoken = _call(*ANNA, "sì", "per mia madre", "?", "?", person=True)
+    assert "questo lo chiederà l'operatore" in spoken[-1]
+    assert "Come si chiama la persona da assistere?" in spoken[-1]
+    for text in ("si chiama Maria", "sì"):
+        call.hear(text)
+    assert not call.finished
+    assert call.answers.recipient_first_name == "Maria"
+    # Heard, but never confirmed: not kept.
+    assert call.answers.relationship_to_recipient is None
+
+
+def test_a_doubtful_yes_is_not_a_failed_answer() -> None:
+    # Wrong once, then right, then one yes not heard: still on the same question.
+    call, spoken = _call("mi chiamo Anna", "sì", "0001234568", "no", "0001234567", "?", person=True)
+    assert "Dica sì oppure no" in spoken[-1]
+    call.hear("sì")
+    assert call.phone == "+390001234567"
+
+
+def test_two_questions_left_out_in_a_row_reach_a_person() -> None:
+    call, spoken = _call(*ANNA, "sì", "ehm", "ehm", "1942", "1942", person=True)
     assert "Le passo subito una persona" in spoken[-1]
     assert call.outcome is Outcome.CALLBACK
     # Not in a row: the count starts again.
-    call, _ = _call(*ANNA, "sì", "ehm", "per mia madre", "sì", "", person=True)
+    call, _ = _call(
+        *(*ANNA, "sì", "ehm", "ehm", "si chiama Maria", "sì", "ehm", "ehm", "Bologna"), person=True
+    )
     assert not call.finished
-    assert call.outcome is Outcome.DRAFT
+
+
+def test_silence_twice_reaches_a_person() -> None:
+    _, spoken = _call(*ANNA, "sì", "", "", person=True)
+    assert "Le passo subito una persona" in spoken[-1]
+
+
+@pytest.mark.parametrize("said", [("0001234567", "?", "?"), ("0001234567", "sì", "?", "?")])
+def test_the_number_and_the_consent_are_never_left_out(said: tuple[str, ...]) -> None:
+    call, spoken = _call("mi chiamo Anna", "sì", *said, person=True)
+    assert "Le passo subito una persona" in spoken[-1]
+    assert call.outcome is not Outcome.DRAFT
 
 
 @pytest.mark.parametrize("asked", ["operatore", "0", "vorrei parlare con qualcuno"])
@@ -167,4 +200,4 @@ def test_the_fixed_sentences_have_one_name_each() -> None:
     clips = [say.clip for say in fixed_sentences()]
     assert None not in clips
     assert len(set(clips)) == len(clips)
-    assert len(clips) == 14 + 2 * len((*CONTACT, *CARE))
+    assert len(clips) == 15 + 2 * len((*CONTACT, *CARE))

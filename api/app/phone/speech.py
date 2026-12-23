@@ -12,15 +12,22 @@ from pathlib import Path
 import httpx
 import numpy as np
 from faster_whisper import WhisperModel
+from faster_whisper.audio import pad_or_trim
+from faster_whisper.tokenizer import Tokenizer
 from numpy.typing import NDArray
 
 from app.config import Settings
+from app.phone import understand
 from app.phone.questionnaire import Say, fixed_sentences
 
 log = logging.getLogger("phone-line")
 
 PHONE_RATE = 8000
 _WHISPER_RATE = 16000
+
+# The way the model writes the beginning of each answer.
+_YES_SPELLINGS = (" Sì", " sì", " Si", " si", " Sí", " SI", "Sì")
+_NO_SPELLINGS = (" No", " no", " NO", "No")
 
 
 def resample(samples: NDArray[np.float32], rate: int, wanted: int) -> NDArray[np.float32]:
@@ -60,6 +67,11 @@ class OurSpeech:
             compute_type="int8",
             num_workers=settings.phone_max_calls,
         )
+        self._tokens = Tokenizer(self._model.hf_tokenizer, True, task="transcribe", language="it")
+        self._yes, self._no = (
+            sorted({self._tokens.encode(word)[0] for word in spellings})
+            for spellings in (_YES_SPELLINGS, _NO_SPELLINGS)
+        )
         self._voice = httpx.Client(timeout=10)
         self._voice_url = settings.phone_voice_url.rstrip("/")
         self._clips = _recorded(settings.phone_clips_dir)
@@ -84,6 +96,28 @@ class OurSpeech:
             vad_parameters={"threshold": 0.3, "speech_pad_ms": 300},  # or a short "sì" is lost
         )
         return " ".join(part.text.strip() for part in segments if part.no_speech_prob < 0.8)
+
+    def listen_yes_or_no(self, sound: bytes) -> str:
+        """One syllable is little for Whisper: a short "no" was written down as "Sì". So the words
+        count together with how likely the model finds each of the two answers."""
+        features = self._model.feature_extractor(
+            resample(from_phone(sound), PHONE_RATE, _WHISPER_RATE)
+        )
+        encoded = self._model.encode(pad_or_trim(features))
+        hint = self._tokens.encode(" No. Sì.")
+        prompt = self._model.get_prompt(self._tokens, hint, without_timestamps=True)
+        answer = self._model.model.generate(
+            encoded,
+            [prompt],
+            beam_size=1,  # with more CTranslate2 gives no scores
+            max_length=len(prompt) + 30,
+            return_logits_vocab=True,
+        )[0]
+        scores = np.asarray(answer.logits[0][0]).astype(np.float64).ravel()
+        scores -= np.logaddexp.reduce(scores)
+        yes, no = (float(np.logaddexp.reduce(scores[i])) for i in (self._yes, self._no))
+        text = self._tokens.decode(answer.sequences_ids[0]).strip()
+        return understand.settled_yes_or_no(text, yes, no)
 
     def speak(self, say: Say) -> bytes:
         if say.clip is None:
