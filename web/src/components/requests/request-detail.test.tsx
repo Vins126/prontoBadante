@@ -65,6 +65,7 @@ function makeFixture(overrides: Partial<CareRequestOut> = {}): CareRequestOut {
     free_text: "Mio padre ama fare una breve passeggiata al parco ogni mattina.",
     consent_declared_at: "2026-12-15T10:00:00Z",
     consent_confirmed_at: null,
+    cost: null,
     created_at: "2026-12-15T10:00:00Z",
     can_be_replaced: false,
     replaces_request_id: null,

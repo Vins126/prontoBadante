@@ -8,6 +8,7 @@ import {
   formatTimeRange,
   formatWeekdays,
 } from "@/components/caregiver/labels";
+import { MonthlyCost } from "@/components/cost/monthly-cost";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -228,6 +229,12 @@ export function ProposalReply({ onAnswered, onReload }: ProposalReplyProps) {
             <div>
               <h4 className="text-lg font-bold">Nota dell&apos;operatore</h4>
               <p className="text-lg wrap-anywhere whitespace-pre-wrap">{proposal.operator_note}</p>
+            </div>
+          )}
+          {proposal.cost && (
+            <div>
+              <h4 className="text-lg font-bold">Quanto può costare</h4>
+              <MonthlyCost cost={proposal.cost} className="text-lg" />
             </div>
           )}
         </>

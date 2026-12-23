@@ -2,6 +2,18 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-23: K28 monthly cost estimate (#113)
+- The operator (request page) and the family (with the proposal, after the code) read an indicative range:
+  minimum pay for CS and DS, thirteenth month, TFR and contributions; live-in, nights and by the hour.
+- Official figures in `api/app/data/domestic_pay.json`, one entry per year with source and dates. After its
+  last day a table is used only with a warning, after another year not at all.
+- Computed by `api/app/costs.py`, which the matching may not import (test).
+- Checked against published examples: live-in CS 19,785.50 euro a year, INPS for 20 and 30 hours a week.
+- **To do in January 2027:** the entry for 2027, once the Ministry and INPS publish it. Until then every
+  job that starts in 2027 shows the warning.
+- **Not verified:** nobody who prepares payslips has checked it. No published example found for a whole
+  month by the hour or by night. Fewer than six nights a week are counted in proportion.
+
 ## 2026-12-23: K21 caregiver application in five languages (#106)
 - `/candidatura` in Italian, English, Romanian, Ukrainian and Spanish, errors and summary included. The
   person picks the language: it is never guessed from the browser, saved or sent. After a reload the form

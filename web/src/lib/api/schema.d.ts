@@ -1771,6 +1771,8 @@ export interface components {
              * @description Requests that replace this one
              */
             replacements: components["schemas"]["ReplacementOut"][];
+            /** @description Indicative, with the official minimum pay */
+            cost: components["schemas"]["CostEstimateOut"] | null;
         };
         /** CareRequestQueue */
         CareRequestQueue: {
@@ -2204,6 +2206,79 @@ export interface components {
          * @enum {string}
          */
         ContactChannel: "email" | "phone" | "other";
+        /**
+         * CostEstimateOut
+         * @description Indicative cost for the family, with the official minimum pay. Never used in the matching.
+         */
+        CostEstimateOut: {
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+            /**
+             * Weekly Hours
+             * @description Only when paid by the hour
+             */
+            weekly_hours: number | null;
+            /**
+             * Too Much For One
+             * @description More hours or days than one person can do: it will cost more
+             */
+            too_much_for_one: boolean;
+            /** Lines */
+            lines: components["schemas"]["CostLineOut"][];
+            /** Leaves Out It */
+            leaves_out_it: string[];
+            /**
+             * Valid From
+             * Format: date
+             */
+            valid_from: string;
+            /**
+             * Valid To
+             * Format: date
+             */
+            valid_to: string;
+            /**
+             * Expired
+             * @description On the first day of work these figures are no longer valid
+             */
+            expired: boolean;
+            /** Source */
+            source: string;
+            /** Source It */
+            source_it: string;
+        };
+        /**
+         * CostLineOut
+         * @description A month, in euro.
+         */
+        CostLineOut: {
+            /** Label It */
+            label_it: string;
+            /**
+             * Pay
+             * @description Gross minimum pay
+             */
+            pay: number;
+            /**
+             * Thirteenth
+             * @description Share of the thirteenth month
+             */
+            thirteenth: number;
+            /**
+             * Severance
+             * @description Share of the severance pay (TFR)
+             */
+            severance: number;
+            /**
+             * Contributions
+             * @description What the employer adds, INPS and care fund
+             */
+            contributions: number;
+            /** Total */
+            total: number;
+        };
         /** CriterionScoreOut */
         CriterionScoreOut: {
             /** Score */
@@ -2420,6 +2495,8 @@ export interface components {
              * @description The family already said yes: an operator calls to confirm
              */
             accepted_at: string | null;
+            /** @description Indicative, with the official minimum pay */
+            cost?: components["schemas"]["CostEstimateOut"] | null;
         };
         /**
          * FamilyRequestView

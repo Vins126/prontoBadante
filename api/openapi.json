@@ -4575,6 +4575,17 @@
             "type": "array",
             "title": "Replacements",
             "description": "Requests that replace this one"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CostEstimateOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Indicative, with the official minimum pay"
           }
         },
         "additionalProperties": false,
@@ -4598,7 +4609,8 @@
           "can_be_replaced",
           "replaces_request_id",
           "replacement_type",
-          "replacements"
+          "replacements",
+          "cost"
         ],
         "title": "CareRequestOut"
       },
@@ -5694,6 +5706,133 @@
         ],
         "title": "ContactChannel"
       },
+      "CostEstimateOut": {
+        "properties": {
+          "low": {
+            "type": "integer",
+            "title": "Low"
+          },
+          "high": {
+            "type": "integer",
+            "title": "High"
+          },
+          "weekly_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weekly Hours",
+            "description": "Only when paid by the hour"
+          },
+          "too_much_for_one": {
+            "type": "boolean",
+            "title": "Too Much For One",
+            "description": "More hours or days than one person can do: it will cost more"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/CostLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "leaves_out_it": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Leaves Out It"
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid To"
+          },
+          "expired": {
+            "type": "boolean",
+            "title": "Expired",
+            "description": "On the first day of work these figures are no longer valid"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "source_it": {
+            "type": "string",
+            "title": "Source It"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "low",
+          "high",
+          "weekly_hours",
+          "too_much_for_one",
+          "lines",
+          "leaves_out_it",
+          "valid_from",
+          "valid_to",
+          "expired",
+          "source",
+          "source_it"
+        ],
+        "title": "CostEstimateOut",
+        "description": "Indicative cost for the family, with the official minimum pay. Never used in the matching."
+      },
+      "CostLineOut": {
+        "properties": {
+          "label_it": {
+            "type": "string",
+            "title": "Label It"
+          },
+          "pay": {
+            "type": "number",
+            "title": "Pay",
+            "description": "Gross minimum pay"
+          },
+          "thirteenth": {
+            "type": "number",
+            "title": "Thirteenth",
+            "description": "Share of the thirteenth month"
+          },
+          "severance": {
+            "type": "number",
+            "title": "Severance",
+            "description": "Share of the severance pay (TFR)"
+          },
+          "contributions": {
+            "type": "number",
+            "title": "Contributions",
+            "description": "What the employer adds, INPS and care fund"
+          },
+          "total": {
+            "type": "number",
+            "title": "Total"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label_it",
+          "pay",
+          "thirteenth",
+          "severance",
+          "contributions",
+          "total"
+        ],
+        "title": "CostLineOut",
+        "description": "A month, in euro."
+      },
       "CriterionScoreOut": {
         "properties": {
           "score": {
@@ -6174,6 +6313,17 @@
             ],
             "title": "Accepted At",
             "description": "The family already said yes: an operator calls to confirm"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CostEstimateOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Indicative, with the official minimum pay"
           }
         },
         "additionalProperties": false,

@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session, contains_eager, joinedload
 
 from app.addresses import address_of
 from app.audit import audit
+from app.costs import estimate_for
 from app.db import get_session
 from app.families.closing import close_request
 from app.families.diary import (
@@ -225,6 +226,7 @@ def _care_request_out(
         replaces_request_id=care_request.replaces_request_id,
         replacement_type=care_request.replacement_type,
         replacements=replacements_of(session, care_request.id),
+        cost=estimate_for(care_request),
     )
 
 

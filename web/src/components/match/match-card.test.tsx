@@ -70,6 +70,7 @@ const CARE_REQUEST: CareRequestOut = {
   free_text: null,
   consent_declared_at: "2026-12-15T10:00:00Z",
   consent_confirmed_at: "2026-12-16T09:00:00Z",
+  cost: null,
   created_at: "2026-12-15T10:00:00Z",
   can_be_replaced: false,
   replaces_request_id: null,

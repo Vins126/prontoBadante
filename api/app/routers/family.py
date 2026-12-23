@@ -12,6 +12,7 @@ from fastapi.routing import APIRoute
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
+from app.costs import estimate_for
 from app.db import get_session
 from app.families import otp as family_otp
 from app.families.callbacks import leave_phone
@@ -277,9 +278,11 @@ def my_proposal(
     _require_code(request, req)
     response.headers["Cache-Control"] = "no-store"
     try:
-        return view_proposal(session, req.id)
+        proposal = view_proposal(session, req.id)
     except MatchNotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No open proposal") from exc
+    proposal.cost = estimate_for(req)
+    return proposal
 
 
 @router.post("/request/proposal/answer")
