@@ -301,25 +301,23 @@ describe("MatchCard", () => {
     expect(calls).toEqual(["POST caregiver-ask", "DELETE decision", "POST caregiver-answer"]);
   });
 
-  it("says why a caregiver already chosen elsewhere cannot be picked", async () => {
+  it.each([
+    [
+      "caregiver is already chosen for another request: pick another or wait for its answer",
+      /già stata scelta per un'altra/,
+    ],
+    ["caregiver already works in these hours: pick another", /lavora già con un'altra famiglia/],
+  ])("says why a caregiver cannot be picked: %s", async (detail, notice) => {
     stubApi(
       vi.fn(async (request: Request) =>
-        request.method === "POST"
-          ? jsonResponse(
-              {
-                detail:
-                  "caregiver is already chosen for another request: pick another or wait for its answer",
-              },
-              409,
-            )
-          : jsonResponse(makeMatch()),
+        request.method === "POST" ? jsonResponse({ detail }, 409) : jsonResponse(makeMatch()),
       ),
     );
     const user = userEvent.setup();
     render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
     await user.click(await screen.findByRole("button", { name: "Scegli Ana P." }));
     await user.click(screen.getByRole("button", { name: "Conferma la scelta" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(/già stata scelta per un'altra/);
+    expect(await screen.findByRole("alert")).toHaveTextContent(notice);
   });
 
   it("on 409 refetches and shows a notice instead of an error", async () => {

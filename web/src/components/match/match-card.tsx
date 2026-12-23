@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { api, toApiError, unwrap, useApi, useApiMutation } from "@/lib/api/client";
-import { CAREGIVER_RESERVED } from "@/lib/api/errors";
+import { CAREGIVER_HOURS_TAKEN, CAREGIVER_RESERVED } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
 
 import { ComparisonTable } from "./comparison-table";
@@ -162,8 +162,8 @@ export function MatchCard({ requestId, matchId, jobId }: MatchCardProps) {
         // A colleague moved the match on, or the caregiver is no longer available.
         setOverride(null);
         setConflictNotice(
-          apiError.message === CAREGIVER_RESERVED
-            ? CAREGIVER_RESERVED
+          [CAREGIVER_RESERVED, CAREGIVER_HOURS_TAKEN].includes(apiError.message)
+            ? apiError.message
             : "Non è stato possibile: nel frattempo la proposta o la badante sono cambiate. Ora vedi lo stato aggiornato.",
         );
         titleRef.current?.focus();

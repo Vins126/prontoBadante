@@ -135,7 +135,7 @@ def get_caregiver(
 
     # Build the response before committing the audit row: if either step
     # fails, staff do not receive the profile without an audit trail.
-    result = caregiver_out(caregiver, municipality_name)
+    result = caregiver_out(session, caregiver, municipality_name)
     audit(
         session,
         actor,

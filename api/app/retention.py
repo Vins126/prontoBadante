@@ -27,6 +27,7 @@ from app.audit import audit
 from app.auth.passwords import email_key_of
 from app.db import get_engine
 from app.matching.caregiver_ask import ensure_not_reserved
+from app.matching.commitments import commitments_of
 from app.matching.outcome_errors import MatchTransitionConflictError
 from app.models import (
     AuditLog,
@@ -185,7 +186,7 @@ def erase_caregiver(session: Session, caregiver_id: uuid.UUID) -> bool:
     caregiver = session.get(Caregiver, caregiver_id, with_for_update=True, populate_existing=True)
     if caregiver is None:
         return False
-    if caregiver.status is CaregiverStatus.BUSY:
+    if caregiver.status is CaregiverStatus.BUSY or commitments_of(session, [caregiver_id]):
         raise StillInUseError("caregiver is placed with a family")
     try:
         ensure_not_reserved(session, caregiver_id)

@@ -146,6 +146,10 @@ const FIELD_LABELS: ReadonlyMap<string, string> = new Map([
 export const CAREGIVER_RESERVED =
   "Questa badante è già stata scelta per un'altra richiesta. Scegline un'altra, oppure aspetta la risposta di quella famiglia.";
 
+/** Her hours went to another family (#99). */
+export const CAREGIVER_HOURS_TAKEN =
+  "In questi orari la badante lavora già con un'altra famiglia. Scegline un'altra.";
+
 /** Known service-level 422 string `detail` values (normalized lowercase) -> Italian message + field. */
 const DETAIL_422_EXACT: ReadonlyMap<string, DetailMapping> = new Map([
   [
@@ -632,6 +636,9 @@ function matchStringDetail(rawDetail: string, status: number): DetailMapping | n
     }
     if (normalized.startsWith("caregiver is already chosen for another request")) {
       return { message: CAREGIVER_RESERVED };
+    }
+    if (normalized.startsWith("caregiver already works in these hours")) {
+      return { message: CAREGIVER_HOURS_TAKEN };
     }
     if (normalized === "another admin has to change this account") {
       return { message: "Non puoi farlo sul tuo account: chiedi a un altro amministratore." };
