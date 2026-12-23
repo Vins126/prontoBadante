@@ -19,6 +19,29 @@ class WeightsIn(ApiModel):
     weights: dict[SoftCriterion, float] = Field(description="Non-negative, must sum to 1")
 
 
+class PreviewedCaregiver(ApiModel):
+    name: str
+    rank_before: int | None = Field(description="Null: not among the first three")
+    rank_after: int | None
+    percent_before: float
+    percent_after: float
+
+
+class MatchPreview(ApiModel):
+    match_id: uuid.UUID
+    request_id: uuid.UUID
+    completed_at: datetime | None
+    only_first_three: bool = Field(
+        description="An older search: the scores of the others were not saved, nobody can enter"
+    )
+    changed: bool = Field(description="Another order, or somebody else among the first three")
+    caregivers: list[PreviewedCaregiver] = Field(description="In the new order; who leaves, last")
+
+
+class WeightsPreviewOut(ApiModel):
+    searches: list[MatchPreview] = Field(description="The last ones completed, newest first")
+
+
 class UserCreateIn(ApiModel):
     email: EmailStr
     full_name: str

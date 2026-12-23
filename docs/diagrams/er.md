@@ -23,6 +23,8 @@ erDiagram
   users ||--o{ request_notes : writes
   care_requests ||--o{ matches : "has runs"
   scoring_weights ||--o{ matches : "weights used"
+  matches ||--o{ match_scores : "everybody judged"
+  caregivers ||--o{ match_scores : "compared as"
   matches ||--|{ match_candidates : "top 3"
   caregivers ||--o{ match_candidates : "proposed as"
   matches |o--o| match_candidates : "selected"
@@ -43,6 +45,7 @@ erDiagram
   request_notes { uuid id PK uuid author_id FK text text timestamptz created_at }
   scoring_weights { int version PK jsonb weights bool is_active }
   matches { uuid id PK uuid request_id FK string status string model string prompt_version int weights_version FK uuid selected_candidate_id FK string sent_channel text sent_note timestamptz family_accepted_at string outcome string follow_up_status }
+  match_scores { uuid match_id PK uuid caregiver_id PK float distance_km jsonb scores }
   match_candidates { uuid id PK uuid match_id FK uuid caregiver_id FK int rank numeric score_percent jsonb criterion_scores jsonb strengths jsonb weaknesses }
   llm_calls { uuid id PK uuid match_id FK string purpose string model string prompt_version int input_tokens int output_tokens numeric cost_usd int latency_ms bool success }
   remembered_devices { uuid id PK uuid user_id FK string label timestamptz last_used_at timestamptz expires_at }

@@ -36,6 +36,7 @@ from app.models import (
     Job,
     Match,
     MatchCandidate,
+    MatchScore,
     Municipality,
     ScoringWeights,
 )
@@ -340,6 +341,16 @@ def execute_match(
                 weaknesses=list(explanations[ref].weaknesses),
             )
         )
+    session.execute(delete(MatchScore).where(MatchScore.match_id == match_id))
+    session.add_all(
+        MatchScore(
+            match_id=match_id,
+            caregiver_id=c.caregiver_id,
+            distance_km=c.distance_km,
+            scores={k.value: v.score for k, v in c.scores.items()},
+        )
+        for c in candidates
+    )
     match.status = MatchStatus.COMPLETED
     match.candidates_after_filters = pool.candidates_after_filters
     match.completed_at = datetime.now(UTC)

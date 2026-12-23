@@ -168,3 +168,56 @@ it("allows retry after a load error and handles an empty log", async () => {
   await user.click(await screen.findByRole("button", { name: "Riprova" }));
   expect(await screen.findByText("Nessuna chiamata registrata.")).toBeVisible();
 });
+
+it("tries the new weights on the searches already done, without saving", async () => {
+  const user = userEvent.setup();
+  const calls: string[] = [];
+  const caregiver = { percent_before: 80, percent_after: 71.5 };
+  const search = { completed_at: created_at, only_first_three: false, changed: false };
+  vi.stubGlobal("fetch", async (req: Request) => {
+    if (req.method === "GET") return Response.json({ version: 2, weights, created_at });
+    calls.push(`${req.method} ${new URL(req.url).pathname}`);
+    return Response.json({
+      searches: [
+        {
+          ...search,
+          match_id: "m-1",
+          request_id: "abcdef01-0000",
+          changed: true,
+          caregivers: [
+            { ...caregiver, name: "Sara Nuova", rank_before: null, rank_after: 1 },
+            { ...caregiver, name: "Anna Prima", rank_before: 1, rank_after: 2 },
+            { ...caregiver, name: "Eva Fuori", rank_before: 3, rank_after: null },
+          ],
+        },
+        {
+          ...search,
+          match_id: "m-2",
+          request_id: "abcdef02-0000",
+          only_first_three: true,
+          caregivers: [{ ...caregiver, name: "Mai Vista", rank_before: 1, rank_after: 1 }],
+        },
+      ],
+    });
+  });
+  render(<WeightsEditor />);
+  const skills = await screen.findByRole("slider", { name: "Competenze" });
+  const attempt = screen.getByRole("button", { name: "Prova sulle ricerche fatte" });
+  expect(attempt).toBeDisabled();
+  fireEvent.change(skills, { target: { value: "0.35" } });
+  fireEvent.change(screen.getByRole("slider", { name: "Esperienza" }), {
+    target: { value: "0.05" },
+  });
+  await user.click(attempt);
+  const region = await screen.findByRole("region", { name: "Che cosa cambierebbe" });
+  expect(region).toHaveTextContent("cambierebbero in 1 ricerche (2 in tutto)");
+  expect(region).toHaveTextContent("In 1 ricerche più vecchie");
+  expect(region).toHaveTextContent(/Sara NuovaEntra al 1º postoda 80% a 72%/);
+  expect(region).toHaveTextContent(/Anna PrimaDal 1º al 2º posto/);
+  expect(region).toHaveTextContent(/Eva FuoriEsce dalle prime tre/);
+  expect(region).not.toHaveTextContent("Mai Vista");
+  expect(calls).toEqual(["POST /admin/weights/preview"]);
+  // It belongs to those weights only.
+  fireEvent.change(skills, { target: { value: "0.3" } });
+  expect(screen.queryByRole("region")).not.toBeInTheDocument();
+});
