@@ -110,7 +110,7 @@ Likelihood and severity are the team's estimate for a real service, with today's
 | **Manipulation through free text** (prompt injection) | Text passed as delimited data, output validated, percentage computed by code, dedicated eval case | Live evaluation (#93) | Low |
 | **Data kept too long** | None that runs today | Retention job (#67) | High |
 | **Loss of data** | Database volume kept across restarts, daily encrypted copies kept 14 days (the server has only the public key), restore tested in CI | Copies outside the server: ready, to be configured | Medium |
-| **Unsuitable caregiver near a vulnerable person** | Identity and qualification checked in person by an operator, main qualification required and not expired | Reminder of expiring qualifications (#101) | Medium |
+| **Unsuitable caregiver near a vulnerable person** | Identity and qualification checked in person by an operator, main qualification required and not expired, operators see the ones about to expire | - | Medium |
 
 ## 6. Before any real data
 

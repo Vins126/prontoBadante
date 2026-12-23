@@ -4,7 +4,18 @@ import uuid
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, Integer, Numeric, String, Text
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    text,
+)
 from sqlalchemy.dialects.postgresql import INET, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -52,6 +63,14 @@ class Job(Base):
     """Postgres-backed job queue (SELECT ... FOR UPDATE SKIP LOCKED). No Redis."""
 
     __tablename__ = "jobs"
+    __table_args__ = (
+        Index(  # one run a day, however many workers ask for it
+            "uq_jobs_daily_day",
+            text("(payload ->> 'day')"),
+            unique=True,
+            postgresql_where=text("kind = 'daily'"),
+        ),
+    )
 
     id: Mapped[uuid.UUID] = uuid_pk()
     kind: Mapped[str] = mapped_column(String(40), index=True)  # e.g. run_match

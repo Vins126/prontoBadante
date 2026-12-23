@@ -622,6 +622,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/todo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Todo
+         * @description 30-day checks, families that did not answer, qualifications about to expire. Audited.
+         */
+        get: operations["get_todo_todo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/requests": {
         parameters: {
             query?: never;
@@ -1806,6 +1826,25 @@ export interface components {
              */
             health_related: boolean;
         };
+        /**
+         * ExpiringQualification
+         * @description Verified, expired or within 60 days of it, and not renewed yet.
+         */
+        ExpiringQualification: {
+            /**
+             * Caregiver Id
+             * Format: uuid
+             */
+            caregiver_id: string;
+            /** Caregiver Name */
+            caregiver_name: string;
+            type: components["schemas"]["QualificationType"];
+            /**
+             * Expires On
+             * Format: date
+             */
+            expires_on: string;
+        };
         /** FamilyAnswerIn */
         FamilyAnswerIn: {
             /**
@@ -1883,6 +1922,26 @@ export interface components {
         FamilySessionIn: {
             /** Token */
             token: string;
+        };
+        /**
+         * FollowUpDue
+         * @description 30 days since the family said yes, and nobody asked how it goes.
+         */
+        FollowUpDue: {
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Requester Name */
+            requester_name: string;
+            /** Caregiver Name */
+            caregiver_name: string;
+            /**
+             * Accepted On
+             * Format: date
+             */
+            accepted_on: string;
         };
         /** FollowUpIn */
         FollowUpIn: {
@@ -2409,6 +2468,15 @@ export interface components {
          * @enum {string}
          */
         SoftCriterion: "skills_fit" | "experience" | "language" | "habits" | "religious_respect" | "intimate_care_preference" | "proximity" | "qualifications";
+        /** TodoOut */
+        TodoOut: {
+            /** Follow Ups */
+            follow_ups: components["schemas"]["FollowUpDue"][];
+            /** Unanswered Proposals */
+            unanswered_proposals: components["schemas"]["UnansweredProposal"][];
+            /** Expiring Qualifications */
+            expiring_qualifications: components["schemas"]["ExpiringQualification"][];
+        };
         /** TotpSetupOut */
         TotpSetupOut: {
             /** Otpauth Uri */
@@ -2426,6 +2494,24 @@ export interface components {
              * @default false
              */
             remember_device: boolean;
+        };
+        /**
+         * UnansweredProposal
+         * @description 3 days since the proposal, or since the last call without an answer.
+         */
+        UnansweredProposal: {
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Requester Name */
+            requester_name: string;
+            /**
+             * Last Contact On
+             * Format: date
+             */
+            last_contact_on: string;
         };
         /** UserCreateIn */
         UserCreateIn: {
@@ -3694,6 +3780,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_todo_todo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodoOut"];
                 };
             };
             /** @description Not implemented yet (see the spec named in `detail`) */

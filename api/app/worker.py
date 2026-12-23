@@ -19,8 +19,10 @@ from types import FrameType
 
 import httpx
 from sqlalchemy import and_, or_, select, text, update
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app import daily
 from app.config import get_settings
 from app.db import get_engine
 from app.llm import LlmClient, MissingRecordingError, get_llm_client
@@ -36,6 +38,7 @@ MAX_ATTEMPTS = 3
 LOCK_TIMEOUT = timedelta(minutes=10)
 POLL_SECONDS = 2.0
 HEARTBEAT_SECONDS = 60.0
+SCHEDULE_SECONDS = 60.0
 
 
 def _now() -> datetime:
@@ -61,13 +64,17 @@ class Heartbeat:
             log.warning("heartbeat not delivered: %s", type(exc).__name__)
 
 
+def _match_of(job: Job) -> uuid.UUID | None:
+    return service.job_match_id(job) if job.kind == service.JOB_KIND else None
+
+
 def claim(session: Session, worker_id: str) -> uuid.UUID | None:
     """Lock one runnable job, mark it running and return its id (commits)."""
     now = _now()
     job = session.scalar(
         select(Job)
         .where(
-            Job.kind == service.JOB_KIND,
+            Job.kind.in_([service.JOB_KIND, daily.JOB_KIND]),
             or_(
                 and_(Job.status == JobStatus.QUEUED, Job.run_after <= now),
                 and_(Job.status == JobStatus.RUNNING, Job.locked_at < now - LOCK_TIMEOUT),
@@ -86,9 +93,10 @@ def claim(session: Session, worker_id: str) -> uuid.UUID | None:
         job.status = JobStatus.FAILED
         job.last_error = error
         job.finished_at = now
-        match_id = service.job_match_id(job)
+        match_id = _match_of(job)
         session.commit()
-        service.fail_match(session, match_id, error)
+        if match_id is not None:
+            service.fail_match(session, match_id, error)
         return claim(session, worker_id)
     job.status = JobStatus.RUNNING
     job.locked_at = now
@@ -125,10 +133,15 @@ def run_job(
     """Run a claimed job; on error requeue it (backoff) or fail it for good."""
     job = session.get(Job, job_id)
     assert job is not None
-    match_id = service.job_match_id(job)
+    match_id = _match_of(job)
     session.commit()
     try:
-        service.execute_match(session, match_id, client, progress=progress or _set_progress(job_id))
+        if match_id is None:
+            daily.run(session)
+        else:
+            service.execute_match(
+                session, match_id, client, progress=progress or _set_progress(job_id)
+            )
     except Exception as exc:
         session.rollback()
         error = f"{type(exc).__name__}: {exc}"[:1000]
@@ -141,7 +154,8 @@ def run_job(
             job.status = JobStatus.FAILED
             job.finished_at = _now()
             session.commit()
-            service.fail_match(session, match_id, error)
+            if match_id is not None:
+                service.fail_match(session, match_id, error)
             return JobStatus.FAILED
         job.status = JobStatus.QUEUED
         job.run_after = _now() + timedelta(seconds=10 * 2**job.attempts)
@@ -168,6 +182,15 @@ def run_once(worker_id: str, client: LlmClient, heartbeat: Heartbeat | None = No
             return False
         run_job(session, job_id, client, _set_progress(job_id, heartbeat))
         return True
+
+
+def schedule_daily() -> None:
+    """Never stops the worker: a failure is tried again at the next minute."""
+    try:
+        with Session(get_engine()) as session:
+            daily.ensure_scheduled(session)
+    except SQLAlchemyError as exc:
+        log.warning("daily run not scheduled: %s", type(exc).__name__)
 
 
 def release_jobs(worker_id: str) -> int:
@@ -211,8 +234,12 @@ def main() -> None:
     client = get_llm_client()
     log.info("worker %s started", worker_id)
     heartbeat = Heartbeat(get_settings().worker_heartbeat_url.get_secret_value())
+    next_look = 0.0
     while True:
         heartbeat.beat()
+        if time.monotonic() >= next_look:
+            next_look = time.monotonic() + SCHEDULE_SECONDS
+            schedule_daily()
         if not run_once(worker_id, client, heartbeat):
             time.sleep(POLL_SECONDS)
 
