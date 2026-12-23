@@ -43,6 +43,16 @@ _SKILL_IT: dict[Skill, str] = {
 }
 
 
+# Never among the alternatives: only the answer to "why not her?" says it.
+_STATUS_IT: dict[CaregiverStatus, str] = {
+    CaregiverStatus.ACTIVE: "disponibile",
+    CaregiverStatus.BUSY: "già impegnata, senza altre ore libere",
+    CaregiverStatus.SUSPENDED: "sospesa da un operatore",
+    CaregiverStatus.CANDIDATE: "candidatura ancora da approvare",
+    CaregiverStatus.REJECTED: "candidatura rifiutata",
+}
+
+
 @dataclass(frozen=True)
 class AlternativesResult:
     matching_now: int
@@ -74,14 +84,14 @@ def _join(texts: Iterable[str]) -> str:
     return "; ".join(dict.fromkeys(texts)) or "nessuna disponibilità indicata"
 
 
-def _schedule_it(item: RequestFacts | Slot | Commitment) -> str:
+def schedule_it(item: RequestFacts | Slot | Commitment) -> str:
     days = format_weekdays_it(sorted(item.weekdays))
     if item.start_time is None or item.end_time is None:
         return days
     return f"{days}, {item.start_time:%H:%M}-{item.end_time:%H:%M}"
 
 
-def _slot_period_it(slot: Slot) -> str:
+def slot_period_it(slot: Slot) -> str:
     text = f"dal {slot.available_from:%d/%m/%Y}"
     if slot.available_until is not None:
         text += f" al {slot.available_until:%d/%m/%Y}"
@@ -93,7 +103,7 @@ def _slot_period_it(slot: Slot) -> str:
     return ", ".join([text, *limits])
 
 
-def _skills_it(skills: Iterable[Skill]) -> str:
+def skills_it(skills: Iterable[Skill]) -> str:
     return ", ".join(sorted(_SKILL_IT[s] for s in skills))
 
 
@@ -110,12 +120,12 @@ def differences(req: RequestFacts, item: Excluded) -> list[DifferenceOut]:
                     _join(AVAILABILITY_TYPE_IT[s.type] for s in slots),
                 )
             case HardFilter.SCHEDULE_OVERLAP:
-                offered = [_schedule_it(s) for s in slots]
-                offered += [f"già impegnata {_schedule_it(c)}" for c in taken_by(req, cg)]
-                return _schedule_it(req), _join(offered)
+                offered = [schedule_it(s) for s in slots]
+                offered += [f"già impegnata {schedule_it(c)}" for c in taken_by(req, cg)]
+                return schedule_it(req), _join(offered)
             case HardFilter.PERIOD:
                 end = f"al {req.end_date:%d/%m/%Y}" if req.end_date else "senza una fine"
-                return f"dal {req.start_date:%d/%m/%Y} {end}", _join(map(_slot_period_it, slots))
+                return f"dal {req.start_date:%d/%m/%Y} {end}", _join(map(slot_period_it, slots))
             case HardFilter.WITHIN_DISTANCE:
                 return (
                     f"a {item.distance_km:.0f} km da lei",
@@ -135,11 +145,11 @@ def differences(req: RequestFacts, item: Excluded) -> list[DifferenceOut]:
             case HardFilter.CONDITION_SKILLS:
                 required = required_skills(req)
                 return (
-                    f"esperienza con {_skills_it(required)}",
-                    f"manca {_skills_it(required - cg.skills)}",
+                    f"esperienza con {skills_it(required)}",
+                    f"manca {skills_it(required - cg.skills)}",
                 )
             case HardFilter.STATUS_ACTIVE:
-                return "disponibile", "non disponibile"
+                return "disponibile", _STATUS_IT[cg.status]
 
     result = []
     for failed in item.failed:

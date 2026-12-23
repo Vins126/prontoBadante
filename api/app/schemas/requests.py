@@ -219,6 +219,36 @@ class DifferenceOut(ApiModel):
     health_related: bool = Field(description="Reveals a care need: never write it in an email")
 
 
+class CheckOut(ApiModel):
+    filter: HardFilter
+    passed: bool
+    requested_it: str
+    offered_it: str
+
+
+class WhyNotReason(StrEnum):
+    """Why a caregiver is not proposed, or that she is. Computed, never stored."""
+
+    PROPOSED = "proposed"
+    DECLINED = "declined"  # the family already said no
+    REPLACED = "replaced"  # she already worked for them: this request replaces her
+    REQUIREMENTS = "requirements"  # at least one hard filter failed
+    RANKED_LOWER = "ranked_lower"
+    NOT_JUDGED = "not_judged"  # passed the filters, beyond the ones the AI reads
+    NOT_THEN = "not_then"  # she fits today, she was not in the last search
+    NOT_SEARCHED = "not_searched"
+
+
+class WhyNotOut(ApiModel):
+    caregiver_id: uuid.UUID
+    caregiver_name: str
+    reason: WhyNotReason
+    place: int | None = Field(description="In the last search")
+    judged: int | None = Field(description="How many the last search compared")
+    percent: float | None
+    checks: list[CheckOut] = Field(description="Every hard filter, on the data of today")
+
+
 class AlternativeOut(ApiModel):
     caregiver_id: uuid.UUID
     caregiver_display_name: str

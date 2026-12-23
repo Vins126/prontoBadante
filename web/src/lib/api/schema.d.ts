@@ -928,6 +928,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/requests/{request_id}/why-not/{caregiver_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Why Not
+         * @description Why this caregiver is not among the proposed ones: each requirement, asked and offered.
+         *
+         *     Computed by code, no LLM. Shows health-related data (needed skills): writes an audit entry.
+         */
+        get: operations["get_why_not_requests__request_id__why_not__caregiver_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/requests/{request_id}/family-contact": {
         parameters: {
             query?: never;
@@ -2133,6 +2155,16 @@ export interface components {
          * @enum {string}
          */
         CcnlLevel: "CS" | "DS";
+        /** CheckOut */
+        CheckOut: {
+            filter: components["schemas"]["HardFilter"];
+            /** Passed */
+            passed: boolean;
+            /** Requested It */
+            requested_it: string;
+            /** Offered It */
+            offered_it: string;
+        };
         /**
          * CloseReason
          * @description Why a request was cancelled or closed early. Written in `audit_logs`, never free text.
@@ -3246,6 +3278,40 @@ export interface components {
              */
             searches: components["schemas"]["MatchPreview"][];
         };
+        /** WhyNotOut */
+        WhyNotOut: {
+            /**
+             * Caregiver Id
+             * Format: uuid
+             */
+            caregiver_id: string;
+            /** Caregiver Name */
+            caregiver_name: string;
+            reason: components["schemas"]["WhyNotReason"];
+            /**
+             * Place
+             * @description In the last search
+             */
+            place: number | null;
+            /**
+             * Judged
+             * @description How many the last search compared
+             */
+            judged: number | null;
+            /** Percent */
+            percent: number | null;
+            /**
+             * Checks
+             * @description Every hard filter, on the data of today
+             */
+            checks: components["schemas"]["CheckOut"][];
+        };
+        /**
+         * WhyNotReason
+         * @description Why a caregiver is not proposed, or that she is. Computed, never stored.
+         * @enum {string}
+         */
+        WhyNotReason: "proposed" | "declined" | "replaced" | "requirements" | "ranked_lower" | "not_judged" | "not_then" | "not_searched";
     };
     responses: never;
     parameters: never;
@@ -5051,6 +5117,45 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_why_not_requests__request_id__why_not__caregiver_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+                caregiver_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhyNotOut"];
+                };
             };
             /** @description Validation Error */
             422: {

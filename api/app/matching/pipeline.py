@@ -65,17 +65,21 @@ def weighted_percent(
     return round(min(100.0, max(0.0, total * 100)), 2)
 
 
+def rank_all(
+    candidates: Sequence[ScoredCandidate], weights: Mapping[SoftCriterion, float]
+) -> list[ScoredCandidate]:
+    """Everybody judged, with percent set. Percent desc, then distance asc, then caregiver id: a
+    total order, so the result does not depend on the order of `candidates`."""
+    rated = [replace(c, percent=weighted_percent(c.scores, weights)) for c in candidates]
+    rated.sort(key=lambda c: (-c.percent, c.distance_km, c.caregiver_id))
+    return rated
+
+
 def decide(
     candidates: Sequence[ScoredCandidate], weights: dict[SoftCriterion, float]
 ) -> list[ScoredCandidate]:
-    """Step 4: weighted MCDA. Deterministic, no LLM. Returns the top 3 with percent set.
-
-    Ranking: percent desc, then distance asc, then caregiver id (a total order, so the
-    result does not depend on the order of `candidates`).
-    """
-    rated = [replace(c, percent=weighted_percent(c.scores, weights)) for c in candidates]
-    rated.sort(key=lambda c: (-c.percent, c.distance_km, c.caregiver_id))
-    return rated[:TOP_K]
+    """Step 4: weighted MCDA. Deterministic, no LLM. Returns the top 3 with percent set."""
+    return rank_all(candidates, weights)[:TOP_K]
 
 
 def run_match(

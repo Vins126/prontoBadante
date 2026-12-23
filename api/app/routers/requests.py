@@ -34,6 +34,7 @@ from app.families.follow_up import (
 from app.families.replacement import replacements_of, start_replacement, was_placed
 from app.families.service import FamilyRequestValidationError
 from app.matching.alternatives import find_alternatives
+from app.matching.why_not import why_not
 from app.models import CareRecipient, CareRequest, Match, Municipality, Requester
 from app.models.enums import RequestStatus
 from app.routers import PENDING
@@ -56,6 +57,7 @@ from app.schemas.requests import (
     RequesterIn,
     RequestGroup,
     RequestGroupCounts,
+    WhyNotOut,
 )
 from app.security import StaffUser
 
@@ -73,6 +75,7 @@ _SAFE_VALIDATION_LOCATIONS = {
     "text",
     "operator_id",
     "note_id",
+    "caregiver_id",
     "mine",
     "type",
     "message_it",
@@ -520,6 +523,38 @@ def assign_operator(
         raise HTTPException(http_status.HTTP_404_NOT_FOUND, "Request not found") from exc
     except DiaryConflictError as exc:
         raise HTTPException(http_status.HTTP_409_CONFLICT, str(exc)) from exc
+
+
+@router.get("/{request_id}/why-not/{caregiver_id}")
+def get_why_not(
+    request: Request,
+    response: Response,
+    request_id: uuid.UUID,
+    caregiver_id: uuid.UUID,
+    user: StaffUser,
+    session: DbSession,
+) -> WhyNotOut:
+    """Why this caregiver is not among the proposed ones: each requirement, asked and offered.
+
+    Computed by code, no LLM. Shows health-related data (needed skills): writes an audit entry.
+    """
+    _reject_request_body(request)
+    try:
+        result = why_not(session, request_id, caregiver_id)
+    except LookupError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, "Not found") from exc
+    audit(
+        session,
+        user,
+        "request.caregiver_compared",
+        "care_request",
+        str(request_id),
+        request,
+        caregiver_id=str(caregiver_id),
+    )
+    session.commit()
+    response.headers["Cache-Control"] = "no-store"
+    return result
 
 
 @router.post("/{request_id}/family-contact")
