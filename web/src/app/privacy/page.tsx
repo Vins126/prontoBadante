@@ -8,8 +8,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * What the system does today, in plain words. Not the legal notice of arts. 13-14 GDPR: that needs
- * the data controller (docs/dpia.md). Do not add promises the code does not keep.
+ * What the system does today, in plain words. Not the legal notice of arts. 13-14 GDPR: the
+ * site is a demo without a data controller, and real use would need both (docs/dpia.md). Do not add promises the code does not keep.
  */
 export default function PrivacyPage() {
   return (
@@ -27,8 +27,9 @@ export default function PrivacyPage() {
       >
         <p className="font-bold">Questa è una versione dimostrativa.</p>
         <p>
-          Non inserire dati di persone vere. L&apos;informativa completa, con il titolare del
-          trattamento e i tuoi diritti, sarà qui prima che il servizio apra al pubblico.
+          prontoBadante è un progetto di stage, non un servizio attivo: le persone che vedi sono
+          inventate e nessuno viene assistito davvero. Per questo non c&apos;è un titolare del
+          trattamento. Non inserire dati di persone vere, nemmeno i tuoi.
         </p>
       </div>
 

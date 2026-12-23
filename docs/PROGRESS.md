@@ -2,6 +2,12 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-23: the privacy page says this is a demo
+- `/privacy` no longer announces a notice still to come: the site is an internship demo with invented
+  people, so it names no data controller. Decided by the owner; real use would need one
+  (`docs/dpia.md`). `CONTACT_PHONE` stays empty until the phone line of #112 has a number.
+- **Not verified:** a legal reading.
+
 ## 2026-12-23: K23 quick replacement (#108)
 - "Sostituzione della badante" on a request with a placement, active or ended: a new request with the
   same needs, linked to the first (migration `0015`). The operator only gives the dates. The needs are

@@ -21,8 +21,9 @@ These are among the criteria that make a high risk likely under art. 35 GDPR.
 **Purpose.** Help an operator propose certified caregivers to a family that asks for care for an
 elderly person, and follow the outcome.
 
-**Controller.** Not defined yet: open point. The project is an internship work and has no
-organisation that decides on real data. **[legal check]** controller, processors, DPO.
+**Controller.** None: the site is a demo with invented people and says so (decided on 2026-12-23).
+The project is an internship work and has no organisation that decides on real data. Real use
+needs one first. **[legal check]** controller, processors, DPO.
 
 | Data subject | Data | Where |
 |---|---|---|
