@@ -1,4 +1,5 @@
 import type { components } from "@/lib/api/schema";
+import { italian, type Translate } from "@/lib/i18n/context";
 
 type AvailabilityType = components["schemas"]["AvailabilityType"];
 
@@ -53,6 +54,7 @@ export function describeTimes(
   careType: AvailabilityType | "",
   start: string,
   end: string,
+  t: Translate = italian.t,
 ): string | null {
   if (!isValidTime(start) || !isValidTime(end) || start === end) return null;
   const endsNextDay = end < start;
@@ -61,8 +63,11 @@ export function describeTimes(
   const hours = Math.floor(total / 60);
   const rest = total % 60;
   const parts = [
-    hours > 0 ? `${hours} ${hours === 1 ? "ora" : "ore"}` : "",
-    rest > 0 ? `${rest} minuti` : "",
+    hours > 0 ? (hours === 1 ? t("1 ora") : t("{n} ore", { n: hours })) : "",
+    rest > 0 ? t("{n} minuti", { n: rest }) : "",
   ].filter(Boolean);
-  return `Dalle ${start} alle ${end}${endsNextDay ? " del giorno dopo" : ""}: ${parts.join(" e ")}.`;
+  const range = endsNextDay
+    ? t("Dalle {start} alle {end} del giorno dopo", { start, end })
+    : t("Dalle {start} alle {end}", { start, end });
+  return `${range}: ${parts.join(` ${t("e")} `)}.`;
 }

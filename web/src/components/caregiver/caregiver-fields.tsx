@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, extractProblemMessage, unwrap, useApi } from "@/lib/api/client";
+import { useTranslator } from "@/lib/i18n/context";
 
 import { AvailabilityStep } from "./availability-step";
 import {
@@ -31,7 +32,7 @@ import {
 import {
   DIET_OPTIONS,
   LANGUAGE_LEVEL_OPTIONS,
-  LANGUAGE_OPTIONS,
+  languageOptions,
   QUALIFICATION_TYPE_OPTIONS,
   SUGGESTED_COOKING_STYLES,
   type Diet,
@@ -42,6 +43,14 @@ import {
   type StepNumber,
 } from "./labels";
 import { MunicipalityCombobox } from "./municipality-combobox";
+
+/** Italian is the text that counts; a translation waits for a native speaker and a lawyer. */
+const PRIVACY_TEXTS = [
+  "Usiamo i dati di questo modulo per valutare la tua candidatura e proporti a famiglie che cercano assistenza.",
+  "Li vedono i nostri operatori. Alla famiglia a cui ti proponiamo comunichiamo solo il tuo nome e la tua disponibilità.",
+  "Per confrontare il tuo profilo con le richieste usiamo anche un servizio di intelligenza artificiale, che non riceve nome, cognome, indirizzo, email o telefono. La scelta finale è sempre di una persona.",
+  "Se la candidatura non viene accettata, cancelliamo i dati dopo 6 mesi. Puoi chiederci in ogni momento di vederli, correggerli o cancellarli.",
+] as const;
 
 const SELECT_CLASSES =
   "h-12 w-full rounded-lg border border-input bg-background px-3 py-2 text-base text-foreground transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20";
@@ -330,6 +339,7 @@ export function CaregiverStepFields({
   fields,
   showApplicationNotes = true,
 }: CaregiverStepFieldsProps) {
+  const { locale, t, label, message } = useTranslator();
   const {
     state,
     setState,
@@ -373,15 +383,16 @@ export function CaregiverStepFields({
               heading={
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="municipality-input" className="text-base font-medium">
-                    Indirizzo di casa <span aria-hidden="true">*</span>
+                    {t("Indirizzo di casa")} <span aria-hidden="true">*</span>
                   </Label>
                   <p id="address-hint" className="text-base text-muted-foreground">
-                    Scrivi la via e il comune, poi scegli l&apos;indirizzo dall&apos;elenco. Serve a
-                    proporti famiglie vicine: lo vedono solo i nostri operatori.
+                    {t(
+                      "Scrivi la via e il comune, poi scegli l'indirizzo dall'elenco. Serve a proporti famiglie vicine: lo vedono solo i nostri operatori.",
+                    )}
                   </p>
                   {errors.municipality_code && (
                     <p id="address-error" className="text-base font-medium text-destructive">
-                      {errors.municipality_code}
+                      {message(errors.municipality_code)}
                     </p>
                   )}
                 </div>
@@ -398,7 +409,7 @@ export function CaregiverStepFields({
               }}
               invalid={Boolean(errors.municipality_code)}
               errorId="address-error"
-              positionHint="Solo se adesso sei a casa tua."
+              positionHint={t("Solo se adesso sei a casa tua.")}
               municipalityField={
                 <MunicipalityCombobox
                   id="municipality-input"
@@ -420,10 +431,12 @@ export function CaregiverStepFields({
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="max_distance_km" className="text-base font-medium">
-              Raggio massimo di spostamento (km) <span aria-hidden="true">*</span>
+              {t("Raggio massimo di spostamento (km)")} <span aria-hidden="true">*</span>
             </Label>
             <p id="max_distance_km-hint" className="text-base text-muted-foreground">
-              Indica fino a quanti chilometri da casa puoi spostarti (da 0 a {MAX_DISTANCE_KM} km).
+              {t("Indica fino a quanti chilometri da casa puoi spostarti (da 0 a {max} km).", {
+                max: MAX_DISTANCE_KM,
+              })}
             </p>
             <Input
               id="max_distance_km"
@@ -447,13 +460,13 @@ export function CaregiverStepFields({
             />
             {errors.max_distance_km && (
               <p id="max_distance_km-error" className="text-base font-medium text-destructive">
-                {errors.max_distance_km}
+                {message(errors.max_distance_km)}
               </p>
             )}
           </div>
 
           <fieldset className="flex flex-col gap-3">
-            <legend className="text-base font-medium">Patente e auto</legend>
+            <legend className="text-base font-medium">{t("Patente e auto")}</legend>
             <label
               htmlFor="has_driving_license"
               className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-input px-4 py-2.5 text-base has-[:checked]:border-brand has-[:checked]:bg-brand/10"
@@ -468,7 +481,7 @@ export function CaregiverStepFields({
                 }
                 className="size-5 accent-brand"
               />
-              <span>Ho la patente di guida</span>
+              <span>{t("Ho la patente di guida")}</span>
             </label>
             <label
               htmlFor="has_car"
@@ -482,7 +495,7 @@ export function CaregiverStepFields({
                 onChange={(e) => setState((prev) => ({ ...prev, has_car: e.target.checked }))}
                 className="size-5 accent-brand"
               />
-              <span>Ho un&apos;auto propria</span>
+              <span>{t("Ho un'auto propria")}</span>
             </label>
           </fieldset>
         </div>
@@ -492,7 +505,7 @@ export function CaregiverStepFields({
       {step === 3 && (
         <div className="flex flex-col gap-5">
           {errors.languages && (
-            <p className="text-base font-medium text-destructive">{errors.languages}</p>
+            <p className="text-base font-medium text-destructive">{message(errors.languages)}</p>
           )}
 
           {state.languages.map((item, idx) => {
@@ -503,7 +516,9 @@ export function CaregiverStepFields({
                 key={item.id}
                 className="flex flex-col gap-4 rounded-xl border border-border p-4"
               >
-                <legend className="px-1 text-base font-bold">Lingua {idx + 1}</legend>
+                <legend className="px-1 text-base font-bold">
+                  {t("Lingua {n}", { n: idx + 1 })}
+                </legend>
                 {state.languages.length > 1 && (
                   <div className="flex justify-end">
                     <Button
@@ -511,11 +526,11 @@ export function CaregiverStepFields({
                       variant="destructive"
                       size="lg"
                       onClick={() => removeLanguage(idx)}
-                      aria-label={`Rimuovi lingua ${idx + 1}`}
+                      aria-label={t("Rimuovi lingua {n}", { n: idx + 1 })}
                       className="min-h-11 gap-1.5 text-base"
                     >
                       <Trash2 className="size-4" aria-hidden="true" />
-                      Rimuovi
+                      {t("Rimuovi")}
                     </Button>
                   </div>
                 )}
@@ -523,7 +538,7 @@ export function CaregiverStepFields({
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor={`lang-${idx}-language`} className="text-base font-medium">
-                      Lingua <span aria-hidden="true">*</span>
+                      {t("Lingua")} <span aria-hidden="true">*</span>
                     </Label>
                     <select
                       id={`lang-${idx}-language`}
@@ -535,10 +550,11 @@ export function CaregiverStepFields({
                       aria-describedby={langErr ? `lang-${idx}-language-error` : undefined}
                       className={SELECT_CLASSES}
                     >
-                      <option value="">Seleziona una lingua...</option>
-                      {LANGUAGE_OPTIONS.map((opt) => (
+                      <option value="">{t("Seleziona una lingua...")}</option>
+                      {languageOptions(locale).map((opt) => (
                         <option key={opt.code} value={opt.code}>
-                          {opt.label}
+                          {" "}
+                          {opt.label}{" "}
                         </option>
                       ))}
                     </select>
@@ -547,14 +563,14 @@ export function CaregiverStepFields({
                         id={`lang-${idx}-language-error`}
                         className="text-base font-medium text-destructive"
                       >
-                        {langErr}
+                        {message(langErr)}
                       </p>
                     )}
                   </div>
 
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor={`lang-${idx}-level`} className="text-base font-medium">
-                      Livello <span aria-hidden="true">*</span>
+                      {t("Livello")} <span aria-hidden="true">*</span>
                     </Label>
                     <select
                       id={`lang-${idx}-level`}
@@ -568,10 +584,11 @@ export function CaregiverStepFields({
                       aria-describedby={levelErr ? `lang-${idx}-level-error` : undefined}
                       className={SELECT_CLASSES}
                     >
-                      <option value="">Seleziona il livello...</option>
+                      <option value="">{t("Seleziona il livello...")}</option>
                       {LANGUAGE_LEVEL_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
-                          {opt.label}
+                          {" "}
+                          {label(opt.label)}
                         </option>
                       ))}
                     </select>
@@ -580,7 +597,7 @@ export function CaregiverStepFields({
                         id={`lang-${idx}-level-error`}
                         className="text-base font-medium text-destructive"
                       >
-                        {levelErr}
+                        {message(levelErr)}
                       </p>
                     )}
                   </div>
@@ -597,7 +614,7 @@ export function CaregiverStepFields({
             className="min-h-12 w-fit gap-2 text-base"
           >
             <Plus className="size-4" aria-hidden="true" />
-            Aggiungi un&apos;altra lingua
+            {t("Aggiungi un'altra lingua")}
           </Button>
         </div>
       )}
@@ -608,7 +625,7 @@ export function CaregiverStepFields({
           {skillsLoading && (
             <div className="flex items-center gap-2 text-base text-muted-foreground">
               <Loader2 className="size-5 animate-spin" aria-hidden="true" />
-              <span>Caricamento elenco competenze...</span>
+              <span>{t("Caricamento elenco competenze...")}</span>
             </div>
           )}
 
@@ -617,7 +634,7 @@ export function CaregiverStepFields({
               role="alert"
               className="flex flex-col gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-base text-destructive"
             >
-              <p>{extractProblemMessage(skillsError, skillsError.status)}</p>
+              <p>{message(extractProblemMessage(skillsError, skillsError.status))}</p>
               <Button
                 type="button"
                 variant="outline"
@@ -625,7 +642,7 @@ export function CaregiverStepFields({
                 onClick={refetchSkills}
                 className="min-h-11 w-fit text-base"
               >
-                Riprova a caricare le competenze
+                {t("Riprova a caricare le competenze")}
               </Button>
             </div>
           )}
@@ -634,11 +651,11 @@ export function CaregiverStepFields({
             <>
               {[
                 {
-                  legend: "Attività di assistenza",
+                  legend: t("Attività di assistenza"),
                   items: activitySkills,
                 },
                 {
-                  legend: "Condizioni ed esperienze specifiche",
+                  legend: t("Condizioni ed esperienze specifiche"),
                   items: conditionSkills,
                 },
               ].map(
@@ -670,7 +687,7 @@ export function CaregiverStepFields({
                                   onChange={(e) => toggleSkill(skill.code, e.target.checked)}
                                   className="size-5 shrink-0 accent-brand"
                                 />
-                                <span>{skill.label_it}</span>
+                                <span>{label(skill.label_it)}</span>
                               </label>
                               {checked && (
                                 <div className="mt-3 flex flex-col gap-1.5 pl-8">
@@ -678,7 +695,7 @@ export function CaregiverStepFields({
                                     htmlFor={`skill-${skill.code}-years`}
                                     className="text-base font-medium"
                                   >
-                                    Anni di esperienza — {skill.label_it}{" "}
+                                    {t("Anni di esperienza")} — {label(skill.label_it)}{" "}
                                     <span aria-hidden="true">*</span>
                                   </Label>
                                   <Input
@@ -701,7 +718,7 @@ export function CaregiverStepFields({
                                       id={`skill-${skill.code}-years-error`}
                                       className="text-base font-medium text-destructive"
                                     >
-                                      {yearsErr}
+                                      {message(yearsErr)}
                                     </p>
                                   )}
                                 </div>
@@ -722,16 +739,16 @@ export function CaregiverStepFields({
       {step === 5 && (
         <div className="flex flex-col gap-5">
           {errors.qualifications && (
-            <p className="text-base font-medium text-destructive">{errors.qualifications}</p>
+            <p className="text-base font-medium text-destructive">
+              {message(errors.qualifications)}
+            </p>
           )}
 
           {state.qualifications.length === 0 && showApplicationNotes ? (
             <p className="rounded-xl border border-dashed border-border bg-muted/30 p-4 text-base text-muted-foreground">
-              Questo passaggio è facoltativo, ma per essere proposta alle famiglie ti servirà almeno
-              un attestato regionale, una qualifica OSS o UNI 11766, che controlleremo insieme. Se
-              hai attestati regionali, qualifica OSS, corsi di primo soccorso o iscrizioni a
-              registri, aggiungili qui; altrimenti puoi proseguire cliccando su{" "}
-              <strong>Avanti</strong>.
+              {t(
+                "Questo passaggio è facoltativo, ma per essere proposta alle famiglie ti servirà almeno un attestato regionale, una qualifica OSS o UNI 11766, che controlleremo insieme. Se hai attestati regionali, qualifica OSS, corsi di primo soccorso o iscrizioni a registri, aggiungili qui; altrimenti puoi proseguire cliccando su Avanti.",
+              )}
             </p>
           ) : (
             state.qualifications.map((item, idx) => {
@@ -746,24 +763,26 @@ export function CaregiverStepFields({
                   key={item.id}
                   className="flex flex-col gap-4 rounded-xl border border-border p-4"
                 >
-                  <legend className="px-1 text-base font-bold">Qualifica {idx + 1}</legend>
+                  <legend className="px-1 text-base font-bold">
+                    {t("Qualifica {n}", { n: idx + 1 })}
+                  </legend>
                   <div className="flex justify-end">
                     <Button
                       type="button"
                       variant="destructive"
                       size="lg"
                       onClick={() => removeQualification(idx)}
-                      aria-label={`Rimuovi qualifica ${idx + 1}`}
+                      aria-label={t("Rimuovi qualifica {n}", { n: idx + 1 })}
                       className="min-h-11 gap-1.5 text-base"
                     >
                       <Trash2 className="size-4" aria-hidden="true" />
-                      Rimuovi
+                      {t("Rimuovi")}
                     </Button>
                   </div>
 
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor={`qual-${idx}-type`} className="text-base font-medium">
-                      Tipo di qualifica <span aria-hidden="true">*</span>
+                      {t("Tipo di qualifica")} <span aria-hidden="true">*</span>
                     </Label>
                     <select
                       id={`qual-${idx}-type`}
@@ -779,10 +798,11 @@ export function CaregiverStepFields({
                       aria-describedby={typeErr ? `qual-${idx}-type-error` : undefined}
                       className={SELECT_CLASSES}
                     >
-                      <option value="">Seleziona il tipo...</option>
+                      <option value="">{t("Seleziona il tipo...")}</option>
                       {QUALIFICATION_TYPE_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
-                          {opt.label}
+                          {" "}
+                          {label(opt.label)}
                         </option>
                       ))}
                     </select>
@@ -791,14 +811,14 @@ export function CaregiverStepFields({
                         id={`qual-${idx}-type-error`}
                         className="text-base font-medium text-destructive"
                       >
-                        {typeErr}
+                        {message(typeErr)}
                       </p>
                     )}
                   </div>
 
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor={`qual-${idx}-issuer`} className="text-base font-medium">
-                      Ente di rilascio <span aria-hidden="true">*</span>
+                      {t("Ente di rilascio")} <span aria-hidden="true">*</span>
                     </Label>
                     <Input
                       id={`qual-${idx}-issuer`}
@@ -810,7 +830,7 @@ export function CaregiverStepFields({
                       onChange={(e) => updateQualification(idx, { issuer: e.target.value })}
                       aria-invalid={issuerErr ? "true" : "false"}
                       aria-describedby={issuerErr ? `qual-${idx}-issuer-error` : undefined}
-                      placeholder="Es. Regione Emilia-Romagna, Croce Rossa..."
+                      placeholder={t("Es. Regione Emilia-Romagna, Croce Rossa...")}
                       className="h-12 text-base"
                     />
                     {issuerErr && (
@@ -818,14 +838,14 @@ export function CaregiverStepFields({
                         id={`qual-${idx}-issuer-error`}
                         className="text-base font-medium text-destructive"
                       >
-                        {issuerErr}
+                        {message(issuerErr)}
                       </p>
                     )}
                   </div>
 
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor={`qual-${idx}-title`} className="text-base font-medium">
-                      Titolo o denominazione (facoltativo)
+                      {t("Titolo o denominazione (facoltativo)")}
                     </Label>
                     <Input
                       id={`qual-${idx}-title`}
@@ -843,7 +863,7 @@ export function CaregiverStepFields({
                         id={`qual-${idx}-title-error`}
                         className="text-base font-medium text-destructive"
                       >
-                        {titleErr}
+                        {message(titleErr)}
                       </p>
                     )}
                   </div>
@@ -851,7 +871,7 @@ export function CaregiverStepFields({
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="flex flex-col gap-1.5">
                       <Label htmlFor={`qual-${idx}-issued_on`} className="text-base font-medium">
-                        Data di rilascio <span aria-hidden="true">*</span>
+                        {t("Data di rilascio")} <span aria-hidden="true">*</span>
                       </Label>
                       <Input
                         id={`qual-${idx}-issued_on`}
@@ -869,14 +889,14 @@ export function CaregiverStepFields({
                           id={`qual-${idx}-issued_on-error`}
                           className="text-base font-medium text-destructive"
                         >
-                          {issuedErr}
+                          {message(issuedErr)}
                         </p>
                       )}
                     </div>
 
                     <div className="flex flex-col gap-1.5">
                       <Label htmlFor={`qual-${idx}-expires_on`} className="text-base font-medium">
-                        Data di scadenza (facoltativa)
+                        {t("Data di scadenza (facoltativa)")}
                       </Label>
                       <Input
                         id={`qual-${idx}-expires_on`}
@@ -893,7 +913,7 @@ export function CaregiverStepFields({
                           id={`qual-${idx}-expires_on-error`}
                           className="text-base font-medium text-destructive"
                         >
-                          {expiresErr}
+                          {message(expiresErr)}
                         </p>
                       )}
                     </div>
@@ -911,7 +931,7 @@ export function CaregiverStepFields({
             className="min-h-12 w-fit gap-2 text-base"
           >
             <Plus className="size-4" aria-hidden="true" />
-            Aggiungi una qualifica
+            {t("Aggiungi una qualifica")}
           </Button>
         </div>
       )}
@@ -931,7 +951,7 @@ export function CaregiverStepFields({
       {step === 7 && (
         <div className="flex flex-col gap-6">
           <fieldset className="flex flex-col gap-3">
-            <legend className="text-base font-medium">Abitudini in casa</legend>
+            <legend className="text-base font-medium">{t("Abitudini in casa")}</legend>
             <label
               htmlFor="ok_with_pets"
               className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-input px-4 py-2.5 text-base has-[:checked]:border-brand has-[:checked]:bg-brand/10"
@@ -944,7 +964,7 @@ export function CaregiverStepFields({
                 onChange={(e) => setState((prev) => ({ ...prev, ok_with_pets: e.target.checked }))}
                 className="size-5 accent-brand"
               />
-              <span>Sono disponibile a lavorare in case con animali domestici</span>
+              <span>{t("Sono disponibile a lavorare in case con animali domestici")}</span>
             </label>
             <label
               htmlFor="smoker"
@@ -958,17 +978,19 @@ export function CaregiverStepFields({
                 onChange={(e) => setState((prev) => ({ ...prev, smoker: e.target.checked }))}
                 className="size-5 accent-brand"
               />
-              <span>Fumo</span>
+              <span>{t("Fumo")}</span>
             </label>
           </fieldset>
 
           <div className="flex flex-col gap-2.5">
             <Label htmlFor="cooking-style-input" className="text-base font-medium">
-              Stili di cucina che sai preparare (facoltativo)
+              {t("Stili di cucina che sai preparare (facoltativo)")}
             </Label>
             <p id="cooking-style-hint" className="text-base text-muted-foreground">
-              Seleziona tra le proposte oppure aggiungi altri stili (massimo{" "}
-              {MAX_COOKING_STYLE_LENGTH} caratteri ciascuno).
+              {t(
+                "Seleziona tra le proposte oppure aggiungi altri stili (massimo {max} caratteri ciascuno).",
+                { max: MAX_COOKING_STYLE_LENGTH },
+              )}
             </p>
 
             <div className="flex flex-wrap gap-2">
@@ -986,7 +1008,8 @@ export function CaregiverStepFields({
                     onClick={() => toggleSuggestedCookingStyle(style)}
                     className="min-h-10 text-base"
                   >
-                    {style}
+                    {" "}
+                    {label(style)}{" "}
                   </Button>
                 );
               })}
@@ -1016,7 +1039,7 @@ export function CaregiverStepFields({
                     ? "cooking-style-hint cooking-style-error"
                     : "cooking-style-hint"
                 }
-                placeholder="Es. cucina siciliana, cucina leggera..."
+                placeholder={t("Es. cucina siciliana, cucina leggera...")}
                 className="h-12 text-base"
               />
               <Button
@@ -1025,28 +1048,31 @@ export function CaregiverStepFields({
                 onClick={addTypedCookingStyle}
                 className="min-h-12 shrink-0 px-4 text-base"
               >
-                Aggiungi
+                {t("Aggiungi")}
               </Button>
             </div>
 
             {(cookingInputError || errors.cooking_styles) && (
               <p id="cooking-style-error" className="text-base font-medium text-destructive">
-                {cookingInputError ?? errors.cooking_styles}
+                {message(cookingInputError ?? errors.cooking_styles)}
               </p>
             )}
 
             {state.cooking_styles.length > 0 && (
-              <ul aria-label="Stili di cucina selezionati" className="flex flex-wrap gap-2 pt-1">
+              <ul
+                aria-label={t("Stili di cucina selezionati")}
+                className="flex flex-wrap gap-2 pt-1"
+              >
                 {state.cooking_styles.map((style) => (
                   <li
                     key={style}
                     className="inline-flex items-center gap-1.5 rounded-full border border-brand/40 bg-brand/10 px-3 py-1 text-base font-medium text-foreground"
                   >
-                    <span>{style}</span>
+                    <span>{label(style)}</span>
                     <button
                       type="button"
                       onClick={() => removeCookingStyle(style)}
-                      aria-label={`Rimuovi stile di cucina ${style}`}
+                      aria-label={t("Rimuovi stile di cucina {style}", { style: label(style) })}
                       className="inline-flex size-6 items-center justify-center rounded-full hover:bg-brand/20"
                     >
                       <X className="size-3.5" aria-hidden="true" />
@@ -1058,7 +1084,9 @@ export function CaregiverStepFields({
           </div>
 
           <fieldset className="flex flex-col gap-2.5">
-            <legend className="text-base font-medium">Diete che sai preparare (facoltativo)</legend>
+            <legend className="text-base font-medium">
+              {t("Diete che sai preparare (facoltativo)")}
+            </legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {DIET_OPTIONS.map((opt) => (
                 <label
@@ -1074,7 +1102,7 @@ export function CaregiverStepFields({
                     onChange={() => toggleDiet(opt.value)}
                     className="size-5 accent-brand"
                   />
-                  <span>{opt.label}</span>
+                  <span>{label(opt.label)}</span>
                 </label>
               ))}
             </div>
@@ -1082,11 +1110,13 @@ export function CaregiverStepFields({
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="bio" className="text-base font-medium">
-              Presentazione libera (facoltativa)
+              {t("Presentazione libera (facoltativa)")}
             </Label>
             <p id="bio-hint" className="text-base text-muted-foreground">
-              Racconta il tuo stile di lavoro, le esperienze più significative e le attività che
-              svolgi volentieri (massimo {MAX_BIO_LENGTH} caratteri).
+              {t(
+                "Racconta il tuo stile di lavoro, le esperienze più significative e le attività che svolgi volentieri (massimo {max} caratteri).",
+                { max: MAX_BIO_LENGTH },
+              )}
             </p>
             <textarea
               id="bio"
@@ -1104,40 +1134,47 @@ export function CaregiverStepFields({
             />
             <div className="flex items-center justify-between gap-2 text-base text-muted-foreground">
               <span>
-                {state.bio.length} / {MAX_BIO_LENGTH} caratteri
+                {t("{count} / {max} caratteri", { count: state.bio.length, max: MAX_BIO_LENGTH })}
               </span>
             </div>
             {errors.bio && (
               <p id="bio-error" className="text-base font-medium text-destructive">
-                {errors.bio}
+                {message(errors.bio)}
               </p>
             )}
           </div>
 
           {showApplicationNotes && (
             <div className="flex flex-col gap-3 rounded-xl border border-border bg-muted/30 p-4">
-              <h3 className="text-base font-bold">Informativa sulla privacy</h3>
+              <h3 className="text-base font-bold">{t("Informativa sulla privacy")}</h3>
+              {locale !== "it" && (
+                <div className="flex flex-col gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-base text-amber-950">
+                  {" "}
+                  <p>
+                    {t(
+                      "Questa traduzione aspetta il controllo di un madrelingua e di un legale: vale il testo italiano.",
+                    )}
+                  </p>{" "}
+                  <details lang="it">
+                    {" "}
+                    <summary className="min-h-8 cursor-pointer font-bold underline">
+                      Leggi il testo italiano
+                    </summary>{" "}
+                    <ul className="mt-2 list-disc space-y-1.5 pl-5">
+                      {PRIVACY_TEXTS.map((text) => (
+                        <li key={text}>{text}</li>
+                      ))}
+                    </ul>{" "}
+                  </details>{" "}
+                </div>
+              )}{" "}
               <ul
                 id="privacy-notice"
                 className="list-disc space-y-1.5 pl-5 text-base text-foreground"
               >
-                <li>
-                  Usiamo i dati di questo modulo per valutare la tua candidatura e proporti a
-                  famiglie che cercano assistenza.
-                </li>
-                <li>
-                  Li vedono i nostri operatori. Alla famiglia a cui ti proponiamo comunichiamo solo
-                  il tuo nome e la tua disponibilità.
-                </li>
-                <li>
-                  Per confrontare il tuo profilo con le richieste usiamo anche un servizio di
-                  intelligenza artificiale, che non riceve nome, cognome, indirizzo, email o
-                  telefono. La scelta finale è sempre di una persona.
-                </li>
-                <li>
-                  Se la candidatura non viene accettata, cancelliamo i dati dopo 6 mesi. Puoi
-                  chiederci in ogni momento di vederli, correggerli o cancellarli.
-                </li>
+                {PRIVACY_TEXTS.map((text) => (
+                  <li key={text}>{t(text)}</li>
+                ))}
               </ul>
               <label
                 htmlFor="privacy_accepted"
@@ -1162,8 +1199,10 @@ export function CaregiverStepFields({
                   className="mt-1 size-5 shrink-0 accent-brand"
                 />
                 <span>
-                  Ho letto e accetto l&apos;informativa sulla privacy per il trattamento dei miei
-                  dati personali ai fini della candidatura. <span aria-hidden="true">*</span>
+                  {t(
+                    "Ho letto e accetto l'informativa sulla privacy per il trattamento dei miei dati personali ai fini della candidatura.",
+                  )}{" "}
+                  <span aria-hidden="true">*</span>
                 </span>
               </label>
               {errors.privacy_accepted && (
@@ -1171,7 +1210,7 @@ export function CaregiverStepFields({
                   id="privacy_accepted-error"
                   className="pl-8 text-base font-medium text-destructive"
                 >
-                  {errors.privacy_accepted}
+                  {message(errors.privacy_accepted)}
                 </p>
               )}
             </div>

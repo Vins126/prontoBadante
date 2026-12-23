@@ -1,5 +1,6 @@
 /** Italian labels, options, and formatters for the caregiver application form (spec B3). */
 import type { components } from "@/lib/api/schema";
+import { italian, type Locale, type Translate, type Translator } from "@/lib/i18n/context";
 
 export type CaregiverApplicationIn = components["schemas"]["CaregiverApplicationIn"];
 export type CaregiverSummary = components["schemas"]["CaregiverSummary"];
@@ -118,12 +119,12 @@ const LANGUAGE_LABEL_MAP: ReadonlyMap<string, string> = new Map(
   LANGUAGE_OPTIONS.map((item) => [item.code, item.label]),
 );
 
-export function languageLabel(code: string): string {
+export function languageLabel(code: string, locale: Locale = "it"): string {
   const normalized = code.trim().toLowerCase();
-  const known = LANGUAGE_LABEL_MAP.get(normalized);
+  const known = locale === "it" && LANGUAGE_LABEL_MAP.get(normalized);
   if (known) return known;
   try {
-    const names = new Intl.DisplayNames(["it"], { type: "language" });
+    const names = new Intl.DisplayNames([locale], { type: "language" });
     const display = names.of(normalized);
     if (display) {
       return display.charAt(0).toUpperCase() + display.slice(1);
@@ -132,6 +133,16 @@ export function languageLabel(code: string): string {
     // Fall back to uppercase code below.
   }
   return normalized.toUpperCase();
+}
+
+/** Italian first, the others in the alphabet of the reader. */
+export function languageOptions(locale: Locale): ReadonlyArray<{ code: string; label: string }> {
+  if (locale === "it") return LANGUAGE_OPTIONS;
+  const [first, ...others] = LANGUAGE_OPTIONS.map(({ code }) => ({
+    code,
+    label: languageLabel(code, locale),
+  }));
+  return [first, ...others.sort((a, b) => a.label.localeCompare(b.label, locale))];
 }
 
 export const LANGUAGE_LEVEL_OPTIONS: ReadonlyArray<{ value: LanguageLevel; label: string }> = [
@@ -238,41 +249,47 @@ export const SUGGESTED_COOKING_STYLES: readonly string[] = [
   "dell'Est Europa",
 ];
 
-export function formatWeekdays(weekdays: readonly number[]): string {
+export function formatWeekdays(
+  weekdays: readonly number[],
+  { t, label }: Pick<Translator, "t" | "label"> = italian,
+): string {
   const uniqueSorted = Array.from(new Set(weekdays))
     .filter((d) => d >= 1 && d <= 7)
     .sort((a, b) => a - b);
 
-  if (uniqueSorted.length === 0) return "Nessun giorno selezionato";
-  if (uniqueSorted.length === 7) return "Tutti i giorni (Lun–Dom)";
-  return uniqueSorted.map((d) => WEEKDAY_SHORT[d]).join(", ");
+  if (uniqueSorted.length === 0) return t("Nessun giorno selezionato");
+  if (uniqueSorted.length === 7) return t("Tutti i giorni (Lun–Dom)");
+  return uniqueSorted.map((d) => label(WEEKDAY_SHORT[d])).join(", ");
 }
 
-export function formatDateIt(isoDate: string): string {
+export function formatDateIt(isoDate: string, locale: Locale = "it"): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim());
   if (!match) return isoDate;
   const utc = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
-  return new Intl.DateTimeFormat("it-IT", {
+  return new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "long",
     year: "numeric",
     timeZone: "UTC",
-  }).format(utc);
+  })
+    .format(utc)
+    .replace(/ р\.$/, ""); // Ukrainian ends with "year", which would clash with the full stop.
 }
 
 export function formatTimeRange(
   type: AvailabilityType,
   startTime: string | null | undefined,
   endTime: string | null | undefined,
+  t: Translate = italian.t,
 ): string {
   // The API sends seconds ("09:00:00"), the form does not.
   const start = startTime?.slice(0, 5);
   const end = endTime?.slice(0, 5);
   if (type === "live_in") {
-    return start ? `dalle ${start} (convivenza)` : "convivenza";
+    return start ? t("dalle {time} (convivenza)", { time: start }) : t("convivenza");
   }
   if (start && end) return `${start} – ${end}`;
-  if (start) return `dalle ${start}`;
-  if (end) return `fino alle ${end}`;
-  return "orario non indicato";
+  if (start) return t("dalle {time}", { time: start });
+  if (end) return t("fino alle {time}", { time: end });
+  return t("orario non indicato");
 }

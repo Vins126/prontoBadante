@@ -2,6 +2,17 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-23: K21 caregiver application in five languages (#106)
+- `/candidatura` in Italian, English, Romanian, Ukrainian and Spanish, errors and summary included. The
+  person picks the language: it is never guessed from the browser, saved or sent. After a reload the form
+  is in Italian again, with the answers kept.
+- The Italian text is the key (`web/src/lib/i18n/texts.ts`): a new text without its four translations does
+  not compile, and a test reads every step in Ukrainian looking for words left in Latin letters.
+- Same values as before for the matching; free text in any language.
+- Under a translated privacy notice the form says that the Italian text counts, and shows it.
+- **Not verified:** the translations were written by an AI. They need a native speaker for each language,
+  and the privacy notice also a lawyer. The caregiver's own page and the emails are still in Italian.
+
 ## 2026-12-23: K25 "why not her?" (#110)
 - Under a proposal, "Perché non un'altra badante?": the operator looks for a caregiver by name and reads
   each requirement, asked and offered, passed or not. Same filters as a search, same words as the

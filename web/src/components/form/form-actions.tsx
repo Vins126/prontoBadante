@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { useTranslator } from "@/lib/i18n/context";
 
 /**
  * The box around a step. On phones it fills the page, so that the buttons stay at the bottom. No
@@ -29,6 +30,7 @@ export function FormActions({
   onBack,
   disabled = false,
 }: FormActionsProps) {
+  const { t } = useTranslator();
   return (
     <div
       data-form-actions
@@ -43,7 +45,7 @@ export function FormActions({
           className="min-h-14 border-2 border-brand px-4 text-lg font-bold text-brand hover:bg-accent hover:text-brand sm:px-6"
         >
           <ArrowLeft className="hidden size-5 sm:block" aria-hidden="true" />
-          Indietro
+          {t("Indietro")}
         </Button>
       )}
       <Button
