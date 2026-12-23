@@ -39,6 +39,10 @@ class Settings(BaseSettings):
     # replayed recordings only match the date they were recorded on. Ignored with LLM_MODE=live.
     matching_today: date | None = None
 
+    # A model trained by app/matching/learning.py: its ranking goes to the worker's log and nowhere
+    # else (ADR 0009). Empty: off.
+    shadow_model: str = ""
+
     # Our Photon server for street search (ADR 0007). Never a public one: addresses are personal
     # data. Empty or unreachable: the forms ask only for the municipality.
     geocoder_url: str = "http://localhost:2322"

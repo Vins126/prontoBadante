@@ -28,7 +28,10 @@ dev = [
     "hypothesis>=6.120",
     "ruff>=0.8",
     "mypy>=1.13",
+    { include-group = "learning" },
 ]
+# Only for app/matching/learning.py: not in the image of the API.
+learning = ["lightgbm>=4.6"]
 
 [tool.uv]
 package = false
@@ -56,7 +59,7 @@ plugins = ["pydantic.mypy"]
 exclude = ["migrations/"]
 
 [[tool.mypy.overrides]]
-module = ["faker.*"]
+module = ["faker.*", "lightgbm.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
