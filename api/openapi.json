@@ -454,6 +454,73 @@
         }
       }
     },
+    "/auth/email-notices": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Get Email Notices",
+        "operationId": "get_email_notices_auth_email_notices_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailNotices"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Set Email Notices",
+        "description": "Each account decides for itself. Emails about its password are always sent.",
+        "operationId": "set_email_notices_auth_email_notices_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailNotices"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailNotices"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/devices": {
       "get": {
         "tags": [
@@ -5364,6 +5431,21 @@
         ],
         "title": "DifferenceOut",
         "description": "One requirement the caregiver does not meet: what was asked, what they offer."
+      },
+      "EmailNotices": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "title": "EmailNotices",
+        "description": "The emails about work: new requests, answers of caregivers, failed searches."
       },
       "ExpiringQualification": {
         "properties": {

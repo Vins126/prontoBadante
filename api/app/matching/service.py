@@ -48,6 +48,7 @@ from app.models.enums import (
     RequestStatus,
     Skill,
 )
+from app.notices import Notice, tell_staff
 
 JOB_KIND = "run_match"
 STARTABLE = (RequestStatus.IN_REVIEW, RequestStatus.PROPOSED)
@@ -362,6 +363,7 @@ def fail_match(session: Session, match_id: uuid.UUID, error: str) -> None:
     request = session.get(CareRequest, match.request_id)
     if request is not None and request.status is RequestStatus.MATCHING:
         request.status = RequestStatus.IN_REVIEW
+        tell_staff(session, request.id, Notice.MATCH_FAILED)
     session.commit()
 
 

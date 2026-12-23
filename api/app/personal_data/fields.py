@@ -137,6 +137,7 @@ CAREGIVER: dict[str, dict[str, str]] = {
         "created_at": "Creato il",
         "last_login_at": "Ultimo accesso",
         "totp_enabled": "Secondo codice attivo",
+        "email_notices": "Avvisi per email attivi",
     },
     "caregiver_languages": {"language": "Lingua", "level": "Livello"},
     "qualifications": {

@@ -2,6 +2,18 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: K15 emails to caregivers and operators (#100)
+- A caregiver hears that her application arrived, was accepted or not, and that her profile is paused
+  or active again. Operators hear of a new request, of a caregiver's answer (whoever chose her, or
+  everybody) and of a failed search.
+- `api/app/notices.py`: saved with the action, sent by the worker. A mail server that is down is tried
+  again for about a day. If the worker dies while an email is leaving, it is not sent again.
+- Fixed texts: first name and link only. What is no longer true when it is time to send is dropped.
+- "Avvisi per email" in "Il tuo account" turns them off (migration `0013`). On for every operator and
+  admin.
+- **Not verified:** a real mail server. An email accepted by the server and then lost is not noticed.
+  A notice that could not be sent for a day is only in the log.
+
 ## 2026-12-22: K14 a few hours do not make a caregiver unavailable (#99)
 - Accepting a proposal takes only the hours of that request. A search, a choice, a sending or an
   acceptance that meets them is refused, on the real dates: nights across midnight, periods that end,

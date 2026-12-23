@@ -29,6 +29,7 @@ from app.models import (
     User,
 )
 from app.models.enums import AvailabilityType, CaregiverStatus, Role
+from app.notices import Notice, tell_caregiver
 from app.schemas.caregivers import (
     AvailabilityIn,
     AvailabilityOut,
@@ -237,6 +238,7 @@ def create_application(
                 ip=ip_or_none(client_ip),
             )
         )
+        tell_caregiver(session, caregiver.id, Notice.APPLICATION_RECEIVED)
         session.commit()
     except IntegrityError:
         session.rollback()

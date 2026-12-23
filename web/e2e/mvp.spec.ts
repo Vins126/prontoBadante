@@ -556,6 +556,8 @@ test("2. a caregiver applies and the operator approves the application", async (
   await detail.getByLabel(/Livello CCNL/).selectOption({ label: "CS" });
   await detail.getByRole("button", { name: "Conferma decisione" }).click();
   await expect(detail.getByText("Attiva", { exact: true }).first()).toBeVisible();
+  const approved = await waitForEmail(page, CAREGIVER_EMAIL, /il tuo profilo è attivo/);
+  expect(approved).toMatch(/\/badante\s/);
 
   // Her own page, on a phone: a new distance and a new skill, which the operator then checks.
   await page.setViewportSize({ width: 375, height: 740 });
@@ -647,6 +649,7 @@ test("the admin gives a family its data and erases it", async ({ browser }) => {
   await expectNoSeriousA11yViolations(admin, "accounts");
   await admin.getByRole("link", { name: "Admin Demo" }).click();
   await expect(admin.getByRole("heading", { name: "Computer ricordati" })).toBeVisible();
+  await expect(admin.getByLabel("Mandami gli avvisi")).toBeChecked();
   await expectNoSeriousA11yViolations(admin, "own account");
   await admin.goto(`/operatore/richieste/${REQUEST_FOR_WEIGHTS}`);
 

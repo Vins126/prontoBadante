@@ -51,7 +51,7 @@ asks the caregiver if she is available, and only after her yes contacts the fami
 | The chosen caregiver | From a link in an email (3 days, one answer): type of care, days, hours, period, town, distance and the skills needed, never who the family is |
 | The family | By email, and on its page after a one-time code: first name and availability of the proposed caregiver, and the operator's note |
 | OpenRouter and the model provider (Muse Ember 1.1) | Section 3, only with `LLM_MODE=live` |
-| The email provider | Address, first name and text of each email |
+| The email provider | Address, first name and text of each email. Notices about work (#100) say that something happened and link to the page: fixed texts, never needs, names or notes |
 
 Before sending, the family can choose to keep its unfinished answers in its own browser for 7 days
 after the last change. They never reach the server, and they are not encrypted: whoever uses the

@@ -160,7 +160,10 @@ def erase_request(session: Session, request_id: uuid.UUID) -> bool:
         update(LlmCall).where(LlmCall.match_id.in_(match_ids)).values(match_id=None, error=None)
     )
     session.execute(
-        delete(Job).where(Job.payload["match_id"].astext.in_([str(i) for i in match_ids]))
+        delete(Job).where(
+            Job.payload["match_id"].astext.in_([str(i) for i in match_ids])
+            | (Job.payload["request_id"].astext == str(request_id))
+        )
     )
     session.execute(update(Match).where(Match.id.in_(match_ids)).values(selected_candidate_id=None))
     session.execute(delete(Match).where(Match.id.in_(match_ids)))  # candidates follow
@@ -193,6 +196,7 @@ def erase_caregiver(session: Session, caregiver_id: uuid.UUID) -> bool:
     except MatchTransitionConflictError:
         raise StillInUseError("caregiver is in an open proposal") from None
     candidates = _leave_matches(session, caregiver)
+    session.execute(delete(Job).where(Job.payload["caregiver_id"].astext == str(caregiver_id)))
     user_id, caregiver_email = caregiver.user_id, caregiver.email
     qualifications = list(
         session.scalars(select(Qualification.id).where(Qualification.caregiver_id == caregiver_id))
