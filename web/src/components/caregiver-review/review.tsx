@@ -4,7 +4,14 @@ import { formatDateIt } from "@/components/requests/labels";
 import { isString } from "@/components/staff/drafts";
 import { useStaffDraft } from "@/components/staff/use-staff-draft";
 import { Button } from "@/components/ui/button";
-import { api, ApiError, unwrap, useApiMutation, type components } from "@/lib/api/client";
+import {
+  API_BASE_URL,
+  api,
+  ApiError,
+  unwrap,
+  useApiMutation,
+  type components,
+} from "@/lib/api/client";
 
 import { qualificationLabel, type Caregiver, type Status } from "./labels";
 
@@ -218,6 +225,23 @@ export function Qualification({
         {item.issuer} · {formatDateIt(item.issued_on)}
       </p>
       {item.expires_on && <p>Scadenza: {formatDateIt(item.expires_on)}</p>}
+      {item.document && (
+        <p>
+          <a
+            href={`${API_BASE_URL}/caregivers/${caregiverId}/qualifications/${item.id}/document`}
+            target="_blank"
+            rel="noopener"
+            className="font-bold text-brand underline underline-offset-4"
+          >
+            Apri il documento
+            <span className="sr-only"> di {name}, in una nuova scheda</span>
+          </a>{" "}
+          <span className="text-muted-foreground">
+            caricato il {formatDateIt(item.document.uploaded_at)}. Prima di verificare controlla
+            l&apos;originale.
+          </span>
+        </p>
+      )}
       {verifiedAt ? (
         <p role="status" className="font-bold text-brand">
           Verificata il {formatDateIt(verifiedAt)}

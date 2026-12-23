@@ -32,6 +32,9 @@ jobs:
           cp .env.example .env
           docker compose up --detach --wait --wait-timeout 60 db
           rm .env
+      # The image carries its own signatures: nothing else is downloaded.
+      - name: Start ClamAV
+        run: docker run --detach --publish 127.0.0.1:3310:3310 --env CLAMAV_NO_FRESHCLAMD=true docker.io/clamav/clamav-debian:1.4
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
@@ -41,7 +44,11 @@ jobs:
       - name: Mypy
         run: uv run mypy app
       - name: Tests
-        run: uv run pytest --cov --cov-report=term-missing:skip-covered
+        env:
+          CLAMAV_TEST: localhost:3310
+        run: |
+          timeout 180 bash -c 'until printf "zPING\0" | timeout 5 nc localhost 3310 | grep -q PONG; do sleep 2; done'
+          uv run pytest --cov --cov-report=term-missing:skip-covered
       - name: The matching module stays covered (85%)
         run: uv run coverage report --include='app/matching/*' --fail-under=85
       - name: Eval cases (offline, no LLM)

@@ -368,6 +368,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/caregivers/me/qualifications/{qualification_id}/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Document */
+        get: operations["my_document_caregivers_me_qualifications__qualification_id__document_get"];
+        /**
+         * Send My Document
+         * @description The bytes of a PDF, JPEG or PNG. It takes the place of the file already there.
+         */
+        put: operations["send_my_document_caregivers_me_qualifications__qualification_id__document_put"];
+        post?: never;
+        /** Remove My Document */
+        delete: operations["remove_my_document_caregivers_me_qualifications__qualification_id__document_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/caregivers/me/availabilities": {
         parameters: {
             query?: never;
@@ -447,6 +469,26 @@ export interface paths {
         put?: never;
         /** Verify Qualification */
         post: operations["verify_qualification_caregivers__caregiver_id__qualifications__qualification_id__verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/caregivers/{caregiver_id}/qualifications/{qualification_id}/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Qualification Document
+         * @description Every opening goes in the audit log.
+         */
+        get: operations["qualification_document_caregivers__caregiver_id__qualifications__qualification_id__document_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2415,6 +2457,18 @@ export interface components {
              */
             health_related: boolean;
         };
+        /** DocumentOut */
+        DocumentOut: {
+            /** Content Type */
+            content_type: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /**
+             * Uploaded At
+             * Format: date-time
+             */
+            uploaded_at: string;
+        };
         /**
          * EmailNotices
          * @description The emails about work: new requests, answers of caregivers, failed searches.
@@ -3004,10 +3058,25 @@ export interface components {
              */
             texts_to_read: string[];
             /**
+             * Files
+             * @description Files sent by the person: part of the copy, to download one by one
+             */
+            files: components["schemas"]["PersonalFileOut"][];
+            /**
              * Other Request Ids
              * @description Other requests sent with the same email address: each has its own copy
              */
             other_request_ids: string[];
+        };
+        /** PersonalFileOut */
+        PersonalFileOut: {
+            /** Label */
+            label: string;
+            /**
+             * Path
+             * @description Where the staff opens it, on this API
+             */
+            path: string;
         };
         /** PositionIn */
         PositionIn: {
@@ -3073,6 +3142,9 @@ export interface components {
             verified_at: string | null;
             /** Allows Activation */
             allows_activation: boolean;
+            document: components["schemas"]["DocumentOut"] | null;
+            /** Accepts Document */
+            accepts_document: boolean;
         };
         /**
          * QualificationType
@@ -4132,6 +4204,138 @@ export interface operations {
             };
         };
     };
+    my_document_caregivers_me_qualifications__qualification_id__document_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qualification_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "image/jpeg": string;
+                    "image/png": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    send_my_document_caregivers_me_qualifications__qualification_id__document_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qualification_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualificationOut"];
+                };
+            };
+            /** @description More than 10 MB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No virus scanner */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    remove_my_document_caregivers_me_qualifications__qualification_id__document_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qualification_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     update_my_availabilities_caregivers_me_availabilities_put: {
         parameters: {
             query?: never;
@@ -4312,6 +4516,47 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QualificationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    qualification_document_caregivers__caregiver_id__qualifications__qualification_id__document_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                caregiver_id: string;
+                qualification_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "image/jpeg": string;
+                    "image/png": string;
                 };
             };
             /** @description Validation Error */

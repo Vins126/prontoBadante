@@ -47,6 +47,12 @@ server {
     set $api http://api:8000;
     set $web http://web:3000;
 
+    # The file of a qualification: 10 MB, the only large body accepted.
+    location ~ ^/api/caregivers/me/qualifications/[0-9a-f-]+/document$ {
+        client_max_body_size 11m;
+        rewrite ^/api/(.*)$ /$1 break;
+        proxy_pass $api;
+    }
     location /api/ {
         rewrite ^/api/(.*)$ /$1 break;
         proxy_pass $api;

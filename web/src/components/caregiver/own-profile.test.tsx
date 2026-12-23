@@ -45,6 +45,8 @@ const profile: OwnCaregiver = {
       issued_on: "2025-01-03",
       verified_at: "2026-01-05T10:00:00Z",
       allows_activation: true,
+      document: null,
+      accepts_document: false,
     },
   ],
   commitments: [],
@@ -229,6 +231,76 @@ it("explains why the only verified qualification stays", async () => {
   expect(sent).toEqual([]);
   await user.click(screen.getByRole("button", { name: "Sì, togli" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(/unica qualifica principale/);
+});
+
+const DOCUMENT = "/caregivers/me/qualifications/44444444-4444-4444-4444-444444444444/document";
+
+function withOpenQualification(document: OwnCaregiver["qualifications"][number]["document"]) {
+  current = {
+    ...profile,
+    qualifications: [
+      ...profile.qualifications,
+      {
+        ...profile.qualifications[0],
+        id: "44444444-4444-4444-4444-444444444444",
+        type: "first_aid",
+        verified_at: null,
+        allows_activation: false,
+        document,
+        accepts_document: true,
+      },
+    ],
+  };
+}
+
+it("sends the photo of a qualification as it is, and only where it can change", async () => {
+  withOpenQualification(null);
+  const bodies: Promise<ArrayBuffer>[] = [];
+  const usual = globalThis.fetch;
+  vi.stubGlobal("fetch", async (request: Request) => {
+    if (request.method !== "PUT") return usual(request);
+    expect(new URL(request.url).pathname).toBe(DOCUMENT);
+    expect(request.headers.get("content-type")).toBe("application/octet-stream");
+    bodies.push(request.arrayBuffer());
+    withOpenQualification({
+      content_type: "image/png",
+      size_bytes: 3,
+      uploaded_at: "2026-12-23T10:00:00Z",
+    });
+    return Response.json({});
+  });
+  const user = await open(/Carica il documento/);
+  // The verified one has no button.
+  expect(screen.getAllByRole("button", { name: /Carica il documento/ })).toHaveLength(1);
+  const png = new File([new Uint8Array([1, 2, 3])], "attestato.png", { type: "image/png" });
+  await user.upload(screen.getByLabelText(/^Documento di/), png);
+
+  const link = await screen.findByRole("link", { name: /Apri il documento/ });
+  expect(link).toHaveAttribute("href", expect.stringMatching(new RegExp(`${DOCUMENT}$`)));
+  expect(screen.getByText("Documento caricato.")).toBeInTheDocument();
+  expect(new Uint8Array(await bodies[0])).toEqual(new Uint8Array([1, 2, 3]));
+
+  await user.click(screen.getByRole("button", { name: /Togli il documento/ }));
+  await waitFor(() => expect(sent.at(-1)).toMatchObject({ method: "DELETE", path: DOCUMENT }));
+});
+
+it("says in Italian why a file is refused, and does not send one too large", async () => {
+  withOpenQualification(null);
+  refuse[`PUT ${DOCUMENT}`] = Response.json(
+    { detail: "document refused by the virus scanner" },
+    { status: 422 },
+  );
+  const user = await open(/Carica il documento/);
+  const field = screen.getByLabelText(/^Documento di/);
+  await user.upload(field, new File(["1"], "a.pdf", { type: "application/pdf" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(/antivirus ha rifiutato/);
+
+  const large = new File(["1"], "b.pdf", { type: "application/pdf" });
+  Object.defineProperty(large, "size", { value: 10 * 1024 * 1024 + 1 });
+  const before = sent.length;
+  await user.upload(field, large);
+  await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/supera i 10 MB/));
+  expect(sent).toHaveLength(before);
 });
 
 it("does not add the same qualification twice when one of two fails", async () => {

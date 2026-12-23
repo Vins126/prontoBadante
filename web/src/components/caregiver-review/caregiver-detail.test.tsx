@@ -16,6 +16,8 @@ const qualification = {
   issued_on: "2025-01-03",
   verified_at: null,
   allows_activation: false,
+  document: null,
+  accepts_document: true,
 } as const;
 const profile: Caregiver = {
   id,
@@ -49,6 +51,11 @@ const profile: Caregiver = {
       ...qualification,
       id: "33333333-3333-3333-3333-333333333333",
       type: "oss",
+      document: {
+        content_type: "application/pdf",
+        size_bytes: 9,
+        uploaded_at: "2026-01-04T10:00:00Z",
+      },
       verified_at: "2026-01-05T10:00:00Z",
       allows_activation: true,
     },
@@ -112,7 +119,12 @@ it("shows the full profile, verifies only pending qualifications once and keeps 
   ]) {
     expect(screen.getByRole("main")).toHaveTextContent(text);
   }
-  expect(screen.getByRole("link")).toHaveAttribute("href", "/operatore/badanti");
+  expect(
+    screen.getAllByRole("link").map((link) => new URL((link as HTMLAnchorElement).href).pathname),
+  ).toEqual([
+    "/operatore/badanti",
+    `${path}/qualifications/${profile.qualifications[1].id}/document`,
+  ]);
   await user.click(button("Approva"));
   await user.type(screen.getByRole("textbox"), "Nota");
   const verify = screen.getByRole("button", { name: /^Verifica/ });

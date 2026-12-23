@@ -58,11 +58,20 @@ class QualificationIn(QualificationBase):
         return value
 
 
+class DocumentOut(ApiModel):
+    content_type: str
+    size_bytes: int
+    uploaded_at: datetime
+
+
 class QualificationOut(QualificationBase):
     id: uuid.UUID
     verified_at: datetime | None
     # Main title, verified and not expired: one is enough for the caregiver to become active.
     allows_activation: bool
+    document: DocumentOut | None
+    # False once verified, or where the server has no virus scanner.
+    accepts_document: bool
 
 
 class AvailabilityIn(ApiModel):

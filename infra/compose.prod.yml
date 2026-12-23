@@ -2,7 +2,7 @@
 #   docker compose -f infra/compose.prod.yml --env-file .env up --build --detach
 # First start, backups and restore: infra/README.md. Settings: infra/env.prod.example.
 # COMPOSE_PROFILES: demo adds the invented data, its nightly reset and Mailpit; maps, the street
-# search; monitor, Uptime Kuma.
+# search; documents, the virus scanner; monitor, Uptime Kuma.
 name: prontobadante
 
 x-app: &app
@@ -137,6 +137,14 @@ services:
     logging: *logging
     volumes: [photondata:/data]
 
+  # Virus scan of the files of the qualifications, reachable only by the API. It updates by itself.
+  clamav:
+    image: docker.io/clamav/clamav-debian:1.4
+    profiles: [documents]
+    restart: unless-stopped
+    logging: *logging
+    volumes: [clamdb:/var/lib/clamav]
+
   # Alerts when the site, the API or the worker stop. Configured in its own pages, reachable only
   # from the server: ssh -L 3001:localhost:3001 SERVER
   kuma:
@@ -158,4 +166,5 @@ volumes:
   acme:
   backups:
   photondata:
+  clamdb:
   kuma:

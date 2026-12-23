@@ -10,6 +10,7 @@ erDiagram
   municipalities ||--o{ care_recipients : "lives in"
   caregivers ||--o{ caregiver_languages : speaks
   caregivers ||--o{ qualifications : holds
+  qualifications ||--o| qualification_documents : "file of"
   caregivers ||--o{ caregiver_skills : has
   caregivers ||--o{ availabilities : offers
   users ||--o{ qualifications : "verified by"
@@ -36,6 +37,7 @@ erDiagram
   caregivers { uuid id PK uuid user_id FK string first_name string last_name date birth_date string gender string municipality_code FK string street string house_number string postal_code float lat float lon int max_distance_km bool has_driving_license bool has_car bool ok_with_pets bool smoker string ccnl_level "CS|DS" text_array cooking_styles text_array diets_handled text bio string status "candidate|active|busy|suspended|rejected" }
   caregiver_languages { uuid caregiver_id PK string language PK "ISO 639-1" string level }
   qualifications { uuid id PK uuid caregiver_id FK string type string issuer date issued_on date expires_on uuid verified_by FK }
+  qualification_documents { uuid id PK uuid qualification_id FK string content_type int size_bytes bytes content_encrypted timestamptz uploaded_at }
   caregiver_skills { uuid caregiver_id PK string skill PK int years_experience }
   availabilities { uuid id PK uuid caregiver_id FK string type "live_in|day|night|hourly" int_array weekdays time start_time time end_time date available_from date available_until }
   requesters { uuid id PK string first_name string last_name string email string relationship_to_recipient bool prefers_phone_call }

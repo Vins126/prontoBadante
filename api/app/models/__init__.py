@@ -7,6 +7,7 @@ from app.models.caregivers import (
     CaregiverLanguage,
     CaregiverSkill,
     Qualification,
+    QualificationDocument,
 )
 from app.models.geo import Municipality
 from app.models.matching import Match, MatchCandidate, MatchScore, PastOutcome, ScoringWeights
@@ -38,6 +39,7 @@ __all__ = [
     "Municipality",
     "PastOutcome",
     "Qualification",
+    "QualificationDocument",
     "RememberedDevice",
     "RequestNote",
     "Requester",

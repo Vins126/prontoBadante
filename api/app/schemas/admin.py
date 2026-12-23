@@ -96,6 +96,11 @@ class LlmCallOut(ApiModel):
     success: bool
 
 
+class PersonalFileOut(ApiModel):
+    label: str
+    path: str = Field(description="Where the staff opens it, on this API")
+
+
 class PersonalDataOut(ApiModel):
     """Everything held on one person. Never cached, never written in the audit log."""
 
@@ -104,6 +109,9 @@ class PersonalDataOut(ApiModel):
     summary: str = Field(description="The same in Italian, as plain text")
     texts_to_read: list[str] = Field(
         description="Free texts to read before giving the copy: they can name other people"
+    )
+    files: list[PersonalFileOut] = Field(
+        description="Files sent by the person: part of the copy, to download one by one"
     )
     other_request_ids: list[uuid.UUID] = Field(
         description="Other requests sent with the same email address: each has its own copy"

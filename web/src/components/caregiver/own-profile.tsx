@@ -55,6 +55,7 @@ import {
   type EditableSection,
   type OwnCaregiver,
 } from "./own-profile-state";
+import { QualificationFile } from "./qualification-file";
 import {
   AvailabilitySummary,
   HabitsSummary,
@@ -536,6 +537,20 @@ function Sections({ userId, loaded }: { userId: string; loaded: OwnCaregiver }) 
                   />
                 )}
               </div>
+              {!editing && (
+                <QualificationFile
+                  item={item}
+                  name={item.title || QUALIFICATION_TYPE_LABELS[item.type]}
+                  disabled={busy}
+                  run={(action, message) =>
+                    void run(async () => {
+                      await action();
+                      setProfile(await getMe());
+                      setNotice(message);
+                    })
+                  }
+                />
+              )}
             </li>
           ))}
         </ul>

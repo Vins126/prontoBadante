@@ -19,7 +19,14 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { api, toApiError, unwrap, unwrapVoid, type components } from "@/lib/api/client";
+import {
+  API_BASE_URL,
+  api,
+  toApiError,
+  unwrap,
+  unwrapVoid,
+  type components,
+} from "@/lib/api/client";
 
 import { useStaffUser } from "./staff-shell";
 
@@ -154,6 +161,26 @@ function PersonalData({ kind, id, blocked }: PersonalDataProps) {
                 <ul className="list-disc pl-5">
                   {copy.texts_to_read.map((item) => (
                     <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {copy.files.length > 0 && (
+              <div>
+                <p className="font-bold">Fanno parte della copia anche questi documenti:</p>
+                <ul className="list-disc pl-5">
+                  {copy.files.map((file) => (
+                    <li key={file.path}>
+                      <a
+                        href={`${API_BASE_URL}${file.path}`}
+                        target="_blank"
+                        rel="noopener"
+                        className="font-bold text-brand underline underline-offset-4"
+                      >
+                        {file.label}
+                        <span className="sr-only">, in una nuova scheda</span>
+                      </a>
+                    </li>
                   ))}
                 </ul>
               </div>
