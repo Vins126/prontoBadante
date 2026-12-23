@@ -1,11 +1,11 @@
 """Families: requester (who fills the form), care recipient (the elderly person), request."""
 
 import uuid
-from datetime import date, datetime, time
+from datetime import UTC, date, datetime, time
 
 from sqlalchemy import Boolean, Date, DateTime, ForeignKey, SmallInteger, String, Text, Time
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.models.base import Base, created_at, enum_array, str_enum, updated_at, uuid_pk
 from app.models.enums import (
@@ -81,6 +81,14 @@ class CareRequest(Base):
     assigned_operator_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = created_at()
     updated_at: Mapped[datetime] = updated_at()
+    # The 12 months before the erasure start here (app/retention.py). Set with the status.
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    @validates("status")
+    def _closing_time(self, _key: str, status: RequestStatus) -> RequestStatus:
+        over = status in (RequestStatus.CLOSED, RequestStatus.CANCELLED)
+        self.closed_at = (self.closed_at or datetime.now(UTC)) if over else None
+        return status
 
     requester: Mapped[Requester] = relationship()
     care_recipient: Mapped[CareRecipient] = relationship()

@@ -77,6 +77,17 @@ export default function PrivacyPage() {
         </li>
       </Section>
 
+      <Section title="Per quanto tempo">
+        <li>
+          Cancelliamo la richiesta di una famiglia 12 mesi dopo la chiusura e la candidatura non
+          accettata di una badante dopo 6 mesi.
+        </li>
+        <li>
+          Della richiesta restano solo dati senza nomi né luoghi, per capire se le proposte
+          funzionano.
+        </li>
+      </Section>
+
       <Section title="Se cambi idea">
         <li>
           Dalla{" "}

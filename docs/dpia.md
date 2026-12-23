@@ -84,13 +84,17 @@ processed. That is why ADR 0006 allows synthetic data only.
 - **Minimisation.** One question per need; the municipality is enough, the address is optional;
   free text is optional. The LLM gets no identifiers.
 - **Withdrawal.** The family can cancel, or withdraw the consent, from its personal link until
-  the search starts; afterwards an operator closes the request. It stops the processing, but
-  **does not delete the data yet** (#67).
-- **Retention.** Target: 12 months after a request is closed, 6 months after an application is
-  rejected. **Not enforced yet** (#67), although both forms already state a deletion.
-  Audit logs, LLM call logs and emails have no defined retention yet.
-- **Access, rectification, erasure, portability.** No function for export (#96) or erasure (#67):
-  today someone would have to work on the database by hand. Caregivers correct
+  the search starts; afterwards an operator closes the request. It stops the processing at once;
+  the data is deleted when the retention period ends.
+- **Retention.** Every night the worker erases requests closed or cancelled 12 months before and
+  applications rejected 6 months before (`app/retention.py`). Of a request, the year, the kind of
+  care, the scores and how it went stay, with no id, place or text (`past_outcomes`); so few
+  people may share a combination that **[legal check]** is needed before calling it anonymous.
+  Audit rows stay without details. Backups keep erased data until they expire (14 days).
+  No limit yet for requests never closed, candidates never reviewed, audit logs, LLM call logs
+  and emails.
+- **Access, rectification, erasure, portability.** No function for export or erasure on request
+  (#96): today someone would have to work on the database by hand. Caregivers correct
   their own profile, except name and birth date. An operator can correct their contacts, the hours,
   the period and a few other terms of a request.
 - **Information.** Both forms say in plain Italian that an AI service is used and that a person
@@ -108,7 +112,7 @@ Likelihood and severity are the team's estimate for a real service, with today's
 | **Decisions left to the machine** (art. 22) | Code computes the ranking, the operator chooses and sends, strengths and weaknesses shown with reasons, a notice reminds to check | Caregivers excluded by the filters or ranked fourth are not told why, and have no way to contest (#110 helps the operator only) | Medium |
 | **Wrong or invented explanations** | Schema validation, reasons shown for each score, operator check | Faithfulness never measured on the real model (#93) | Medium |
 | **Manipulation through free text** (prompt injection) | Text passed as delimited data, output validated, percentage computed by code, dedicated eval case | Live evaluation (#93) | Low |
-| **Data kept too long** | None that runs today | Retention job (#67) | High |
+| **Data kept too long** | Nightly erasure after 12 and 6 months | Limits for requests never closed, candidates never reviewed and logs | Medium |
 | **Loss of data** | Database volume kept across restarts, daily encrypted copies kept 14 days (the server has only the public key), restore tested in CI | Copies outside the server: ready, to be configured | Medium |
 | **Unsuitable caregiver near a vulnerable person** | Identity and qualification checked in person by an operator, main qualification required and not expired, operators see the ones about to expire | - | Medium |
 
@@ -116,10 +120,10 @@ Likelihood and severity are the team's estimate for a real service, with today's
 
 1. Name the controller and sign the agreements with every processor **[legal check]**.
 2. Replace the LLM endpoint: EU provider with a GDPR agreement, or self-hosted model.
-3. Automatic deletion (#67), export (#96), complete privacy notices **[legal check]**.
+3. Export and erasure on request (#96), complete privacy notices **[legal check]**.
 4. The production setup of `infra/` on a real server, with backups copied elsewhere and a restore
    tried by whoever will have to do it.
-5. A retention period for logs.
+5. A retention period for logs, requests never closed and candidates never reviewed.
 6. Live evaluation (#93) and fairness check (`docs/fairness.md`) on enough cases, with acceptable
    thresholds decided first.
 7. Clarify whether the service is job placement (*intermediazione*), which needs an authorisation

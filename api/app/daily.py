@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.families.callbacks import forget_expired
 from app.models import Job
+from app.retention import erase_expired
 
 log = logging.getLogger("daily")
 
@@ -48,4 +49,10 @@ def run(session: Session) -> None:
     """Every step can be repeated: a retry finds nothing left to do."""
     callbacks = forget_expired(session)
     session.commit()
-    log.info("daily run: %d callbacks expired", callbacks)
+    requests, applications = erase_expired(session)
+    log.info(
+        "daily run: erased %d callbacks, %d requests, %d applications",
+        callbacks,
+        requests,
+        applications,
+    )

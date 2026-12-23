@@ -1,0 +1,241 @@
+"""Erasure of what is too old (#67): every night, from `app/daily.py`.
+
+- Family requests: 12 months after they were closed or cancelled.
+- Rejected applications: 6 months after the rejection, account included.
+
+    uv run python -m app.retention            # counts only, changes nothing
+    uv run python -m app.retention --erase    # what the nightly job does
+
+What stays of a request is a row of `past_outcomes` for each answer: the year, the kind of care,
+the scores and how it went, with no id, place, date or text. Audit rows stay too, because they say
+what the staff did, but their address and details go: their ids no longer lead to anybody.
+Open requests are never touched, however old: closing them is a choice of the operator.
+"""
+
+import argparse
+import logging
+import uuid
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
+from zoneinfo import ZoneInfo
+
+from sqlalchemy import ColumnElement, Date, cast, delete, func, or_, select, update
+from sqlalchemy.orm import Session
+
+from app.db import get_engine
+from app.models import (
+    AuditLog,
+    Caregiver,
+    CareRecipient,
+    CareRequest,
+    Job,
+    LlmCall,
+    Match,
+    MatchCandidate,
+    PastOutcome,
+    Qualification,
+    Requester,
+    User,
+)
+from app.models.enums import CaregiverStatus, RequestStatus
+
+log = logging.getLogger("retention")
+
+ROME = ZoneInfo("Europe/Rome")
+REQUEST_MONTHS = 12
+APPLICATION_MONTHS = 6
+
+
+class StillInUseError(Exception):
+    """The person appears in the matches of families: erasing the row would break them."""
+
+
+@dataclass(frozen=True)
+class Expired:
+    requests: list[uuid.UUID]
+    applications: list[uuid.UUID]
+
+
+def _months_ago(when: ColumnElement[datetime], months: int, today: date) -> ColumnElement[bool]:
+    """Calendar months, on the date in Rome: closed on 31 August, six months end on 28 February."""
+    day = cast(func.timezone("Europe/Rome", when), Date)
+    return cast(day + func.make_interval(0, months), Date) <= today
+
+
+def find_expired(session: Session, today: date) -> Expired:
+    return Expired(
+        requests=list(
+            session.scalars(
+                select(CareRequest.id)
+                .where(
+                    CareRequest.status.in_([RequestStatus.CLOSED, RequestStatus.CANCELLED]),
+                    _months_ago(
+                        func.coalesce(CareRequest.closed_at, CareRequest.updated_at),
+                        REQUEST_MONTHS,
+                        today,
+                    ),
+                )
+                .order_by(CareRequest.id)
+            )
+        ),
+        applications=list(
+            session.scalars(
+                select(Caregiver.id)
+                .where(
+                    Caregiver.status == CaregiverStatus.REJECTED,
+                    _months_ago(
+                        func.coalesce(Caregiver.reviewed_at, Caregiver.updated_at),
+                        APPLICATION_MONTHS,
+                        today,
+                    ),
+                )
+                .order_by(Caregiver.id)
+            )
+        ),
+    )
+
+
+def _clean_audit(session: Session, ids: list[uuid.UUID], user_id: uuid.UUID | None = None) -> None:
+    about = AuditLog.entity_id.in_([str(i) for i in ids])
+    session.execute(update(AuditLog).where(about).values(details=None))
+    session.execute(update(AuditLog).where(about, AuditLog.actor_kind != "user").values(ip=None))
+    if user_id is not None:
+        session.execute(
+            update(AuditLog)
+            .where(AuditLog.actor_user_id == user_id)
+            .values(actor_user_id=None, ip=None, details=None)
+        )
+
+
+def _record(session: Session, action: str, entity_type: str, entity_id: uuid.UUID) -> None:
+    session.add(
+        AuditLog(
+            actor_kind="system", action=action, entity_type=entity_type, entity_id=str(entity_id)
+        )
+    )
+
+
+def erase_request(session: Session, request_id: uuid.UUID) -> bool:
+    """Erase a request, the family and the person cared for. The caller commits.
+
+    False: already gone. It does not look at dates or status: the caller has chosen.
+    """
+    request = session.get(CareRequest, request_id, with_for_update=True, populate_existing=True)
+    if request is None:
+        return False
+    matches = list(session.scalars(select(Match).where(Match.request_id == request_id)))
+    match_ids = [match.id for match in matches]
+    year = (request.closed_at or request.updated_at).astimezone(ROME).year
+    for match in matches:
+        chosen = next((c for c in match.candidates if c.id == match.selected_candidate_id), None)
+        if match.outcome is None or chosen is None:
+            continue
+        session.add(
+            PastOutcome(
+                year=year,
+                care_type=request.care_type.value,
+                outcome=match.outcome.value,
+                follow_up_status=match.follow_up_status.value if match.follow_up_status else None,
+                rank=chosen.rank,
+                # The numbers only: the reasons next to them are sentences about people.
+                criterion_scores={
+                    name: value["score"]
+                    for name, value in chosen.criterion_scores.items()
+                    if isinstance(value, dict)
+                },
+                model=match.model,
+                prompt_version=match.prompt_version,
+                weights_version=match.weights_version,
+            )
+        )
+    session.flush()
+    candidates = list(
+        session.scalars(select(MatchCandidate.id).where(MatchCandidate.match_id.in_(match_ids)))
+    )
+    requester_id, recipient_id = request.requester_id, request.care_recipient_id
+    # Costs and timings of the calls stay, without the request they were made for.
+    session.execute(
+        update(LlmCall).where(LlmCall.match_id.in_(match_ids)).values(match_id=None, error=None)
+    )
+    session.execute(
+        delete(Job).where(Job.payload["match_id"].astext.in_([str(i) for i in match_ids]))
+    )
+    session.execute(update(Match).where(Match.id.in_(match_ids)).values(selected_candidate_id=None))
+    session.execute(delete(Match).where(Match.id.in_(match_ids)))  # candidates follow
+    session.execute(delete(CareRequest).where(CareRequest.id == request_id))
+    shared = CareRequest.care_recipient_id == recipient_id
+    if session.scalar(select(func.count()).select_from(CareRequest).where(shared)) == 0:
+        session.execute(delete(CareRecipient).where(CareRecipient.id == recipient_id))
+    in_use = or_(
+        select(CareRequest.id).where(CareRequest.requester_id == requester_id).exists(),
+        select(CareRecipient.id).where(CareRecipient.requester_id == requester_id).exists(),
+    )
+    session.execute(delete(Requester).where(Requester.id == requester_id, ~in_use))
+    _clean_audit(session, [request_id, requester_id, recipient_id, *match_ids, *candidates])
+    _record(session, "retention.request_erased", "care_request", request_id)
+    session.expire_all()
+    return True
+
+
+def erase_caregiver(session: Session, caregiver_id: uuid.UUID) -> bool:
+    """Erase a caregiver who was never proposed, with the account. The caller commits."""
+    caregiver = session.get(Caregiver, caregiver_id, with_for_update=True, populate_existing=True)
+    if caregiver is None:
+        return False
+    if session.scalar(
+        select(MatchCandidate.id).where(MatchCandidate.caregiver_id == caregiver_id).limit(1)
+    ):
+        raise StillInUseError(f"caregiver {caregiver_id} appears in matches")
+    user_id = caregiver.user_id
+    qualifications = list(
+        session.scalars(select(Qualification.id).where(Qualification.caregiver_id == caregiver_id))
+    )
+    session.execute(delete(Caregiver).where(Caregiver.id == caregiver_id))  # her lists follow
+    ids = [caregiver_id, *qualifications, *([user_id] if user_id else [])]
+    _clean_audit(session, ids, user_id)
+    if user_id is not None:
+        session.execute(delete(User).where(User.id == user_id))
+    _record(session, "retention.application_erased", "caregiver", caregiver_id)
+    session.expire_all()
+    return True
+
+
+def erase_expired(session: Session, today: date | None = None) -> tuple[int, int]:
+    """One transaction for each person: a problem with one does not keep the others."""
+    expired = find_expired(session, today or datetime.now(ROME).date())
+    session.commit()
+    done = [0, 0]
+    failed = 0
+    for index, (ids, erase) in enumerate(
+        ((expired.requests, erase_request), (expired.applications, erase_caregiver))
+    ):
+        for entity_id in ids:
+            try:
+                done[index] += erase(session, entity_id)
+                session.commit()
+            except Exception as exc:
+                session.rollback()
+                failed += 1
+                log.warning("not erased %s: %s", entity_id, type(exc).__name__)
+    if failed:
+        # The job is tried again and then shows up as failed: nobody must believe it is done.
+        raise RuntimeError(f"{failed} expired records could not be erased")
+    return done[0], done[1]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Erase what is older than the promised limits.")
+    parser.add_argument("--erase", action="store_true", help="without it, only the counts")
+    args = parser.parse_args()
+    with Session(get_engine()) as session:
+        if args.erase:
+            requests, applications = erase_expired(session)
+        else:
+            found = find_expired(session, datetime.now(UTC).astimezone(ROME).date())
+            requests, applications = len(found.requests), len(found.applications)
+    verb = "erased" if args.erase else "to erase"
+    print(f"{verb}: {requests} requests, {applications} rejected applications")
+
+
+if __name__ == "__main__":
+    main()

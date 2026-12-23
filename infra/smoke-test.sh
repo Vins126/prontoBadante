@@ -2,7 +2,7 @@
 # Starts the production stack on this machine with a self-signed certificate and checks what
 # matters: HTTPS, nothing else reachable, client address, backup and restore, a deployment that
 # goes wrong and one that goes well. SMOKE_BUILD=0 uses the prontobadante-*:local images.
-# Uses its own project name and volumes, removed at the end. Needs ports 80 and 443 free.
+# Uses its own project name and volumes, removed at the end. Needs ports 80 and 443 of 127.0.0.1 free.
 set -euo pipefail
 cd "$(dirname "$0")"
 work=$(mktemp -d)
@@ -18,6 +18,7 @@ sed -e 's/^DOMAIN=.*/DOMAIN=demo.example.org/' \
   -e "s/^DEMO_PASSWORD=.*/DEMO_PASSWORD=$(openssl rand -hex 16)/" \
   -e "s/^BACKUP_AGE_RECIPIENT=.*/BACKUP_AGE_RECIPIENT=$(age-keygen -y "$work/key.txt")/" \
   env.prod.example >../.env
+echo "PUBLISH_ON=127.0.0.1:" >>../.env
 dc() {
   VERSION=$(basename "$(readlink "$ROOT/current")") \
     docker compose -f "$ROOT/current/infra/compose.prod.yml" --env-file "$ROOT/.env" "$@"

@@ -21,6 +21,7 @@ from app.matching.criteria import DEFAULT_WEIGHTS
 from app.models import (
     AuditLog,
     Availability,
+    CallbackRequest,
     Caregiver,
     CaregiverLanguage,
     CaregiverSkill,
@@ -31,6 +32,7 @@ from app.models import (
     Match,
     MatchCandidate,
     Municipality,
+    PastOutcome,
     Qualification,
     Requester,
     ScoringWeights,
@@ -42,6 +44,8 @@ from app.schemas.caregivers import CaregiverApplicationIn
 from app.schemas.requests import CareRequestIn
 
 WIPE_ORDER = [
+    CallbackRequest,
+    PastOutcome,
     LlmCall,
     Job,
     AuditLog,

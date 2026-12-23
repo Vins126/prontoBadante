@@ -35,11 +35,12 @@ erDiagram
   requesters { uuid id PK string first_name string last_name string email string relationship_to_recipient bool prefers_phone_call }
   care_recipients { uuid id PK uuid requester_id FK string first_name int birth_year string municipality_code FK string street string house_number string postal_code float lat float lon text_array functional_needs text_array languages text_array diet text religious_practices_to_respect bool pets_at_home }
   callback_requests { uuid id PK string first_name string phone UK "canonical, deleted after the call or 30 days" timestamptz created_at }
-  care_requests { uuid id PK string status string care_type int_array weekdays date start_date date end_date bool private_room_available string intimate_care_gender_preference text free_text jsonb extracted timestamptz consent_declared_at timestamptz consent_confirmed_at }
+  care_requests { uuid id PK string status string care_type int_array weekdays date start_date date end_date bool private_room_available string intimate_care_gender_preference text free_text jsonb extracted timestamptz consent_declared_at timestamptz consent_confirmed_at timestamptz closed_at }
   scoring_weights { int version PK jsonb weights bool is_active }
   matches { uuid id PK uuid request_id FK string status string model string prompt_version int weights_version FK uuid selected_candidate_id FK string sent_channel text sent_note timestamptz family_accepted_at string outcome string follow_up_status }
   match_candidates { uuid id PK uuid match_id FK uuid caregiver_id FK int rank numeric score_percent jsonb criterion_scores jsonb strengths jsonb weaknesses }
   llm_calls { uuid id PK uuid match_id FK string purpose string model string prompt_version int input_tokens int output_tokens numeric cost_usd int latency_ms bool success }
+  past_outcomes { uuid id PK int year string care_type string outcome string follow_up_status int rank jsonb criterion_scores string model string prompt_version int weights_version }
   audit_logs { bigint id PK uuid actor_user_id FK string action string entity_type string entity_id }
   jobs { uuid id PK string kind jsonb payload string status int progress int attempts }
 ```
