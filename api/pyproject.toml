@@ -29,9 +29,12 @@ dev = [
     "ruff>=0.8",
     "mypy>=1.13",
     { include-group = "learning" },
+    { include-group = "phone" },
 ]
 # Only for app/matching/learning.py: not in the image of the API.
 learning = ["lightgbm>=4.6"]
+# Only for app/phone/line.py: not in the image of the API, but in the one of the phone line.
+phone = ["faster-whisper>=1.1", "numpy>=2", "websockets>=15"]
 
 [tool.uv]
 package = false
@@ -59,7 +62,7 @@ plugins = ["pydantic.mypy"]
 exclude = ["migrations/"]
 
 [[tool.mypy.overrides]]
-module = ["faker.*", "lightgbm.*"]
+module = ["faker.*", "lightgbm.*", "faster_whisper.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

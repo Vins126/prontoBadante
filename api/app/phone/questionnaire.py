@@ -52,6 +52,7 @@ class Question:
     understand: Callable[[str, date], Any]
     repeat: Callable[[Any], str] | None  # None: a yes or no, already explicit
     when: Callable[[dict[str, Any]], bool] = lambda answers: True
+    hint: str | None = None
 
 
 _RELATIONSHIP_NAMES = {
@@ -112,8 +113,9 @@ FIRST_NAME = Question(
 )
 PHONE = Question(
     "phone",
-    "A quale numero di telefono possiamo richiamarla?",
-    "Mi dica il numero una cifra alla volta, oppure lo scriva sulla tastiera e prema cancelletto.",
+    "A quale numero possiamo richiamarla? Lo scriva sulla tastiera e poi prema cancelletto, "
+    "oppure lo dica una cifra alla volta.",
+    "Scriva il numero con i tasti del telefono. Alla fine prema cancelletto.",
     lambda text, today: understand.phone_number(text),
     lambda phone: f"Il numero è {' '.join(phone.removeprefix('+39'))}.",
 )
@@ -128,6 +130,7 @@ CARE = (
         "Per esempio: per mia madre, oppure: per me.",
         lambda text, today: understand.relationship(text),
         lambda value: f"Cerca assistenza {_RELATIONSHIP_NAMES[value]}.",
+        hint="Per me, per mia madre, mio padre, mio marito, mia moglie, mia nonna.",
     ),
     Question(
         "recipient_first_name",
@@ -143,6 +146,7 @@ CARE = (
         "Mi dica solo l'anno, per esempio: millenovecentoquaranta.",
         understand.birth_year,
         lambda year: f"È nata nel {year}.",
+        hint="È nata nel millenovecentoquaranta, nel 1938.",
     ),
     Question(
         "municipality_code",
@@ -150,6 +154,7 @@ CARE = (
         "Mi dica solo il nome del comune, per esempio: Bologna.",
         lambda text, today: understand.municipality(text),
         lambda place: f"Abita a {place['name']}.",
+        hint="Abita a Bologna, a Modena, a Imola, a Reggio Emilia.",
     ),
     Question(
         "functional_needs",
@@ -158,6 +163,8 @@ CARE = (
         "Dica una o più cose, per esempio: lavarsi e cucinare.",
         lambda text, today: understand.needs(text),
         lambda found: f"Serve aiuto per: {_join([understand.NEED_NAMES[n] for n in found])}.",
+        hint="Lavarsi, vestirsi, camminare, medicine, "
+        "cucinare, mangiare, bagno, pulizie, spesa, compagnia.",
     ),
     Question(
         "care_type",
@@ -166,6 +173,7 @@ CARE = (
         "Dica: di giorno, di notte, alcune ore, oppure: in convivenza.",
         lambda text, today: understand.care_type(text),
         lambda value: f"Le serve {_CARE_TYPE_NAMES[value]}.",
+        hint="Di giorno, di notte, alcune ore, in convivenza.",
     ),
     Question(
         "weekdays",
@@ -173,6 +181,7 @@ CARE = (
         "Per esempio: dal lunedì al venerdì, oppure: tutti i giorni.",
         lambda text, today: understand.weekdays(text),
         lambda days: f"I giorni sono: {_spoken_days(days)}.",
+        hint="Lunedì, martedì, mercoledì, giovedì, venerdì, sabato, domenica, tutti i giorni.",
     ),
     Question(
         "start_time",
@@ -181,6 +190,7 @@ CARE = (
         lambda text, today: understand.clock_time(text),
         lambda value: f"Arriva {_spoken_time(value)}.",
         when=_not_live_in,
+        hint="Alle nove, alle 13, alle 15 e 30.",
     ),
     Question(
         "end_time",
@@ -189,6 +199,7 @@ CARE = (
         lambda text, today: understand.clock_time(text),
         lambda value: f"Va via {_spoken_time(value)}.",
         when=_not_live_in,
+        hint="Alle nove, alle 13, alle 15 e 30.",
     ),
     Question(
         "private_room_available",
@@ -204,6 +215,7 @@ CARE = (
         "Per esempio: da subito, da lunedì, oppure: dal quindici gennaio.",
         understand.start_date,
         lambda value: f"Si comincia {_spoken_date(value)}.",
+        hint="Da subito, da lunedì, dal 15 gennaio, dal primo febbraio.",
     ),
 )
 
@@ -224,7 +236,7 @@ CONSENT_AGAIN = Say(
     "Dica sì se possiamo farle queste domande, oppure no. Può premere uno per sì e due per no.",
     "consent-again",
 )
-IS_IT_RIGHT = Say("È giusto?", "right")
+IS_IT_RIGHT = Say("È giusto? Dica sì o no.", "right")
 IS_IT_RIGHT_AGAIN = Say("Dica sì oppure no. Può premere uno per sì e due per no.", "right-again")
 SORRY = Say("Mi scusi, non ho capito.", "sorry")
 LET_US_RETRY = Say("Mi scusi, riproviamo.", "retry")
@@ -239,6 +251,12 @@ DONE = Say(
     "solo dopo cominceremo a cercare. Arrivederci.",
     "done",
 )
+BUSY = Say(
+    "In questo momento tutte le linee sono occupate. Provi a richiamare tra qualche minuto. "
+    "Arrivederci.",
+    "busy",
+)
+NOBODY = Say("In questo momento non riesco a passarle una persona.", "nobody")
 NO_CONTACT = Say(
     "Non sono riuscito a capire il suo numero. Provi a richiamare più tardi. Arrivederci.",
     "no_contact",
@@ -257,7 +275,7 @@ def fixed_sentences() -> list[Say]:
     ]
     return [
         *(WELCOME, CONSENT, CONSENT_AGAIN, IS_IT_RIGHT, IS_IT_RIGHT_AGAIN, SORRY, LET_US_RETRY),
-        *(TO_A_PERSON, WILL_CALL, NO_PROBLEM, DONE, NO_CONTACT),
+        *(TO_A_PERSON, WILL_CALL, NO_PROBLEM, DONE, NO_CONTACT, NOBODY, BUSY),
         *questions,
     ]
 
@@ -305,16 +323,34 @@ class Call:
             care["municipality_code"] = place["istat_code"]
         return PhoneAnswers(requester_first_name=self.first_name, **care)
 
+    @property
+    def hint(self) -> str | None:
+        """Words that help the recognition. For a yes or no it was tried on sounds that are neither
+        (television, noise, other people talking): it adds no false yes."""
+        if self.expects_yes_or_no:
+            return "Sì. No."
+        return self._question.hint if self._question else None
+
     # -- the conversation ----------------------------------------------------------------------
 
     def start(self) -> Turn:
         return self._ask_next(WELCOME)
 
+    def nobody_answered(self) -> Turn:
+        """Instead of `start`, when the operators' phone rang in vain: only a number to call."""
+        self._person_available = False
+        turn = self._to_a_person()
+        return Turn((NOBODY, *turn.say), turn.then)
+
+    def no_free_line(self) -> Turn:
+        """Instead of `start`, with too many calls at once. A known number is called back."""
+        return self._finish(WILL_CALL if "phone" in self._answers else BUSY)
+
     def hear(self, text: str) -> Turn:
         """The words of the caller, or the keys pressed. Empty: silence."""
         if self.finished:
             raise RuntimeError("the call is over")
-        waiting_for_yes = self._asking_consent or self._heard is not None or self._is_yes_or_no()
+        waiting_for_yes = self.expects_yes_or_no
         if text.strip() == "0" or understand.wants_a_person(text):
             return self._to_a_person()
         if waiting_for_yes:
@@ -325,8 +361,11 @@ class Call:
             return self._hear_confirmation(text)
         return self._hear_answer(text)
 
-    def _is_yes_or_no(self) -> bool:
-        return self._question is not None and self._question.repeat is None
+    @property
+    def expects_yes_or_no(self) -> bool:
+        """One key is a whole answer: 1, 2, or 0 for a person."""
+        only_yes_or_no = self._question is not None and self._question.repeat is None
+        return self._asking_consent or self._heard is not None or only_yes_or_no
 
     def _hear_consent(self, text: str) -> Turn:
         answer = understand.yes_or_no(text)

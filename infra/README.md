@@ -121,6 +121,34 @@ Off until both are set in `.env`: the `documents` profile, which starts ClamAV, 
 While it starts or is stopped the upload answers "try later": no file is kept unchecked. Never publish
 port 3310: clamd has no password.
 
+## Phone line, for tests only (ADR 0011)
+
+No real number: that needs a provider, a budget and the DPIA first. It is not in `compose.prod.yml`.
+
+**From the browser.** Set `PHONE_DEMO_URL=ws://localhost:8090` in `.env`, then
+`docker compose --profile phone up --build`. The home page has a link to `/telefonata`: the assistant
+"calls", and you talk through the microphone. Browsers give it only to `localhost` or HTTPS pages.
+The first build takes some minutes and about 4 GB of disk.
+
+**From a test switchboard.** Set `PHONE_TEST_PASSWORD` (12 characters or more) and add
+`--profile switchboard`. In a softphone on the same computer: user `prova`, that password, server
+`127.0.0.1`, UDP, and call `100`. A second softphone as `operatore` takes the calls passed to a
+person, in the hours of `PHONE_PERSON_HOURS`.
+
+Either way the answers are in the operator's area, as a draft or a request to be called back.
+
+| Service | What | License |
+|---|---|---|
+| `switchboard` | Asterisk 22: the phones, the keys, the passage to a person | GPL-2.0 |
+| `phone` | our program: `api/app/phone/line.py`, with faster-whisper | Apache-2.0, MIT |
+| `voice` | Piper: says what no person recorded | GPL-3.0 |
+
+Never publish ports 9092, 4573 and 5000: those services trust whoever calls them. Port 8090 accepts
+only pages of `WEB_BASE_URL`, but anyone who opens one can call: it is for this computer only.
+
+To record the questions with a real voice, make one WAV file for each fixed sentence, named as its
+clip (`fixed_sentences()` in `questionnaire.py`), and set `PHONE_CLIPS_DIR`.
+
 ## Street search (ADR 0007)
 
 `docker compose --profile maps up --build` also starts Photon with the OpenStreetMap streets of

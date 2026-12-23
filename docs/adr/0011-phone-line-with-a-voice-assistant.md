@@ -62,6 +62,34 @@ machine next to the rest. If it does not, a larger server is needed.
 
 Stop after step 2 if the delay is over two seconds or one answer in five has to be repeated.
 
+## Measured on 23 December 2026
+`eval/phone_calls.py`: 20 invented calls spoken by a synthetic voice, spoiled like a phone line, on 4
+x86 cores with two recognitions at a time. The caller says yes only when the assistant repeats the
+right thing.
+
+| Line | Calls finished | Answers repeated | Wrong accepted |
+|---|---|---|---|
+| Good | 3 of 4 | 5 of 39 | 0 |
+| Slow and low voice | 3 of 4 | 7 of 39 | 0 |
+| Noise, 12 dB under the voice | 1 of 4 | 5 of 19 | 0 |
+| Television, 20 dB under | 1 of 4 | 2 of 27 | 0 |
+| Television, 12 dB under | 1 of 4 | 7 of 22 | 0 |
+
+- Answers repeated: 26 of 146, 18%, just under the limit of one in five. With noise it is over.
+- A call that does not finish goes to a person or is called back: rule 4. Most stop on a name alone,
+  like "Luigi", or on a yes not heard. Nine finished out of twenty is not enough for a real service.
+- Recognition: half within 1.5 seconds, 95% within 2.3, with two at a time. It starts at the first
+  pause of 0.4 seconds, without waiting for the end. In a whole call from the browser, alone on the
+  machine, the reply came 1.4 seconds after the last word (median), 1.7 at most.
+- A synthetic voice is clearer than an old person on a mobile phone. The arm64 server was not tried.
+
+So: good for the demo and for tests, not yet for a real number.
+
+## Simulated call
+The demo has no number. A page of the site plays the phone: the assistant "calls", the visitor answers
+and talks through the microphone (`/telefonata`). Same program, same conversation, same drafts: only the
+way the sound arrives changes (`api/app/phone/browser.py`).
+
 ## Alternatives
 - **Call back only (#59).** Already built, costs nothing, and a person talks to the family. Enough until
   the calls are more than the operators can handle.

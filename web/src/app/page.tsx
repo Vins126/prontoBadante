@@ -28,6 +28,8 @@ const FOOTER_LINK =
 export default function Home() {
   // Set when the site is built. Without a number the page does not mention the phone.
   const phone = process.env.NEXT_PUBLIC_CONTACT_PHONE?.trim();
+  // The demo has no real number: the assistant calls in a page instead.
+  const simulatedCall = !phone && process.env.NEXT_PUBLIC_PHONE_DEMO_URL?.trim();
 
   return (
     <div className="flex flex-1 flex-col">
@@ -79,6 +81,20 @@ export default function Home() {
                   Sono una badante
                 </Link>
               </nav>
+              {simulatedCall && (
+                <a
+                  href="/telefonata"
+                  target="_blank"
+                  rel="noopener"
+                  className={`inline-flex min-h-11 items-center gap-2 self-start text-lg font-bold underline underline-offset-4 hover:no-underline ${ON_DARK}`}
+                >
+                  <Phone className="size-5 shrink-0" aria-hidden="true" />
+                  <span>
+                    Preferisci parlare? Fatti chiamare{" "}
+                    <span className="font-normal">(prova, in una nuova scheda)</span>
+                  </span>
+                </a>
+              )}
             </div>
             <ArmchairIllustration className="mx-auto block w-full max-w-sm lg:mx-0 lg:max-w-lg lg:flex-1" />
           </div>
