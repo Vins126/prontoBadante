@@ -509,6 +509,24 @@ test("5. nobody fits: the operator proposes the closest caregiver and edits the 
   await expect(main.getByText("Giorni e orari").first()).toBeVisible();
   await choices.first().check();
   await expectNoSeriousA11yViolations(operator, "search with no result");
+
+  // Why not another caregiver? Each requirement, asked and offered.
+  await main.getByText("Perché non un'altra badante?").click();
+  await main.getByLabel("Nome o cognome della badante").fill("a");
+  await main.getByRole("search").getByRole("button", { name: "Cerca" }).click();
+  await main.getByRole("list", { name: "Badanti trovate" }).getByRole("button").first().click();
+  const checks = main.getByRole("list", { name: "Requisiti" }).getByRole("listitem");
+  await expect(checks).toHaveCount(9);
+  await expect(checks.filter({ hasText: "non basta" })).not.toHaveCount(0);
+  const wide = operator.viewportSize()!;
+  await operator.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await operator.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ),
+  ).toBe(0);
+  await expectNoSeriousA11yViolations(operator, "why not her, on a phone");
+  await operator.setViewportSize(wide);
   await main.getByRole("button", { name: "Invia per email" }).click();
   await expect(main.getByText(/Ultimo contatto: email/)).toBeVisible();
 

@@ -2,6 +2,17 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-23: K25 "why not her?" (#110)
+- Under a proposal, "Perché non un'altra badante?": the operator looks for a caregiver by name and reads
+  each requirement, asked and offered, passed or not. Same filters as a search, same words as the
+  alternatives; busy, suspended and not yet approved are explained.
+- If she passes all of them: her place among the ones judged and the percentage, or that she was beyond
+  the 12 the AI reads, or that she was not there then. Also when the family refused her, or she is the one
+  being replaced.
+- Nothing is read until the operator asks; each answer is audited.
+- **Not verified:** the requirements are the ones of today, the place is the one of the last search. For
+  searches made before #109 nobody knows who was judged, and it says to search again.
+
 ## 2026-12-23: K24 try new weights before saving them (#109)
 - "Prova sulle ricerche fatte" under the weights: in the last 50 searches, who would enter or leave the
   first three, with the percentages now and then. Only arithmetic on saved scores, with the same code a

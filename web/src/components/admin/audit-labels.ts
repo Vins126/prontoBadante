@@ -14,6 +14,7 @@ export const AUDIT_ACTIONS: Record<string, string> = {
   "request.consent_confirmed": "Ha confermato il consenso",
   "request.amended": "Ha modificato una richiesta",
   "request.alternatives_viewed": "Ha visto le alternative",
+  "request.caregiver_compared": "Ha chiesto perché una badante non è proposta",
   "request.family_contacted": "Ha sentito la famiglia",
   "request.diary_viewed": "Ha letto il diario di una richiesta",
   "request.note_added": "Ha scritto una nota",

@@ -28,6 +28,7 @@ import {
   type MatchOutcome,
 } from "./labels";
 import { NoMatchPanel } from "./no-match-panel";
+import { WhyNotHer } from "./why-not-her";
 import { RequestRecap } from "./request-recap";
 
 const POLL_MS = 2000;
@@ -279,6 +280,9 @@ export function MatchCard({ requestId, matchId, jobId }: MatchCardProps) {
             )
           }
         />
+      ) : null}
+      {match && step !== "running" && step !== "failed" ? (
+        <WhyNotHer requestId={requestId} />
       ) : null}
     </main>
   );

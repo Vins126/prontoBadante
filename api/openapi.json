@@ -2182,6 +2182,63 @@
         }
       }
     },
+    "/requests/{request_id}/why-not/{caregiver_id}": {
+      "get": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Get Why Not",
+        "description": "Why this caregiver is not among the proposed ones: each requirement, asked and offered.\n\nComputed by code, no LLM. Shows health-related data (needed skills): writes an audit entry.",
+        "operationId": "get_why_not_requests__request_id__why_not__caregiver_id__get",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          },
+          {
+            "name": "caregiver_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Caregiver Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhyNotOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/requests/{request_id}/family-contact": {
       "post": {
         "tags": [
@@ -5523,6 +5580,34 @@
         "title": "CcnlLevel",
         "description": "Indicative level of the domestic work national contract (CCNL lavoro domestico)."
       },
+      "CheckOut": {
+        "properties": {
+          "filter": {
+            "$ref": "#/components/schemas/HardFilter"
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "requested_it": {
+            "type": "string",
+            "title": "Requested It"
+          },
+          "offered_it": {
+            "type": "string",
+            "title": "Offered It"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "filter",
+          "passed",
+          "requested_it",
+          "offered_it"
+        ],
+        "title": "CheckOut"
+      },
       "CloseReason": {
         "type": "string",
         "enum": [
@@ -8269,6 +8354,92 @@
           "searches"
         ],
         "title": "WeightsPreviewOut"
+      },
+      "WhyNotOut": {
+        "properties": {
+          "caregiver_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Caregiver Id"
+          },
+          "caregiver_name": {
+            "type": "string",
+            "title": "Caregiver Name"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/WhyNotReason"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place",
+            "description": "In the last search"
+          },
+          "judged": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Judged",
+            "description": "How many the last search compared"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CheckOut"
+            },
+            "type": "array",
+            "title": "Checks",
+            "description": "Every hard filter, on the data of today"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "caregiver_id",
+          "caregiver_name",
+          "reason",
+          "place",
+          "judged",
+          "percent",
+          "checks"
+        ],
+        "title": "WhyNotOut"
+      },
+      "WhyNotReason": {
+        "type": "string",
+        "enum": [
+          "proposed",
+          "declined",
+          "replaced",
+          "requirements",
+          "ranked_lower",
+          "not_judged",
+          "not_then",
+          "not_searched"
+        ],
+        "title": "WhyNotReason",
+        "description": "Why a caregiver is not proposed, or that she is. Computed, never stored."
       }
     }
   }
