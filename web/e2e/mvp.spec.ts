@@ -635,6 +635,18 @@ test("the admin gives a family its data and erases it", async ({ browser }) => {
   expect(data.care_requests[0].id).toBe(REQUEST_FOR_WEIGHTS);
   expect(data.matches.length).toBeGreaterThan(0);
 
+  await admin.getByRole("link", { name: "Chi ha visto questi dati" }).click();
+  await admin.waitForURL(/\/admin\/accessi\?dati=/);
+  await admin.reload(); // without the notices of before, which fade out while axe looks
+  const log = admin.getByRole("table", { name: "Registro degli accessi" });
+  await expect(log.getByRole("cell", { name: "Ha copiato i dati di una famiglia" })).toBeVisible();
+  await expect(log.getByRole("cell", { name: "Operatore Demo" }).first()).toBeVisible();
+  await expectNoSeriousA11yViolations(admin, "access log");
+  await admin.goto("/admin/utenti");
+  await expect(admin.getByRole("list", { name: "Account" })).toContainText("Operatore Demo");
+  await expectNoSeriousA11yViolations(admin, "accounts");
+  await admin.goto(`/operatore/richieste/${REQUEST_FOR_WEIGHTS}`);
+
   await admin.getByRole("button", { name: "Cancella i dati" }).click();
   await admin.getByLabel("Scrivi CANCELLA per confermare").fill("CANCELLA");
   await admin.getByRole("button", { name: "Cancella per sempre" }).click();

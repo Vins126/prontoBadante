@@ -2,11 +2,12 @@
 
 import hashlib
 import uuid
+from datetime import date
 from typing import Annotated
 
 from argon2 import PasswordHasher
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
-from sqlalchemy import func, select
+from sqlalchemy import ColumnElement, Date, cast, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -164,16 +165,53 @@ def list_audit(
     session: DbSession,
     page: Annotated[int, Query(ge=1)] = 1,
     size: Annotated[int, Query(ge=1, le=200)] = 50,
+    actor_id: Annotated[uuid.UUID | None, Query(description="Who did it")] = None,
+    entity_id: Annotated[uuid.UUID | None, Query(description="Whose data")] = None,
+    action: Annotated[str | None, Query(max_length=60, pattern=r"^[a-z_]+\.[a-z_]+$")] = None,
+    from_day: Annotated[date | None, Query(description="Day in Italy, included")] = None,
+    to_day: Annotated[date | None, Query(description="Day in Italy, included")] = None,
 ) -> Page[AuditEntryOut]:
     # Newest first by insertion order. `at` is the transaction start: a transaction that
     # started earlier can insert later, so ordering by `at` would not follow the ids.
-    total = session.scalar(select(func.count()).select_from(AuditLog)) or 0
+    day = cast(func.timezone("Europe/Rome", AuditLog.at), Date)
+    wanted: list[ColumnElement[bool]] = []
+    if actor_id is not None:
+        wanted.append(AuditLog.actor_user_id == actor_id)
+    if entity_id is not None:
+        wanted.append(AuditLog.entity_id == str(entity_id))
+    if action is not None:
+        wanted.append(AuditLog.action == action)
+    if from_day is not None:
+        wanted.append(day >= from_day)
+    if to_day is not None:
+        wanted.append(day <= to_day)
+    total = session.scalar(select(func.count()).select_from(AuditLog).where(*wanted)) or 0
     offset = (page - 1) * size
     if offset > _BIGINT_MAX:  # the database would answer 500
         return Page[AuditEntryOut](items=[], total=total)
-    rows = session.scalars(select(AuditLog).order_by(AuditLog.id.desc()).offset(offset).limit(size))
+    rows = session.execute(
+        select(AuditLog, User.full_name)
+        .outerjoin(User, User.id == AuditLog.actor_user_id)
+        .where(*wanted)
+        .order_by(AuditLog.id.desc())
+        .offset(offset)
+        .limit(size)
+    )
     return Page[AuditEntryOut](
-        items=[AuditEntryOut.model_validate(row) for row in rows], total=total
+        items=[
+            AuditEntryOut(
+                id=row.id,
+                at=row.at,
+                actor_user_id=row.actor_user_id,
+                actor_name=name,
+                actor_kind=row.actor_kind,
+                action=row.action,
+                entity_type=row.entity_type,
+                entity_id=row.entity_id,
+            )
+            for row, name in rows
+        ],
+        total=total,
     )
 
 

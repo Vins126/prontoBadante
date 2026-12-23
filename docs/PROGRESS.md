@@ -2,6 +2,16 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: pages for the accounts and the access log (#98)
+- `/admin/utenti`: staff accounts, a new one, disable and enable, a new second factor after a lost
+  phone. Every change asks for a confirmation; nobody can touch the own account.
+- `/admin/accessi`: who did what and when, in Italian, by person, action and period. From a request
+  or a caregiver, "Chi ha visto questi dati" shows only the rows about them.
+- `GET /admin/audit` takes the filters and returns the name of who acted. A test fails when the API
+  writes an action without an Italian label.
+- **Not verified:** Safari. Caregivers' accounts can be disabled from the API only. The log says that
+  a proposal was opened, but not from which request.
+
 ## 2026-12-22: forgotten passwords and disabled accounts (#97)
 - "Password dimenticata?" on the login page: a link by email, valid 30 minutes and once, for staff
   and caregivers. The answer is the same for addresses without an account, and the lookup comes

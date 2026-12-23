@@ -2787,6 +2787,100 @@
               "default": 50,
               "title": "Size"
             }
+          },
+          {
+            "name": "actor_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Who did it",
+              "title": "Actor Id"
+            },
+            "description": "Who did it"
+          },
+          {
+            "name": "entity_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Whose data",
+              "title": "Entity Id"
+            },
+            "description": "Whose data"
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 60,
+                  "pattern": "^[a-z_]+\\.[a-z_]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          },
+          {
+            "name": "from_day",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Day in Italy, included",
+              "title": "From Day"
+            },
+            "description": "Day in Italy, included"
+          },
+          {
+            "name": "to_day",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Day in Italy, included",
+              "title": "To Day"
+            },
+            "description": "Day in Italy, included"
           }
         ],
         "responses": {
@@ -3368,6 +3462,18 @@
             ],
             "title": "Actor User Id"
           },
+          "actor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Name",
+            "description": "Empty for families, the system, erased accounts"
+          },
           "actor_kind": {
             "type": "string",
             "title": "Actor Kind"
@@ -3398,6 +3504,7 @@
           "id",
           "at",
           "actor_user_id",
+          "actor_name",
           "actor_kind",
           "action",
           "entity_type",
