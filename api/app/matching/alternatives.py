@@ -19,6 +19,7 @@ from app.matching.declined import declined_caregivers
 from app.matching.filters import (
     CaregiverFacts,
     Excluded,
+    FilterResult,
     RequestFacts,
     Slot,
     apply_hard_filters,
@@ -154,6 +155,43 @@ def differences(req: RequestFacts, item: Excluded) -> list[DifferenceOut]:
     return result
 
 
+class ActiveCaregivers:
+    """Every active caregiver with her hours already taken, read once for one or more requests."""
+
+    def __init__(self, session: Session) -> None:
+        self._session = session
+        self.by_id = {
+            c.id: c
+            for c in session.scalars(
+                select(Caregiver)
+                .where(Caregiver.status == CaregiverStatus.ACTIVE)
+                .options(
+                    selectinload(Caregiver.skills),
+                    selectinload(Caregiver.qualifications),
+                    selectinload(Caregiver.availabilities),
+                )
+            )
+        }
+        self._taken = commitments_of(session, self.by_id.keys())
+        self._towns = {m.istat_code: m for m in session.scalars(select(Municipality))}
+
+    def compare(self, request: CareRequest) -> tuple[RequestFacts, FilterResult]:
+        """The hard filters, without who the family already declined."""
+        recipient, towns = request.care_recipient, self._towns
+        req = RequestFacts.from_model(
+            request, *point_of(recipient, towns[recipient.municipality_code])
+        )
+        declined = declined_caregivers(self._session, request.id)
+        facts = [
+            CaregiverFacts.from_model(
+                c, *caregiver_point(c, recipient, towns), commitments=self._taken.get(c.id, ())
+            )
+            for c in self.by_id.values()
+            if c.id not in declined
+        ]
+        return req, apply_hard_filters(req, facts)
+
+
 def find_alternatives(session: Session, request_id: uuid.UUID) -> AlternativesResult:
     """Compare the request, as it is now, with every active caregiver."""
     request = session.scalar(
@@ -163,42 +201,11 @@ def find_alternatives(session: Session, request_id: uuid.UUID) -> AlternativesRe
     )
     if request is None:
         raise LookupError(f"care request {request_id} not found")
-    caregivers = {
-        c.id: c
-        for c in session.scalars(
-            select(Caregiver)
-            .where(
-                Caregiver.status == CaregiverStatus.ACTIVE,
-                Caregiver.id.not_in(declined_caregivers(session, request_id)),
-            )
-            .options(
-                selectinload(Caregiver.skills),
-                selectinload(Caregiver.qualifications),
-                selectinload(Caregiver.availabilities),
-            )
-        )
-    }
-    codes = {c.municipality_code for c in caregivers.values()}
-    recipient = request.care_recipient
-    codes.add(recipient.municipality_code)
-    towns = {
-        m.istat_code: m
-        for m in session.scalars(select(Municipality).where(Municipality.istat_code.in_(codes)))
-    }
-    req = RequestFacts.from_model(request, *point_of(recipient, towns[recipient.municipality_code]))
-    taken = commitments_of(session, caregivers.keys())
-    result = apply_hard_filters(
-        req,
-        [
-            CaregiverFacts.from_model(
-                c, *caregiver_point(c, recipient, towns), commitments=taken.get(c.id, ())
-            )
-            for c in caregivers.values()
-        ],
-    )
+    active = ActiveCaregivers(session)
+    req, result = active.compare(request)
     alternatives = []
     for item in closest(result.excluded):
-        cg = caregivers[item.caregiver.id]
+        cg = active.by_id[item.caregiver.id]
         alternatives.append(
             AlternativeOut(
                 caregiver_id=cg.id,

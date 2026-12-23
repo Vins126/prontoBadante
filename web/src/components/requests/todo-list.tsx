@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { api, unwrap, useApi } from "@/lib/api/client";
 
-/** Checks, silent families and expiring certificates. Nothing to do: nothing is shown. */
+/** New compatible caregivers, checks, silent families and expiring certificates. Nothing to do: nothing is shown. */
 export function TodoList() {
   const { data, error, refetch } = useApi(
     async (signal) => unwrap(await api.GET("/todo", { signal, cache: "no-store" })),
@@ -29,6 +29,16 @@ export function TodoList() {
 
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" });
   const items = [
+    ...(data?.compatible_caregivers ?? []).map((item) => ({
+      key: `compatible-${item.request_id}`,
+      href: `/operatore/richieste/${item.request_id}`,
+      title: `Rifai la ricerca per ${item.requester_name}`,
+      detail: `Prima non c'era nessuno. ${
+        item.caregiver_names.length === 1
+          ? "Nuova badante compatibile"
+          : `Nuove badanti compatibili (${item.caregiver_names.length})`
+      }: ${item.caregiver_names.slice(0, 3).join(", ")}${item.caregiver_names.length > 3 ? "…" : "."}`,
+    })),
     ...(data?.follow_ups ?? []).map((item) => ({
       key: `check-${item.request_id}`,
       href: `/operatore/richieste/${item.request_id}`,

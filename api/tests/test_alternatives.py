@@ -9,7 +9,7 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.db import get_engine
@@ -27,8 +27,10 @@ from app.matching.filters import (
 )
 from app.models import (
     AuditLog,
+    Availability,
     Caregiver,
     CareRequest,
+    Job,
     LlmCall,
     Match,
     MatchCandidate,
@@ -419,3 +421,59 @@ def test_new_endpoints_need_a_staff_session(client: TestClient) -> None:
     assert client.get(f"{base}/alternatives").status_code == 401
     assert client.post(f"{base}/family-contact", json={"channel": "phone"}).status_code == 401
     assert client.put(f"{base}/terms", json={}).status_code == 401
+
+
+@pytest.mark.db
+def test_operators_see_who_fits_after_a_search_without_results(
+    client: TestClient, session, operator, stuck, monkeypatch
+) -> None:
+    def no_llm(*_: object, **__: object) -> None:
+        raise AssertionError("LLM called without an operator")
+
+    monkeypatch.setattr("app.llm.client.LlmClient.complete_json", no_llm)
+
+    def listed() -> list[dict[str, object]]:
+        session.commit()
+        everything = client.get("/todo").json()["compatible_caregivers"]
+        return [item for item in everything if item["request_id"] == str(stuck.id)]
+
+    assert listed() == []
+    alternatives = client.get(f"/requests/{stuck.id}/alternatives").json()["alternatives"]
+    close = next(
+        a for a in alternatives if [d["filter"] for d in a["differences"]] == ["schedule_overlap"]
+    )
+    # A candidate with the right hours: nothing until an operator approves her.
+    caregiver = session.get(Caregiver, uuid.UUID(close["caregiver_id"]))
+    caregiver.status = CaregiverStatus.CANDIDATE
+    caregiver.availabilities.append(
+        Availability(
+            type=stuck.care_type,
+            weekdays=list(range(1, 8)),
+            available_from=stuck.start_date,
+        )
+    )
+    assert listed() == []
+    caregiver.status = CaregiverStatus.ACTIVE
+    jobs = session.scalar(select(func.count()).select_from(Job))
+    [item] = listed()
+    assert item["caregiver_names"] == [close["caregiver_display_name"]]
+    assert listed() == [item]  # looking again does not add another notice
+    [row] = session.scalars(
+        select(AuditLog)
+        .where(AuditLog.action == "todo.listed")
+        .order_by(AuditLog.id.desc())
+        .limit(1)
+    )
+    assert str(caregiver.id) in row.details["ids"]
+    assert caregiver.last_name not in str(row.details)
+    # Nothing starts by itself.
+    assert session.scalar(select(func.count()).select_from(Job)) == jobs
+    session.refresh(stuck)
+    assert stuck.status is RequestStatus.IN_REVIEW
+
+    # The operator runs the search again: the notice has done its work.
+    monkeypatch.undo()
+    _run(session, stuck.id, FakeLlm())
+    session.expire_all()
+    assert session.get(CareRequest, stuck.id).status is RequestStatus.PROPOSED
+    assert listed() == []

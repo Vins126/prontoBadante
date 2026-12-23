@@ -2010,6 +2010,21 @@ export interface components {
             period: components["schemas"]["Period"];
         };
         /**
+         * CompatibleCaregivers
+         * @description The last search found nobody, and now somebody passes the hard filters.
+         */
+        CompatibleCaregivers: {
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Requester Name */
+            requester_name: string;
+            /** Caregiver Names */
+            caregiver_names: string[];
+        };
+        /**
          * ContactChannel
          * @enum {string}
          */
@@ -2819,6 +2834,8 @@ export interface components {
         SoftCriterion: "skills_fit" | "experience" | "language" | "habits" | "religious_respect" | "intimate_care_preference" | "proximity" | "qualifications";
         /** TodoOut */
         TodoOut: {
+            /** Compatible Caregivers */
+            compatible_caregivers: components["schemas"]["CompatibleCaregivers"][];
             /** Follow Ups */
             follow_ups: components["schemas"]["FollowUpDue"][];
             /** Unanswered Proposals */

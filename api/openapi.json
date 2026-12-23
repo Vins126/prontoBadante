@@ -5206,6 +5206,35 @@
         "title": "CommitmentOut",
         "description": "Hours already given to a family, without anything about the family."
       },
+      "CompatibleCaregivers": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "requester_name": {
+            "type": "string",
+            "title": "Requester Name"
+          },
+          "caregiver_names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Caregiver Names"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "requester_name",
+          "caregiver_names"
+        ],
+        "title": "CompatibleCaregivers",
+        "description": "The last search found nobody, and now somebody passes the hard filters."
+      },
       "ContactChannel": {
         "type": "string",
         "enum": [
@@ -7228,6 +7257,13 @@
       },
       "TodoOut": {
         "properties": {
+          "compatible_caregivers": {
+            "items": {
+              "$ref": "#/components/schemas/CompatibleCaregivers"
+            },
+            "type": "array",
+            "title": "Compatible Caregivers"
+          },
           "follow_ups": {
             "items": {
               "$ref": "#/components/schemas/FollowUpDue"
@@ -7253,6 +7289,7 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
+          "compatible_caregivers",
           "follow_ups",
           "unanswered_proposals",
           "expiring_qualifications"
