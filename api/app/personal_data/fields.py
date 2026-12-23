@@ -87,6 +87,7 @@ FAMILY: dict[str, dict[str, str]] = {
         "follow_up_at": "Controllo fatto il",
         "follow_up_note": "Nota sul controllo",
     },
+    "request_notes": {"text": "Nota interna", "created_at": "Scritta il"},
     # The scores say how well a caregiver fits this family. The reasons describe the caregiver.
     "match_candidates": {
         "rank": "Posto",
@@ -192,6 +193,7 @@ ONLY_IF_CHOSEN = {
 
 # Texts written by people or by the AI: they can name others, somebody has to read them first.
 TO_READ = {
+    "text",
     "free_text",
     "extracted",
     "operator_note",
@@ -216,6 +218,7 @@ LEFT_OUT: dict[str, dict[str, str]] = {
         "assigned_operator_id": _STAFF,
     },
     "callback_requests": {"id": _LINK},
+    "request_notes": {"id": _LINK, "request_id": _LINK, "author_id": _STAFF},
     "caregivers": {"user_id": _LINK, "reviewed_by": _STAFF},
     "users": {
         "id": _LINK,
@@ -269,6 +272,7 @@ SECTIONS = {
     "care_requests": "Richiesta",
     "callback_requests": "Richiesta di essere richiamati",
     "matches": "Ricerche della badante",
+    "request_notes": "Note interne",
     "match_candidates": "Risultati delle ricerche",
     "llm_calls": "Passaggi al servizio AI",
     "caregivers": "Profilo",

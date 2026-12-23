@@ -41,6 +41,7 @@ from app.models import (
     PastOutcome,
     Qualification,
     Requester,
+    RequestNote,
     User,
 )
 from app.models.enums import CaregiverStatus, RequestStatus
@@ -237,6 +238,10 @@ def _leave_matches(session: Session, caregiver: Caregiver) -> list[uuid.UUID]:
             note = getattr(match, column)
             if note and (chosen or names.search(note)):
                 setattr(match, column, None)
+    requests = {request.id for _, request, _ in found}
+    for written in session.scalars(select(RequestNote).where(RequestNote.request_id.in_(requests))):
+        if names.search(written.text):
+            session.delete(written)
     session.flush()
     ids = [candidate.id for _, _, candidate in found]
     session.execute(delete(MatchCandidate).where(MatchCandidate.id.in_(ids)))

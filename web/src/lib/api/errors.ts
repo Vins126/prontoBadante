@@ -646,6 +646,9 @@ function matchStringDetail(rawDetail: string, status: number): DetailMapping | n
     if (normalized === "close the request before erasing it") {
       return { message: "Prima chiudi la richiesta, poi cancella i dati." };
     }
+    if (normalized === "the new operator has no active staff account") {
+      return { message: "L'account di questo operatore non è più attivo. Scegline un altro." };
+    }
     if (normalized === "caregiver is placed with a family") {
       return {
         message: "La badante lavora con una famiglia: prima registra la fine del rapporto.",

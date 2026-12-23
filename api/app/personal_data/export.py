@@ -20,6 +20,7 @@ from app.models import (
     Match,
     MatchCandidate,
     Requester,
+    RequestNote,
     User,
 )
 from app.personal_data.fields import (
@@ -57,6 +58,11 @@ def export_request(session: Session, request_id: uuid.UUID) -> PersonalDataOut |
             "care_requests": [request],
             "callback_requests": _callbacks(session, requester),
             "matches": matches,
+            "request_notes": session.scalars(
+                select(RequestNote)
+                .where(RequestNote.request_id == request_id)
+                .order_by(RequestNote.created_at)
+            ),
             "match_candidates": [c for match in matches for c in match.candidates],
             "llm_calls": session.scalars(
                 select(LlmCall).where(LlmCall.match_id.in_(match_ids)).order_by(LlmCall.created_at)

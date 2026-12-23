@@ -18,6 +18,7 @@ from app.models import (
     CareRequest,
     Match,
     MatchCandidate,
+    RequestNote,
     User,
 )
 from app.models.enums import CaregiverStatus, RequestStatus, Role
@@ -88,6 +89,7 @@ def test_the_copy_for_a_family(client: TestClient, session: Session, admin: User
     request = _family(session, mark)
     request.requester.phone = "+39 000 1234567"
     session.add(CallbackRequest(first_name=mark, phone="+390001234567"))
+    session.add(RequestNote(request_id=request.id, text=mark))
     match = _match(session, request, mark)
     candidate = session.get(MatchCandidate, match.selected_candidate_id)
     candidate.strengths = [caregiver_mark]
@@ -117,6 +119,7 @@ def test_the_copy_for_a_family(client: TestClient, session: Session, admin: User
 
     assert body["other_request_ids"] == [str(second.id)]
     assert "Richiesta: Testo libero" in body["texts_to_read"]
+    assert "Note interne: Nota interna" in body["texts_to_read"]
     summary = body["summary"]
     assert "PERSONA ASSISTITA" in summary
     assert "Tipo di assistenza: giorno" in summary

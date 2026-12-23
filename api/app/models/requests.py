@@ -94,6 +94,20 @@ class CareRequest(Base):
     care_recipient: Mapped[CareRecipient] = relationship()
 
 
+class RequestNote(Base):
+    """Written by an operator for the colleagues (#107). Never shown to the family or the LLM."""
+
+    __tablename__ = "request_notes"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    request_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("care_requests.id", ondelete="CASCADE"), index=True
+    )
+    author_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    text: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = created_at()
+
+
 class CallbackRequest(Base):
     """Only a first name and a phone, to be called back. Deleted after the call (#59)."""
 

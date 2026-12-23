@@ -2,6 +2,16 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: K22 diary, notes and change of operator (#107)
+- "Diario della richiesta" on the request page: what happened in order, from the access log rows that
+  move a request on, with who did it and the caregiver concerned. Page views stay out.
+- Internal notes (`request_notes`, migration `0014`): no family page, email or prompt reads them, and a
+  test lists the files that may. In the copy of a family's data they are marked to be read first. They
+  go with the request; those that name a caregiver go with her. Author or admin can delete one.
+- "Chi segue la richiesta" gives it to any active operator or admin, audited. The queue has "Solo le mie".
+- **Not verified:** nobody is told by email that a request was given to them. The diary of older
+  requests shows only what the access log already had.
+
 ## 2026-12-22: K19 a learned ranking, only in the shadow (#104)
 - `app/matching/learning.py`: cases from the answers of the families (seven scores, yes or no), a
   LightGBM model compared with the explicit weights on answers it has not seen. Under 200 answers, or

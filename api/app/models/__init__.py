@@ -11,7 +11,13 @@ from app.models.caregivers import (
 from app.models.geo import Municipality
 from app.models.matching import Match, MatchCandidate, PastOutcome, ScoringWeights
 from app.models.ops import AuditLog, Job, LlmCall
-from app.models.requests import CallbackRequest, CareRecipient, CareRequest, Requester
+from app.models.requests import (
+    CallbackRequest,
+    CareRecipient,
+    CareRequest,
+    Requester,
+    RequestNote,
+)
 from app.models.users import RememberedDevice, User
 
 __all__ = [
@@ -32,6 +38,7 @@ __all__ = [
     "PastOutcome",
     "Qualification",
     "RememberedDevice",
+    "RequestNote",
     "Requester",
     "ScoringWeights",
     "User",
