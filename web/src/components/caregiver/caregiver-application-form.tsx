@@ -330,7 +330,7 @@ function ApplicationForm() {
         >
           prontoBadante
         </Link>
-        <h1 className="text-base font-bold whitespace-nowrap text-foreground sm:text-2xl">
+        <h1 className="text-right text-base font-bold text-foreground sm:text-2xl">
           {t("Candidatura badante")}
         </h1>
       </header>

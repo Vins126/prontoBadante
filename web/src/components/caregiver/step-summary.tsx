@@ -110,7 +110,7 @@ export function LanguagesSummary({ state }: { state: CaregiverFormState }) {
     <ul className="mt-3 flex flex-wrap gap-2">
       {state.languages.map((item) => (
         <li key={item.id}>
-          <Badge variant="secondary" className="px-3 py-1 text-base">
+          <Badge variant="secondary" className="h-auto px-3 py-1 text-base whitespace-normal">
             {languageLabel(item.language, locale)} —{" "}
             {item.level ? label(LANGUAGE_LEVEL_LABELS[item.level as LanguageLevel]) : "—"}
           </Badge>

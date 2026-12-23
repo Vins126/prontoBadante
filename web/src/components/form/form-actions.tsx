@@ -51,7 +51,7 @@ export function FormActions({
       <Button
         type="submit"
         disabled={disabled}
-        className="min-h-14 flex-1 px-3 text-xl font-bold sm:ml-auto sm:flex-none sm:px-10"
+        className="h-auto min-h-14 min-w-0 flex-1 shrink px-3 text-xl font-bold whitespace-normal sm:ml-auto sm:flex-none sm:px-10"
       >
         {submitLabel}
         {submitIcon}

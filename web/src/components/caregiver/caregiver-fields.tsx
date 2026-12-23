@@ -640,7 +640,7 @@ export function CaregiverStepFields({
                 variant="outline"
                 size="lg"
                 onClick={refetchSkills}
-                className="min-h-11 w-fit text-base"
+                className="h-auto min-h-11 w-fit max-w-full py-1 text-base whitespace-normal"
               >
                 {t("Riprova a caricare le competenze")}
               </Button>
