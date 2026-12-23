@@ -36,6 +36,7 @@ import {
 import {
   DEFAULT_DRAFT,
   type CareRequestCreated,
+  type CareRequestIn,
   type FamilyFormDraft,
   type StepId,
   type StoredWizardState,
@@ -57,8 +58,15 @@ function formatIsoDateItalian(isoDate: string): string {
 
 const subscribeToNothing = () => () => {};
 
+/** An operator fills in the form for a person on the phone. Nothing is saved in the browser. */
+export interface AssistedForm {
+  draft: FamilyFormDraft;
+  send: (body: CareRequestIn) => Promise<CareRequestCreated>;
+  onSent: (created: CareRequestCreated) => void;
+}
+
 /** The saved answers live in the browser, so the questions render only in the browser. */
-export function FamilyRequestWizard() {
+export function FamilyRequestWizard({ assisted }: { assisted?: AssistedForm }) {
   const isBrowser = useSyncExternalStore(
     subscribeToNothing,
     () => true,
@@ -71,19 +79,19 @@ export function FamilyRequestWizard() {
       </p>
     );
   }
-  return <WizardForm />;
+  return <WizardForm assisted={assisted} />;
 }
 
-function WizardForm() {
-  const [saved] = useState(loadFamilyDraft);
+function WizardForm({ assisted }: { assisted?: AssistedForm }) {
+  const [saved] = useState(() => (assisted ? null : loadFamilyDraft()));
   const [draft, setDraft] = useState<FamilyFormDraft>(() =>
-    withSuggestedAnswers(saved?.draft ?? DEFAULT_DRAFT, todayInRomeIso()),
+    withSuggestedAnswers(assisted?.draft ?? saved?.draft ?? DEFAULT_DRAFT, todayInRomeIso()),
   );
   const [step, setStep] = useState<StepId>(saved?.step ?? "relationship");
   const [kept, setKept] = useState(saved?.kept ?? false);
   // Answers saved for later: offered only to a tab that has none of its own.
   const [resumable, setResumable] = useState<StoredWizardState | null>(() =>
-    saved ? null : loadKeptFamilyDraft(),
+    saved || assisted ? null : loadKeptFamilyDraft(),
   );
   const [showPhoneCallback, setShowPhoneCallback] = useState(false);
   const [callbackSent, setCallbackSent] = useState(false);
@@ -108,9 +116,9 @@ function WizardForm() {
 
   // Persist draft and current step on every change.
   useEffect(() => {
-    if (submitted || resumable) return;
+    if (assisted || submitted || resumable) return;
     saveFamilyDraft({ version: 1, step, draft, kept });
-  }, [draft, step, kept, submitted, resumable]);
+  }, [assisted, draft, step, kept, submitted, resumable]);
 
   // Move focus to the new question heading when switching steps (not on initial load).
   useEffect(() => {
@@ -269,6 +277,10 @@ function WizardForm() {
     submitLockRef.current = true;
     setIsSubmitting(true);
     try {
+      if (assisted) {
+        assisted.onSent(await assisted.send(payload));
+        return;
+      }
       const created = unwrap(
         await api.POST("/family/requests", {
           body: payload,
@@ -310,7 +322,7 @@ function WizardForm() {
     return <ResumeScreen onResume={() => handleResume(resumable)} onDelete={handleDeleteKept} />;
   }
 
-  const continueLaterButton = (
+  const continueLaterButton = !assisted && (
     <Button
       type="button"
       variant="ghost"
@@ -390,7 +402,7 @@ function WizardForm() {
                   ? "Riepilogo"
                   : `Domanda ${currentStepIndex + 1} di ${totalSteps}`}
           </p>
-          {!showPhoneCallback && !showContinueLater && (
+          {!assisted && !showPhoneCallback && !showContinueLater && (
             <Button
               type="button"
               variant="ghost"
@@ -413,7 +425,7 @@ function WizardForm() {
           className="h-2 w-full overflow-hidden rounded-full [&::-moz-progress-bar]:bg-brand [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-brand"
         />
 
-        {draft.prefersPhoneCall && !showPhoneCallback && (
+        {!assisted && draft.prefersPhoneCall && !showPhoneCallback && (
           <div
             role="note"
             aria-label={callbackSent ? "Ti chiamiamo noi" : "Richiesta non ancora inviata"}

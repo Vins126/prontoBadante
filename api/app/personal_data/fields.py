@@ -67,6 +67,11 @@ FAMILY: dict[str, dict[str, str]] = {
         "phone": "Telefono",
         "created_at": "Lasciati il",
     },
+    "phone_drafts": {
+        "phone": "Telefono",
+        "answers": "Risposte date a voce",
+        "created_at": "Telefonata del",
+    },
     "matches": {
         "status": "Stato",
         "model": "Modello AI",
@@ -227,6 +232,7 @@ LEFT_OUT: dict[str, dict[str, str]] = {
         "assigned_operator_id": _STAFF,
     },
     "callback_requests": {"id": _LINK},
+    "phone_drafts": {"id": _LINK},
     "request_notes": {"id": _LINK, "request_id": _LINK, "author_id": _STAFF},
     "caregivers": {"user_id": _LINK, "reviewed_by": _STAFF},
     "users": {
@@ -286,6 +292,7 @@ SECTIONS = {
     "care_recipients": "Persona assistita",
     "care_requests": "Richiesta",
     "callback_requests": "Richiesta di essere richiamati",
+    "phone_drafts": "Telefonata con l'assistente automatico",
     "matches": "Ricerche della badante",
     "request_notes": "Note interne",
     "match_candidates": "Risultati delle ricerche",
@@ -417,6 +424,20 @@ VALUES: dict[str, dict[str, str]] = {
         "system": "il sistema",
     },
     "role": {"admin": "amministratore", "operator": "operatore", "caregiver": "badante"},
+    "answers": {
+        "requester_first_name": "chi ha chiamato",
+        "relationship_to_recipient": "rapporto",
+        "recipient_first_name": "persona da assistere",
+        "birth_year": "nata nel",
+        "municipality_code": "codice ISTAT del comune",
+        "functional_needs": "bisogni",
+        "care_type": "assistenza",
+        "weekdays": "giorni (1 = lunedì)",
+        "start_time": "dalle",
+        "end_time": "alle",
+        "private_room_available": "stanza privata",
+        "start_date": "dal",
+    },
     "criterion_scores": {
         "skills_fit": "competenze",
         "experience": "esperienza",

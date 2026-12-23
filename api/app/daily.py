@@ -16,6 +16,7 @@ from app.auth import devices
 from app.families.callbacks import forget_expired
 from app.families.replacement import end_finished_replacements
 from app.models import Job
+from app.phone import drafts
 from app.retention import erase_expired
 
 log = logging.getLogger("daily")
@@ -49,7 +50,7 @@ def ensure_scheduled(session: Session, now: datetime | None = None) -> bool:
 
 def run(session: Session) -> None:
     """Every step can be repeated: a retry finds nothing left to do."""
-    callbacks = forget_expired(session)
+    callbacks = forget_expired(session) + drafts.forget_expired(session)
     devices.forget_expired(session)
     session.commit()
     replacements = end_finished_replacements(session, datetime.now(ROME).date())

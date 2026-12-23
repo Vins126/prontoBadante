@@ -2,6 +2,16 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-23: K27 phone line, part 1: questions and drafts (#112)
+- ADR 0011, accepted by Vins: a guided questionnaire by voice, open-source parts on our server.
+- `api/app/phone/`: the whole conversation as code, tried on text. Consent before any question on health,
+  every answer repeated and confirmed, a person at any moment and after two answers not understood.
+- What it leaves is a draft (`phone_drafts`, migration 0018, 30 days). The operator calls back, goes
+  through the family form already filled in, asks for the consent again and only then it is a request.
+- Without consent, or when a person is asked for out of hours, only name and phone, as for a call back.
+- **Not verified:** no audio yet, and nobody real has answered these questions. A request needs an email
+  address: with a caller who has none, the operator asks for the one of a relative.
+
 ## 2026-12-23: K26 documents of the qualifications (#111)
 - On her own page a caregiver adds a photo or PDF (10 MB) to a qualification not verified yet. The
   operator opens it next to the qualification: each opening is in the audit log.

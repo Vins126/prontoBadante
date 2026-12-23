@@ -766,6 +766,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/phone-drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Phone Drafts
+         * @description Names and phones to call, oldest first. Writes an audit entry.
+         */
+        get: operations["list_phone_drafts_phone_drafts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/phone-drafts/{draft_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Phone Draft
+         * @description The confirmed answers. Writes an audit entry.
+         */
+        get: operations["get_phone_draft_phone_drafts__draft_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Discard Phone Draft
+         * @description The person does not need it any more: everything the call left is deleted.
+         */
+        delete: operations["discard_phone_draft_phone_drafts__draft_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/phone-drafts/{draft_id}/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Complete Phone Draft
+         * @description The operator read the answers back to the person and completed them. The draft is deleted.
+         */
+        post: operations["complete_phone_draft_phone_drafts__draft_id__request_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/todo": {
         parameters: {
             query?: never;
@@ -3078,6 +3142,85 @@ export interface components {
              */
             path: string;
         };
+        /**
+         * PhoneAnswers
+         * @description Confirmed one by one by the caller. Never a request by itself.
+         */
+        PhoneAnswers: {
+            /** Requester First Name */
+            requester_first_name?: string | null;
+            relationship_to_recipient?: components["schemas"]["Relationship"] | null;
+            /** Recipient First Name */
+            recipient_first_name?: string | null;
+            /** Birth Year */
+            birth_year?: number | null;
+            /** Municipality Code */
+            municipality_code?: string | null;
+            /**
+             * Functional Needs
+             * @default []
+             */
+            functional_needs: components["schemas"]["FunctionalNeed"][];
+            care_type?: components["schemas"]["AvailabilityType"] | null;
+            /**
+             * Weekdays
+             * @default []
+             */
+            weekdays: number[];
+            /** Start Time */
+            start_time?: string | null;
+            /** End Time */
+            end_time?: string | null;
+            /** Private Room Available */
+            private_room_available?: boolean | null;
+            /** Start Date */
+            start_date?: string | null;
+        };
+        /** PhoneDraftOut */
+        PhoneDraftOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** First Name */
+            first_name: string | null;
+            /** Phone */
+            phone: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            answers: components["schemas"]["PhoneAnswers"];
+            /** Municipality Name */
+            municipality_name: string | null;
+            /** Municipality Province */
+            municipality_province: string | null;
+            /**
+             * Consent Declared At
+             * Format: date-time
+             * @description The yes given by voice, to be confirmed
+             */
+            consent_declared_at: string;
+        };
+        /** PhoneDraftSummary */
+        PhoneDraftSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** First Name */
+            first_name: string | null;
+            /** Phone */
+            phone: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** PositionIn */
         PositionIn: {
             /** Lat */
@@ -5056,6 +5199,149 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_phone_drafts_phone_drafts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneDraftSummary"][];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_phone_draft_phone_drafts__draft_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    discard_phone_draft_phone_drafts__draft_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    complete_phone_draft_phone_drafts__draft_id__request_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CareRequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareRequestCreated"];
+                };
             };
             /** @description Validation Error */
             422: {
