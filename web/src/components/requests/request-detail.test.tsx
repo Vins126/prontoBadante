@@ -66,6 +66,10 @@ function makeFixture(overrides: Partial<CareRequestOut> = {}): CareRequestOut {
     consent_declared_at: "2026-12-15T10:00:00Z",
     consent_confirmed_at: null,
     created_at: "2026-12-15T10:00:00Z",
+    can_be_replaced: false,
+    replaces_request_id: null,
+    replacement_type: null,
+    replacements: [],
     ...overrides,
   };
 }

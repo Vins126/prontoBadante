@@ -646,6 +646,12 @@ function matchStringDetail(rawDetail: string, status: number): DetailMapping | n
     if (normalized === "close the request before erasing it") {
       return { message: "Prima chiudi la richiesta, poi cancella i dati." };
     }
+    if (normalized === "a replacement is already being looked for") {
+      return { message: "C'è già una sostituzione in corso per questa richiesta." };
+    }
+    if (normalized === "the placement has ended: the replacement is permanent") {
+      return { message: "Il rapporto è finito: la nuova badante può essere solo definitiva." };
+    }
     if (normalized === "the new operator has no active staff account") {
       return { message: "L'account di questo operatore non è più attivo. Scegline un altro." };
     }

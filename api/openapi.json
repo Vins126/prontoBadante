@@ -1881,6 +1881,63 @@
         }
       }
     },
+    "/requests/{request_id}/replacement": {
+      "post": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Create Replacement",
+        "description": "A new request with the same needs, without the caregiver who is away or has left.\n\n`submitted` when the consent has to be confirmed again, `in_review` otherwise. Audited.",
+        "operationId": "create_replacement_requests__request_id__replacement_post",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplacementIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareRequestSummary"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/requests/{request_id}/alternatives": {
       "get": {
         "tags": [
@@ -4381,6 +4438,41 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "can_be_replaced": {
+            "type": "boolean",
+            "title": "Can Be Replaced",
+            "description": "A caregiver was placed: she can have a replacement"
+          },
+          "replaces_request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replaces Request Id"
+          },
+          "replacement_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReplacementType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "replacements": {
+            "items": {
+              "$ref": "#/components/schemas/ReplacementOut"
+            },
+            "type": "array",
+            "title": "Replacements",
+            "description": "Requests that replace this one"
           }
         },
         "additionalProperties": false,
@@ -4400,7 +4492,11 @@
           "free_text",
           "consent_declared_at",
           "consent_confirmed_at",
-          "created_at"
+          "created_at",
+          "can_be_replaced",
+          "replaces_request_id",
+          "replacement_type",
+          "replacements"
         ],
         "title": "CareRequestOut"
       },
@@ -7335,6 +7431,75 @@
           "other"
         ],
         "title": "Relationship"
+      },
+      "ReplacementIn": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/ReplacementType"
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period",
+            "description": "Agreed again with the family. Temporary: with an end"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "period"
+        ],
+        "title": "ReplacementIn"
+      },
+      "ReplacementOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RequestStatus"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ReplacementType"
+          },
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "type",
+          "start",
+          "end"
+        ],
+        "title": "ReplacementOut"
+      },
+      "ReplacementType": {
+        "type": "string",
+        "enum": [
+          "temporary",
+          "permanent"
+        ],
+        "title": "ReplacementType",
+        "description": "Why a request replaces another one (#108)."
       },
       "RequestDiaryOut": {
         "properties": {

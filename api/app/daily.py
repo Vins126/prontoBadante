@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.auth import devices
 from app.families.callbacks import forget_expired
+from app.families.replacement import end_finished_replacements
 from app.models import Job
 from app.retention import erase_expired
 
@@ -51,9 +52,11 @@ def run(session: Session) -> None:
     callbacks = forget_expired(session)
     devices.forget_expired(session)
     session.commit()
+    replacements = end_finished_replacements(session, datetime.now(ROME).date())
     requests, applications = erase_expired(session)
     log.info(
-        "daily run: erased %d callbacks, %d requests, %d applications",
+        "daily run: ended %d replacements, erased %d callbacks, %d requests, %d applications",
+        replacements,
         callbacks,
         requests,
         applications,

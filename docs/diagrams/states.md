@@ -50,6 +50,11 @@ stateDiagram-v2
 From its page the family answers after a one-time code (#105). A no takes effect at once; a yes only
 sets `matches.family_accepted_at` and waits: the placement starts when the operator confirms it.
 
+**Replacement** (#108): from a `placed` request, or one closed after a placement, the operator starts a
+new request with a copy of the needs. It is `in_review` at once if the consent was confirmed less than
+12 months ago and never withdrawn, `submitted` otherwise. The first request does not change. A
+temporary one goes from `placed` to `closed` by itself, the night after its last day.
+
 Withdrawing the consent on health data is a cancellation with its own reason. A request in
 `matching` cannot be closed until the run ends, nor one `placed`: that ends with the follow-up.
 

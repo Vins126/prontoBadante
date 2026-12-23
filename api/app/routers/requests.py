@@ -31,6 +31,7 @@ from app.families.follow_up import (
     contact_family,
     last_family_contact,
 )
+from app.families.replacement import replacements_of, start_replacement, was_placed
 from app.families.service import FamilyRequestValidationError
 from app.matching.alternatives import find_alternatives
 from app.models import CareRecipient, CareRequest, Match, Municipality, Requester
@@ -50,6 +51,7 @@ from app.schemas.requests import (
     FamilyContactIn,
     FamilyContactOut,
     NoteIn,
+    ReplacementIn,
     RequestDiaryOut,
     RequesterIn,
     RequestGroup,
@@ -72,6 +74,7 @@ _SAFE_VALIDATION_LOCATIONS = {
     "operator_id",
     "note_id",
     "mine",
+    "type",
     "message_it",
     "care_type",
     "schedule",
@@ -168,7 +171,9 @@ _REQUEST_SUMMARY = (
 )
 
 
-def _care_request_out(care_request: CareRequest, municipality_name: str) -> CareRequestOut:
+def _care_request_out(
+    session: Session, care_request: CareRequest, municipality_name: str
+) -> CareRequestOut:
     requester = care_request.requester
     recipient = care_request.care_recipient
     return CareRequestOut(
@@ -213,6 +218,10 @@ def _care_request_out(care_request: CareRequest, municipality_name: str) -> Care
         consent_declared_at=care_request.consent_declared_at,
         consent_confirmed_at=care_request.consent_confirmed_at,
         created_at=care_request.created_at,
+        can_be_replaced=was_placed(session, care_request),
+        replaces_request_id=care_request.replaces_request_id,
+        replacement_type=care_request.replacement_type,
+        replacements=replacements_of(session, care_request.id),
     )
 
 
@@ -336,7 +345,7 @@ def get_request(
 
     # Build the response before committing the audit row: if either step fails,
     # staff do not receive health-related data without an audit trail.
-    result = _care_request_out(care_request, municipality_name)
+    result = _care_request_out(session, care_request, municipality_name)
     audit(
         session,
         user,
@@ -392,6 +401,32 @@ def confirm_consent(
     session.commit()
     response.headers["Cache-Control"] = "no-store"
     return result
+
+
+@router.post("/{request_id}/replacement", status_code=201)
+def create_replacement(
+    request: Request,
+    response: Response,
+    request_id: uuid.UUID,
+    body: ReplacementIn,
+    user: StaffUser,
+    session: DbSession,
+) -> CareRequestSummary:
+    """A new request with the same needs, without the caregiver who is away or has left.
+
+    `submitted` when the consent has to be confirmed again, `in_review` otherwise. Audited.
+    """
+    try:
+        created = start_replacement(session, request_id, body, user, request)
+    except LookupError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, "Request not found") from exc
+    except RequestConflictError as exc:
+        raise HTTPException(http_status.HTTP_409_CONFLICT, str(exc)) from exc
+    except FamilyRequestValidationError as exc:
+        raise HTTPException(http_status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    response.headers["Cache-Control"] = "no-store"
+    row = session.execute(_REQUEST_SUMMARY.where(CareRequest.id == created.id)).mappings().one()
+    return CareRequestSummary.model_validate(row)
 
 
 @router.get("/{request_id}/alternatives")

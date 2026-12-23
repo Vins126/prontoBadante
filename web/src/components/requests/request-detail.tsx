@@ -22,6 +22,7 @@ import { requestStatusLabel } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
 import { CloseRequest } from "./close-request";
+import { ReplacementCard } from "./replacement-card";
 import { RequestDiary } from "./request-diary";
 import {
   availabilityTypeLabel,
@@ -643,6 +644,8 @@ export function RequestDetail({ requestId }: RequestDetailProps) {
           )}
         </CardContent>
       </Card>
+
+      <ReplacementCard request={request} />
 
       <RequestDiary requestId={requestId} refreshKey={request.status} />
 

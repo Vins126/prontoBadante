@@ -19,6 +19,8 @@ export const AUDIT_ACTIONS: Record<string, string> = {
   "request.note_added": "Ha scritto una nota",
   "request.note_deleted": "Ha cancellato una nota",
   "request.assigned": "Ha affidato una richiesta",
+  "request.replacement_started": "Ha cercato una sostituta",
+  "request.created_as_replacement": "Ha creato una richiesta di sostituzione",
   "request.closed": "Ha chiuso una richiesta",
   "request.cancelled": "Ha annullato una richiesta",
   "match.viewed": "Ha aperto una proposta",

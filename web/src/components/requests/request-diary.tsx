@@ -40,6 +40,12 @@ export function diaryText(entry: DiaryEntry): string | null {
       return `Richiesta annullata${reason && `: ${reason}`}`;
     case "request.closed":
       return `Richiesta chiusa${reason && `: ${reason}`}`;
+    case "request.replacement_started":
+      return entry.value === "temporary"
+        ? "Cercata una sostituta per un periodo"
+        : "Cercata una nuova badante";
+    case "request.created_as_replacement":
+      return "Nata dalla sostituzione di una badante";
     case "request.assigned":
       return `Richiesta affidata a ${entry.person ?? "un collega"}`;
     case "request.note_added":

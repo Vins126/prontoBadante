@@ -55,6 +55,7 @@ FAMILY: dict[str, dict[str, str]] = {
         "intimate_care_gender_preference": "Preferenza per la cura intima",
         "free_text": "Testo libero",
         "extracted": "Che cosa ha capito il servizio AI dal testo",
+        "replacement_type": "Sostituzione",
         "consent_declared_at": "Consenso dichiarato il",
         "consent_confirmed_at": "Consenso confermato il",
         "created_at": "Inviata il",
@@ -214,6 +215,7 @@ LEFT_OUT: dict[str, dict[str, str]] = {
     "care_requests": {
         "requester_id": _LINK,
         "care_recipient_id": _LINK,
+        "replaces_request_id": _LINK,
         "consent_confirmed_by": _STAFF,
         "assigned_operator_id": _STAFF,
     },
@@ -303,6 +305,7 @@ VALUES: dict[str, dict[str, str]] = {
     "gender": _GENDER,
     "intimate_care_gender_preference": _GENDER,
     "care_type": _TYPE,
+    "replacement_type": {"temporary": "per un periodo", "permanent": "definitiva"},
     "type": _TYPE
     | {
         "regional_family_assistant": "attestato regionale di assistente familiare",

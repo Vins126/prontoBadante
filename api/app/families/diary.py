@@ -25,6 +25,8 @@ _VALUE = {
     "request.consent_confirmed": None,
     "request.amended": None,
     "request.family_contacted": "channel",
+    "request.replacement_started": "type",
+    "request.created_as_replacement": "type",
     "request.cancelled": "reason",
     "request.closed": "reason",
     ASSIGN_ACTION: None,
