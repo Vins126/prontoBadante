@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.admin.service import dashboard_stats, publish_weights, validated_weights
 from app.audit import audit
+from app.auth import devices
 from app.auth.tokens import USER_DISABLED
 from app.db import get_session
 from app.models import AuditLog, LlmCall, ScoringWeights, User
@@ -138,6 +139,7 @@ def set_user_active(
     account = _other_account(session, user_id, user)
     if account.is_active != body.is_active:
         account.is_active = body.is_active
+        devices.forget(session, account.id)
         action = "admin.user_enabled" if body.is_active else USER_DISABLED
         audit(session, user, action, "user", str(account.id), request)
         session.commit()
@@ -154,9 +156,22 @@ def reset_user_totp(
         raise HTTPException(status.HTTP_409_CONFLICT, "this account has no second factor")
     account.totp_enabled = False
     account.totp_secret_encrypted = None
+    devices.forget(session, account.id)
     audit(session, user, "admin.totp_reset", "user", str(account.id), request)
     session.commit()
     return UserOut.model_validate(account)
+
+
+@router.delete("/users/{user_id}/devices", status_code=204)
+def forget_user_devices(
+    user_id: uuid.UUID, user: AdminUser, session: DbSession, request: Request
+) -> None:
+    """For a lost computer: every browser of this person is asked for the code again."""
+    if session.get(User, user_id) is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found")
+    count = devices.forget(session, user_id)
+    audit(session, user, "admin.devices_forgotten", "user", str(user_id), request, count=count)
+    session.commit()
 
 
 @router.get("/audit")

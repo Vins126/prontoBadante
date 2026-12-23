@@ -287,7 +287,12 @@ export function StaffShell({ children, requiredRole = "staff" }: StaffShellProps
 
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2 text-sm">
-                <span className="font-medium text-foreground">{user.full_name}</span>
+                <Link
+                  href="/operatore/account"
+                  className="font-medium text-foreground underline-offset-4 hover:underline"
+                >
+                  {user.full_name}
+                </Link>
                 <Badge variant={user.role === "admin" ? "default" : "secondary"}>
                   {roleLabel[user.role]}
                 </Badge>

@@ -34,6 +34,7 @@ from app.models import (
     Municipality,
     PastOutcome,
     Qualification,
+    RememberedDevice,
     Requester,
     ScoringWeights,
     User,
@@ -59,6 +60,7 @@ WIPE_ORDER = [
     CaregiverLanguage,
     Qualification,
     Caregiver,
+    RememberedDevice,
     User,
     Municipality,
 ]

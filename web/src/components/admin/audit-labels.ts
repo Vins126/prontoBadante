@@ -39,6 +39,8 @@ export const AUDIT_ACTIONS: Record<string, string> = {
   "auth.totp_verified": "Secondo codice corretto",
   "auth.totp_failed": "Secondo codice sbagliato",
   "auth.device_remembered": "Ha fatto ricordare un computer",
+  "auth.devices_forgotten": "Ha dimenticato i suoi computer",
+  "admin.devices_forgotten": "Ha dimenticato i computer di un account",
   "auth.password_reset_requested": "Richiesta di una nuova password",
   "auth.password_reset": "Ha cambiato la password",
   "admin.user_created": "Ha creato un account",

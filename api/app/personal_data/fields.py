@@ -257,6 +257,7 @@ LEFT_OUT: dict[str, dict[str, str]] = {
 NOT_PERSONAL = {
     "municipalities": "public list of ISTAT",
     "scoring_weights": "settings",
+    "remembered_devices": "of the staff, who see theirs on their own page",
     "jobs": "the id of a match and its progress, deleted with the request",
     "past_outcomes": "numbers with no link to a person",
 }

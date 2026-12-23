@@ -8,13 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { api, toApiError, unwrap, useApi, type components } from "@/lib/api/client";
+import { api, toApiError, unwrap, unwrapVoid, useApi, type components } from "@/lib/api/client";
 import { roleLabel } from "@/lib/labels";
 
 import { LoadState } from "./common";
 
 type User = components["schemas"]["UserOut"];
-type Action = "disable" | "enable" | "totp";
+type Action = "disable" | "enable" | "totp" | "devices";
 
 const MIN_PASSWORD = 12;
 const NEW_USER = { full_name: "", email: "", role: "operator" as User["role"], password: "" };
@@ -35,10 +35,19 @@ const ACTIONS: Record<Action, { label: string; ask: string; done: (name: string)
     ask: "Se ha perso il telefono. Al prossimo accesso collegherà una nuova app. Verifica prima che sia davvero la persona. Confermi?",
     done: (name) => `Secondo codice di ${name} azzerato.`,
   },
+  devices: {
+    label: "Dimentica i computer",
+    ask: "Se ha perso un computer. Al prossimo accesso servirà di nuovo il codice, ovunque. Confermi?",
+    done: (name) => `Computer di ${name} dimenticati.`,
+  },
 };
 
-async function run(action: Action, id: string): Promise<User> {
-  const params = { path: { user_id: id } };
+async function run(action: Action, user: User): Promise<User> {
+  const params = { path: { user_id: user.id } };
+  if (action === "devices") {
+    unwrapVoid(await api.DELETE("/admin/users/{user_id}/devices", { params }));
+    return user;
+  }
   if (action === "totp") {
     return unwrap(await api.POST("/admin/users/{user_id}/totp-reset", { params }));
   }
@@ -92,13 +101,13 @@ function UserRow({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const actions: Action[] = [user.is_active ? "disable" : "enable"];
-  if (user.is_active && user.totp_enabled) actions.push("totp");
+  if (user.is_active && user.totp_enabled) actions.push("totp", "devices");
 
   async function confirm(action: Action) {
     setPending(true);
     setError("");
     try {
-      onChanged(await run(action, user.id), ACTIONS[action].done(user.full_name));
+      onChanged(await run(action, user), ACTIONS[action].done(user.full_name));
       setAsking(null);
     } catch (err: unknown) {
       setError(toApiError(err).message);

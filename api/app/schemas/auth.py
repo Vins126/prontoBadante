@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 
 from pydantic import EmailStr, Field
 
@@ -43,3 +44,12 @@ class MeOut(ApiModel):
     full_name: str
     role: Role
     totp_enabled: bool
+
+
+class DeviceOut(ApiModel):
+    id: uuid.UUID
+    label: str = Field(description="Browser and system, e.g. Safari su Mac")
+    created_at: datetime
+    last_used_at: datetime
+    expires_at: datetime
+    current: bool = Field(description="The browser that is asking")
