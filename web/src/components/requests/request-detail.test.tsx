@@ -14,6 +14,9 @@ function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
+// It loads its own data: request-diary.test.tsx.
+vi.mock("./request-diary", () => ({ RequestDiary: () => null }));
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();

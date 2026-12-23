@@ -161,6 +161,37 @@ class CareRequestOut(ApiModel):
     created_at: datetime
 
 
+class DiaryEntry(ApiModel):
+    at: datetime
+    action: str = Field(description="As in the access log; `request.note_added` for a note")
+    actor_kind: str
+    actor_name: str | None
+    value: str | None = Field(None, description="Channel, reason, answer or how it goes")
+    person: str | None = Field(None, description="The caregiver, or the new operator")
+    note_id: uuid.UUID | None = None
+    author_id: uuid.UUID | None = None
+    text: str | None = Field(None, description="Of a note")
+
+
+class OperatorOut(ApiModel):
+    id: uuid.UUID
+    full_name: str
+
+
+class RequestDiaryOut(ApiModel):
+    assigned_operator_id: uuid.UUID | None
+    operators: list[OperatorOut] = Field(description="Who can take the request")
+    entries: list[DiaryEntry] = Field(description="Oldest first")
+
+
+class NoteIn(FormInput):
+    text: str = Field(min_length=1, max_length=2000, pattern=r"\S")
+
+
+class AssignIn(ApiModel):
+    operator_id: uuid.UUID
+
+
 class DifferenceOut(ApiModel):
     """One requirement the caregiver does not meet: what was asked, what they offer."""
 

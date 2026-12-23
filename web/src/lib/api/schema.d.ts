@@ -826,6 +826,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/requests/{request_id}/diary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Diary
+         * @description What happened to the request, the internal notes and who follows it. Audited.
+         */
+        get: operations["get_diary_requests__request_id__diary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/requests/{request_id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Write Note
+         * @description For the colleagues: never sent to the family or to the LLM.
+         */
+        post: operations["write_note_requests__request_id__notes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/requests/{request_id}/notes/{note_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Note
+         * @description By its author or an admin.
+         */
+        delete: operations["remove_note_requests__request_id__notes__note_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/requests/{request_id}/operator": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Assign Operator
+         * @description Give the request to an active colleague, or take it. Audited.
+         */
+        put: operations["assign_operator_requests__request_id__operator_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/requests/{request_id}/family-contact": {
         parameters: {
             query?: never;
@@ -1411,6 +1491,14 @@ export interface components {
             /** Alternatives */
             alternatives: components["schemas"]["AlternativeOut"][];
             last_contact: components["schemas"]["FamilyContactOut"] | null;
+        };
+        /** AssignIn */
+        AssignIn: {
+            /**
+             * Operator Id
+             * Format: uuid
+             */
+            operator_id: string;
         };
         /** AuditEntryOut */
         AuditEntryOut: {
@@ -2108,6 +2196,42 @@ export interface components {
              */
             current: boolean;
         };
+        /** DiaryEntry */
+        DiaryEntry: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Action
+             * @description As in the access log; `request.note_added` for a note
+             */
+            action: string;
+            /** Actor Kind */
+            actor_kind: string;
+            /** Actor Name */
+            actor_name: string | null;
+            /**
+             * Value
+             * @description Channel, reason, answer or how it goes
+             */
+            value?: string | null;
+            /**
+             * Person
+             * @description The caregiver, or the new operator
+             */
+            person?: string | null;
+            /** Note Id */
+            note_id?: string | null;
+            /** Author Id */
+            author_id?: string | null;
+            /**
+             * Text
+             * @description Of a note
+             */
+            text?: string | null;
+        };
         /**
          * Diet
          * @enum {string}
@@ -2591,6 +2715,21 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** NoteIn */
+        NoteIn: {
+            /** Text */
+            text: string;
+        };
+        /** OperatorOut */
+        OperatorOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Full Name */
+            full_name: string;
+        };
         /** OtpVerifyIn */
         OtpVerifyIn: {
             /** Code */
@@ -2735,6 +2874,21 @@ export interface components {
          * @enum {string}
          */
         Relationship: "self" | "child" | "spouse" | "relative" | "friend" | "social_worker" | "other";
+        /** RequestDiaryOut */
+        RequestDiaryOut: {
+            /** Assigned Operator Id */
+            assigned_operator_id: string | null;
+            /**
+             * Operators
+             * @description Who can take the request
+             */
+            operators: components["schemas"]["OperatorOut"][];
+            /**
+             * Entries
+             * @description Oldest first
+             */
+            entries: components["schemas"]["DiaryEntry"][];
+        };
         /**
          * RequestGroup
          * @description The operator's queue, by what to do next. Not stored: computed from the status.
@@ -4429,6 +4583,8 @@ export interface operations {
                 group?: components["schemas"]["RequestGroup"] | null;
                 /** @description Name or municipality */
                 q?: string | null;
+                /** @description Only the ones assigned to who asks */
+                mine?: boolean;
                 page?: number;
                 size?: number;
             };
@@ -4560,6 +4716,161 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AlternativesOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_diary_requests__request_id__diary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestDiaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    write_note_requests__request_id__notes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    remove_note_requests__request_id__notes__note_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    assign_operator_requests__request_id__operator_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

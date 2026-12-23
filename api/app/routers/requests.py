@@ -16,6 +16,14 @@ from app.addresses import address_of
 from app.audit import audit
 from app.db import get_session
 from app.families.closing import close_request
+from app.families.diary import (
+    DiaryConflictError,
+    NoteNotYoursError,
+    add_note,
+    assign,
+    delete_note,
+    read_diary,
+)
 from app.families.follow_up import (
     FamilyContactMailError,
     RequestConflictError,
@@ -32,6 +40,7 @@ from app.schemas.common import Period, Schedule
 from app.schemas.requests import (
     REQUEST_GROUPS,
     AlternativesOut,
+    AssignIn,
     CareRecipientIn,
     CareRequestOut,
     CareRequestQueue,
@@ -40,6 +49,8 @@ from app.schemas.requests import (
     CloseRequestIn,
     FamilyContactIn,
     FamilyContactOut,
+    NoteIn,
+    RequestDiaryOut,
     RequesterIn,
     RequestGroup,
     RequestGroupCounts,
@@ -57,6 +68,10 @@ _SAFE_VALIDATION_LOCATIONS = {
     "request_id",
     "body",
     "channel",
+    "text",
+    "operator_id",
+    "note_id",
+    "mine",
     "message_it",
     "care_type",
     "schedule",
@@ -226,6 +241,7 @@ def list_requests(
     q: Annotated[
         str | None, Query(max_length=80, pattern=r"^[^\x00]*$", description="Name or municipality")
     ] = None,
+    mine: Annotated[bool, Query(description="Only the ones assigned to who asks")] = False,
     page: Annotated[int, Query(ge=1)] = 1,
     size: Annotated[int, Query(ge=1, le=100)] = 25,
 ) -> CareRequestQueue:
@@ -235,6 +251,8 @@ def list_requests(
 
     searching = bool(q and q.strip())
     search = _search_condition(q) if q and searching else true()
+    if mine:
+        search = and_(search, CareRequest.assigned_operator_id == user.id)
     by_status: dict[RequestStatus, int] = {
         found: count
         for found, count in session.execute(
@@ -410,6 +428,63 @@ def get_alternatives(
     session.commit()
     response.headers["Cache-Control"] = "no-store"
     return result
+
+
+@router.get("/{request_id}/diary")
+def get_diary(
+    request: Request,
+    response: Response,
+    request_id: uuid.UUID,
+    user: StaffUser,
+    session: DbSession,
+) -> RequestDiaryOut:
+    """What happened to the request, the internal notes and who follows it. Audited."""
+    _reject_request_body(request)
+    try:
+        result = read_diary(session, request_id)
+    except LookupError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, "Request not found") from exc
+    audit(session, user, "request.diary_viewed", "care_request", str(request_id), request)
+    session.commit()
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.post("/{request_id}/notes", status_code=204)
+def write_note(
+    request: Request, request_id: uuid.UUID, body: NoteIn, user: StaffUser, session: DbSession
+) -> None:
+    """For the colleagues: never sent to the family or to the LLM."""
+    try:
+        add_note(session, request_id, body.text.strip(), user, request)
+    except LookupError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, "Request not found") from exc
+
+
+@router.delete("/{request_id}/notes/{note_id}", status_code=204)
+def remove_note(
+    request: Request, request_id: uuid.UUID, note_id: uuid.UUID, user: StaffUser, session: DbSession
+) -> None:
+    """By its author or an admin."""
+    try:
+        delete_note(session, request_id, note_id, user, request)
+    except LookupError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, "Note not found") from exc
+    except NoteNotYoursError as exc:
+        raise HTTPException(http_status.HTTP_403_FORBIDDEN, str(exc)) from exc
+
+
+@router.put("/{request_id}/operator", status_code=204)
+def assign_operator(
+    request: Request, request_id: uuid.UUID, body: AssignIn, user: StaffUser, session: DbSession
+) -> None:
+    """Give the request to an active colleague, or take it. Audited."""
+    try:
+        assign(session, request_id, body.operator_id, user, request)
+    except LookupError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, "Request not found") from exc
+    except DiaryConflictError as exc:
+        raise HTTPException(http_status.HTTP_409_CONFLICT, str(exc)) from exc
 
 
 @router.post("/{request_id}/family-contact")

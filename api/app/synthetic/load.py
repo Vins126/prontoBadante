@@ -36,6 +36,7 @@ from app.models import (
     Qualification,
     RememberedDevice,
     Requester,
+    RequestNote,
     ScoringWeights,
     User,
 )
@@ -52,6 +53,7 @@ WIPE_ORDER = [
     AuditLog,
     MatchCandidate,
     Match,
+    RequestNote,
     CareRequest,
     CareRecipient,
     Requester,

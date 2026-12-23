@@ -22,6 +22,7 @@ import { requestStatusLabel } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
 import { CloseRequest } from "./close-request";
+import { RequestDiary } from "./request-diary";
 import {
   availabilityTypeLabel,
   buildRequestHighlights,
@@ -642,6 +643,8 @@ export function RequestDetail({ requestId }: RequestDetailProps) {
           )}
         </CardContent>
       </Card>
+
+      <RequestDiary requestId={requestId} refreshKey={request.status} />
 
       <CloseRequest
         key={request.status}

@@ -133,6 +133,20 @@ describe("RequestQueue", () => {
     expect(violations.map((v) => v.id)).toEqual([]);
   });
 
+  it("shows only the ones given to me", async () => {
+    const user = userEvent.setup();
+    const queries = stubQueue((query) =>
+      query.get("mine") ? { items: [], total: 0 } : { items: FIXTURE_ITEMS, total: 2 },
+    );
+    render(<RequestQueue />);
+    await screen.findByRole("list", { name: /Elenco delle richieste/ });
+    await user.click(screen.getByRole("checkbox", { name: "Solo le mie" }));
+    expect(
+      await screen.findByText("Nessuna richiesta affidata a te in questo gruppo."),
+    ).toBeInTheDocument();
+    expect(queries.at(-1)).toEqual({ group: "to_call", mine: "true", page: "1", size: "25" });
+  });
+
   it("puts forward a yes given from the family's page", async () => {
     const item = { ...FIXTURE_ITEMS[1], status: "outcome_sent" as const, family_accepted: true };
     stubQueue(() => ({ items: [item], total: 1 }));

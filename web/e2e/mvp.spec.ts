@@ -466,6 +466,23 @@ test("the operator finds a request by the name of the family, on a computer and 
   await expectNoSeriousA11yViolations(operator, "operator queue on a phone");
   await main.locator(`a[href$="${REQUEST_WITHOUT_MATCH}"]`).click();
   await operator.waitForURL(`**/operatore/richieste/${REQUEST_WITHOUT_MATCH}`);
+
+  // The diary, still on the phone: a note, and the request becomes theirs.
+  const page = operator.locator("main:visible");
+  const diary = page.getByRole("list", { name: /^Diario/ });
+  await page.getByLabel("Nuova nota").fill("Nota di prova: richiamare la figlia lunedì");
+  await page.getByRole("button", { name: "Salva la nota" }).click();
+  await expect(diary.getByText("Nota di prova: richiamare la figlia lunedì")).toBeVisible();
+  const followedBy = page.getByLabel("Chi segue la richiesta");
+  const me = followedBy.locator("option", { hasText: "(tu)" });
+  await followedBy.selectOption(await me.getAttribute("value"));
+  await page.getByRole("button", { name: "Affida" }).click();
+  await expect(diary.getByText(/^Richiesta affidata a /)).toBeVisible();
+  await expectNoSeriousA11yViolations(operator, "request with its diary on a phone");
+  await operator.goto("/operatore");
+  await main.getByRole("checkbox", { name: "Solo le mie" }).check();
+  await expect(rows).toHaveCount(1);
+  await expect(main.locator(`a[href$="${REQUEST_WITHOUT_MATCH}"]`)).toBeVisible();
 });
 
 test("5. nobody fits: the operator proposes the closest caregiver and edits the request", async ({

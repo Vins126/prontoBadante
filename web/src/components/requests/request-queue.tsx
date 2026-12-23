@@ -38,6 +38,8 @@ type Selection = RequestGroup | "all";
 const isSelection = (value: unknown): value is Selection =>
   value === "all" || REQUEST_GROUPS.some((group) => group === value);
 
+const isBoolean = (value: unknown): value is boolean => typeof value === "boolean";
+
 export interface RequestQueueProps {
   pageSize?: number;
   /** Shown between the title and the groups. */
@@ -46,6 +48,7 @@ export interface RequestQueueProps {
 
 export function RequestQueue({ pageSize = DEFAULT_PAGE_SIZE, children }: RequestQueueProps) {
   const [savedGroup, setGroup] = useStaffDraft<Selection>("queue:group", "to_call", isSelection);
+  const [mine, setMine] = useStaffDraft("queue:mine", false, isBoolean);
   const [page, setPage] = useStaffDraft("queue:page", 1, isPositiveInteger);
   // The searched name stays out of the page address and of the browser storage.
   const [text, setText] = useState("");
@@ -62,6 +65,7 @@ export function RequestQueue({ pageSize = DEFAULT_PAGE_SIZE, children }: Request
             query: {
               group: group === "all" ? undefined : group,
               q: q || undefined,
+              mine: mine || undefined,
               page,
               size: pageSize,
             },
@@ -70,7 +74,7 @@ export function RequestQueue({ pageSize = DEFAULT_PAGE_SIZE, children }: Request
           cache: "no-store",
         }),
       ),
-    [group, q, page, pageSize],
+    [group, q, mine, page, pageSize],
   );
   const total = data?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / pageSize));
@@ -136,6 +140,19 @@ export function RequestQueue({ pageSize = DEFAULT_PAGE_SIZE, children }: Request
       </div>
 
       {children}
+
+      <label className="flex w-fit cursor-pointer items-center gap-3 py-1 text-base font-medium">
+        <input
+          type="checkbox"
+          className="size-5 accent-brand"
+          checked={mine}
+          onChange={(event) => {
+            setMine(event.target.checked);
+            setPage(1);
+          }}
+        />
+        Solo le mie
+      </label>
 
       <div
         role="group"
@@ -231,7 +248,9 @@ export function RequestQueue({ pageSize = DEFAULT_PAGE_SIZE, children }: Request
               ? "Non ci sono più richieste in questa pagina."
               : q
                 ? "Nessuna richiesta trovata. Controlla i numeri qui sopra: potrebbe essere in un altro gruppo."
-                : "Nessuna richiesta in questo gruppo."}
+                : mine
+                  ? "Nessuna richiesta affidata a te in questo gruppo."
+                  : "Nessuna richiesta in questo gruppo."}
           </p>
         )}
 
