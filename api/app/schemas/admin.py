@@ -26,6 +26,10 @@ class UserCreateIn(ApiModel):
     password: str = Field(min_length=12)
 
 
+class UserActiveIn(ApiModel):
+    is_active: bool
+
+
 class UserOut(ApiModel):
     id: uuid.UUID
     email: EmailStr

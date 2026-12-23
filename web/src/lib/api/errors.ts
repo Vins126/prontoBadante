@@ -633,6 +633,9 @@ function matchStringDetail(rawDetail: string, status: number): DetailMapping | n
     if (normalized.startsWith("caregiver is already chosen for another request")) {
       return { message: CAREGIVER_RESERVED };
     }
+    if (normalized === "another admin has to change this account") {
+      return { message: "Non puoi farlo sul tuo account: chiedi a un altro amministratore." };
+    }
     if (normalized === "close the request before erasing it") {
       return { message: "Prima chiudi la richiesta, poi cancella i dati." };
     }

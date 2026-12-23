@@ -2,6 +2,17 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-22: forgotten passwords and disabled accounts (#97)
+- "Password dimenticata?" on the login page: a link by email, valid 30 minutes and once, for staff
+  and caregivers. The answer is the same for addresses without an account, and the lookup comes
+  after it. The token is after `#`, so it stays out of the server logs.
+- A new password ends every session and forgets the remembered browsers; the second factor stays.
+- Admin API: `PUT /admin/users/{id}/active` and `POST /admin/users/{id}/totp-reset`, never on the
+  own account, so an active admin always remains. Their page comes with #98.
+- Login attempts failed before a reset no longer count towards the limit.
+- **Not verified:** Safari, a real email server. If the only admin loses the phone, the second factor
+  has to be reset in the database.
+
 ## 2026-12-22: copy and erasure of a person's data (#96)
 - Admin only, on the page of a request and of a caregiver: a copy as JSON and as Italian text, and
   the erasure, typed to confirm. Contract: `GET /admin/{requests,caregivers}/{id}/personal-data`,

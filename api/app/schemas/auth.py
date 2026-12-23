@@ -11,6 +11,15 @@ class LoginIn(FormInput):
     password: str = Field(min_length=8, max_length=MAX_PASSWORD_LENGTH)
 
 
+class PasswordResetIn(FormInput):
+    email: EmailStr
+
+
+class NewPasswordIn(FormInput):
+    token: str = Field(max_length=200, description="From the link in the email")
+    password: str = Field(min_length=12, max_length=MAX_PASSWORD_LENGTH)
+
+
 class LoginOut(ApiModel):
     requires_totp: bool
     challenge_token: str | None = Field(None, description="Pass to /auth/totp/verify")

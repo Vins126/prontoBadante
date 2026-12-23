@@ -14,6 +14,7 @@ from app.config import get_settings
 from app.models import AuditLog, User
 
 COOKIE = "pb_session"
+USER_DISABLED = "admin.user_disabled"
 SESSION_SECONDS = 8 * 60 * 60
 CHALLENGE_SECONDS = 5 * 60
 DEVICE_COOKIE_PREFIX = "pb_device_"
@@ -116,7 +117,13 @@ def verify_token(session: Session, token: str | None, purpose: Purpose) -> tuple
         AuditLog.action == "auth.logout",
         AuditLog.entity_id == version,
     )
-    if session.scalar(revoked) is not None:
+    # An account disabled and enabled again does not bring its old sessions back.
+    disabled = select(AuditLog.id).where(
+        AuditLog.id > login_id,
+        AuditLog.action == USER_DISABLED,
+        AuditLog.entity_id == subject,
+    )
+    if session.scalar(revoked.limit(1)) or session.scalar(disabled.limit(1)):
         return None
     return user, login_id
 

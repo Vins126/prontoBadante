@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.admin.service import dashboard_stats, publish_weights, validated_weights
 from app.audit import audit
+from app.auth.tokens import USER_DISABLED
 from app.db import get_session
 from app.models import AuditLog, LlmCall, ScoringWeights, User
 from app.models.enums import Role
@@ -24,6 +25,7 @@ from app.schemas.admin import (
     DashboardOut,
     LlmCallOut,
     PersonalDataOut,
+    UserActiveIn,
     UserCreateIn,
     UserOut,
     WeightsIn,
@@ -106,6 +108,52 @@ def create_user(
         request,
         role=str(account.role),
     )
+    session.commit()
+    return UserOut.model_validate(account)
+
+
+def _other_account(session: Session, user_id: uuid.UUID, actor: User) -> User:
+    """Locks every admin first: two admins cannot disable each other at the same moment."""
+    session.execute(
+        select(User.id).where(User.role == Role.ADMIN).order_by(User.id).with_for_update()
+    )
+    session.refresh(actor)
+    if not actor.is_active:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated")
+    account = session.get(User, user_id, with_for_update=True, populate_existing=True)
+    if account is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found")
+    if account.id == actor.id:
+        # So an active admin always remains.
+        raise HTTPException(status.HTTP_409_CONFLICT, "another admin has to change this account")
+    return account
+
+
+@router.put("/users/{user_id}/active")
+def set_user_active(
+    user_id: uuid.UUID, body: UserActiveIn, user: AdminUser, session: DbSession, request: Request
+) -> UserOut:
+    """A disabled account is out at its next request, and cannot sign in or reset the password."""
+    account = _other_account(session, user_id, user)
+    if account.is_active != body.is_active:
+        account.is_active = body.is_active
+        action = "admin.user_enabled" if body.is_active else USER_DISABLED
+        audit(session, user, action, "user", str(account.id), request)
+        session.commit()
+    return UserOut.model_validate(account)
+
+
+@router.post("/users/{user_id}/totp-reset")
+def reset_user_totp(
+    user_id: uuid.UUID, user: AdminUser, session: DbSession, request: Request
+) -> UserOut:
+    """For a lost phone: the next login shows a new QR code. Ends the open sessions."""
+    account = _other_account(session, user_id, user)
+    if account.role not in _STAFF:
+        raise HTTPException(status.HTTP_409_CONFLICT, "this account has no second factor")
+    account.totp_enabled = False
+    account.totp_secret_encrypted = None
+    audit(session, user, "admin.totp_reset", "user", str(account.id), request)
     session.commit()
     return UserOut.model_validate(account)
 

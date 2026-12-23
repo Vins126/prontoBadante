@@ -114,6 +114,13 @@ const AXE_PATH = require.resolve("axe-core/axe.min.js");
 export async function expectNoSeriousA11yViolations(page: Page, where: string): Promise<void> {
   await page.addScriptTag({ path: AXE_PATH });
   const violations = await page.evaluate(async () => {
+    // A button that has just been enabled is still fading in: axe would measure its half colours.
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((animation) => animation instanceof CSSTransition)
+        .map((animation) => animation.finished),
+    );
     // @ts-expect-error axe is injected above
     const result = await window.axe.run(document, { resultTypes: ["violations"] });
     return (result.violations as { id: string; impact: string; nodes: { html: string }[] }[])

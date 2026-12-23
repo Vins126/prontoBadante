@@ -24,6 +24,7 @@ from sqlalchemy import ColumnElement, Date, cast, delete, func, or_, select, upd
 from sqlalchemy.orm import Session
 
 from app.audit import audit
+from app.auth.passwords import email_key_of
 from app.db import get_engine
 from app.matching.caregiver_ask import ensure_not_reserved
 from app.matching.outcome_errors import MatchTransitionConflictError
@@ -191,13 +192,19 @@ def erase_caregiver(session: Session, caregiver_id: uuid.UUID) -> bool:
     except MatchTransitionConflictError:
         raise StillInUseError("caregiver is in an open proposal") from None
     candidates = _leave_matches(session, caregiver)
-    user_id = caregiver.user_id
+    user_id, caregiver_email = caregiver.user_id, caregiver.email
     qualifications = list(
         session.scalars(select(Qualification.id).where(Qualification.caregiver_id == caregiver_id))
     )
     session.execute(delete(Caregiver).where(Caregiver.id == caregiver_id))  # her lists follow
     ids = [caregiver_id, *candidates, *qualifications, *([user_id] if user_id else [])]
     _clean_audit(session, ids, user_id)
+    # Login attempts and password requests carry a keyed hash of the address.
+    session.execute(
+        update(AuditLog)
+        .where(AuditLog.details["email_key"].as_string() == email_key_of(caregiver_email))
+        .values(ip=None, details=None)
+    )
     if user_id is not None:
         session.execute(delete(User).where(User.id == user_id))
     session.expire_all()

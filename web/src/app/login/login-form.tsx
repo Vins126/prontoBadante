@@ -528,6 +528,12 @@ export function LoginForm() {
             >
               {isSubmitting ? "Accesso in corso..." : "Accedi"}
             </Button>
+            <Link
+              href="/login/password"
+              className="self-start text-base font-bold text-brand underline underline-offset-4"
+            >
+              Password dimenticata?
+            </Link>
           </form>
         ) : (
           <form onSubmit={handleTotpSubmit} noValidate className="flex flex-col gap-5">
