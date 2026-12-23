@@ -53,6 +53,7 @@ export const AUDIT_ACTIONS: Record<string, string> = {
   "admin.user_disabled": "Ha disattivato un account",
   "admin.user_enabled": "Ha riattivato un account",
   "admin.totp_reset": "Ha azzerato il secondo codice di un account",
+  "admin.weights_previewed": "Ha provato nuovi pesi",
   "admin.weights_created": "Ha cambiato i pesi dei criteri",
   "privacy.request_exported": "Ha copiato i dati di una famiglia",
   "privacy.caregiver_exported": "Ha copiato i dati di una badante",

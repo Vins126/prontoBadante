@@ -2,6 +2,16 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-23: K24 try new weights before saving them (#109)
+- "Prova sulle ricerche fatte" under the weights: in the last 50 searches, who would enter or leave the
+  first three, with the percentages now and then. Only arithmetic on saved scores, with the same code a
+  search uses: no LLM, nothing changes. Admin only, audited.
+- `match_scores` (migration `0016`): from now on a search keeps the scores of everybody judged, up to
+  12, not only of the first three. Numbers without reasons. They go with the search or the caregiver,
+  and are in the copy of her data.
+- **Not verified:** searches made before this have only the first three: there the order can change but
+  nobody can enter, and the page says so. Beyond the 12 judged nobody is known.
+
 ## 2026-12-23: the privacy page says this is a demo
 - `/privacy` no longer announces a notice still to come: the site is an internship demo with invented
   people, so it names no data controller. Decided by the owner; real use would need one

@@ -3434,6 +3434,51 @@
         }
       }
     },
+    "/admin/weights/preview": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Preview",
+        "description": "The first three of the last searches, now and with these weights. Saves nothing. Audited.",
+        "operationId": "preview_admin_weights_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WeightsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeightsPreviewOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/dashboard": {
       "get": {
         "tags": [
@@ -6850,6 +6895,61 @@
         ],
         "title": "MatchOutcome"
       },
+      "MatchPreview": {
+        "properties": {
+          "match_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Match Id"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "only_first_three": {
+            "type": "boolean",
+            "title": "Only First Three",
+            "description": "An older search: the scores of the others were not saved, nobody can enter"
+          },
+          "changed": {
+            "type": "boolean",
+            "title": "Changed",
+            "description": "Another order, or somebody else among the first three"
+          },
+          "caregivers": {
+            "items": {
+              "$ref": "#/components/schemas/PreviewedCaregiver"
+            },
+            "type": "array",
+            "title": "Caregivers",
+            "description": "In the new order; who leaves, last"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "match_id",
+          "request_id",
+          "completed_at",
+          "only_first_three",
+          "changed",
+          "caregivers"
+        ],
+        "title": "MatchPreview"
+      },
       "MatchStarted": {
         "properties": {
           "match_id": {
@@ -7282,6 +7382,55 @@
           "lon"
         ],
         "title": "PositionIn"
+      },
+      "PreviewedCaregiver": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "rank_before": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank Before",
+            "description": "Null: not among the first three"
+          },
+          "rank_after": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank After"
+          },
+          "percent_before": {
+            "type": "number",
+            "title": "Percent Before"
+          },
+          "percent_after": {
+            "type": "number",
+            "title": "Percent After"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "rank_before",
+          "rank_after",
+          "percent_before",
+          "percent_after"
+        ],
+        "title": "PreviewedCaregiver"
       },
       "QualificationIn": {
         "properties": {
@@ -8102,6 +8251,24 @@
           "created_at"
         ],
         "title": "WeightsOut"
+      },
+      "WeightsPreviewOut": {
+        "properties": {
+          "searches": {
+            "items": {
+              "$ref": "#/components/schemas/MatchPreview"
+            },
+            "type": "array",
+            "title": "Searches",
+            "description": "The last ones completed, newest first"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "searches"
+        ],
+        "title": "WeightsPreviewOut"
       }
     }
   }

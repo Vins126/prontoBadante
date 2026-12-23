@@ -19,6 +19,7 @@ from app.models import (
     LlmCall,
     Match,
     MatchCandidate,
+    MatchScore,
     Requester,
     RequestNote,
     User,
@@ -109,6 +110,12 @@ def export_caregiver(session: Session, caregiver_id: uuid.UUID) -> PersonalDataO
             "caregiver_skills": caregiver.skills,
             "availabilities": caregiver.availabilities,
             "match_candidates": [candidate for _, candidate in proposals],
+            "match_scores": session.scalars(
+                select(MatchScore)
+                .join(Match, Match.id == MatchScore.match_id)
+                .where(MatchScore.caregiver_id == caregiver_id)
+                .order_by(Match.created_at)
+            ),
             "matches": [match for match, _ in proposals],
             "audit_logs": audit_rows,
         },

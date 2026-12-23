@@ -170,6 +170,8 @@ CAREGIVER: dict[str, dict[str, str]] = {
         "strengths": "Punti di forza",
         "weaknesses": "Punti di debolezza",
     },
+    # One row for each search in which she was compared with others, proposed or not.
+    "match_scores": {"scores": "Voti da 1 a 5", "distance_km": "Distanza (km)"},
     # Of the same search. The notes are about the family.
     "matches": {
         "created_at": "Ricerca del",
@@ -239,6 +241,7 @@ LEFT_OUT: dict[str, dict[str, str]] = {
         "ask_id": "a secret of an open email link",
         "error": _SYSTEM,
     },
+    "match_scores": {"match_id": _LINK, "caregiver_id": _LINK},
     "match_candidates": {"id": _LINK, "match_id": _LINK, "caregiver_id": _LINK},
     "llm_calls": {
         "id": _LINK,
@@ -276,6 +279,7 @@ SECTIONS = {
     "matches": "Ricerche della badante",
     "request_notes": "Note interne",
     "match_candidates": "Risultati delle ricerche",
+    "match_scores": "Confronti nelle ricerche",
     "llm_calls": "Passaggi al servizio AI",
     "caregivers": "Profilo",
     "users": "Account",
@@ -403,6 +407,16 @@ VALUES: dict[str, dict[str, str]] = {
     },
     "role": {"admin": "amministratore", "operator": "operatore", "caregiver": "badante"},
     "criterion_scores": {
+        "skills_fit": "competenze",
+        "experience": "esperienza",
+        "language": "lingua",
+        "habits": "abitudini e cucina",
+        "religious_respect": "rispetto delle pratiche religiose",
+        "intimate_care_preference": "cura intima",
+        "proximity": "vicinanza",
+        "qualifications": "qualifiche",
+    },
+    "scores": {
         "skills_fit": "competenze",
         "experience": "esperienza",
         "language": "lingua",

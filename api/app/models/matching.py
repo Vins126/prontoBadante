@@ -7,6 +7,7 @@ from decimal import Decimal
 from sqlalchemy import (
     Boolean,
     DateTime,
+    Double,
     ForeignKey,
     Integer,
     Numeric,
@@ -121,3 +122,21 @@ class MatchCandidate(Base):
     weaknesses: Mapped[list[str]] = mapped_column(JSONB, default=list)
 
     match: Mapped[Match] = relationship(back_populates="candidates", foreign_keys=[match_id])
+
+
+class MatchScore(Base):
+    """The scores of everybody the judge read, also beyond the first three (#109, #110).
+
+    Numbers only: the reasons, which are sentences about a person, stay with who is proposed.
+    """
+
+    __tablename__ = "match_scores"
+
+    match_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("matches.id", ondelete="CASCADE"), primary_key=True
+    )
+    caregiver_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("caregivers.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
+    distance_km: Mapped[float] = mapped_column(Double)  # not rounded: it breaks ties
+    scores: Mapped[dict[str, int]] = mapped_column(JSONB)  # {criterion: 1..5}

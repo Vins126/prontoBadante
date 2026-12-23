@@ -1325,6 +1325,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/weights/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview
+         * @description The first three of the last searches, now and with these weights. Saves nothing. Audited.
+         */
+        post: operations["preview_admin_weights_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/dashboard": {
         parameters: {
             query?: never;
@@ -2670,6 +2690,36 @@ export interface components {
          * @enum {string}
          */
         MatchOutcome: "accepted" | "declined" | "no_answer";
+        /** MatchPreview */
+        MatchPreview: {
+            /**
+             * Match Id
+             * Format: uuid
+             */
+            match_id: string;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Completed At */
+            completed_at: string | null;
+            /**
+             * Only First Three
+             * @description An older search: the scores of the others were not saved, nobody can enter
+             */
+            only_first_three: boolean;
+            /**
+             * Changed
+             * @description Another order, or somebody else among the first three
+             */
+            changed: boolean;
+            /**
+             * Caregivers
+             * @description In the new order; who leaves, last
+             */
+            caregivers: components["schemas"]["PreviewedCaregiver"][];
+        };
         /** MatchStarted */
         MatchStarted: {
             /**
@@ -2856,6 +2906,22 @@ export interface components {
             lat: number;
             /** Lon */
             lon: number;
+        };
+        /** PreviewedCaregiver */
+        PreviewedCaregiver: {
+            /** Name */
+            name: string;
+            /**
+             * Rank Before
+             * @description Null: not among the first three
+             */
+            rank_before: number | null;
+            /** Rank After */
+            rank_after: number | null;
+            /** Percent Before */
+            percent_before: number;
+            /** Percent After */
+            percent_after: number;
         };
         /**
          * QualificationIn
@@ -3171,6 +3237,14 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** WeightsPreviewOut */
+        WeightsPreviewOut: {
+            /**
+             * Searches
+             * @description The last ones completed, newest first
+             */
+            searches: components["schemas"]["MatchPreview"][];
         };
     };
     responses: never;
@@ -5916,6 +5990,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WeightsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    preview_admin_weights_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeightsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeightsPreviewOut"];
                 };
             };
             /** @description Validation Error */

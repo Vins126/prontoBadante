@@ -12,6 +12,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.admin.service import dashboard_stats, publish_weights, validated_weights
+from app.admin.weights_preview import preview_weights
 from app.audit import audit
 from app.auth import devices
 from app.auth.tokens import USER_DISABLED
@@ -32,6 +33,7 @@ from app.schemas.admin import (
     UserOut,
     WeightsIn,
     WeightsOut,
+    WeightsPreviewOut,
 )
 from app.schemas.common import Page
 from app.security import AdminUser
@@ -247,6 +249,19 @@ def set_weights(
 ) -> WeightsOut:
     """Creates a new version; previous matches keep the version they used."""
     return publish_weights(session, body, user, request)
+
+
+@router.post("/weights/preview")
+def preview(
+    user: AdminUser,
+    body: Annotated[WeightsIn, Depends(validated_weights)],
+    session: DbSession,
+    request: Request,
+    response: Response,
+) -> WeightsPreviewOut:
+    """The first three of the last searches, now and with these weights. Saves nothing. Audited."""
+    response.headers["Cache-Control"] = "no-store"
+    return preview_weights(session, body, user, request)
 
 
 @router.get("/dashboard")
