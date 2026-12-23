@@ -150,6 +150,11 @@ CAREGIVER: dict[str, dict[str, str]] = {
         "expires_on": "Scade il",
         "verified_at": "Verificata il",
     },
+    "qualification_documents": {
+        "content_type": "Formato",
+        "size_bytes": "Dimensione in byte",
+        "uploaded_at": "Caricato il",
+    },
     "caregiver_skills": {"skill": "Competenza", "years_experience": "Anni di esperienza"},
     "availabilities": {
         "type": "Tipo",
@@ -231,6 +236,11 @@ LEFT_OUT: dict[str, dict[str, str]] = {
     },
     "caregiver_languages": {"caregiver_id": _LINK},
     "qualifications": {"id": _LINK, "caregiver_id": _LINK, "verified_by": _STAFF},
+    "qualification_documents": {
+        "id": _LINK,
+        "qualification_id": _LINK,
+        "content_encrypted": "the file itself: it is listed apart, to open and hand over",
+    },
     "caregiver_skills": {"caregiver_id": _LINK},
     "availabilities": {"id": _LINK, "caregiver_id": _LINK},
     "matches": {
@@ -285,6 +295,7 @@ SECTIONS = {
     "users": "Account",
     "caregiver_languages": "Lingue",
     "qualifications": "Qualifiche",
+    "qualification_documents": "Documenti delle qualifiche",
     "caregiver_skills": "Competenze",
     "availabilities": "Disponibilità",
     "audit_logs": "Registro delle operazioni",

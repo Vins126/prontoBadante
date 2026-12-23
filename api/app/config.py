@@ -47,6 +47,10 @@ class Settings(BaseSettings):
     # data. Empty or unreachable: the forms ask only for the municipality.
     geocoder_url: str = "http://localhost:2322"
 
+    # Our own ClamAV (clamd) as host:port, for the files of the qualifications. Empty: the pages do
+    # not offer the upload. Set but unreachable: files are refused, never kept unchecked.
+    document_scanner: str = ""
+
     # Address the worker calls every minute to say it is alive (Uptime Kuma "push"). Empty: off.
     worker_heartbeat_url: SecretStr = SecretStr("")
 

@@ -9,6 +9,8 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    Integer,
+    LargeBinary,
     SmallInteger,
     String,
     Text,
@@ -113,6 +115,25 @@ class Qualification(Base):
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     caregiver: Mapped[Caregiver] = relationship(back_populates="qualifications")
+    document: Mapped["QualificationDocument | None"] = relationship(
+        cascade="all, delete-orphan", passive_deletes=True, lazy="selectin"
+    )
+
+
+class QualificationDocument(Base):
+    """The file of a qualification. The bytes are encrypted (`app/caregivers/documents.py`)."""
+
+    __tablename__ = "qualification_documents"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    qualification_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("qualifications.id", ondelete="CASCADE"), unique=True
+    )
+    content_type: Mapped[str] = mapped_column(String(40))
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    # Loaded only when the file is opened, never with the profile.
+    content_encrypted: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)
+    uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class CaregiverSkill(Base):

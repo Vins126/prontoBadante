@@ -5,7 +5,7 @@ VM (arm64, EU region). Any x86 or arm64 Linux with Docker and Compose works.
 
 | File | What |
 |---|---|
-| `compose.prod.yml` | nginx, certbot, database, API, worker, web, backups. `demo` and `maps` are optional profiles |
+| `compose.prod.yml` | nginx, certbot, database, API, worker, web, backups. `demo`, `maps`, `documents` and `monitor` are optional profiles |
 | `env.prod.example` | the settings, to copy to `.env` on the server |
 | `nginx/` | HTTPS and the only public door. The access log has no query string: email links carry a token there |
 | `backup/`, `nightly.sh` | daily encrypted copy, restore, nightly jobs |
@@ -113,6 +113,13 @@ external check of the home page.
 nginx has a fixed address on the internal network and `FORWARDED_ALLOW_IPS` is that address only.
 It replaces `X-Forwarded-For`, so a client cannot choose the address used for rate limits and audit.
 The API port is not published. The smoke test checks all three.
+
+## Files of the qualifications (ADR 0010)
+
+Off until both are set in `.env`: the `documents` profile, which starts ClamAV, and
+`DOCUMENT_SCANNER=clamav:3310`. It needs about 1.5 GB of memory, and downloads new signatures by itself.
+While it starts or is stopped the upload answers "try later": no file is kept unchecked. Never publish
+port 3310: clamd has no password.
 
 ## Street search (ADR 0007)
 

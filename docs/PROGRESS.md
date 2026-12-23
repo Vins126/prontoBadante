@@ -2,6 +2,18 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-23: K26 documents of the qualifications (#111)
+- On her own page a caregiver adds a photo or PDF (10 MB) to a qualification not verified yet. The
+  operator opens it next to the qualification: each opening is in the audit log.
+- The type comes from the bytes, never from the name. ClamAV on our own server scans every file; with no
+  answer from it the file is refused. Off until `DOCUMENT_SCANNER` is set (`documents` profile).
+- Encrypted (AES-GCM, key from `SECRET_KEY`) in PostgreSQL, not on disk: backups, restore and erasure
+  cover it as they are. Reasons and limits in ADR 0010.
+- After the verification the file cannot change. It is part of the copy of her data. Neither the matching
+  nor a prompt reads it (test).
+- **Not verified:** the ClamAV container with its full signatures (tried here: ClamAV 1.5.5 with one test
+  signature; CI starts the container), its memory on the Oracle server, Safari.
+
 ## 2026-12-23: K28 monthly cost estimate (#113)
 - The operator (request page) and the family (with the proposal, after the code) read an indicative range:
   minimum pay for CS and DS, thirteenth month, TFR and contributions; live-in, nights and by the hour.

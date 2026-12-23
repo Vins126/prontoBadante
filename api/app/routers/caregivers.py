@@ -4,12 +4,20 @@ import uuid
 from collections.abc import Callable, Coroutine
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request, Response
 from fastapi import status as http_status
 from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
 from sqlalchemy.orm import Session
 
+from app.caregivers.documents import (
+    MAX_BYTES,
+    ScannerUnavailableError,
+    document_for_staff,
+    own_document,
+    remove_document,
+    save_document,
+)
 from app.caregivers.profile import (
     add_qualification,
     confirm_skills,
@@ -74,6 +82,30 @@ _SAFE_VALIDATION_LOCATIONS = {
     "caregiver_id",
     "qualification_id",
 }
+
+
+document_limiter = SlidingWindowRateLimiter(limit=30)
+_FILE_TYPES = ("application/pdf", "image/jpeg", "image/png")
+_FILE_RESPONSE: dict[int | str, dict[str, Any]] = {
+    200: {
+        "content": {t: {"schema": {"type": "string", "format": "binary"}} for t in _FILE_TYPES},
+        "description": "The file",
+    }
+}
+
+
+def _file(opened: tuple[str, bytes]) -> Response:
+    content_type, content = opened
+    extension = content_type.rpartition("/")[2]
+    return Response(
+        content,
+        media_type=content_type,
+        headers={
+            "Content-Disposition": f'inline; filename="documento.{extension}"',
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, no-store",
+        },
+    )
 
 
 class CaregiverReviewRoute(APIRoute):
@@ -203,6 +235,68 @@ def remove_my_qualification(
         raise HTTPException(http_status.HTTP_409_CONFLICT, str(exc)) from exc
 
 
+@router.put(
+    "/me/qualifications/{qualification_id}/document",
+    max_body_size=MAX_BYTES,
+    responses={413: {"description": "More than 10 MB"}, 503: {"description": "No virus scanner"}},
+)
+def send_my_document(
+    user: CaregiverUser,
+    qualification_id: uuid.UUID,
+    content: Annotated[bytes, Body(media_type="application/octet-stream")],
+    request: Request,
+    session: Annotated[Session, Depends(get_session)],
+) -> QualificationOut:
+    """The bytes of a PDF, JPEG or PNG. It takes the place of the file already there."""
+    if not document_limiter.allow(str(user.id)):
+        raise HTTPException(http_status.HTTP_429_TOO_MANY_REQUESTS, "too many files")
+    try:
+        return save_document(session, user, qualification_id, content, request)
+    except CaregiverNotFoundError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except CaregiverConflictError as exc:
+        raise HTTPException(http_status.HTTP_409_CONFLICT, str(exc)) from exc
+    except CaregiverValidationError as exc:
+        raise HTTPException(http_status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    except ScannerUnavailableError as exc:
+        raise HTTPException(
+            http_status.HTTP_503_SERVICE_UNAVAILABLE, "documents cannot be checked now"
+        ) from exc
+
+
+@router.get(
+    "/me/qualifications/{qualification_id}/document",
+    response_class=Response,
+    responses=_FILE_RESPONSE,
+)
+def my_document(
+    user: CaregiverUser,
+    qualification_id: uuid.UUID,
+    session: Annotated[Session, Depends(get_session)],
+) -> Response:
+    try:
+        return _file(own_document(session, user, qualification_id))
+    except CaregiverNotFoundError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except CaregiverConflictError as exc:
+        raise HTTPException(http_status.HTTP_409_CONFLICT, str(exc)) from exc
+
+
+@router.delete("/me/qualifications/{qualification_id}/document", status_code=204)
+def remove_my_document(
+    user: CaregiverUser,
+    qualification_id: uuid.UUID,
+    request: Request,
+    session: Annotated[Session, Depends(get_session)],
+) -> None:
+    try:
+        remove_document(session, user, qualification_id, request)
+    except CaregiverNotFoundError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except CaregiverConflictError as exc:
+        raise HTTPException(http_status.HTTP_409_CONFLICT, str(exc)) from exc
+
+
 @router.put("/me/availabilities")
 def update_my_availabilities(
     user: CaregiverUser,
@@ -291,6 +385,23 @@ def verify_qualification(
         raise HTTPException(http_status.HTTP_404_NOT_FOUND, str(exc)) from exc
 
 
+def qualification_document(
+    request: Request,
+    caregiver_id: uuid.UUID,
+    qualification_id: uuid.UUID,
+    user: StaffUser,
+    session: Annotated[Session, Depends(get_session)],
+) -> Response:
+    """Every opening goes in the audit log."""
+    _reject_request_body(request)
+    try:
+        return _file(document_for_staff(session, user, caregiver_id, qualification_id, request))
+    except CaregiverNotFoundError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, str(exc)) from exc
+    except CaregiverConflictError as exc:
+        raise HTTPException(http_status.HTTP_409_CONFLICT, str(exc)) from exc
+
+
 def update_caregiver_contacts(
     request: Request,
     caregiver_id: uuid.UUID,
@@ -348,6 +459,14 @@ router.add_api_route(
     "/{caregiver_id}/qualifications/{qualification_id}/verify",
     verify_qualification,
     methods=["POST"],
+    route_class_override=CaregiverReviewRoute,
+)
+router.add_api_route(
+    "/{caregiver_id}/qualifications/{qualification_id}/document",
+    qualification_document,
+    methods=["GET"],
+    response_class=Response,
+    responses=_FILE_RESPONSE,
     route_class_override=CaregiverReviewRoute,
 )
 router.add_api_route(

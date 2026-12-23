@@ -801,6 +801,165 @@
         }
       }
     },
+    "/caregivers/me/qualifications/{qualification_id}/document": {
+      "put": {
+        "tags": [
+          "caregivers"
+        ],
+        "summary": "Send My Document",
+        "description": "The bytes of a PDF, JPEG or PNG. It takes the place of the file already there.",
+        "operationId": "send_my_document_caregivers_me_qualifications__qualification_id__document_put",
+        "parameters": [
+          {
+            "name": "qualification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Qualification Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "contentMediaType": "application/octet-stream",
+                "title": "Content"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualificationOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "413": {
+            "description": "More than 10 MB"
+          },
+          "503": {
+            "description": "No virus scanner"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "caregivers"
+        ],
+        "summary": "My Document",
+        "operationId": "my_document_caregivers_me_qualifications__qualification_id__document_get",
+        "parameters": [
+          {
+            "name": "qualification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Qualification Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "caregivers"
+        ],
+        "summary": "Remove My Document",
+        "operationId": "remove_my_document_caregivers_me_qualifications__qualification_id__document_delete",
+        "parameters": [
+          {
+            "name": "qualification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Qualification Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/caregivers/me/availabilities": {
       "put": {
         "tags": [
@@ -1083,6 +1242,76 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/QualificationOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/caregivers/{caregiver_id}/qualifications/{qualification_id}/document": {
+      "get": {
+        "tags": [
+          "caregivers"
+        ],
+        "summary": "Qualification Document",
+        "description": "Every opening goes in the audit log.",
+        "operationId": "qualification_document_caregivers__caregiver_id__qualifications__qualification_id__document_get",
+        "parameters": [
+          {
+            "name": "caregiver_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Caregiver Id"
+            }
+          },
+          {
+            "name": "qualification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Qualification Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
@@ -6148,6 +6377,31 @@
         "title": "DifferenceOut",
         "description": "One requirement the caregiver does not meet: what was asked, what they offer."
       },
+      "DocumentOut": {
+        "properties": {
+          "content_type": {
+            "type": "string",
+            "title": "Content Type"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "uploaded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Uploaded At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "content_type",
+          "size_bytes",
+          "uploaded_at"
+        ],
+        "title": "DocumentOut"
+      },
       "EmailNotices": {
         "properties": {
           "enabled": {
@@ -7573,6 +7827,14 @@
             "title": "Texts To Read",
             "description": "Free texts to read before giving the copy: they can name other people"
           },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/PersonalFileOut"
+            },
+            "type": "array",
+            "title": "Files",
+            "description": "Files sent by the person: part of the copy, to download one by one"
+          },
           "other_request_ids": {
             "items": {
               "type": "string",
@@ -7590,10 +7852,31 @@
           "data",
           "summary",
           "texts_to_read",
+          "files",
           "other_request_ids"
         ],
         "title": "PersonalDataOut",
         "description": "Everything held on one person. Never cached, never written in the audit log."
+      },
+      "PersonalFileOut": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path",
+            "description": "Where the staff opens it, on this API"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "path"
+        ],
+        "title": "PersonalFileOut"
       },
       "PositionIn": {
         "properties": {
@@ -7776,6 +8059,20 @@
           "allows_activation": {
             "type": "boolean",
             "title": "Allows Activation"
+          },
+          "document": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accepts_document": {
+            "type": "boolean",
+            "title": "Accepts Document"
           }
         },
         "additionalProperties": false,
@@ -7786,7 +8083,9 @@
           "issued_on",
           "id",
           "verified_at",
-          "allows_activation"
+          "allows_activation",
+          "document",
+          "accepts_document"
         ],
         "title": "QualificationOut"
       },

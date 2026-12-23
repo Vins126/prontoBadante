@@ -344,6 +344,8 @@ export function statusFallbackMessage(status: number): string {
       return "Risorsa non trovata.";
     case 409:
       return "Operazione non consentita nello stato attuale.";
+    case 413:
+      return "Il contenuto inviato è troppo grande.";
     case 422:
       return "Alcuni campi non sono validi. Controlla i dati inseriti.";
     case 429:
@@ -665,6 +667,12 @@ function matchStringDetail(rawDetail: string, status: number): DetailMapping | n
         message: "La badante è in una proposta aperta: prima chiudila o scegline un'altra.",
       };
     }
+    if (normalized === "the document of a verified qualification cannot change") {
+      return {
+        message:
+          "Questa qualifica è già verificata. Per un documento nuovo aggiungi una qualifica.",
+      };
+    }
     if (normalized.startsWith("last verified main qualification")) {
       return {
         message:
@@ -689,7 +697,21 @@ function matchStringDetail(rawDetail: string, status: number): DetailMapping | n
     return null;
   }
 
+  if (status === 503) {
+    if (normalized === "documents cannot be checked now") {
+      return {
+        message:
+          "Ora non riusciamo a controllare i file. Riprova più tardi, o porta il documento all'incontro.",
+      };
+    }
+  }
   if (status === 422 || status === 0) {
+    if (normalized.startsWith("document must be a pdf")) {
+      return { message: "Il file deve essere una foto (JPEG o PNG) o un PDF non rovinato." };
+    }
+    if (normalized === "document refused by the virus scanner") {
+      return { message: "Il controllo antivirus ha rifiutato questo file. Prova con una foto." };
+    }
     const exact = DETAIL_422_EXACT.get(normalized);
     if (exact) {
       return exact;

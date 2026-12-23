@@ -20,6 +20,7 @@ const COPY = {
   data: { requesters: [{ first_name: "Gloria" }] },
   summary: "DATI DELLA FAMIGLIA\nNome: Gloria\n",
   texts_to_read: ["Richiesta: Testo libero"],
+  files: [{ label: "Corso OSS, 03/01/2025", path: "/caregivers/c/qualifications/q/document" }],
   other_request_ids: [OTHER],
 };
 
@@ -68,6 +69,10 @@ it("prepares the copy, says what to read first and saves both files", async () =
   expect(screen.getByRole("link", { name: "Altra richiesta 1" })).toHaveAttribute(
     "href",
     `/operatore/richieste/${OTHER}`,
+  );
+  expect(screen.getByRole("link", { name: /Corso OSS/ })).toHaveAttribute(
+    "href",
+    expect.stringMatching(/\/caregivers\/c\/qualifications\/q\/document$/),
   );
   expect((await axe.run(container)).violations).toEqual([]);
 

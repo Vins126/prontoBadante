@@ -73,6 +73,14 @@ services:
     ports: ["127.0.0.1:2322:2322"]
     restart: unless-stopped
 
+  # Virus scan of the files of the qualifications. Needs DOCUMENT_SCANNER=clamav:3310 in .env.
+  clamav:
+    image: docker.io/clamav/clamav-debian:1.4
+    profiles: [documents]
+    volumes: [clamdb:/var/lib/clamav]
+    ports: ["127.0.0.1:3310:3310"]
+    restart: unless-stopped
+
   mailpit:
     image: ghcr.io/axllent/mailpit:latest
     environment:
@@ -84,3 +92,4 @@ volumes:
   pgdata:
   mailpit:
   photondata:
+  clamdb:

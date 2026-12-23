@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.addresses import address_columns, address_of
 from app.audit import ip_or_none
+from app.config import get_settings
 from app.geocoding import is_near_municipality
 from app.matching.commitments import commitments_of, update_status
 from app.matching.scores import is_main_qualification
@@ -37,6 +38,7 @@ from app.schemas.caregivers import (
     CaregiverOut,
     CaregiverSummary,
     CommitmentOut,
+    DocumentOut,
     LanguageIn,
     QualificationOut,
     SkillIn,
@@ -280,6 +282,8 @@ def qualification_out(item: Qualification) -> QualificationOut:
         expires_on=item.expires_on,
         verified_at=item.verified_at,
         allows_activation=allows_activation(item),
+        document=item.document and DocumentOut.model_validate(item.document),
+        accepts_document=item.verified_at is None and bool(get_settings().document_scanner),
     )
 
 

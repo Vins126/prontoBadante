@@ -32,7 +32,7 @@ from app.personal_data.fields import (
     TO_READ,
     VALUES,
 )
-from app.schemas.admin import PersonalDataOut
+from app.schemas.admin import PersonalDataOut, PersonalFileOut
 
 ROME = ZoneInfo("Europe/Rome")
 Row = dict[str, Any]
@@ -100,6 +100,7 @@ def export_caregiver(session: Session, caregiver_id: uuid.UUID) -> PersonalDataO
     ).all()
     ids = [caregiver_id, *(q.id for q in caregiver.qualifications)]
     audit_rows = _audit_rows(session, ids, account)
+    with_file = [q for q in caregiver.qualifications if q.document]
     data = _pick(
         CAREGIVER,
         {
@@ -107,6 +108,7 @@ def export_caregiver(session: Session, caregiver_id: uuid.UUID) -> PersonalDataO
             "users": [account] if account else [],
             "caregiver_languages": caregiver.languages,
             "qualifications": caregiver.qualifications,
+            "qualification_documents": [q.document for q in with_file if q.document],
             "caregiver_skills": caregiver.skills,
             "availabilities": caregiver.availabilities,
             "match_candidates": [candidate for _, candidate in proposals],
@@ -127,7 +129,15 @@ def export_caregiver(session: Session, caregiver_id: uuid.UUID) -> PersonalDataO
     for entry, row in zip(audit_rows, data["audit_logs"], strict=True):
         if account is None or entry.actor_user_id != account.id:
             del row["ip"]  # the address of whoever looked at the profile
-    return _answer(CAREGIVER, data, "della badante", [])
+    answer = _answer(CAREGIVER, data, "della badante", [])
+    answer.files = [
+        PersonalFileOut(
+            label=f"{q.title or q.issuer}, {q.issued_on:%d/%m/%Y}",
+            path=f"/caregivers/{caregiver_id}/qualifications/{q.id}/document",
+        )
+        for q in with_file
+    ]
+    return answer
 
 
 def _literal(text: str) -> str:
@@ -194,6 +204,7 @@ def _answer(
         data=data,
         summary=_summary(fields, data, whose, now),
         texts_to_read=to_read,
+        files=[],
         other_request_ids=others,
     )
 
