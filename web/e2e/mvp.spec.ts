@@ -299,6 +299,34 @@ for (const viewport of [
   });
 }
 
+test("the caregiver form fits a phone in every language", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/candidatura");
+  const main = page.locator("main:visible");
+  const state = {
+    qualifications: [{ type: "oss", issuer: "Ente demo", issued_on: "2020-06-15" }],
+    availabilities: [{ type: "night", weekdays: [1, 2] }],
+    skills: { household: { selected: true, years_experience: "3" } },
+  };
+  for (let step = 1; step <= 8; step++) {
+    await page.evaluate(
+      (draft) => sessionStorage.setItem("pb:caregiver-application-draft:v1", draft),
+      JSON.stringify({ step, state }),
+    );
+    await page.reload();
+    if (step === 4) await expect(main.getByRole("checkbox").first()).toBeAttached();
+    for (const locale of ["en", "ro", "uk", "es"]) {
+      await main.getByLabel("Language / Lingua").selectOption(locale);
+      await expect(main.locator(`[lang="${locale}"]:not(option)`)).toBeVisible();
+      const wider = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(wider, `step ${step} in ${locale}`).toBe(0);
+    }
+    await expectNoSeriousA11yViolations(page, `caregiver form in Spanish, step ${step}`);
+  }
+});
+
 test("4. the admin changes the weights and the next match uses the new version", async ({
   browser,
 }) => {

@@ -1,4 +1,5 @@
 import { Label } from "@/components/ui/label";
+import { useTranslator } from "@/lib/i18n/context";
 
 import { timeOptions } from "./schedule-times";
 
@@ -13,6 +14,7 @@ interface TimeSelectProps {
 
 /** A native list instead of a time input: always shows its real value, no typing needed. */
 export function TimeSelect({ id, name, label, value, error, onChange }: TimeSelectProps) {
+  const { message } = useTranslator();
   const errorId = `${id}-error`;
   return (
     <div className="flex flex-col gap-2">
@@ -37,7 +39,7 @@ export function TimeSelect({ id, name, label, value, error, onChange }: TimeSele
       </select>
       {error && (
         <p id={errorId} role="alert" className="text-base font-medium text-red-800">
-          {error}
+          {message(error)}
         </p>
       )}
     </div>

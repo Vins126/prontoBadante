@@ -7,6 +7,7 @@ import { TimeSelect } from "@/components/form/time-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { italian, useTranslator, type Translator } from "@/lib/i18n/context";
 
 import { MAX_WEEKS, type AvailabilityDraft, type ValidationErrors } from "./form-state";
 import {
@@ -20,22 +21,25 @@ const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7];
 const WORKING_DAYS = [1, 2, 3, 4, 5];
 
 /** The whole choice in one sentence, or what is still missing. */
-export function describeAvailability(item: AvailabilityDraft): string {
-  if (!item.type) return "Scegli quando puoi lavorare.";
-  if (item.weekdays.length === 0) return "Scegli almeno un giorno.";
+export function describeAvailability(
+  item: AvailabilityDraft,
+  { locale, t, label }: Translator = italian,
+): string {
+  if (!item.type) return t("Scegli quando puoi lavorare.");
+  if (item.weekdays.length === 0) return t("Scegli almeno un giorno.");
   const days =
     item.weekdays.length === 7
-      ? "tutti i giorni"
+      ? t("tutti i giorni")
       : WEEKDAY_OPTIONS.filter((day) => item.weekdays.includes(day.value))
-          .map((day) => day.full.toLowerCase())
+          .map((day) => label(day.full).toLowerCase())
           .join(", ");
   // "night" only allows an end on the next morning, which the API accepts for every type.
   const times =
-    item.type === "live_in" ? null : describeTimes("night", item.start_time, item.end_time);
+    item.type === "live_in" ? null : describeTimes("night", item.start_time, item.end_time, t);
   return [
-    `${AVAILABILITY_TYPE_LABELS[item.type]}, ${days}.`,
+    `${label(AVAILABILITY_TYPE_LABELS[item.type])}, ${days}.`,
     times,
-    item.start && `Dal ${formatDateIt(item.start)}.`,
+    item.start && t("Dal {date}.", { date: formatDateIt(item.start, locale) }),
   ]
     .filter(Boolean)
     .join(" ");
@@ -56,6 +60,7 @@ export function AvailabilityStep({
   onAdd,
   onRemove,
 }: AvailabilityStepProps) {
+  const { t } = useTranslator();
   return (
     <div className="flex flex-col gap-6">
       {errors.availabilities && <ErrorText>{errors.availabilities}</ErrorText>}
@@ -77,7 +82,7 @@ export function AvailabilityStep({
         className="h-auto min-h-12 w-fit px-4 text-base whitespace-normal"
       >
         <Plus className="size-5" aria-hidden="true" />
-        Aggiungi altri giorni o orari
+        {t("Aggiungi altri giorni o orari")}
       </Button>
     </div>
   );
@@ -98,6 +103,8 @@ function AvailabilityFields({
   onChange: (patch: Partial<AvailabilityDraft>) => void;
   onRemove: () => void;
 }) {
+  const translator = useTranslator();
+  const { t, label } = translator;
   const id = `avail-${index}`;
   const error = (field: string) => errors[`availabilities.${index}.${field}`];
   const daysError = error("schedule.weekdays");
@@ -113,22 +120,22 @@ function AvailabilityFields({
       className={isOnlyOne ? "flex flex-col gap-5" : "flex flex-col gap-5 rounded-xl border p-3"}
     >
       <legend className={isOnlyOne ? "sr-only" : "px-1 text-lg font-bold"}>
-        Disponibilità {index + 1}
+        {t("Disponibilità {n}", { n: index + 1 })}{" "}
       </legend>
       {!isOnlyOne && (
         <Button
           type="button"
           variant="destructive"
           onClick={onRemove}
-          aria-label={`Rimuovi disponibilità ${index + 1}`}
+          aria-label={t("Rimuovi disponibilità {n}", { n: index + 1 })}
           className="min-h-11 self-end px-3 text-base"
         >
           <Trash2 className="size-5" aria-hidden="true" />
-          Rimuovi
+          {t("Rimuovi")}
         </Button>
       )}
 
-      <Group legend="Tipo di presenza" error={error("type")} errorId={`${id}-type-error`}>
+      <Group legend={t("Tipo di presenza")} error={error("type")} errorId={`${id}-type-error`}>
         <div className="grid grid-cols-2 gap-2">
           {AVAILABILITY_TYPE_OPTIONS.map((option) => (
             <ChoiceTile
@@ -139,13 +146,13 @@ function AvailabilityFields({
               value={option.value}
               checked={item.type === option.value}
               onChange={() => onChange({ type: option.value })}
-              label={option.label}
+              label={label(option.label)}
             />
           ))}
         </div>
       </Group>
 
-      <Group legend="In quali giorni" error={daysError} errorId={`${id}-days-error`}>
+      <Group legend={t("In quali giorni")} error={daysError} errorId={`${id}-days-error`}>
         <div className="grid grid-cols-4 gap-1.5 min-[380px]:grid-cols-7">
           {WEEKDAY_OPTIONS.map((day) => {
             const checked = item.weekdays.includes(day.value);
@@ -155,7 +162,7 @@ function AvailabilityFields({
                   id={`${id}-day-${day.value}`}
                   name={`availabilities.${index}.weekdays`}
                   type="checkbox"
-                  aria-label={day.full}
+                  aria-label={label(day.full)}
                   aria-invalid={daysError ? "true" : "false"}
                   checked={checked}
                   onChange={() =>
@@ -175,7 +182,7 @@ function AvailabilityFields({
                       : "border-input bg-card text-foreground hover:bg-muted/60"
                   }`}
                 >
-                  {day.short}
+                  {label(day.short)}
                 </label>
               </div>
             );
@@ -183,8 +190,8 @@ function AvailabilityFields({
         </div>
         <div className="flex flex-wrap gap-2">
           {[
-            { label: "Da lunedì a venerdì", weekdays: WORKING_DAYS },
-            { label: "Tutti i giorni", weekdays: EVERY_DAY },
+            { label: t("Da lunedì a venerdì"), weekdays: WORKING_DAYS },
+            { label: t("Tutti i giorni"), weekdays: EVERY_DAY },
           ].map((choice) => (
             <Button
               key={choice.label}
@@ -204,7 +211,7 @@ function AvailabilityFields({
           <TimeSelect
             id={`${id}-start_time`}
             name={`availabilities.${index}.start_time`}
-            label="Orario di inizio"
+            label={t("Orario di inizio")}
             value={item.start_time}
             error={error("schedule.start_time")}
             onChange={(start_time) => onChange({ start_time })}
@@ -212,7 +219,7 @@ function AvailabilityFields({
           <TimeSelect
             id={`${id}-end_time`}
             name={`availabilities.${index}.end_time`}
-            label="Orario di fine"
+            label={t("Orario di fine")}
             value={item.end_time}
             error={error("schedule.end_time")}
             onChange={(end_time) => onChange({ end_time })}
@@ -223,7 +230,7 @@ function AvailabilityFields({
       <Field
         id={`${id}-start`}
         name={`availabilities.${index}.period.start`}
-        label="Disponibile dal"
+        label={t("Disponibile dal")}
         type="date"
         required
         value={item.start}
@@ -232,7 +239,7 @@ function AvailabilityFields({
       />
 
       <p aria-live="polite" className="rounded-xl bg-accent px-4 py-3 text-lg font-bold">
-        {describeAvailability(item)}
+        {describeAvailability(item, translator)}
       </p>
 
       <div className="flex flex-col gap-4">
@@ -248,14 +255,14 @@ function AvailabilityFields({
             className={`size-5 ${isOptionalOpen ? "rotate-180" : ""}`}
             aria-hidden="true"
           />
-          Data di fine e durata (facoltativo)
+          {t("Data di fine e durata (facoltativo)")}
         </Button>
         <div id={`${id}-optional`} hidden={!isOptionalOpen}>
           <div className="grid gap-4 sm:grid-cols-3 sm:items-end">
             <Field
               id={`${id}-end`}
               name={`availabilities.${index}.period.end`}
-              label="Fino al"
+              label={t("Fino al")}
               type="date"
               min={item.start}
               value={item.end}
@@ -265,7 +272,7 @@ function AvailabilityFields({
             <Field
               id={`${id}-min_weeks`}
               name={`availabilities.${index}.min_weeks`}
-              label="Durata minima in settimane"
+              label={t("Durata minima in settimane")}
               type="text"
               inputMode="numeric"
               placeholder={`1–${MAX_WEEKS}`}
@@ -276,7 +283,7 @@ function AvailabilityFields({
             <Field
               id={`${id}-max_weeks`}
               name={`availabilities.${index}.max_weeks`}
-              label="Durata massima in settimane"
+              label={t("Durata massima in settimane")}
               type="text"
               inputMode="numeric"
               placeholder={`1–${MAX_WEEKS}`}
@@ -291,10 +298,12 @@ function AvailabilityFields({
   );
 }
 
-function ErrorText({ id, children }: { id?: string; children: ReactNode }) {
+function ErrorText({ id, children }: { id?: string; children: string }) {
+  const { message } = useTranslator();
   return (
     <p id={id} className="text-base font-medium text-destructive">
-      {children}
+      {" "}
+      {message(children)}{" "}
     </p>
   );
 }

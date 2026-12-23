@@ -48,7 +48,8 @@ Live progress: [docs/PROGRESS.md](docs/PROGRESS.md). Update it in every PR.
 - Auth written in the API: argon2, TOTP (pyotp) for staff, signed magic links for families.
 - Decision model phase 1: explicit weighted MCDA, weights versioned and editable by admin.
 - Proxy nginx + certbot; demo on Oracle Cloud Always Free (arm64).
-- License Apache-2.0. Code, commits and docs in English (+ README.it.md); UI in Italian.
+- License Apache-2.0. Code, commits and docs in English (+ README.it.md); UI in Italian,
+  the caregiver application also in four other languages (`web/src/lib/i18n/`).
 
 ## 4. Hard rules
 

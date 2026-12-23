@@ -6,6 +6,7 @@ import { Check, Loader2, MapPin } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, extractProblemMessage, toApiError, unwrap } from "@/lib/api/client";
+import { useTranslator } from "@/lib/i18n/context";
 
 import { hasNul } from "./form-state";
 import type { MunicipalityOut } from "./labels";
@@ -34,6 +35,7 @@ export function MunicipalityCombobox({
   onClearError,
   onBlur,
 }: MunicipalityComboboxProps) {
+  const { t, message } = useTranslator();
   const listboxId = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -178,11 +180,12 @@ export function MunicipalityCombobox({
   return (
     <div ref={containerRef} className="relative flex flex-col gap-1.5">
       <Label htmlFor={id} className="text-base font-medium">
-        Comune di residenza <span aria-hidden="true">*</span>
+        {t("Comune di residenza")} <span aria-hidden="true">*</span>
       </Label>
       <p id={hintId} className="text-base text-muted-foreground">
-        Scrivi almeno 2 lettere del tuo comune (es. Bologna, Modena, Parma) e selezionalo
-        dall&apos;elenco.
+        {t(
+          "Scrivi almeno 2 lettere del tuo comune (es. Bologna, Modena, Parma) e selezionalo dall'elenco.",
+        )}
       </p>
 
       <div className="relative flex items-center">
@@ -219,7 +222,7 @@ export function MunicipalityCombobox({
             setActiveIndex(-1);
             onBlur?.();
           }}
-          placeholder="Inizia a digitare il nome del comune..."
+          placeholder={t("Inizia a digitare il nome del comune...")}
           className="h-12 pl-9 pr-10 text-base"
         />
         {isSearching && (
@@ -234,7 +237,7 @@ export function MunicipalityCombobox({
         <ul
           id={listboxId}
           role="listbox"
-          aria-label="Comuni suggeriti"
+          aria-label={t("Comuni suggeriti")}
           className="z-20 max-h-64 overflow-y-auto rounded-lg border border-border bg-popover p-1 shadow-md"
         >
           {results.map((item, idx) => {
@@ -277,28 +280,30 @@ export function MunicipalityCombobox({
           }`}
         >
           {searchError
-            ? searchError
-            : `Nessun comune trovato per "${trimmedQuery}". Controlla il nome inserito.`}
+            ? message(searchError)
+            : t('Nessun comune trovato per "{query}". Controlla il nome inserito.', {
+                query: trimmedQuery,
+              })}
         </div>
       )}
 
       <div role="status" aria-live="polite" className="sr-only">
         {isSearching
-          ? "Ricerca comuni in corso"
+          ? t("Ricerca comuni in corso")
           : showListbox
-            ? `${results.length} comuni disponibili. Usa le frecce per scegliere.`
+            ? t("{n} comuni disponibili. Usa le frecce per scegliere.", { n: results.length })
             : ""}
       </div>
 
       {selected && (
         <p className="text-base font-medium text-brand">
-          Comune selezionato: {selected.name} ({selected.province}), CAP {selected.cap}.
+          {t("Comune selezionato")}: {selected.name} ({selected.province}), CAP {selected.cap}.
         </p>
       )}
 
       {error && (
         <p id={errorId} className="text-base font-medium text-destructive">
-          {error}
+          {message(error)}
         </p>
       )}
     </div>
