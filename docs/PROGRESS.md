@@ -8,6 +8,19 @@ Newest first. One entry per merged PR: date, PR, what changed, what was not veri
   (`docs/dpia.md`). `CONTACT_PHONE` stays empty until the phone line of #112 has a number.
 - **Not verified:** a legal reading.
 
+## 2026-12-23: K23 quick replacement (#108)
+- "Sostituzione della badante" on a request with a placement, active or ended: a new request with the
+  same needs, linked to the first (migration `0015`). The operator only gives the dates. The needs are
+  copied, so editing the new request does not change the first one, which keeps its history.
+- Whoever already worked for the family is neither searched nor offered as an alternative, back to the
+  first request. One search at a time.
+- Temporary: it has an end, and the night after the substitute's hours are free again. The first
+  caregiver keeps hers. Permanent: her placement is ended by the operator, as always.
+- The consent holds for 12 months from its confirmation. If it is older, or was withdrawn on any request
+  of the family, the operator confirms it again before the search.
+- **Not verified:** a legal check of the 12 months. The family is not told by email that a search
+  started. If the first caregiver comes back later than planned, a new replacement is needed.
+
 ## 2026-12-22: K22 diary, notes and change of operator (#107)
 - "Diario della richiesta" on the request page: what happened in order, from the access log rows that
   move a request on, with who did it and the caregiver concerned. Page views stay out.

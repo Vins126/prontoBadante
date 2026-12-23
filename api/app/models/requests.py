@@ -14,6 +14,7 @@ from app.models.enums import (
     FunctionalNeed,
     Gender,
     Relationship,
+    ReplacementType,
     RequestStatus,
 )
 from app.models.geo import AddressMixin
@@ -79,6 +80,13 @@ class CareRequest(Base):
     consent_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     consent_confirmed_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     assigned_operator_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    # Another caregiver for the same needs (#108): app/families/replacement.py.
+    replaces_request_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("care_requests.id", ondelete="SET NULL"), index=True
+    )
+    replacement_type: Mapped[ReplacementType | None] = mapped_column(
+        str_enum(ReplacementType, "replacement_type")
+    )
     created_at: Mapped[datetime] = created_at()
     updated_at: Mapped[datetime] = updated_at()
     # The 12 months before the erasure start here (app/retention.py). Set with the status.

@@ -24,7 +24,7 @@ from app.llm import LlmClient, LlmOutputError
 from app.matching import anonymise, shadow
 from app.matching.commitments import commitments_of
 from app.matching.criteria import DEFAULT_WEIGHTS, SoftCriterion
-from app.matching.declined import declined_caregivers
+from app.matching.declined import left_out
 from app.matching.filters import CaregiverFacts, RequestFacts, apply_hard_filters
 from app.matching.pipeline import CriterionScore, ScoredCandidate, decide
 from app.matching.prompts import PROMPT_VERSION, explain, extract, judge
@@ -174,7 +174,7 @@ def load_pool(session: Session, match: Match, today: date) -> Pool:
         select(Caregiver)
         .where(
             Caregiver.status == CaregiverStatus.ACTIVE,
-            Caregiver.id.not_in(declined_caregivers(session, request.id)),
+            Caregiver.id.not_in(left_out(session, request.id)),
         )
         .options(
             selectinload(Caregiver.languages),

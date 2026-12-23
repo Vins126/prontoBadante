@@ -14,6 +14,7 @@ from app.models.enums import (
     FunctionalNeed,
     Gender,
     Relationship,
+    ReplacementType,
     RequestStatus,
 )
 from app.schemas.caregivers import AvailabilityIn
@@ -143,6 +144,19 @@ class CareRequestQueue(Page[CareRequestSummary]):
     )
 
 
+class ReplacementIn(ApiModel):
+    type: ReplacementType
+    period: Period = Field(description="Agreed again with the family. Temporary: with an end")
+
+
+class ReplacementOut(ApiModel):
+    id: uuid.UUID
+    status: RequestStatus
+    type: ReplacementType
+    start: date
+    end: date | None
+
+
 class CareRequestOut(ApiModel):
     id: uuid.UUID
     status: RequestStatus
@@ -159,6 +173,10 @@ class CareRequestOut(ApiModel):
     consent_declared_at: datetime
     consent_confirmed_at: datetime | None
     created_at: datetime
+    can_be_replaced: bool = Field(description="A caregiver was placed: she can have a replacement")
+    replaces_request_id: uuid.UUID | None
+    replacement_type: ReplacementType | None
+    replacements: list[ReplacementOut] = Field(description="Requests that replace this one")
 
 
 class DiaryEntry(ApiModel):

@@ -156,6 +156,13 @@ class RequestStatus(StrEnum):
     CANCELLED = "cancelled"
 
 
+class ReplacementType(StrEnum):
+    """Why a request replaces another one (#108)."""
+
+    TEMPORARY = "temporary"  # the first caregiver comes back
+    PERMANENT = "permanent"
+
+
 class CloseReason(StrEnum):
     """Why a request was cancelled or closed early. Written in `audit_logs`, never free text."""
 
