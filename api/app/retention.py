@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import ColumnElement, Date, cast, delete, func, or_, select, text, update
+from sqlalchemy import ColumnElement, Date, cast, delete, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from app.db import get_engine
@@ -59,7 +59,7 @@ class Expired:
 def _months_ago(when: ColumnElement[datetime], months: int, today: date) -> ColumnElement[bool]:
     """Calendar months, on the date in Rome: closed on 31 August, six months end on 28 February."""
     day = cast(func.timezone("Europe/Rome", when), Date)
-    return cast(day + text(f"interval '{int(months)} months'"), Date) <= today
+    return cast(day + func.make_interval(0, months), Date) <= today
 
 
 def find_expired(session: Session, today: date) -> Expired:

@@ -25,7 +25,9 @@ services:
     restart: unless-stopped
     logging: *logging
     environment: { DOMAIN: "${DOMAIN:?}", NGINX_ENVSUBST_FILTER: "^DOMAIN$$" }
-    ports: ["80:80", "443:443"]
+    # Empty: every address. The smoke test sets "127.0.0.1:", because some CI machines keep a proxy
+    # of their own on 127.0.0.2:443.
+    ports: ["${PUBLISH_ON:-}80:80", "${PUBLISH_ON:-}443:443"]
     volumes:
       - ./nginx/prontobadante.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ./nginx/30-reload.sh:/docker-entrypoint.d/30-reload.sh:ro
