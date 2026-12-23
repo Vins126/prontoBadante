@@ -122,3 +122,9 @@ No live run yet (#93, see Status above).
   `api/pyproject.toml` belongs to a follow-up that is allowed to touch `api/`.
 - The judge and the pipeline only ever see anonymised data: no names, emails,
   phones or birth dates, in line with `AGENTS.md`.
+
+## Phone calls (`phone_calls.py`)
+
+Invented calls to the voice assistant, spoken by a synthetic voice and spoiled like a phone line. No LLM
+and no cost, but it needs Piper (`docker compose --profile phone up voice`) and downloads the speech
+model. Run it after any change to `api/app/phone/`. Results: ADR 0011.

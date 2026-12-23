@@ -29,7 +29,7 @@ needs one first. **[legal check]** controller, processors, DPO.
 |---|---|---|
 | Family member who asks | Name, email, phone, relationship | `requesters` |
 | Who asks to be called back | First name and phone, nothing about the care needed. Deleted after the call, or after 30 days. **[legal check]** legal basis | `callback_requests` |
-| Who answers the voice assistant | Name, phone and, after a spoken yes, the needs of the person cared for. The audio is never saved. Deleted when an operator completes or discards it, or after 30 days. **[legal check]** spoken consent | `phone_drafts` |
+| Who answers the voice assistant | Name, phone and, after a spoken yes, the needs of the person cared for. The audio is heard and spoken by programs on our server (faster-whisper, Piper), never saved. Deleted when an operator completes or discards it, or after 30 days. **[legal check]** spoken consent | `phone_drafts` |
 | Elderly person | First name, birth year, municipality, optional full address and coordinates, care needs, languages, diet, cooking habits, religious practices to respect, pets, smoking | `care_recipients` |
 | The request | Hours, period, gender preference for intimate care, free text, needs extracted by the LLM, consent dates | `care_requests` |
 | Caregiver | Name, email, phone, birth date, gender, municipality, optional full address and coordinates, languages, skills, qualifications, availability, habits, presentation, date the privacy notice was accepted | `caregivers` and related tables |

@@ -51,6 +51,15 @@ class Settings(BaseSettings):
     # not offer the upload. Set but unreachable: files are refused, never kept unchecked.
     document_scanner: str = ""
 
+    # Phone line (app/phone, ADR 0011). When an operator can take a call: weekdays 1-7 and hours,
+    # "1-5 09:00-18:00". Empty: nobody, the assistant leaves a request to be called back.
+    phone_person_hours: str = ""
+    phone_max_calls: int = 2  # at the same time: speech recognition needs the processor
+    phone_speech_model: str = "small"  # a faster-whisper model: a name or a folder
+    phone_clips_dir: str = ""  # sentences recorded by a person, <name>.wav (8 kHz, mono, 16 bit)
+    phone_voice_url: str = ""  # our own Piper server, for what is not recorded
+    phone_browser_calls: bool = False  # the simulated call of the demo, from a page of the site
+
     # Address the worker calls every minute to say it is alive (Uptime Kuma "push"). Empty: off.
     worker_heartbeat_url: SecretStr = SecretStr("")
 

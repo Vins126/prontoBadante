@@ -2,6 +2,7 @@
 #   web      http://localhost:3000 (change it with WEB_PORT in .env)
 #   api      http://localhost:8000/docs
 #   maps     http://localhost:2322 (street search: add `--profile maps`, see infra/README.md)
+#   phone    http://localhost:3000/telefonata (add `--profile phone`, see infra/README.md)
 #   mailpit  http://localhost:8025 (every email sent by the app lands here)
 name: prontobadante
 
@@ -62,6 +63,7 @@ services:
       args:
         NEXT_PUBLIC_API_URL: http://localhost:8000
         NEXT_PUBLIC_CONTACT_PHONE: ${CONTACT_PHONE:-}
+        NEXT_PUBLIC_PHONE_DEMO_URL: ${PHONE_DEMO_URL:-}
     ports: ["${WEB_PORT:-3000}:3000"]
     depends_on: [api]
 
@@ -79,6 +81,36 @@ services:
     profiles: [documents]
     volumes: [clamdb:/var/lib/clamav]
     ports: ["127.0.0.1:3310:3310"]
+    restart: unless-stopped
+
+  # Voice assistant called from a page of the site (PHONE_DEMO_URL in .env), no real number.
+  # How to call, also with a test switchboard: "Phone line" in infra/README.md.
+  phone:
+    build: { context: ./api, target: phone }
+    profiles: [phone]
+    env_file: [.env]
+    environment:
+      DATABASE_URL: postgresql+psycopg://pb:${POSTGRES_PASSWORD:-pb}@db:5432/prontobadante
+      PHONE_VOICE_URL: http://voice:5000
+      PHONE_BROWSER_CALLS: "true"
+    ports: ["127.0.0.1:8090:8090"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      voice: { condition: service_healthy }
+    restart: unless-stopped
+
+  voice:
+    build: ./infra/voice
+    profiles: [phone]
+    restart: unless-stopped
+
+  switchboard:
+    build: ./infra/asterisk
+    profiles: [switchboard]
+    environment:
+      PHONE_TEST_PASSWORD: ${PHONE_TEST_PASSWORD:-}
+      PHONE_TEST_ADDRESS: 127.0.0.1
+    ports: ["127.0.0.1:5060:5060/udp", "127.0.0.1:10000-10019:10000-10019/udp"]
     restart: unless-stopped
 
   mailpit:

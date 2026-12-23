@@ -45,6 +45,14 @@ def _spell(number: int) -> str:
 _NUMBERS = {_spell(number): number for number in range(2100)} | {"primo": 1, "un": 1, "una": 1}
 
 
+# Speech recognition doubles letters or not as it likes: "milenovecento", "otobre".
+_AS_HEARD = {re.sub(r"(.)\1", r"\1", word): number for word, number in _NUMBERS.items()}
+
+
+def _number(word: str) -> int | None:
+    return _NUMBERS.get(word, _AS_HEARD.get(re.sub(r"(.)\1", r"\1", word)))
+
+
 def _values(tokens: list[str]) -> list[int | str]:
     """Number words become numbers, also when said in pieces: "mille novecento quarantadue"."""
     result: list[int | str] = []
@@ -52,8 +60,8 @@ def _values(tokens: list[str]) -> list[int | str]:
     while at < len(tokens):
         for length in range(min(4, len(tokens) - at), 0, -1):
             joined = "".join(tokens[at : at + length])
-            if joined in _NUMBERS:
-                result.append(_NUMBERS[joined])
+            if (number := _number(joined)) is not None:
+                result.append(number)
                 at += length
                 break
         else:
@@ -80,13 +88,16 @@ def wants_a_person(text: str) -> bool:
 
 
 def yes_or_no(text: str) -> bool | None:
-    yes = _has(
-        text,
-        *("si", "certo", "certamente", "esatto", "giusto", "corretto", "ok", "okay", "va bene"),
-        *("d accordo", "acconsento", "accetto", "confermo", "perfetto"),
-    )
-    no = _has(text, "no", "non", "sbagliato", "errato", "nemmeno", "neanche")
-    return yes if yes != no else None
+    yes = _has(text, "si", "certo", "certamente", "ok", "okay", "va bene", "confermo", "perfetto")
+    agrees = _has(text, "esatto", "giusto", "corretto", "d accordo", "acconsento", "accetto")
+    not_ = _has(text, "non", "nemmeno", "neanche")
+    wrong = _has(text, "sbagliato", "errato")
+    no = _has(text, "no") or wrong or not_
+    if yes or (not_ and wrong and not _has(text, "no")):  # "non è sbagliato" is asked again
+        return None if no else True
+    if no:
+        return False  # also "non è giusto"
+    return True if agrees else None
 
 
 _BEFORE_A_NAME = {"mi", "si", "chiamo", "chiama", "sono", "e", "il", "mio", "suo", "nome", "io"}
@@ -131,15 +142,19 @@ def relationship(text: str) -> Relationship | None:
 
 def birth_year(text: str, today: date) -> int | None:
     """ "1942", "millenovecentoquarantadue", "diciannove quarantadue", "del quarantadue"."""
-    found = _numbers(text)
+    found = _numbers(re.sub(r"(\d)\.(\d{3})", r"\1\2", text))  # "1.940"
     if len(found) == 2 and found[0] == 19 and found[1] < 100:
         found = [1900 + found[1]]
+    if len(found) == 2 and found[0] in range(20, 100, 10) and 0 < found[1] < 10:
+        found = [sum(found)]  # "quaranta e cinque"
     if len(found) != 1:
         return None
     if _has(text, "anni"):  # an age: the year is right within one, the operator asks again
         found = [today.year - found[0]]
     elif 10 <= found[0] < 100:
         found = [1900 + found[0]]
+    elif 900 <= found[0] < 1000:  # "novecentoquaranta", or the first word was lost
+        found = [1000 + found[0]]
     return found[0] if 1900 <= found[0] <= 2010 else None
 
 
@@ -246,7 +261,8 @@ def care_type(text: str) -> AvailabilityType | None:
     if _has(
         text,
         *("convivenza", "convivente", "giorno e notte", "24 ore", "ventiquattro ore", "sempre"),
-        *("vivere con", "vivere in casa", "dormire e vivere"),
+        *("vivere con", "viva con", "vive con", "abiti con", "dormire e vivere"),
+        *("vivere in casa", "viva in casa", "vive in casa", "vivendo in casa", "abiti in casa"),
     ):
         return AvailabilityType.LIVE_IN
     found = {
@@ -263,6 +279,11 @@ def care_type(text: str) -> AvailabilityType | None:
     return found.pop() if len(found) == 1 else None
 
 
+def _day(word: str) -> int | None:
+    """Also glued to the word before, as it is often written down: "dall'unedì", "dallunedì"."""
+    return next((n for day, n in _DAY_WORDS.items() if word == day or word.endswith(day[1:])), None)
+
+
 def weekdays(text: str) -> list[int] | None:
     spoken = words(text)
     except_at = next((i for i, w in enumerate(spoken) if w in ("tranne", "escluso", "meno")), None)
@@ -272,11 +293,11 @@ def weekdays(text: str) -> list[int] | None:
         if kept is None or dropped is None:
             return None
         return [day for day in kept if day not in dropped] or None
-    if _has(text, "tutti i giorni", "ogni giorno", "tutta la settimana", "sempre"):
+    if _has(text, "tutti i giorni", "tutti giorni", "ogni giorno", "tutta la settimana", "sempre"):
         return list(range(1, 8))
-    named = [_DAY_WORDS[word] for word in spoken if word in _DAY_WORDS]
-    ranged = re.search(r"\b(?:dal|da) (\w+) (?:al|a|alla) (\w+)", " ".join(spoken))
-    if ranged and len(named) == 2 and {ranged[1], ranged[2]} <= _DAY_WORDS.keys():
+    named = [day for word in spoken if (day := _day(word))]
+    ranged = re.search(r"(\w+) (?:al|a|alla) (\w+)", " ".join(spoken))
+    if ranged and len(named) == 2 and _day(ranged[1]) and _day(ranged[2]):
         first, last = named
         return [day for day in range(1, 8) if first <= day <= last] if first <= last else None
     if _has(text, "fine settimana", "weekend", "week end"):
@@ -333,7 +354,7 @@ def start_date(text: str, today: date) -> date | None:
         except ValueError:
             return None
         return chosen if chosen >= today and len(found) <= 2 else None
-    named = [_DAY_WORDS[word] for word in words(text) if word in _DAY_WORDS]
+    named = [day for word in words(text) if (day := _day(word))]
     if len(named) == 1 and not found and not months:
         return today + timedelta(days=(named[0] - today.isoweekday()) % 7 or 7)
     return None
@@ -347,6 +368,7 @@ def phone_number(text: str) -> str | None:
     written = "".join(re.findall(r"\d", text))
     if written and len(written) >= len(digits):
         digits = written
+    digits = digits.removeprefix("0039")
     if digits.startswith("39") and len(digits) > 10:
         digits = digits[2:]
     return f"+39{digits}" if 6 <= len(digits) <= 11 else None

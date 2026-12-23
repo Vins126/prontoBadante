@@ -167,4 +167,4 @@ def test_the_fixed_sentences_have_one_name_each() -> None:
     clips = [say.clip for say in fixed_sentences()]
     assert None not in clips
     assert len(set(clips)) == len(clips)
-    assert len(clips) == 12 + 2 * len((*CONTACT, *CARE))
+    assert len(clips) == 14 + 2 * len((*CONTACT, *CARE))

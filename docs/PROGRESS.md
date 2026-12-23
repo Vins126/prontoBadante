@@ -2,6 +2,20 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-23: K27 phone line, part 2: it listens and talks (#112)
+- `api/app/phone/line.py` answers the calls that a test Asterisk passes on: keys at any moment, a person
+  on request, the confirmed answers kept also when the line drops. faster-whisper listens and Piper
+  talks, both on our server; no sound is written or sent anywhere.
+- `/telefonata`: a simulated call in the browser, linked from the home page when `PHONE_DEMO_URL` is
+  set. Asked by Vins: there is no real number.
+- `docker compose --profile phone` starts it, `--profile switchboard` adds Asterisk and two softphones.
+- `eval/phone_calls.py`: 20 invented calls with noise. No wrong answer accepted, 18% repeated, but only
+  9 calls finished without a person. Numbers and limits in ADR 0011.
+- A whole call in Chromium, spoken by a synthetic voice: 22 answers understood out of 22, the draft
+  complete, the reply 1.4 seconds after the last word. Calls also with real SIP phones and the images.
+- **Not verified:** a real voice, Safari, arm64 (Mac and server), a real phone line. Port 8090 is for
+  one's own computer: nothing limits who calls. The images take about 4 GB.
+
 ## 2026-12-23: K27 phone line, part 1: questions and drafts (#112)
 - ADR 0011, accepted by Vins: a guided questionnaire by voice, open-source parts on our server.
 - `api/app/phone/`: the whole conversation as code, tried on text. Consent before any question on health,
