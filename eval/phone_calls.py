@@ -38,10 +38,10 @@ TODAY = date(2026, 12, 23)
 # For the phone it suggests the keys, which are never misheard.
 CALLERS: list[dict[str, tuple[str, str]]] = [
     {
-        "requester_first_name": ("Mi chiamo Anna", "Anna"),
+        "requester_first_name": ("Mi chiamo Anna", "Mi chiamo Anna"),
         "phone": ("zero zero zero, dodici, trentaquattro, cinquantasei", ""),
         "relationship_to_recipient": ("È per mia madre", "Per mia madre"),
-        "recipient_first_name": ("Si chiama Maria", "Maria"),
+        "recipient_first_name": ("Si chiama Maria", "Si chiama Maria"),
         "birth_year": ("È nata nel millenovecentoquaranta", "millenovecentoquaranta"),
         "municipality_code": ("Abita a Bologna", "Bologna"),
         "functional_needs": ("Ha bisogno di lavarsi, vestirsi e cucinare", "lavarsi e cucinare"),
@@ -52,7 +52,7 @@ CALLERS: list[dict[str, tuple[str, str]]] = [
         "start_date": ("Da subito", "da subito"),
     },
     {
-        "requester_first_name": ("Giuseppe", "Giuseppe"),
+        "requester_first_name": ("Giuseppe", "Mi chiamo Giuseppe"),
         "phone": ("0 0 0, 7 8 9, 0 1 2 3", ""),
         "relationship_to_recipient": ("Serve a me", "per me"),
         "birth_year": ("Sono del trentotto", "millenovecentotrentotto"),
@@ -65,10 +65,10 @@ CALLERS: list[dict[str, tuple[str, str]]] = [
         "start_date": ("Dal quindici gennaio", "dal quindici gennaio"),
     },
     {
-        "requester_first_name": ("Sono Francesca", "Francesca"),
+        "requester_first_name": ("Sono Francesca", "Mi chiamo Francesca"),
         "phone": ("tre tre tre, zero zero zero, uno due tre quattro", ""),
         "relationship_to_recipient": ("Per mio marito", "per mio marito"),
-        "recipient_first_name": ("Luigi", "Luigi"),
+        "recipient_first_name": ("Luigi", "Si chiama Luigi"),
         "birth_year": ("Nel quarantacinque", "millenovecentoquarantacinque"),
         "municipality_code": ("A Casalecchio di Reno", "Casalecchio di Reno"),
         "functional_needs": ("Camminare e prendere le medicine", "camminare e le medicine"),
@@ -78,10 +78,10 @@ CALLERS: list[dict[str, tuple[str, str]]] = [
         "start_date": ("Dal primo febbraio", "dal primo febbraio"),
     },
     {
-        "requester_first_name": ("Mi chiamo Marco", "Marco"),
+        "requester_first_name": ("Mi chiamo Marco", "Mi chiamo Marco"),
         "phone": ("zero cinque uno, zero zero, zero uno, due tre", ""),
         "relationship_to_recipient": ("Per mia nonna", "per mia nonna"),
-        "recipient_first_name": ("Si chiama Teresa", "Teresa"),
+        "recipient_first_name": ("Si chiama Teresa", "Si chiama Teresa"),
         "birth_year": ("Millenovecentotrentuno", "millenovecentotrentuno"),
         "municipality_code": ("Vive a Imola", "Imola"),
         "functional_needs": ("Andare in bagno e mangiare", "andare in bagno e mangiare"),
@@ -127,7 +127,7 @@ class Caller:
     def __post_init__(self) -> None:
         self._random = random.Random(self.seed)  # noqa: S311 not a secret
 
-    def say(self, text: str, hint: str | None) -> str:
+    def say(self, text: str, hint: str | None, *, yes_or_no: bool) -> str:
         """What the line writes down of it."""
         speed, noise, decibel = LINES[self.line]
         voice = np.frombuffer(self.speech.speak(Say(text)), "<i2").astype(np.float32) / 32768
@@ -147,7 +147,10 @@ class Caller:
         if not heard:
             return ""
         started = time.perf_counter()
-        words = self.speech.listen(heard, hint)
+        if yes_or_no:
+            words = self.speech.listen_yes_or_no(heard)
+        else:
+            words = self.speech.listen(heard, hint)
         self.waits.append(time.perf_counter() - started)
         return words
 
@@ -160,7 +163,9 @@ class Caller:
                 return heard
         raise AssertionError
 
-    def yes_or_no(self, yes: bool) -> str:
+    def yes_or_no(self, yes: bool, *, again: bool) -> str:
+        if again:  # "dica sì oppure no"
+            return "Sì" if yes else "No"
         return self._random.choice(YES if yes else NO)
 
 
@@ -171,19 +176,23 @@ def one_call(caller: Caller, answers: dict[str, tuple[str, str]]) -> dict[str, A
     while turn.then is Next.LISTEN:
         question = call._question
         if call._asking_consent:
-            said = caller.yes_or_no(True)
+            said = caller.yes_or_no(True, again=call._failures > 0)
             key = "consent"
         elif call._heard is not None:
             assert question is not None
             right = call._heard == _meaning(question, answers, tries[question.key])
-            said, key = caller.yes_or_no(right), "yes or no"
+            said, key = caller.yes_or_no(right, again=call._doubts > 0), "yes or no"
         else:
             assert question is not None
             key = question.key
             asked.add(key)
             said = answers[key][min(tries[key], 1)]
             tries[key] += 1
-        heard = caller.say(said, call.hint) if said else _keys(answers["phone"][0])
+        heard = (
+            caller.say(said, call.hint, yes_or_no=call.expects_yes_or_no)
+            if said
+            else _keys(answers["phone"][0])
+        )
         notes.append({"question": key, "said": said, "heard": heard})
         turn = call.hear(heard)
     wrong = [
@@ -195,6 +204,7 @@ def one_call(caller: Caller, answers: dict[str, tuple[str, str]]) -> dict[str, A
         "line": caller.line,
         "finished": turn.then is Next.END and call._consent,
         "questions": len(asked),
+        "left_out": len(call._left_out),
         "repeated": sum(count > 1 for count in tries.values()),
         "wrong_accepted": wrong,
         "notes": notes,
@@ -263,6 +273,7 @@ def _report(name: str, results: list[dict[str, Any]]) -> None:
     print(
         f"{name:20} calls finished {sum(r['finished'] for r in results)}/{len(results)}, "
         f"answers repeated {repeated}/{questions} ({repeated / questions:.0%}), "
+        f"left to the operator {sum(r['left_out'] for r in results)}, "
         f"wrong accepted {sum(len(r['wrong_accepted']) for r in results)}"
     )
 
