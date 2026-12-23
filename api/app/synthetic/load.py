@@ -34,6 +34,7 @@ from app.models import (
     MatchScore,
     Municipality,
     PastOutcome,
+    PhoneDraft,
     Qualification,
     QualificationDocument,
     RememberedDevice,
@@ -48,6 +49,7 @@ from app.schemas.caregivers import CaregiverApplicationIn
 from app.schemas.requests import CareRequestIn
 
 WIPE_ORDER = [
+    PhoneDraft,
     CallbackRequest,
     PastOutcome,
     LlmCall,

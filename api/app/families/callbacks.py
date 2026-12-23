@@ -13,7 +13,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.audit import audit, request_ip
-from app.models import AuditLog, CallbackRequest, User
+from app.models import AuditLog, CallbackRequest, PhoneDraft, User
 from app.schemas.requests import CallbackIn, CallbackOut
 
 RETENTION = timedelta(days=30)
@@ -48,9 +48,8 @@ def forget_expired(session: Session) -> int:
 def forget_phone(session: Session, phone: str | None) -> None:
     """The full form arrived: the operator calls about that. The caller commits."""
     if phone:
-        session.execute(
-            delete(CallbackRequest).where(CallbackRequest.phone == canonical_phone(phone))
-        )
+        for table in (CallbackRequest, PhoneDraft):
+            session.execute(delete(table).where(table.phone == canonical_phone(phone)))
 
 
 def leave_phone(session: Session, body: CallbackIn, request: Request) -> None:

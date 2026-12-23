@@ -32,6 +32,7 @@ from app.personal_data.fields import (
     TO_READ,
     VALUES,
 )
+from app.phone.drafts import drafts_of
 from app.schemas.admin import PersonalDataOut, PersonalFileOut
 
 ROME = ZoneInfo("Europe/Rome")
@@ -58,6 +59,7 @@ def export_request(session: Session, request_id: uuid.UUID) -> PersonalDataOut |
             "care_recipients": [recipient],
             "care_requests": [request],
             "callback_requests": _callbacks(session, requester),
+            "phone_drafts": drafts_of(session, requester.phone),
             "matches": matches,
             "request_notes": session.scalars(
                 select(RequestNote)

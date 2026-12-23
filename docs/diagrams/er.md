@@ -43,6 +43,7 @@ erDiagram
   requesters { uuid id PK string first_name string last_name string email string relationship_to_recipient bool prefers_phone_call }
   care_recipients { uuid id PK uuid requester_id FK string first_name int birth_year string municipality_code FK string street string house_number string postal_code float lat float lon text_array functional_needs text_array languages text_array diet text religious_practices_to_respect bool pets_at_home }
   callback_requests { uuid id PK string first_name string phone UK "canonical, deleted after the call or 30 days" timestamptz created_at }
+  phone_drafts { uuid id PK string phone UK "canonical" jsonb answers "deleted when completed or after 30 days" timestamptz created_at }
   care_requests { uuid id PK string status string care_type int_array weekdays date start_date date end_date bool private_room_available string intimate_care_gender_preference text free_text jsonb extracted timestamptz consent_declared_at timestamptz consent_confirmed_at timestamptz closed_at }
   request_notes { uuid id PK uuid author_id FK text text timestamptz created_at }
   scoring_weights { int version PK jsonb weights bool is_active }

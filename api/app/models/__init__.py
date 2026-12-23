@@ -16,6 +16,7 @@ from app.models.requests import (
     CallbackRequest,
     CareRecipient,
     CareRequest,
+    PhoneDraft,
     Requester,
     RequestNote,
 )
@@ -38,6 +39,7 @@ __all__ = [
     "MatchScore",
     "Municipality",
     "PastOutcome",
+    "PhoneDraft",
     "Qualification",
     "QualificationDocument",
     "RememberedDevice",

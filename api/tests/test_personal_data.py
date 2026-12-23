@@ -18,6 +18,7 @@ from app.models import (
     CareRequest,
     Match,
     MatchCandidate,
+    PhoneDraft,
     RequestNote,
     User,
 )
@@ -89,6 +90,7 @@ def test_the_copy_for_a_family(client: TestClient, session: Session, admin: User
     request = _family(session, mark)
     request.requester.phone = "+39 000 1234567"
     session.add(CallbackRequest(first_name=mark, phone="+390001234567"))
+    session.add(PhoneDraft(phone="+390001234567", answers={}, created_at=datetime.now(UTC)))
     session.add(RequestNote(request_id=request.id, text=mark))
     match = _match(session, request, mark)
     candidate = session.get(MatchCandidate, match.selected_candidate_id)
@@ -200,6 +202,8 @@ def test_erasing_a_family_on_request(client: TestClient, session: Session, admin
     request = _family(session, mark)
     request.requester.phone = "+39 000 7654321"
     session.add(CallbackRequest(first_name=mark, phone="+390007654321"))
+    answers = {"requester_first_name": mark}
+    session.add(PhoneDraft(phone="+390007654321", answers=answers, created_at=datetime.now(UTC)))
     _match(session, request, mark)
     session.commit()
     request_id = str(request.id)

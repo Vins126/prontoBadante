@@ -2,6 +2,7 @@
 
 import uuid
 from datetime import UTC, date, datetime, time
+from typing import Any
 
 from sqlalchemy import Boolean, Date, DateTime, ForeignKey, SmallInteger, String, Text, Time
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
@@ -125,3 +126,14 @@ class CallbackRequest(Base):
     first_name: Mapped[str] = mapped_column(String(80))
     phone: Mapped[str] = mapped_column(String(24), unique=True)  # canonical: +39...
     created_at: Mapped[datetime] = created_at()
+
+
+class PhoneDraft(Base):
+    """Answers given to the voice assistant (#112). An operator calls before they are a request."""
+
+    __tablename__ = "phone_drafts"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    phone: Mapped[str] = mapped_column(String(24), unique=True)  # canonical: +39...
+    answers: Mapped[dict[str, Any]] = mapped_column(JSONB)  # app/schemas/phone.py
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))  # and the spoken consent
