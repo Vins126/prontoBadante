@@ -1,0 +1,24 @@
+[
+  {
+    "valid_from": "2026-01-01",
+    "valid_to": "2026-12-31",
+    "pay_source": "https://www.fiscoetasse.com/files/21293/tabella-lavoro-dom.pdf",
+    "pay_source_it": "Minimi del contratto nazionale del lavoro domestico, Ministero del Lavoro, 11 febbraio 2026",
+    "contributions_source_it": "Contributi INPS, circolare n. 9 del 3 febbraio 2026",
+    "live_in_month": { "CS": "1193.84", "DS": "1474.73" },
+    "function_allowance_month": { "CS": "0", "DS": "207.69" },
+    "hourly": { "CS": "8.30", "DS": "9.97" },
+    "night_care_month": { "CS": "1372.91", "DS": "1695.99" },
+    "night_presence_month": "811.09",
+    "board_and_lodging_day": "6.66",
+    "contributions": {
+      "over_24_hours": "0.93",
+      "brackets": [
+        { "pay_up_to": "9.61", "employer_hour": "1.27" },
+        { "pay_up_to": "11.70", "employer_hour": "1.44" },
+        { "pay_up_to": null, "employer_hour": "1.75" }
+      ],
+      "care_fund_hour": "0.04"
+    }
+  }
+]

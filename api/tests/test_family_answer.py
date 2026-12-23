@@ -77,6 +77,7 @@ def test_the_family_sees_what_the_operator_sent(session, sent, outbox) -> None:
     assert body["operator_note"] == "Vi aspettiamo in sede."
     assert body["accepted_at"] is None
     assert len(body["availabilities"]) == len(caregiver.availabilities)
+    assert 0 < body["cost"]["low"] <= body["cost"]["high"]
     for private in (caregiver.last_name, caregiver.phone, caregiver.email, "Nota interna"):
         assert private not in response.text
     # The email leads here.

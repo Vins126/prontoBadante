@@ -447,6 +447,7 @@ test("3. the operator runs the match, the caregiver says yes, the operator sends
   await page.getByRole("button", { name: "Continua" }).click();
   await expect(page.getByText("Disponibile da febbraio, colloquio in sede.")).toBeVisible();
   await expect(page).not.toContainText(chosen);
+  await expect(page.getByText(/da [\d.]+ a [\d.]+ euro al mese/)).toBeVisible();
   await expectNoSeriousA11yViolations(family, "proposal for the family");
   expect(
     await family.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),

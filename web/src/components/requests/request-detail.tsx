@@ -6,6 +6,7 @@ import { CheckCircle2, Phone, Search, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 
 import { BackLink } from "@/components/staff/back-link";
+import { MonthlyCost } from "@/components/cost/monthly-cost";
 import { PersonalDataCard } from "@/components/staff/personal-data";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -418,6 +419,19 @@ export function RequestDetail({ requestId }: RequestDetailProps) {
           </ul>
         </CardContent>
       </Card>
+
+      {request.cost && (
+        <Card className="mt-6">
+          <CardHeader>
+            <CardTitle>
+              <h2 className="text-lg font-semibold">Costo indicativo per la famiglia</h2>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <MonthlyCost cost={request.cost} showLines className="text-base" />
+          </CardContent>
+        </Card>
+      )}
 
       {/* Schedule & Requester grid */}
       <div className="mt-6 grid gap-6 md:grid-cols-2">

@@ -29,6 +29,7 @@ from app.schemas.common import (
     PersonName,
     Schedule,
 )
+from app.schemas.costs import CostEstimateOut
 
 
 class RequesterIn(ApiModel):
@@ -177,6 +178,7 @@ class CareRequestOut(ApiModel):
     replaces_request_id: uuid.UUID | None
     replacement_type: ReplacementType | None
     replacements: list[ReplacementOut] = Field(description="Requests that replace this one")
+    cost: CostEstimateOut | None = Field(description="Indicative, with the official minimum pay")
 
 
 class DiaryEntry(ApiModel):
@@ -320,6 +322,9 @@ class FamilyProposalOut(ApiModel):
     operator_note: str | None
     accepted_at: datetime | None = Field(
         description="The family already said yes: an operator calls to confirm"
+    )
+    cost: CostEstimateOut | None = Field(
+        default=None, description="Indicative, with the official minimum pay"
     )
 
 
