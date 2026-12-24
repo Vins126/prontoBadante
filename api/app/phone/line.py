@@ -63,6 +63,9 @@ class Speech(Protocol):
     def listen(self, sound: bytes, hint: str | None = None) -> str:
         """The words in 8 kHz sound. Empty: none. `hint`: words to expect. Runs in a thread."""
 
+    def listen_yes_or_no(self, sound: bytes) -> str:
+        """As `listen`, when the question asks for a yes or a no. Empty also when in doubt."""
+
     def speak(self, say: Say) -> bytes:
         """8 kHz sound of a sentence. Runs in a thread."""
 
@@ -376,11 +379,13 @@ class Line:
             if turn.then is not Next.LISTEN:
                 await sound.say(_SILENCE * 20, can_interrupt=False)  # the last word gets there
                 return turn.then
-            write_down = partial(self._write_down, call.hint)
+            write_down = partial(self._write_down, call)
             turn = call.hear(await sound.answer(write_down, one_key=call.expects_yes_or_no))
 
-    async def _write_down(self, hint: str | None, sound: bytes) -> str:
-        return await self._run(self._speech.listen, sound, hint)
+    async def _write_down(self, call: Call, sound: bytes) -> str:
+        if call.expects_yes_or_no:
+            return await self._run(self._speech.listen_yes_or_no, sound)
+        return await self._run(self._speech.listen, sound, call.hint)
 
     # -- what comes next ---------------------------------------------------------------
 

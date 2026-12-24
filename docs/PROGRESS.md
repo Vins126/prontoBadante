@@ -2,6 +2,16 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-23: phone line, more calls finished and no false yes (#166)
+- The 20 invented calls that reach the end are 19, they were 9; with a second, poorer voice 16, they were
+  1. No wrong answer accepted. Table and limits in ADR 0011.
+- A yes counts only when the sound agrees with the words. Before, a short "no" could be taken for "sì".
+- An answer not understood twice is left to the operator and the call goes on. The number and the consent
+  are never left out; two questions left out in a row still reach a person.
+- Names are asked with a whole sentence: "mi chiamo Anna".
+- **Not verified:** a real voice, Safari, arm64. With a television near and the second voice only 1 call
+  of 4 reaches the end.
+
 ## 2026-12-23: K27 phone line, part 2: it listens and talks (#112)
 - `api/app/phone/line.py` answers the calls that a test Asterisk passes on: keys at any moment, a person
   on request, the confirmed answers kept also when the line drops. faster-whisper listens and Piper

@@ -93,6 +93,8 @@ def yes_or_no(text: str) -> bool | None:
     not_ = _has(text, "non", "nemmeno", "neanche")
     wrong = _has(text, "sbagliato", "errato")
     no = _has(text, "no") or wrong or not_
+    if yes and _has(text, "ma"):
+        return None  # "sì, ma è Carlo"
     if yes or (not_ and wrong and not _has(text, "no")):  # "non è sbagliato" is asked again
         return None if no else True
     if no:
@@ -100,11 +102,39 @@ def yes_or_no(text: str) -> bool | None:
     return True if agrees else None
 
 
+UNCLEAR = "?"  # something was said: it is not silence
+
+# One word on a phone line. "Esatto": "Desatto", "E' fatto". "Sbagliato": "Spaiato", "Spai ado".
+_LIKE_EXACTLY = re.compile(r"(?:[ei]|de|di|ri|bi)?[aei]?[sf]att?o")
+_LIKE_WRONG = re.compile(r"(?:no|e)*s[bp]\w*a[td][oa]")
+
+
+def settled_yes_or_no(text: str, yes: float, no: float) -> str:
+    """The words written down, checked with how the sound leans: `yes` and `no` are the logarithms
+    of the probability that the answer starts that way.
+
+    The two mistakes are not alike. A false no costs a repetition, a false yes confirms something
+    wrong: a "sì" counts only if the sound agrees. In doubt it is `UNCLEAR`, and asked again."""
+    written, glued = yes_or_no(text), "".join(words(text))
+    if written is None and _LIKE_WRONG.fullmatch(glued):
+        return "no"
+    if written is None and _LIKE_EXACTLY.fullmatch(glued):
+        return "esatto" if yes > no else UNCLEAR
+    if written is None and no > -1 and no - yes > 2:
+        return "no"
+    if written:
+        sure = yes > -2 and yes - no > 1 if _has(text, "si") else yes - no > -1
+        return text if sure else UNCLEAR
+    return text
+
+
 _BEFORE_A_NAME = {"mi", "si", "chiamo", "chiama", "sono", "e", "il", "mio", "suo", "nome", "io"}
 
 
 def person_name(text: str) -> str | None:
-    """Short answers only: a long sentence is not a name."""
+    """Short answers only: a long sentence is not a name, unless it says "mi chiamo Anna"."""
+    if said := re.search(r"\b(?:mi chiamo|si chiama)\s+([^.,;!?]+)", text, re.IGNORECASE):
+        text = said[1]
     found = re.findall(r"[^\W\d_]+(?:['\u2019][^\W\d_]+)?", text)
     while found and words(found[0])[:1] and words(found[0])[0] in _BEFORE_A_NAME:
         found.pop(0)
@@ -147,6 +177,8 @@ def birth_year(text: str, today: date) -> int | None:
         found = [1900 + found[1]]
     if len(found) == 2 and found[0] in range(20, 100, 10) and 0 < found[1] < 10:
         found = [sum(found)]  # "quaranta e cinque"
+    if len(found) == 2 and found[0] in range(1900, 2010, 10) and 0 < found[1] < 10:
+        found = [sum(found)]  # "millenovecentoquaranta, 5"
     if len(found) != 1:
         return None
     if _has(text, "anni"):  # an age: the year is right within one, the operator asks again

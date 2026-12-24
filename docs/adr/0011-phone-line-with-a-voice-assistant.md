@@ -29,7 +29,9 @@ Both GPL programs run as separate services: our code stays Apache-2.0.
    moment. Out of hours it leaves a request to be called back (#59).
 2. Consent before any question about health. No consent: call back, nothing else is saved.
 3. The audio is never written to disk. Only the confirmed answers are kept.
-4. Two failed answers in a row: a person, or the call back.
+4. An answer not understood twice is left to the operator, who calls anyway, and the next question
+   follows. Two questions left out in a row, or silence twice: a person, or the call back. The number
+   and the consent are never left out. (Until #166 the call stopped at the first of them.)
 5. The result is a **draft**. An operator calls, checks it and only then makes it a request.
    Drafts not checked within 30 days are deleted, as the call backs are.
 6. Phone numbers and answers never go in the logs.
@@ -67,20 +69,27 @@ Stop after step 2 if the delay is over two seconds or one answer in five has to 
 x86 cores with two recognitions at a time. The caller says yes only when the assistant repeats the
 right thing.
 
-| Line | Calls finished | Answers repeated | Wrong accepted |
-|---|---|---|---|
-| Good | 3 of 4 | 5 of 39 | 0 |
-| Slow and low voice | 3 of 4 | 7 of 39 | 0 |
-| Noise, 12 dB under the voice | 1 of 4 | 5 of 19 | 0 |
-| Television, 20 dB under | 1 of 4 | 2 of 27 | 0 |
-| Television, 12 dB under | 1 of 4 | 7 of 22 | 0 |
+| Line | Calls finished | Answers repeated | Left to the operator | Wrong accepted |
+|---|---|---|---|---|
+| Good | 4 of 4 | 3 of 46 | 1 | 0 |
+| Slow and low voice | 4 of 4 | 10 of 46 | 0 | 0 |
+| Noise, 12 dB under the voice | 4 of 4 | 12 of 46 | 5 | 0 |
+| Television, 20 dB under | 4 of 4 | 6 of 46 | 0 | 0 |
+| Television, 12 dB under | 3 of 4 | 7 of 37 | 3 | 0 |
 
-- Answers repeated: 26 of 146, 18%, just under the limit of one in five. With noise it is over.
-- A call that does not finish goes to a person or is called back: rule 4. Most stop on a name alone,
-  like "Luigi", or on a yes not heard. Nine finished out of twenty is not enough for a real service.
+- 19 calls of 20 finish; before #166 they were 9. Part of the gain is the recognition of yes and no, part
+  is the rule 4 above: 9 answers of 221 are left to the operator instead of ending the call.
+- Answers repeated: 38 of 221, 17%, just under the limit of one in five. With noise it is over.
+- With a second voice, of poorer quality: 16 of 20 (it was 1), 74 answers repeated of 198 (37%), 29 left
+  to the operator, no wrong one accepted. So the result depends a lot on who speaks.
+- A name alone, like "Luigi", was recognised 3 times out of 16 even on a good line: the assistant now asks
+  for the whole sentence, "mi chiamo Luigi".
+- With the second voice a short "no" was sometimes written down as "Sì". Now a yes needs the sound to
+  agree with the words (`settled_yes_or_no`): no false yes in 50 spoiled "no". A word that sounds like
+  "sì", as "sette", can still pass for a yes.
 - Recognition: half within 1.5 seconds, 95% within 2.3, with two at a time. It starts at the first
   pause of 0.4 seconds, without waiting for the end. In a whole call from the browser, alone on the
-  machine, the reply came 1.4 seconds after the last word (median), 1.7 at most.
+  machine, the reply came 1.6 seconds after the last word (median), 2.1 at most.
 - A synthetic voice is clearer than an old person on a mobile phone. The arm64 server was not tried.
 
 So: good for the demo and for tests, not yet for a real number.
