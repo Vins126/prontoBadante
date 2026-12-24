@@ -20,6 +20,7 @@ from app.db import get_engine
 from app.mail import MailError
 from app.main import app
 from app.matching import outcome
+from app.matching.commitments import commitments_of
 from app.matching.declined import declined_caregivers
 from app.models import AuditLog, Caregiver, CareRecipient, CareRequest, Match, User
 from app.models.enums import (
@@ -123,6 +124,15 @@ def _state(session: Session, match: Match) -> tuple[RequestStatus, CaregiverStat
     return request.status, caregiver.status if caregiver else None
 
 
+def _is_placed(session: Session, match: Match) -> bool:
+    """The family has her and her hours are taken; `busy` or not: test_commitments.py."""
+    request_status, caregiver_status = _state(session, match)
+    assert caregiver_status in (CaregiverStatus.ACTIVE, CaregiverStatus.BUSY)
+    chosen = next(c for c in match.candidates if c.id == match.selected_candidate_id)
+    taken = commitments_of(session, [chosen.caregiver_id])
+    return request_status is RequestStatus.PLACED and len(taken[chosen.caregiver_id]) == 1
+
+
 def _actions(session: Session, match: Match) -> list[str]:
     rows = session.scalars(
         select(AuditLog.action).where(AuditLog.entity_id == str(match.id)).order_by(AuditLog.id)
@@ -148,7 +158,7 @@ def test_full_flow_decide_email_accept_and_end(client, session, operator, outbox
 
     r = client.post(f"{url}/outcome", json={"outcome": "accepted"})
     assert r.status_code == 200, r.text
-    assert _state(session, proposed) == (RequestStatus.PLACED, CaregiverStatus.BUSY)
+    assert _is_placed(session, proposed)
 
     r = client.post(f"{url}/follow-up", json={"status": "ended"})
     assert r.status_code == 200, r.text
@@ -264,7 +274,7 @@ def test_placement_can_end_after_an_earlier_check(
         r = client.post(f"{url}/follow-up", json={"status": check})
         assert r.status_code == 200, r.text
         assert r.json()["follow_up_status"] == check
-        assert _state(session, proposed) == (RequestStatus.PLACED, CaregiverStatus.BUSY)
+        assert _is_placed(session, proposed)
 
     assert client.post(f"{url}/follow-up", json={"status": "ended"}).status_code == 200
     assert _state(session, proposed) == (RequestStatus.CLOSED, CaregiverStatus.ACTIVE)
@@ -285,7 +295,7 @@ def test_no_answer_keeps_the_request_waiting(client, session, operator, outbox, 
     # The family answers later.
     assert client.post(f"{url}/outcome", json={"outcome": "no_answer"}).status_code == 200
     assert client.post(f"{url}/outcome", json={"outcome": "accepted"}).status_code == 200
-    assert _state(session, proposed) == (RequestStatus.PLACED, CaregiverStatus.BUSY)
+    assert _is_placed(session, proposed)
     assert client.post(f"{url}/outcome", json={"outcome": "declined"}).status_code == 409
 
 
@@ -402,6 +412,7 @@ def test_email_invites_to_reply_only_when_someone_reads_the_replies(monkeypatch,
         caregiver_first_name="Ana",
         availabilities=[],
         operator_note=None,
+        page_url="http://localhost:3000/richiesta/stato?token=x",
     )
     assert ("rispondi a questa email" in body) is bool(reply_to)
     assert "contatta il nostro servizio" in body

@@ -64,7 +64,7 @@ def own_profile(session: Session, user: User) -> CaregiverOut:
     row = session.execute(CAREGIVER_PROFILE.where(Caregiver.user_id == user.id)).one_or_none()
     if row is None:
         raise CaregiverNotFoundError("caregiver profile not found")
-    return caregiver_out(*row).model_copy(update={"review_note": None})
+    return caregiver_out(session, *row).model_copy(update={"review_note": None})
 
 
 def _place_columns(
@@ -241,7 +241,7 @@ def update_contacts(
         session.rollback()
         raise CaregiverConflictError("email already registered") from None
     row = session.execute(CAREGIVER_PROFILE.where(Caregiver.id == caregiver_id)).one()
-    return caregiver_out(*row)
+    return caregiver_out(session, *row)
 
 
 def confirm_skills(
@@ -252,6 +252,6 @@ def confirm_skills(
     if caregiver.skills_changed_at is not None:
         caregiver.skills_changed_at = None
         audit(session, actor, "caregiver.skills_checked", "caregiver", str(caregiver.id), request)
-    result = caregiver_out(caregiver, municipality_name)
+    result = caregiver_out(session, caregiver, municipality_name)
     session.commit()
     return result

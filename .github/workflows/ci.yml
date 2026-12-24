@@ -19,21 +19,22 @@ jobs:
     defaults:
       run:
         working-directory: api
-    services:
-      postgres:
-        image: public.ecr.aws/docker/library/postgres:16-alpine
-        env:
-          POSTGRES_USER: pb
-          POSTGRES_PASSWORD: pb
-          POSTGRES_DB: prontobadante
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U pb" --health-interval 5s --health-retries 10
     env:
       DATABASE_URL: postgresql+psycopg://pb:pb@localhost:5432/prontobadante
       LLM_MODE: replay
     steps:
       - uses: actions/checkout@v7
+      # Not a service container: GitHub downloads those before any step, with no second registry.
+      - name: Start PostgreSQL
+        working-directory: .
+        run: |
+          infra/pull-images.sh docker-compose.yml
+          cp .env.example .env
+          docker compose up --detach --wait --wait-timeout 60 db
+          rm .env
+      # The image carries its own signatures: nothing else is downloaded.
+      - name: Start ClamAV
+        run: docker run --detach --publish 127.0.0.1:3310:3310 --env CLAMAV_NO_FRESHCLAMD=true docker.io/clamav/clamav-debian:1.4
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
@@ -43,7 +44,13 @@ jobs:
       - name: Mypy
         run: uv run mypy app
       - name: Tests
-        run: uv run pytest --cov --cov-report=term-missing:skip-covered
+        env:
+          CLAMAV_TEST: localhost:3310
+        run: |
+          timeout 180 bash -c 'until printf "zPING\0" | timeout 5 nc localhost 3310 | grep -q PONG; do sleep 2; done'
+          uv run pytest --cov --cov-report=term-missing:skip-covered
+      - name: The matching module stays covered (85%)
+        run: uv run coverage report --include='app/matching/*' --fail-under=85
       - name: Eval cases (offline, no LLM)
         run: uv run pytest ../eval -q
         env:
@@ -81,6 +88,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Start the stack from a clean clone
         run: |
+          infra/pull-images.sh docker-compose.yml api/Dockerfile web/Dockerfile
           cp .env.example .env
           docker compose up --build --detach --wait --wait-timeout 300 db api web mailpit
           docker compose up --detach worker

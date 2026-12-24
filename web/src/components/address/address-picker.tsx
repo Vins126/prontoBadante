@@ -14,6 +14,7 @@ import { Check, LocateFixed, MapPin, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { api, toApiError, unwrap } from "@/lib/api/client";
+import { useTranslator } from "@/lib/i18n/context";
 
 import {
   MAX_HOUSE_NUMBER_LENGTH,
@@ -79,6 +80,7 @@ export function AddressPicker({
   positionHint,
   municipalityField,
 }: AddressPickerProps) {
+  const { t, message } = useTranslator();
   const listboxId = useId();
   const houseNumberId = useId();
   const positionHintId = useId();
@@ -241,7 +243,7 @@ export function AddressPicker({
       <div className="flex flex-col gap-4">
         {notice && (
           <p role="status" className="rounded-lg border bg-muted/40 px-4 py-3 text-base">
-            {notice}
+            {message(notice)}
           </p>
         )}
         {municipalityField}
@@ -251,7 +253,7 @@ export function AddressPicker({
           onClick={() => switchMode(false)}
           className="h-auto min-h-12 self-start px-0 text-left text-base whitespace-normal underline"
         >
-          Cerca invece la via
+          {t("Cerca invece la via")}
         </Button>
       </div>
     );
@@ -265,7 +267,7 @@ export function AddressPicker({
           <div className="flex min-w-0 items-center gap-3">
             <Check className="size-6 shrink-0 text-brand" aria-hidden="true" />
             <div className="min-w-0">
-              <p className="text-base font-bold text-brand">Indirizzo selezionato</p>
+              <p className="text-base font-bold text-brand">{t("Indirizzo selezionato")}</p>
               <p className="text-lg font-bold wrap-anywhere text-foreground">
                 {formatPlace(value)}
               </p>
@@ -278,12 +280,13 @@ export function AddressPicker({
             className="min-h-12 px-4 text-base font-bold"
           >
             <X className="size-5" aria-hidden="true" />
-            Cambia indirizzo
+            {t("Cambia indirizzo")}
           </Button>
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor={houseNumberId} className="text-base font-bold">
-            Numero civico <span className="font-normal">(se non c&apos;è, lascia vuoto)</span>
+            {t("Numero civico")}{" "}
+            <span className="font-normal">{t("(se non c'è, lascia vuoto)")}</span>
           </label>
           <Input
             ref={houseNumberRef}
@@ -329,7 +332,7 @@ export function AddressPicker({
           aria-activedescendant={isOpen ? `${listboxId}-${activeIndex}` : undefined}
           aria-invalid={invalid}
           aria-describedby={invalid && errorId ? `${hintId} ${errorId}` : hintId}
-          placeholder="Es. via Roma 5, Parma"
+          placeholder={t("Es. via Roma 5, Parma")}
           value={query}
           onChange={(e) => {
             setNearby(null);
@@ -344,16 +347,18 @@ export function AddressPicker({
 
       {current?.error && (
         <p role="alert" className="text-base font-medium text-destructive">
-          {current.error}
+          {message(current.error)}
         </p>
       )}
 
-      {nearby && <p className="text-base font-bold">Sei vicino a uno di questi indirizzi?</p>}
+      {nearby && (
+        <p className="text-base font-bold">{t("Sei vicino a uno di questi indirizzi?")}</p>
+      )}
       {isOpen && (
         <ul
           id={listboxId}
           role="listbox"
-          aria-label="Indirizzi trovati"
+          aria-label={t("Indirizzi trovati")}
           className="divide-y divide-border overflow-hidden rounded-xl border-2 border-input bg-card shadow-sm"
         >
           {options.map((item, index) => (
@@ -381,16 +386,16 @@ export function AddressPicker({
 
       <p role="status" className="text-base text-muted-foreground empty:hidden">
         {position.status === "searching"
-          ? "Cerco la tua posizione..."
+          ? t("Cerco la tua posizione...")
           : shouldSearch && !current
-            ? "Cerco la via..."
+            ? t("Cerco la via...")
             : current && !current.error && current.items.length === 0
-              ? "Nessuna via trovata. Scrivi anche il comune, per esempio: via Emilia, Modena."
+              ? t("Nessuna via trovata. Scrivi anche il comune, per esempio: via Emilia, Modena.")
               : ""}
       </p>
       {position.status === "failed" && (
         <p role="alert" className="text-base font-medium text-destructive">
-          {position.message}
+          {message(position.message)}
         </p>
       )}
 
@@ -401,10 +406,10 @@ export function AddressPicker({
           disabled={position.status === "searching"}
           onClick={() => void searchNearby()}
           aria-describedby={positionHintId}
-          className="min-h-12 px-4 text-base font-bold"
+          className="h-auto min-h-12 py-2 whitespace-normal px-4 text-base font-bold"
         >
           <LocateFixed className="size-5" aria-hidden="true" />
-          Usa la mia posizione
+          {t("Usa la mia posizione")}
         </Button>
         <p id={positionHintId} className="text-base text-muted-foreground">
           {positionHint}
@@ -416,11 +421,11 @@ export function AddressPicker({
         onClick={() => switchMode(true)}
         className="h-auto min-h-12 self-start px-0 text-left text-base whitespace-normal underline"
       >
-        Non trovo la via: scelgo solo il comune
+        {t("Non trovo la via: scelgo solo il comune")}
       </Button>
 
       <p className="text-base text-muted-foreground">
-        Vie di{" "}
+        {t("Vie di")}{" "}
         <a
           href="https://www.openstreetmap.org/copyright"
           target="_blank"

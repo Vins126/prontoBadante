@@ -4,6 +4,7 @@
  */
 import { addressPayload, type AddressIn } from "@/components/address/address";
 import { timesForCareType } from "@/components/form/schedule-times";
+import { italian, type Translator } from "@/lib/i18n/context";
 
 import type {
   AvailabilityIn,
@@ -813,17 +814,22 @@ const SIMPLE_LABELS: Readonly<Record<string, string>> = {
   privacy_accepted: "Informativa sulla privacy",
 };
 
-export function errorLabelForKey(key: string): string {
-  if (SIMPLE_LABELS[key]) return SIMPLE_LABELS[key];
+export function errorLabelForKey(
+  key: string,
+  { t, label }: Pick<Translator, "t" | "label"> = italian,
+): string {
+  if (SIMPLE_LABELS[key]) return label(SIMPLE_LABELS[key]);
 
   const langMatch = /^languages\.(\d+)\.(language|level)$/.exec(key);
   if (langMatch) {
     const idx = Number(langMatch[1]) + 1;
-    return langMatch[2] === "language" ? `Lingua ${idx}` : `Livello lingua ${idx}`;
+    return langMatch[2] === "language"
+      ? t("Lingua {n}", { n: idx })
+      : t("Livello lingua {n}", { n: idx });
   }
 
   if (/^skills\./.test(key)) {
-    return "Anni di esperienza";
+    return t("Anni di esperienza");
   }
 
   const qualMatch = /^qualifications\.(\d+)\.(type|title|issuer|issued_on|expires_on)$/.exec(key);
@@ -836,7 +842,7 @@ export function errorLabelForKey(key: string): string {
       issued_on: "Data di rilascio",
       expires_on: "Data di scadenza",
     };
-    return `Qualifica ${idx} — ${fieldName[qualMatch[2]]}`;
+    return `${t("Qualifica {n}", { n: idx })} — ${label(fieldName[qualMatch[2]])}`;
   }
 
   const availMatch = /^availabilities\.(\d+)\.(.+)$/.exec(key);
@@ -852,8 +858,8 @@ export function errorLabelForKey(key: string): string {
       min_weeks: "Durata minima (settimane)",
       max_weeks: "Durata massima (settimane)",
     };
-    return `Disponibilità ${idx} — ${fieldName[availMatch[2]] ?? "Campo"}`;
+    return `${t("Disponibilità {n}", { n: idx })} — ${label(fieldName[availMatch[2]] ?? "Campo")}`;
   }
 
-  return "Campo del modulo";
+  return t("Campo del modulo");
 }

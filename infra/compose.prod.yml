@@ -1,0 +1,170 @@
+# Production: one arm64 or x86 server, HTTPS, only nginx reachable from outside.
+#   docker compose -f infra/compose.prod.yml --env-file .env up --build --detach
+# First start, backups and restore: infra/README.md. Settings: infra/env.prod.example.
+# COMPOSE_PROFILES: demo adds the invented data, its nightly reset and Mailpit; maps, the street
+# search; documents, the virus scanner; monitor, Uptime Kuma.
+name: prontobadante
+
+x-app: &app
+  build: ../api
+  image: ${IMAGE_PREFIX:-prontobadante}-api:${VERSION:-local}
+  env_file: [../.env]
+  restart: unless-stopped
+  logging: &logging { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+  environment: &app-env
+    APP_ENV: production
+    DATABASE_URL: postgresql+psycopg://pb:${POSTGRES_PASSWORD:?}@db:5432/prontobadante
+    WEB_BASE_URL: https://${DOMAIN:?}
+    SMTP_HOST: ${DOCKER_SMTP_HOST:-mailpit}
+    GEOCODER_URL: http://photon:2322
+    FORWARDED_ALLOW_IPS: 172.30.94.2 # nginx, and nobody else
+
+services:
+  nginx:
+    image: public.ecr.aws/docker/library/nginx:1.29-alpine
+    restart: unless-stopped
+    logging: *logging
+    environment: { DOMAIN: "${DOMAIN:?}", NGINX_ENVSUBST_FILTER: "^DOMAIN$$" }
+    # Empty: every address. The smoke test sets "127.0.0.1:", because some CI machines keep a proxy
+    # of their own on 127.0.0.2:443.
+    ports: ["${PUBLISH_ON:-}80:80", "${PUBLISH_ON:-}443:443"]
+    volumes:
+      - ./nginx/prontobadante.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./nginx/30-reload.sh:/docker-entrypoint.d/30-reload.sh:ro
+      - letsencrypt:/etc/letsencrypt:ro
+      - acme:/var/www/certbot:ro
+    networks: { default: { ipv4_address: 172.30.94.2 } }
+    depends_on: [api, web]
+
+  # Renews the certificate; the first one is requested by hand (infra/README.md).
+  certbot:
+    image: docker.io/certbot/certbot:v5.1.0
+    restart: unless-stopped
+    logging: *logging
+    init: true
+    entrypoint: ["sh", "-c"]
+    command: ["while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 43200; done"]
+    volumes: [letsencrypt:/etc/letsencrypt, acme:/var/www/certbot]
+
+  db:
+    image: public.ecr.aws/docker/library/postgres:16-alpine
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_USER: pb
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: prontobadante
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pb -d prontobadante"]
+      interval: 5s
+      retries: 10
+
+  migrate:
+    <<: *app
+    command: sh -c "alembic upgrade head && python -m app.municipalities"
+    restart: "no"
+    depends_on: { db: { condition: service_healthy } }
+
+  api:
+    <<: *app
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 15s
+      retries: 4
+      start_period: 30s
+
+  worker:
+    <<: *app
+    command: python -m app.worker
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  web:
+    build:
+      context: ../web
+      args:
+        NEXT_PUBLIC_API_URL: /api # same origin: the image does not know the domain
+        NEXT_PUBLIC_CONTACT_PHONE: ${CONTACT_PHONE:-}
+        NEXT_PUBLIC_DEMO: ${DEMO_BANNER:-1}
+    image: ${IMAGE_PREFIX:-prontobadante}-web:${VERSION:-local}
+    restart: unless-stopped
+    logging: *logging
+    depends_on: { api: { condition: service_healthy } }
+
+  backup:
+    build: { context: ., dockerfile: backup/Dockerfile }
+    image: ${IMAGE_PREFIX:-prontobadante}-backup:${VERSION:-local}
+    restart: unless-stopped
+    logging: *logging
+    init: true
+    environment:
+      PGHOST: db
+      PGUSER: pb
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+      PGDATABASE: prontobadante
+      BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT:?}
+      BACKUP_UPLOAD_URL: ${BACKUP_UPLOAD_URL:-}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    volumes: [backups:/backups]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  # Demo only: loads the invented data when the database is empty, WIPES and reloads it at 02:30 UTC.
+  demo:
+    <<: *app
+    profiles: [demo]
+    init: true
+    command: >-
+      sh -c "python -m app.synthetic.generate --seed 42 --load --no-fixtures &&
+      exec /nightly.sh 02:30 python -m app.synthetic.generate --seed 42 --reset --no-fixtures"
+    volumes: ["./nightly.sh:/nightly.sh:ro"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  # Demo only: catches every email. Nobody else can read it: ssh -L 8025:localhost:8025 server
+  mailpit:
+    image: ghcr.io/axllent/mailpit:v1.28
+    profiles: [demo]
+    restart: unless-stopped
+    logging: *logging
+    environment: { MP_MAX_MESSAGES: 500, MP_MAX_AGE: 1d }
+    ports: ["127.0.0.1:8025:8025"]
+
+  photon:
+    build: ./photon
+    image: ${IMAGE_PREFIX:-prontobadante}-photon:${VERSION:-local}
+    profiles: [maps]
+    restart: unless-stopped
+    logging: *logging
+    volumes: [photondata:/data]
+
+  # Virus scan of the files of the qualifications, reachable only by the API. It updates by itself.
+  clamav:
+    image: docker.io/clamav/clamav-debian:1.4
+    profiles: [documents]
+    restart: unless-stopped
+    logging: *logging
+    volumes: [clamdb:/var/lib/clamav]
+
+  # Alerts when the site, the API or the worker stop. Configured in its own pages, reachable only
+  # from the server: ssh -L 3001:localhost:3001 SERVER
+  kuma:
+    image: docker.io/louislam/uptime-kuma:2
+    profiles: [monitor]
+    restart: unless-stopped
+    logging: *logging
+    volumes: [kuma:/app/data]
+    ports: ["127.0.0.1:3001:3001"]
+
+networks:
+  default:
+    # Automatic addresses come from the upper half, so nobody takes the one of nginx.
+    ipam: { config: [{ subnet: 172.30.94.0/24, ip_range: 172.30.94.128/25 }] }
+
+volumes:
+  pgdata:
+  letsencrypt:
+  acme:
+  backups:
+  photondata:
+  clamdb:
+  kuma:

@@ -70,12 +70,11 @@ to measure quality; it has not been run on the real model yet, so there are no s
 - **Needs, not diagnoses.** No names or contacts are ever sent to the LLM.
 - Designed with the AI Act in mind (Annex III, employment): a human decides, matches keep model,
   prompt and weights versions, design choices are documented.
+- [Fairness check](docs/fairness.md) by gender and age band, on synthetic data, with its limits.
 - GDPR, in place: explicit consent confirmed by an operator, cancellation and consent withdrawal
-  by the family before the search starts, audit log, [draft DPIA](docs/dpia.md).
-- GDPR, **planned**: automatic deletion after 12 / 6 months
-  ([#67](https://github.com/Vins126/prontoBadante/issues/67)), export of a person's data
-  ([#96](https://github.com/Vins126/prontoBadante/issues/96)), encrypted backups
-  ([#94](https://github.com/Vins126/prontoBadante/issues/94)), an LLM provider with a GDPR
+  by the family before the search starts, automatic erasure 12 months after a request is closed and
+  6 months after an application is rejected, copy and erasure of a person's data by an admin, audit log, [draft DPIA](docs/dpia.md).
+- GDPR, **planned**: an LLM provider with a GDPR
   agreement or a self-hosted model.
 - Security: argon2, TOTP 2FA for staff, signed magic links for families, gitleaks, Semgrep,
   Trivy and Dependabot in CI.
@@ -109,8 +108,8 @@ Development without Docker, tests and conventions: see [AGENTS.md](AGENTS.md).
 
 ## Architecture
 
-Modular monolith in one `docker compose`. It runs on a laptop today; the deployment on an Oracle
-Cloud free ARM VM is planned ([#94](https://github.com/Vins126/prontoBadante/issues/94)).
+Modular monolith in one `docker compose`. It runs on a laptop, or on one small server
+with HTTPS and encrypted backups ([infra](infra/README.md)). It is not online yet.
 
 | Layer | Choice |
 |---|---|
@@ -134,7 +133,7 @@ web/        Next.js app: family, caregiver, operator and admin areas
 eval/       matching eval cases and runner
 fixtures/   synthetic data (seeded, reproducible)
 docs/       design, diagrams, ADRs, specs, draft DPIA, progress log
-infra/      nginx draft and map server
+infra/      production stack, backups and map server
 ```
 
 ## How this project is built

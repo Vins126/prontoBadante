@@ -222,7 +222,7 @@ export const REQUEST_STATUS_DESCRIPTION: Record<RequestStatus, string> = {
   proposed:
     "Abbiamo individuato le migliori proposte: un operatore le sta controllando prima di inviartele.",
   outcome_sent:
-    "L'operatore ti ha inviato una proposta. Controlla la tua email o attendi la telefonata concordata.",
+    "L'operatore ti ha inviato una proposta. Puoi rispondere da questa pagina o al telefono.",
   placed:
     "Ottima notizia: avete confermato la scelta della badante. L'operatore resta a disposizione per il supporto.",
   closed: "Questa richiesta è stata chiusa. Se hai bisogno di nuovo aiuto puoi inviarne una nuova.",

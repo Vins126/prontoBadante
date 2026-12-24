@@ -23,6 +23,7 @@ from app.caregivers.service import (
 )
 from app.models import Caregiver, Qualification, User
 from app.models.enums import CaregiverStatus
+from app.notices import Notice, tell_caregiver
 from app.schemas.caregivers import (
     CaregiverOut,
     CaregiverReviewIn,
@@ -41,6 +42,13 @@ _ALLOWED_TRANSITIONS: dict[CaregiverStatus, frozenset[CaregiverStatus]] = {
     CaregiverStatus.BUSY: frozenset(),
     CaregiverStatus.SUSPENDED: frozenset({CaregiverStatus.ACTIVE}),
     CaregiverStatus.REJECTED: frozenset(),
+}
+
+_NOTICES: dict[tuple[CaregiverStatus, CaregiverStatus], Notice] = {
+    (CaregiverStatus.CANDIDATE, CaregiverStatus.ACTIVE): Notice.APPROVED,
+    (CaregiverStatus.CANDIDATE, CaregiverStatus.REJECTED): Notice.REJECTED,
+    (CaregiverStatus.ACTIVE, CaregiverStatus.SUSPENDED): Notice.SUSPENDED,
+    (CaregiverStatus.SUSPENDED, CaregiverStatus.ACTIVE): Notice.REACTIVATED,
 }
 
 
@@ -135,7 +143,7 @@ def get_caregiver(
 
     # Build the response before committing the audit row: if either step
     # fails, staff do not receive the profile without an audit trail.
-    result = caregiver_out(caregiver, municipality_name)
+    result = caregiver_out(session, caregiver, municipality_name)
     audit(
         session,
         actor,
@@ -219,6 +227,7 @@ def review_caregiver(
         request,
         **details,
     )
+    tell_caregiver(session, caregiver.id, _NOTICES[(previous_status, body.decision)])
     session.commit()
     return caregiver_summary(caregiver, municipality_name)
 

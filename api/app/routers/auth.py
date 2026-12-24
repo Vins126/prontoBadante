@@ -3,30 +3,38 @@
 from collections.abc import Callable, Coroutine
 from datetime import UTC, datetime
 from typing import Annotated, Any
+from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
 from sqlalchemy.orm import Session
 
-from app.audit import request_ip
-from app.auth import totp
+from app.audit import audit, request_ip
+from app.auth import devices, password_reset, totp
 from app.auth.passwords import authenticate, requires_totp
 from app.auth.tokens import (
     COOKIE,
-    device_cookie,
-    is_trusted_device,
     issue_token,
     session_identity,
-    set_device_cookie,
     set_session_cookie,
 )
 from app.config import get_settings
 from app.db import get_session
 from app.models import AuditLog, User
 from app.routers import PENDING
-from app.schemas.auth import LoginIn, LoginOut, MeOut, TotpSetupOut, TotpVerifyIn
-from app.security import current_user
+from app.schemas.auth import (
+    DeviceOut,
+    EmailNotices,
+    LoginIn,
+    LoginOut,
+    MeOut,
+    NewPasswordIn,
+    PasswordResetIn,
+    TotpSetupOut,
+    TotpVerifyIn,
+)
+from app.security import StaffUser, current_user
 
 
 class AuthRoute(APIRoute):
@@ -68,8 +76,8 @@ def login(body: LoginIn, request: Request, response: Response, session: DbSessio
     # Leave forwarded headers to the ASGI server's trusted proxy configuration.
     host = request.client.host if request.client else None
     user, version = authenticate(session, body.email, body.password, host)
-    trusted = is_trusted_device(user, request.cookies.get(device_cookie(user)))
-    if requires_totp(user) and not trusted:
+    device = devices.find(session, user, request.cookies.get(devices.cookie_name(user)))
+    if requires_totp(user) and device is None:
         if not user.totp_enabled:
             user.totp_secret_encrypted = None
             set_session_cookie(response, user, version, pending=True)
@@ -78,7 +86,8 @@ def login(body: LoginIn, request: Request, response: Response, session: DbSessio
         session.commit()
         return LoginOut(requires_totp=True, challenge_token=challenge)
 
-    if trusted:
+    if device is not None:
+        device.last_used_at = datetime.now(UTC)
         event = session.get_one(AuditLog, version)
         event.details = {"outcome": "trusted_device"}
     user.last_login_at = datetime.now(UTC)
@@ -96,7 +105,8 @@ def verify_totp(
     user, version = totp.verify(session, body.challenge_token, body.code, host)
     set_session_cookie(response, user, version)
     if body.remember_device:
-        set_device_cookie(response, user)
+        old = request.cookies.get(devices.cookie_name(user))
+        devices.remember(session, response, user, request.headers.get("user-agent"), old)
         session.add(
             AuditLog(
                 actor_user_id=user.id,
@@ -116,6 +126,27 @@ def setup_totp(request: Request, response: Response, session: DbSession) -> Totp
     response.headers["Cache-Control"] = "no-store"
     session.commit()
     return TotpSetupOut(otpauth_uri=uri)
+
+
+@router.post("/password-reset", status_code=202)
+def request_password_reset(
+    body: PasswordResetIn, request: Request, background: BackgroundTasks, session: DbSession
+) -> None:
+    """Sends a link, valid for 30 minutes. Same answer whether or not the address has an account."""
+    host = request.client.host if request.client else None
+    password_reset.allow_request(session, body.email, host)
+    background.add_task(password_reset.send_link, body.email)
+
+
+@router.post("/password-reset/confirm", status_code=204)
+def confirm_password_reset(
+    body: NewPasswordIn, request: Request, background: BackgroundTasks, session: DbSession
+) -> None:
+    """Ends every open session. It does not sign in: staff still need the second factor."""
+    host = request.client.host if request.client else None
+    email = password_reset.set_password(session, body.token, body.password, host)
+    session.commit()
+    background.add_task(password_reset.send_changed_notice, email)
 
 
 @router.post("/logout", status_code=204)
@@ -142,3 +173,50 @@ def logout(request: Request, response: Response, session: DbSession) -> None:
 @router.get("/me")
 def me(user: Annotated[User, Depends(current_user)]) -> MeOut:
     return MeOut.model_validate(user)
+
+
+@router.get("/email-notices")
+def get_email_notices(user: StaffUser) -> EmailNotices:
+    return EmailNotices(enabled=user.email_notices)
+
+
+@router.put("/email-notices")
+def set_email_notices(body: EmailNotices, user: StaffUser, session: DbSession) -> EmailNotices:
+    """Each account decides for itself. Emails about its password are always sent."""
+    session.get_one(User, user.id).email_notices = body.enabled
+    session.commit()
+    return body
+
+
+@router.get("/devices")
+def list_devices(user: StaffUser, session: DbSession, request: Request) -> list[DeviceOut]:
+    """The own browsers that skip the second factor."""
+    current = devices.find(session, user, request.cookies.get(devices.cookie_name(user)))
+    return [
+        DeviceOut(
+            id=device.id,
+            label=device.label,
+            created_at=device.created_at,
+            last_used_at=device.last_used_at,
+            expires_at=device.expires_at,
+            current=current is not None and device.id == current.id,
+        )
+        for device in devices.of_user(session, user.id)
+    ]
+
+
+@router.delete("/devices", status_code=204)
+def forget_devices(user: StaffUser, session: DbSession, request: Request) -> None:
+    count = devices.forget(session, user.id)
+    if count:
+        audit(session, user, "auth.devices_forgotten", "user", str(user.id), request, count=count)
+        session.commit()
+
+
+@router.delete("/devices/{device_id}", status_code=204)
+def forget_device(device_id: UUID, user: StaffUser, session: DbSession, request: Request) -> None:
+    """That browser is asked for the code at its next login. An open session goes on."""
+    if not devices.forget(session, user.id, device_id):
+        raise HTTPException(404, "Device not found")
+    audit(session, user, "auth.devices_forgotten", "user", str(user.id), request, count=1)
+    session.commit()

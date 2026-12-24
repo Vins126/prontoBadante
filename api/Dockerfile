@@ -10,7 +10,20 @@ RUN useradd --create-home --uid 10001 app && chown -R app /app
 USER app
 ENV PATH="/app/.venv/bin:$PATH"
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=3s CMD python -c "import urllib.request;urllib.request.urlopen('http://localhost:8000/health')"
 # Client IPs (rate limits, audit) come from X-Forwarded-For only when the peer is listed in
 # FORWARDED_ALLOW_IPS: set it to the nginx address in production, never "*" (issue #32).
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
+
+# The phone line (ADR 0011), started only with the `phone` profile. The speech model is in the image:
+# nothing is downloaded, and no sound is sent, when it runs.
+FROM base AS phone
+USER root
+RUN uv sync --frozen --no-dev --no-install-project --group phone \
+  && python -c "from faster_whisper import download_model as get; \
+get('small', output_dir='/models/small', revision='536b0662742c02347bc0e980a01041f333bce120')"
+USER app
+ENV PHONE_SPEECH_MODEL=/models/small
+CMD ["python", "-m", "app.phone.line"]
+
+# The default image, without all that.
+FROM base AS api

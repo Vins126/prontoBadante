@@ -14,8 +14,10 @@ from app.models.enums import (
     FunctionalNeed,
     Gender,
     Relationship,
+    ReplacementType,
     RequestStatus,
 )
+from app.schemas.caregivers import AvailabilityIn
 from app.schemas.common import (
     AddressIn,
     ApiModel,
@@ -27,6 +29,7 @@ from app.schemas.common import (
     PersonName,
     Schedule,
 )
+from app.schemas.costs import CostEstimateOut
 
 
 class RequesterIn(ApiModel):
@@ -104,6 +107,7 @@ class CareRequestSummary(ApiModel):
     requester_name: str
     care_recipient_first_name: str
     start_date: date
+    family_accepted: bool = Field(description="A yes from the family's page, to be confirmed")
     created_at: datetime
     assigned_operator_id: uuid.UUID | None
 
@@ -141,6 +145,19 @@ class CareRequestQueue(Page[CareRequestSummary]):
     )
 
 
+class ReplacementIn(ApiModel):
+    type: ReplacementType
+    period: Period = Field(description="Agreed again with the family. Temporary: with an end")
+
+
+class ReplacementOut(ApiModel):
+    id: uuid.UUID
+    status: RequestStatus
+    type: ReplacementType
+    start: date
+    end: date | None
+
+
 class CareRequestOut(ApiModel):
     id: uuid.UUID
     status: RequestStatus
@@ -157,6 +174,42 @@ class CareRequestOut(ApiModel):
     consent_declared_at: datetime
     consent_confirmed_at: datetime | None
     created_at: datetime
+    can_be_replaced: bool = Field(description="A caregiver was placed: she can have a replacement")
+    replaces_request_id: uuid.UUID | None
+    replacement_type: ReplacementType | None
+    replacements: list[ReplacementOut] = Field(description="Requests that replace this one")
+    cost: CostEstimateOut | None = Field(description="Indicative, with the official minimum pay")
+
+
+class DiaryEntry(ApiModel):
+    at: datetime
+    action: str = Field(description="As in the access log; `request.note_added` for a note")
+    actor_kind: str
+    actor_name: str | None
+    value: str | None = Field(None, description="Channel, reason, answer or how it goes")
+    person: str | None = Field(None, description="The caregiver, or the new operator")
+    note_id: uuid.UUID | None = None
+    author_id: uuid.UUID | None = None
+    text: str | None = Field(None, description="Of a note")
+
+
+class OperatorOut(ApiModel):
+    id: uuid.UUID
+    full_name: str
+
+
+class RequestDiaryOut(ApiModel):
+    assigned_operator_id: uuid.UUID | None
+    operators: list[OperatorOut] = Field(description="Who can take the request")
+    entries: list[DiaryEntry] = Field(description="Oldest first")
+
+
+class NoteIn(FormInput):
+    text: str = Field(min_length=1, max_length=2000, pattern=r"\S")
+
+
+class AssignIn(ApiModel):
+    operator_id: uuid.UUID
 
 
 class DifferenceOut(ApiModel):
@@ -166,6 +219,36 @@ class DifferenceOut(ApiModel):
     requested_it: str
     offered_it: str
     health_related: bool = Field(description="Reveals a care need: never write it in an email")
+
+
+class CheckOut(ApiModel):
+    filter: HardFilter
+    passed: bool
+    requested_it: str
+    offered_it: str
+
+
+class WhyNotReason(StrEnum):
+    """Why a caregiver is not proposed, or that she is. Computed, never stored."""
+
+    PROPOSED = "proposed"
+    DECLINED = "declined"  # the family already said no
+    REPLACED = "replaced"  # she already worked for them: this request replaces her
+    REQUIREMENTS = "requirements"  # at least one hard filter failed
+    RANKED_LOWER = "ranked_lower"
+    NOT_JUDGED = "not_judged"  # passed the filters, beyond the ones the AI reads
+    NOT_THEN = "not_then"  # she fits today, she was not in the last search
+    NOT_SEARCHED = "not_searched"
+
+
+class WhyNotOut(ApiModel):
+    caregiver_id: uuid.UUID
+    caregiver_name: str
+    reason: WhyNotReason
+    place: int | None = Field(description="In the last search")
+    judged: int | None = Field(description="How many the last search compared")
+    percent: float | None
+    checks: list[CheckOut] = Field(description="Every hard filter, on the data of today")
 
 
 class AlternativeOut(ApiModel):
@@ -229,6 +312,24 @@ class FamilyRequestView(ApiModel):
     status: RequestStatus
     status_label_it: str
     updated_at: datetime
+
+
+class FamilyProposalOut(ApiModel):
+    """The proposed caregiver, only after the one-time code: first name, no contacts."""
+
+    caregiver_first_name: str
+    availabilities: list[AvailabilityIn]
+    operator_note: str | None
+    accepted_at: datetime | None = Field(
+        description="The family already said yes: an operator calls to confirm"
+    )
+    cost: CostEstimateOut | None = Field(
+        default=None, description="Indicative, with the official minimum pay"
+    )
+
+
+class FamilyAnswerIn(ApiModel):
+    answer: Literal["accepted", "declined"]
 
 
 class MagicLinkIn(ApiModel):

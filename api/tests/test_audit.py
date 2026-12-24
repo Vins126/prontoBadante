@@ -150,7 +150,8 @@ def test_audit_endpoint_pages_newest_first(db):
     assert first["items"][0]["actor_user_id"] == str(admin.id)
     assert first["items"][0]["actor_kind"] == "user"
     assert set(first["items"][0]) == {
-        "id", "at", "actor_user_id", "actor_kind", "action", "entity_type", "entity_id",
+        "id", "at", "actor_user_id", "actor_name", "actor_kind",
+        "action", "entity_type", "entity_id",
     }  # fmt: skip
 
     everything = client.get("/admin/audit", params={"size": 200}).json()["items"]

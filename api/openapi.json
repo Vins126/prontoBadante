@@ -332,6 +332,87 @@
         }
       }
     },
+    "/auth/password-reset": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Request Password Reset",
+        "description": "Sends a link, valid for 30 minutes. Same answer whether or not the address has an account.",
+        "operationId": "request_password_reset_auth_password_reset_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/password-reset/confirm": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Confirm Password Reset",
+        "description": "Ends every open session. It does not sign in: staff still need the second factor.",
+        "operationId": "confirm_password_reset_auth_password_reset_confirm_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPasswordIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/logout": {
       "post": {
         "tags": [
@@ -369,6 +450,157 @@
           },
           "501": {
             "description": "Not implemented yet (see the spec named in `detail`)"
+          }
+        }
+      }
+    },
+    "/auth/email-notices": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Get Email Notices",
+        "operationId": "get_email_notices_auth_email_notices_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailNotices"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Set Email Notices",
+        "description": "Each account decides for itself. Emails about its password are always sent.",
+        "operationId": "set_email_notices_auth_email_notices_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailNotices"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailNotices"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/devices": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "List Devices",
+        "description": "The own browsers that skip the second factor.",
+        "operationId": "list_devices_auth_devices_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DeviceOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Devices Auth Devices Get"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Forget Devices",
+        "operationId": "forget_devices_auth_devices_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          }
+        }
+      }
+    },
+    "/auth/devices/{device_id}": {
+      "delete": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Forget Device",
+        "description": "That browser is asked for the code at its next login. An open session goes on.",
+        "operationId": "forget_device_auth_devices__device_id__delete",
+        "parameters": [
+          {
+            "name": "device_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Device Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         }
       }
@@ -537,6 +769,165 @@
         "summary": "Remove My Qualification",
         "description": "409 for the last verified main one of an approved caregiver.",
         "operationId": "remove_my_qualification_caregivers_me_qualifications__qualification_id__delete",
+        "parameters": [
+          {
+            "name": "qualification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Qualification Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/caregivers/me/qualifications/{qualification_id}/document": {
+      "put": {
+        "tags": [
+          "caregivers"
+        ],
+        "summary": "Send My Document",
+        "description": "The bytes of a PDF, JPEG or PNG. It takes the place of the file already there.",
+        "operationId": "send_my_document_caregivers_me_qualifications__qualification_id__document_put",
+        "parameters": [
+          {
+            "name": "qualification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Qualification Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "contentMediaType": "application/octet-stream",
+                "title": "Content"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualificationOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "413": {
+            "description": "More than 10 MB"
+          },
+          "503": {
+            "description": "No virus scanner"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "caregivers"
+        ],
+        "summary": "My Document",
+        "operationId": "my_document_caregivers_me_qualifications__qualification_id__document_get",
+        "parameters": [
+          {
+            "name": "qualification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Qualification Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "caregivers"
+        ],
+        "summary": "Remove My Document",
+        "operationId": "remove_my_document_caregivers_me_qualifications__qualification_id__document_delete",
         "parameters": [
           {
             "name": "qualification_id",
@@ -851,6 +1242,76 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/QualificationOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/caregivers/{caregiver_id}/qualifications/{qualification_id}/document": {
+      "get": {
+        "tags": [
+          "caregivers"
+        ],
+        "summary": "Qualification Document",
+        "description": "Every opening goes in the audit log.",
+        "operationId": "qualification_document_caregivers__caregiver_id__qualifications__qualification_id__document_get",
+        "parameters": [
+          {
+            "name": "caregiver_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Caregiver Id"
+            }
+          },
+          {
+            "name": "qualification_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Qualification Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
@@ -1207,6 +1668,76 @@
         }
       }
     },
+    "/family/request/proposal": {
+      "get": {
+        "tags": [
+          "family"
+        ],
+        "summary": "My Proposal",
+        "description": "The caregiver proposed by the operator. Needs the one-time code (403 without).",
+        "operationId": "my_proposal_family_request_proposal_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyProposalOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          }
+        }
+      }
+    },
+    "/family/request/proposal/answer": {
+      "post": {
+        "tags": [
+          "family"
+        ],
+        "summary": "Answer My Proposal",
+        "description": "A yes waits for the operator's confirmation; a no goes back to the choice at once.",
+        "operationId": "answer_my_proposal_family_request_proposal_answer_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyAnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyRequestView"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/family/otp": {
       "post": {
         "tags": [
@@ -1336,6 +1867,202 @@
         }
       }
     },
+    "/phone-drafts": {
+      "get": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "List Phone Drafts",
+        "description": "Names and phones to call, oldest first. Writes an audit entry.",
+        "operationId": "list_phone_drafts_phone_drafts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PhoneDraftSummary"
+                  },
+                  "type": "array",
+                  "title": "Response List Phone Drafts Phone Drafts Get"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          }
+        }
+      }
+    },
+    "/phone-drafts/{draft_id}": {
+      "get": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Get Phone Draft",
+        "description": "The confirmed answers. Writes an audit entry.",
+        "operationId": "get_phone_draft_phone_drafts__draft_id__get",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhoneDraftOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Discard Phone Draft",
+        "description": "The person does not need it any more: everything the call left is deleted.",
+        "operationId": "discard_phone_draft_phone_drafts__draft_id__delete",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/phone-drafts/{draft_id}/request": {
+      "post": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Complete Phone Draft",
+        "description": "The operator read the answers back to the person and completed them. The draft is deleted.",
+        "operationId": "complete_phone_draft_phone_drafts__draft_id__request_post",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Draft Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CareRequestIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareRequestCreated"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/todo": {
+      "get": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Get Todo",
+        "description": "30-day checks, families that did not answer, qualifications about to expire. Audited.",
+        "operationId": "get_todo_todo_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodoOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          }
+        }
+      }
+    },
     "/requests": {
       "get": {
         "tags": [
@@ -1396,6 +2123,18 @@
               "title": "Q"
             },
             "description": "Name or municipality"
+          },
+          {
+            "name": "mine",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only the ones assigned to who asks",
+              "default": false,
+              "title": "Mine"
+            },
+            "description": "Only the ones assigned to who asks"
           },
           {
             "name": "page",
@@ -1542,6 +2281,63 @@
         }
       }
     },
+    "/requests/{request_id}/replacement": {
+      "post": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Create Replacement",
+        "description": "A new request with the same needs, without the caregiver who is away or has left.\n\n`submitted` when the consent has to be confirmed again, `in_review` otherwise. Audited.",
+        "operationId": "create_replacement_requests__request_id__replacement_post",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplacementIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareRequestSummary"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/requests/{request_id}/alternatives": {
       "get": {
         "tags": [
@@ -1569,6 +2365,260 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AlternativesOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/requests/{request_id}/diary": {
+      "get": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Get Diary",
+        "description": "What happened to the request, the internal notes and who follows it. Audited.",
+        "operationId": "get_diary_requests__request_id__diary_get",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestDiaryOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/requests/{request_id}/notes": {
+      "post": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Write Note",
+        "description": "For the colleagues: never sent to the family or to the LLM.",
+        "operationId": "write_note_requests__request_id__notes_post",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/requests/{request_id}/notes/{note_id}": {
+      "delete": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Remove Note",
+        "description": "By its author or an admin.",
+        "operationId": "remove_note_requests__request_id__notes__note_id__delete",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          },
+          {
+            "name": "note_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Note Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/requests/{request_id}/operator": {
+      "put": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Assign Operator",
+        "description": "Give the request to an active colleague, or take it. Audited.",
+        "operationId": "assign_operator_requests__request_id__operator_put",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/requests/{request_id}/why-not/{caregiver_id}": {
+      "get": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Get Why Not",
+        "description": "Why this caregiver is not among the proposed ones: each requirement, asked and offered.\n\nComputed by code, no LLM. Shows health-related data (needed skills): writes an audit entry.",
+        "operationId": "get_why_not_requests__request_id__why_not__caregiver_id__get",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          },
+          {
+            "name": "caregiver_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Caregiver Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhyNotOut"
                 }
               }
             }
@@ -2477,6 +3527,150 @@
         }
       }
     },
+    "/admin/users/{user_id}/active": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Set User Active",
+        "description": "A disabled account is out at its next request, and cannot sign in or reset the password.",
+        "operationId": "set_user_active_admin_users__user_id__active_put",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserActiveIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/users/{user_id}/totp-reset": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Reset User Totp",
+        "description": "For a lost phone: the next login shows a new QR code. Ends the open sessions.",
+        "operationId": "reset_user_totp_admin_users__user_id__totp_reset_post",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/users/{user_id}/devices": {
+      "delete": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Forget User Devices",
+        "description": "For a lost computer: every browser of this person is asked for the code again.",
+        "operationId": "forget_user_devices_admin_users__user_id__devices_delete",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/audit": {
       "get": {
         "tags": [
@@ -2507,6 +3701,100 @@
               "default": 50,
               "title": "Size"
             }
+          },
+          {
+            "name": "actor_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Who did it",
+              "title": "Actor Id"
+            },
+            "description": "Who did it"
+          },
+          {
+            "name": "entity_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Whose data",
+              "title": "Entity Id"
+            },
+            "description": "Whose data"
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 60,
+                  "pattern": "^[a-z_]+\\.[a-z_]+$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          },
+          {
+            "name": "from_day",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Day in Italy, included",
+              "title": "From Day"
+            },
+            "description": "Day in Italy, included"
+          },
+          {
+            "name": "to_day",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Day in Italy, included",
+              "title": "To Day"
+            },
+            "description": "Day in Italy, included"
           }
         ],
         "responses": {
@@ -2603,6 +3891,51 @@
         }
       }
     },
+    "/admin/weights/preview": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Preview",
+        "description": "The first three of the last searches, now and with these weights. Saves nothing. Audited.",
+        "operationId": "preview_admin_weights_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WeightsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeightsPreviewOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/dashboard": {
       "get": {
         "tags": [
@@ -2669,6 +4002,179 @@
                 }
               }
             }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/requests/{request_id}/personal-data": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Export Request Data",
+        "description": "A copy of all we hold on a family, for the family (arts. 15 and 20 GDPR).",
+        "operationId": "export_request_data_admin_requests__request_id__personal_data_get",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalDataOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/caregivers/{caregiver_id}/personal-data": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Export Caregiver Data",
+        "operationId": "export_caregiver_data_admin_caregivers__caregiver_id__personal_data_get",
+        "parameters": [
+          {
+            "name": "caregiver_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Caregiver Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalDataOut"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/requests/{request_id}": {
+      "delete": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Erase Request Data",
+        "description": "Erases the request, the family and the person cared for (art. 17 GDPR). No way back.",
+        "operationId": "erase_request_data_admin_requests__request_id__delete",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "501": {
+            "description": "Not implemented yet (see the spec named in `detail`)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/caregivers/{caregiver_id}": {
+      "delete": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Erase Caregiver Data",
+        "description": "Erases the profile, the account and her place in past searches. No way back.",
+        "operationId": "erase_caregiver_data_admin_caregivers__caregiver_id__delete",
+        "parameters": [
+          {
+            "name": "caregiver_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Caregiver Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
           },
           "501": {
             "description": "Not implemented yet (see the spec named in `detail`)"
@@ -2892,6 +4398,21 @@
         "title": "AlternativesOut",
         "description": "Active caregivers closest to a request, computed by code on the current data."
       },
+      "AssignIn": {
+        "properties": {
+          "operator_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Operator Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "operator_id"
+        ],
+        "title": "AssignIn"
+      },
       "AuditEntryOut": {
         "properties": {
           "id": {
@@ -2914,6 +4435,18 @@
               }
             ],
             "title": "Actor User Id"
+          },
+          "actor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Name",
+            "description": "Empty for families, the system, erased accounts"
           },
           "actor_kind": {
             "type": "string",
@@ -2945,6 +4478,7 @@
           "id",
           "at",
           "actor_user_id",
+          "actor_name",
           "actor_kind",
           "action",
           "entity_type",
@@ -3406,6 +4940,52 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "can_be_replaced": {
+            "type": "boolean",
+            "title": "Can Be Replaced",
+            "description": "A caregiver was placed: she can have a replacement"
+          },
+          "replaces_request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replaces Request Id"
+          },
+          "replacement_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReplacementType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "replacements": {
+            "items": {
+              "$ref": "#/components/schemas/ReplacementOut"
+            },
+            "type": "array",
+            "title": "Replacements",
+            "description": "Requests that replace this one"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CostEstimateOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Indicative, with the official minimum pay"
           }
         },
         "additionalProperties": false,
@@ -3425,7 +5005,12 @@
           "free_text",
           "consent_declared_at",
           "consent_confirmed_at",
-          "created_at"
+          "created_at",
+          "can_be_replaced",
+          "replaces_request_id",
+          "replacement_type",
+          "replacements",
+          "cost"
         ],
         "title": "CareRequestOut"
       },
@@ -3498,6 +5083,11 @@
             "format": "date",
             "title": "Start Date"
           },
+          "family_accepted": {
+            "type": "boolean",
+            "title": "Family Accepted",
+            "description": "A yes from the family's page, to be confirmed"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -3528,6 +5118,7 @@
           "requester_name",
           "care_recipient_first_name",
           "start_date",
+          "family_accepted",
           "created_at",
           "assigned_operator_id"
         ],
@@ -4121,6 +5712,13 @@
             "type": "array",
             "title": "Availabilities"
           },
+          "commitments": {
+            "items": {
+              "$ref": "#/components/schemas/CommitmentOut"
+            },
+            "type": "array",
+            "title": "Commitments"
+          },
           "review_note": {
             "anyOf": [
               {
@@ -4162,6 +5760,7 @@
           "skills",
           "qualifications",
           "availabilities",
+          "commitments",
           "review_note"
         ],
         "title": "CaregiverOut"
@@ -4393,6 +5992,34 @@
         "title": "CcnlLevel",
         "description": "Indicative level of the domestic work national contract (CCNL lavoro domestico)."
       },
+      "CheckOut": {
+        "properties": {
+          "filter": {
+            "$ref": "#/components/schemas/HardFilter"
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "requested_it": {
+            "type": "string",
+            "title": "Requested It"
+          },
+          "offered_it": {
+            "type": "string",
+            "title": "Offered It"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "filter",
+          "passed",
+          "requested_it",
+          "offered_it"
+        ],
+        "title": "CheckOut"
+      },
       "CloseReason": {
         "type": "string",
         "enum": [
@@ -4419,6 +6046,57 @@
         ],
         "title": "CloseRequestIn"
       },
+      "CommitmentOut": {
+        "properties": {
+          "care_type": {
+            "$ref": "#/components/schemas/AvailabilityType"
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/Schedule"
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "care_type",
+          "schedule",
+          "period"
+        ],
+        "title": "CommitmentOut",
+        "description": "Hours already given to a family, without anything about the family."
+      },
+      "CompatibleCaregivers": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "requester_name": {
+            "type": "string",
+            "title": "Requester Name"
+          },
+          "caregiver_names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Caregiver Names"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "requester_name",
+          "caregiver_names"
+        ],
+        "title": "CompatibleCaregivers",
+        "description": "The last search found nobody, and now somebody passes the hard filters."
+      },
       "ContactChannel": {
         "type": "string",
         "enum": [
@@ -4427,6 +6105,133 @@
           "other"
         ],
         "title": "ContactChannel"
+      },
+      "CostEstimateOut": {
+        "properties": {
+          "low": {
+            "type": "integer",
+            "title": "Low"
+          },
+          "high": {
+            "type": "integer",
+            "title": "High"
+          },
+          "weekly_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weekly Hours",
+            "description": "Only when paid by the hour"
+          },
+          "too_much_for_one": {
+            "type": "boolean",
+            "title": "Too Much For One",
+            "description": "More hours or days than one person can do: it will cost more"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/CostLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "leaves_out_it": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Leaves Out It"
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid To"
+          },
+          "expired": {
+            "type": "boolean",
+            "title": "Expired",
+            "description": "On the first day of work these figures are no longer valid"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "source_it": {
+            "type": "string",
+            "title": "Source It"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "low",
+          "high",
+          "weekly_hours",
+          "too_much_for_one",
+          "lines",
+          "leaves_out_it",
+          "valid_from",
+          "valid_to",
+          "expired",
+          "source",
+          "source_it"
+        ],
+        "title": "CostEstimateOut",
+        "description": "Indicative cost for the family, with the official minimum pay. Never used in the matching."
+      },
+      "CostLineOut": {
+        "properties": {
+          "label_it": {
+            "type": "string",
+            "title": "Label It"
+          },
+          "pay": {
+            "type": "number",
+            "title": "Pay",
+            "description": "Gross minimum pay"
+          },
+          "thirteenth": {
+            "type": "number",
+            "title": "Thirteenth",
+            "description": "Share of the thirteenth month"
+          },
+          "severance": {
+            "type": "number",
+            "title": "Severance",
+            "description": "Share of the severance pay (TFR)"
+          },
+          "contributions": {
+            "type": "number",
+            "title": "Contributions",
+            "description": "What the employer adds, INPS and care fund"
+          },
+          "total": {
+            "type": "number",
+            "title": "Total"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label_it",
+          "pay",
+          "thirteenth",
+          "severance",
+          "contributions",
+          "total"
+        ],
+        "title": "CostLineOut",
+        "description": "A month, in euro."
       },
       "CriterionScoreOut": {
         "properties": {
@@ -4555,6 +6360,149 @@
         ],
         "title": "DeclinedCaregiverOut"
       },
+      "DeviceOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "Browser and system, e.g. Safari su Mac"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "last_used_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Used At"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "current": {
+            "type": "boolean",
+            "title": "Current",
+            "description": "The browser that is asking"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "created_at",
+          "last_used_at",
+          "expires_at",
+          "current"
+        ],
+        "title": "DeviceOut"
+      },
+      "DiaryEntry": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action",
+            "description": "As in the access log; `request.note_added` for a note"
+          },
+          "actor_kind": {
+            "type": "string",
+            "title": "Actor Kind"
+          },
+          "actor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Name"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value",
+            "description": "Channel, reason, answer or how it goes"
+          },
+          "person": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Person",
+            "description": "The caregiver, or the new operator"
+          },
+          "note_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note Id"
+          },
+          "author_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Id"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text",
+            "description": "Of a note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "at",
+          "action",
+          "actor_kind",
+          "actor_name"
+        ],
+        "title": "DiaryEntry"
+      },
       "Diet": {
         "type": "string",
         "enum": [
@@ -4599,6 +6547,95 @@
         ],
         "title": "DifferenceOut",
         "description": "One requirement the caregiver does not meet: what was asked, what they offer."
+      },
+      "DocumentOut": {
+        "properties": {
+          "content_type": {
+            "type": "string",
+            "title": "Content Type"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "uploaded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Uploaded At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "content_type",
+          "size_bytes",
+          "uploaded_at"
+        ],
+        "title": "DocumentOut"
+      },
+      "EmailNotices": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "title": "EmailNotices",
+        "description": "The emails about work: new requests, answers of caregivers, failed searches."
+      },
+      "ExpiringQualification": {
+        "properties": {
+          "caregiver_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Caregiver Id"
+          },
+          "caregiver_name": {
+            "type": "string",
+            "title": "Caregiver Name"
+          },
+          "type": {
+            "$ref": "#/components/schemas/QualificationType"
+          },
+          "expires_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Expires On"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "caregiver_id",
+          "caregiver_name",
+          "type",
+          "expires_on"
+        ],
+        "title": "ExpiringQualification",
+        "description": "Verified, expired or within 60 days of it, and not renewed yet."
+      },
+      "FamilyAnswerIn": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "declined"
+            ],
+            "title": "Answer"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "answer"
+        ],
+        "title": "FamilyAnswerIn"
       },
       "FamilyCancelIn": {
         "properties": {
@@ -4665,6 +6702,66 @@
         ],
         "title": "FamilyContactOut"
       },
+      "FamilyProposalOut": {
+        "properties": {
+          "caregiver_first_name": {
+            "type": "string",
+            "title": "Caregiver First Name"
+          },
+          "availabilities": {
+            "items": {
+              "$ref": "#/components/schemas/AvailabilityIn"
+            },
+            "type": "array",
+            "title": "Availabilities"
+          },
+          "operator_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operator Note"
+          },
+          "accepted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted At",
+            "description": "The family already said yes: an operator calls to confirm"
+          },
+          "cost": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CostEstimateOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Indicative, with the official minimum pay"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "caregiver_first_name",
+          "availabilities",
+          "operator_note",
+          "accepted_at"
+        ],
+        "title": "FamilyProposalOut",
+        "description": "The proposed caregiver, only after the one-time code: first name, no contacts."
+      },
       "FamilyRequestView": {
         "properties": {
           "id": {
@@ -4709,6 +6806,38 @@
           "token"
         ],
         "title": "FamilySessionIn"
+      },
+      "FollowUpDue": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "requester_name": {
+            "type": "string",
+            "title": "Requester Name"
+          },
+          "caregiver_name": {
+            "type": "string",
+            "title": "Caregiver Name"
+          },
+          "accepted_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Accepted On"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "requester_name",
+          "caregiver_name",
+          "accepted_on"
+        ],
+        "title": "FollowUpDue",
+        "description": "30 days since the family said yes, and nobody asked how it goes."
       },
       "FollowUpIn": {
         "properties": {
@@ -5292,6 +7421,19 @@
             ],
             "title": "Sent At"
           },
+          "family_accepted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Family Accepted At",
+            "description": "The family said yes from its page: the operator confirms it"
+          },
           "outcome": {
             "anyOf": [
               {
@@ -5391,6 +7533,7 @@
           "caregiver_confirmed_at",
           "sent_channel",
           "sent_at",
+          "family_accepted_at",
           "outcome",
           "outcome_note",
           "follow_up_status",
@@ -5411,6 +7554,61 @@
           "no_answer"
         ],
         "title": "MatchOutcome"
+      },
+      "MatchPreview": {
+        "properties": {
+          "match_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Match Id"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "only_first_three": {
+            "type": "boolean",
+            "title": "Only First Three",
+            "description": "An older search: the scores of the others were not saved, nobody can enter"
+          },
+          "changed": {
+            "type": "boolean",
+            "title": "Changed",
+            "description": "Another order, or somebody else among the first three"
+          },
+          "caregivers": {
+            "items": {
+              "$ref": "#/components/schemas/PreviewedCaregiver"
+            },
+            "type": "array",
+            "title": "Caregivers",
+            "description": "In the new order; who leaves, last"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "match_id",
+          "request_id",
+          "completed_at",
+          "only_first_three",
+          "changed",
+          "caregivers"
+        ],
+        "title": "MatchPreview"
       },
       "MatchStarted": {
         "properties": {
@@ -5561,6 +7759,66 @@
         ],
         "title": "MunicipalityOut"
       },
+      "NewPasswordIn": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Token",
+            "description": "From the link in the email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 12,
+            "title": "Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "token",
+          "password"
+        ],
+        "title": "NewPasswordIn"
+      },
+      "NoteIn": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "NoteIn"
+      },
+      "OperatorOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "full_name"
+        ],
+        "title": "OperatorOut"
+      },
       "OtpVerifyIn": {
         "properties": {
           "code": {
@@ -5666,6 +7924,21 @@
         ],
         "title": "Page[LlmCallOut]"
       },
+      "PasswordResetIn": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "title": "PasswordResetIn"
+      },
       "Period": {
         "properties": {
           "start": {
@@ -5693,6 +7966,350 @@
         ],
         "title": "Period"
       },
+      "PersonalDataOut": {
+        "properties": {
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "data": {
+            "additionalProperties": {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Data",
+            "description": "By table, as stored"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary",
+            "description": "The same in Italian, as plain text"
+          },
+          "texts_to_read": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Texts To Read",
+            "description": "Free texts to read before giving the copy: they can name other people"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/PersonalFileOut"
+            },
+            "type": "array",
+            "title": "Files",
+            "description": "Files sent by the person: part of the copy, to download one by one"
+          },
+          "other_request_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Other Request Ids",
+            "description": "Other requests sent with the same email address: each has its own copy"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "generated_at",
+          "data",
+          "summary",
+          "texts_to_read",
+          "files",
+          "other_request_ids"
+        ],
+        "title": "PersonalDataOut",
+        "description": "Everything held on one person. Never cached, never written in the audit log."
+      },
+      "PersonalFileOut": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path",
+            "description": "Where the staff opens it, on this API"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "path"
+        ],
+        "title": "PersonalFileOut"
+      },
+      "PhoneAnswers": {
+        "properties": {
+          "requester_first_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requester First Name"
+          },
+          "relationship_to_recipient": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Relationship"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recipient_first_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipient First Name"
+          },
+          "birth_year": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2010.0,
+                "minimum": 1900.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Year"
+          },
+          "municipality_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{6}$",
+                "examples": [
+                  "037006"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipality Code"
+          },
+          "functional_needs": {
+            "items": {
+              "$ref": "#/components/schemas/FunctionalNeed"
+            },
+            "type": "array",
+            "title": "Functional Needs",
+            "default": []
+          },
+          "care_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AvailabilityType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "weekdays": {
+            "items": {
+              "type": "integer",
+              "maximum": 7.0,
+              "minimum": 1.0,
+              "description": "ISO weekday, 1=Monday"
+            },
+            "type": "array",
+            "title": "Weekdays",
+            "default": []
+          },
+          "start_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time"
+          },
+          "end_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Time"
+          },
+          "private_room_available": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Private Room Available"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PhoneAnswers",
+        "description": "Confirmed one by one by the caller. Never a request by itself."
+      },
+      "PhoneDraftOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "first_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Name"
+          },
+          "phone": {
+            "type": "string",
+            "title": "Phone"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "answers": {
+            "$ref": "#/components/schemas/PhoneAnswers"
+          },
+          "municipality_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipality Name"
+          },
+          "municipality_province": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Municipality Province"
+          },
+          "consent_declared_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Consent Declared At",
+            "description": "The yes given by voice, to be confirmed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "first_name",
+          "phone",
+          "created_at",
+          "answers",
+          "municipality_name",
+          "municipality_province",
+          "consent_declared_at"
+        ],
+        "title": "PhoneDraftOut"
+      },
+      "PhoneDraftSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "first_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Name"
+          },
+          "phone": {
+            "type": "string",
+            "title": "Phone"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "first_name",
+          "phone",
+          "created_at"
+        ],
+        "title": "PhoneDraftSummary"
+      },
       "PositionIn": {
         "properties": {
           "lat": {
@@ -5715,6 +8332,55 @@
           "lon"
         ],
         "title": "PositionIn"
+      },
+      "PreviewedCaregiver": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "rank_before": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank Before",
+            "description": "Null: not among the first three"
+          },
+          "rank_after": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank After"
+          },
+          "percent_before": {
+            "type": "number",
+            "title": "Percent Before"
+          },
+          "percent_after": {
+            "type": "number",
+            "title": "Percent After"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "rank_before",
+          "rank_after",
+          "percent_before",
+          "percent_after"
+        ],
+        "title": "PreviewedCaregiver"
       },
       "QualificationIn": {
         "properties": {
@@ -5825,6 +8491,20 @@
           "allows_activation": {
             "type": "boolean",
             "title": "Allows Activation"
+          },
+          "document": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accepts_document": {
+            "type": "boolean",
+            "title": "Accepts Document"
           }
         },
         "additionalProperties": false,
@@ -5835,7 +8515,9 @@
           "issued_on",
           "id",
           "verified_at",
-          "allows_activation"
+          "allows_activation",
+          "document",
+          "accepts_document"
         ],
         "title": "QualificationOut"
       },
@@ -5864,6 +8546,115 @@
           "other"
         ],
         "title": "Relationship"
+      },
+      "ReplacementIn": {
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/ReplacementType"
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period",
+            "description": "Agreed again with the family. Temporary: with an end"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "period"
+        ],
+        "title": "ReplacementIn"
+      },
+      "ReplacementOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RequestStatus"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ReplacementType"
+          },
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "type",
+          "start",
+          "end"
+        ],
+        "title": "ReplacementOut"
+      },
+      "ReplacementType": {
+        "type": "string",
+        "enum": [
+          "temporary",
+          "permanent"
+        ],
+        "title": "ReplacementType",
+        "description": "Why a request replaces another one (#108)."
+      },
+      "RequestDiaryOut": {
+        "properties": {
+          "assigned_operator_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Operator Id"
+          },
+          "operators": {
+            "items": {
+              "$ref": "#/components/schemas/OperatorOut"
+            },
+            "type": "array",
+            "title": "Operators",
+            "description": "Who can take the request"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/DiaryEntry"
+            },
+            "type": "array",
+            "title": "Entries",
+            "description": "Oldest first"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "assigned_operator_id",
+          "operators",
+          "entries"
+        ],
+        "title": "RequestDiaryOut"
       },
       "RequestGroup": {
         "type": "string",
@@ -6143,6 +8934,47 @@
         ],
         "title": "SoftCriterion"
       },
+      "TodoOut": {
+        "properties": {
+          "compatible_caregivers": {
+            "items": {
+              "$ref": "#/components/schemas/CompatibleCaregivers"
+            },
+            "type": "array",
+            "title": "Compatible Caregivers"
+          },
+          "follow_ups": {
+            "items": {
+              "$ref": "#/components/schemas/FollowUpDue"
+            },
+            "type": "array",
+            "title": "Follow Ups"
+          },
+          "unanswered_proposals": {
+            "items": {
+              "$ref": "#/components/schemas/UnansweredProposal"
+            },
+            "type": "array",
+            "title": "Unanswered Proposals"
+          },
+          "expiring_qualifications": {
+            "items": {
+              "$ref": "#/components/schemas/ExpiringQualification"
+            },
+            "type": "array",
+            "title": "Expiring Qualifications"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "compatible_caregivers",
+          "follow_ups",
+          "unanswered_proposals",
+          "expiring_qualifications"
+        ],
+        "title": "TodoOut"
+      },
       "TotpSetupOut": {
         "properties": {
           "otpauth_uri": {
@@ -6182,6 +9014,47 @@
           "code"
         ],
         "title": "TotpVerifyIn"
+      },
+      "UnansweredProposal": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "requester_name": {
+            "type": "string",
+            "title": "Requester Name"
+          },
+          "last_contact_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Last Contact On"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "requester_name",
+          "last_contact_on"
+        ],
+        "title": "UnansweredProposal",
+        "description": "3 days since the proposal, or since the last call without an answer."
+      },
+      "UserActiveIn": {
+        "properties": {
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "is_active"
+        ],
+        "title": "UserActiveIn"
       },
       "UserCreateIn": {
         "properties": {
@@ -6344,6 +9217,110 @@
           "created_at"
         ],
         "title": "WeightsOut"
+      },
+      "WeightsPreviewOut": {
+        "properties": {
+          "searches": {
+            "items": {
+              "$ref": "#/components/schemas/MatchPreview"
+            },
+            "type": "array",
+            "title": "Searches",
+            "description": "The last ones completed, newest first"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "searches"
+        ],
+        "title": "WeightsPreviewOut"
+      },
+      "WhyNotOut": {
+        "properties": {
+          "caregiver_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Caregiver Id"
+          },
+          "caregiver_name": {
+            "type": "string",
+            "title": "Caregiver Name"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/WhyNotReason"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place",
+            "description": "In the last search"
+          },
+          "judged": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Judged",
+            "description": "How many the last search compared"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CheckOut"
+            },
+            "type": "array",
+            "title": "Checks",
+            "description": "Every hard filter, on the data of today"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "caregiver_id",
+          "caregiver_name",
+          "reason",
+          "place",
+          "judged",
+          "percent",
+          "checks"
+        ],
+        "title": "WhyNotOut"
+      },
+      "WhyNotReason": {
+        "type": "string",
+        "enum": [
+          "proposed",
+          "declined",
+          "replaced",
+          "requirements",
+          "ranked_lower",
+          "not_judged",
+          "not_then",
+          "not_searched"
+        ],
+        "title": "WhyNotReason",
+        "description": "Why a caregiver is not proposed, or that she is. Computed, never stored."
       }
     }
   }

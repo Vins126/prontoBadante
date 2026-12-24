@@ -15,9 +15,11 @@ from app.routers import (
     family,
     health,
     matches,
+    phone_drafts,
     proposals,
     reference,
     requests,
+    todo,
 )
 
 app = FastAPI(
@@ -75,6 +77,8 @@ for module in (
     caregivers,
     family,
     callbacks,
+    phone_drafts,
+    todo,
     requests,
     matches,
     proposals,

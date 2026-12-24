@@ -43,6 +43,7 @@ from app.models.enums import (
     RequestStatus,
     Skill,
 )
+from app.notices import Notice, tell_staff
 from app.schemas.matching import CaregiverAskOut
 
 log = logging.getLogger(__name__)
@@ -84,8 +85,13 @@ def forget_confirmations(session: Session, request_id: uuid.UUID) -> None:
     )
 
 
-def ensure_not_reserved(session: Session, caregiver_id: uuid.UUID, request_id: uuid.UUID) -> None:
-    """One proposal at a time. Call it with the caregiver row locked: the first operator wins."""
+def ensure_not_reserved(
+    session: Session, caregiver_id: uuid.UUID, request_id: uuid.UUID | None = None
+) -> None:
+    """One proposal at a time: refused when a request other than `request_id` has her.
+
+    Call it with the caregiver row locked: the first operator wins.
+    """
     later = aliased(Match)
     taken = session.scalar(
         select(Match.id)
@@ -93,7 +99,7 @@ def ensure_not_reserved(session: Session, caregiver_id: uuid.UUID, request_id: u
         .join(CareRequest, CareRequest.id == Match.request_id)
         .where(
             MatchCandidate.caregiver_id == caregiver_id,
-            Match.request_id != request_id,
+            Match.request_id.is_distinct_from(request_id),
             CareRequest.status.in_([RequestStatus.PROPOSED, RequestStatus.OUTCOME_SENT]),
             Match.outcome.is_distinct_from(MatchOutcome.DECLINED),
             # A choice in an older run, replaced by the choice in a newer one.
@@ -304,7 +310,9 @@ def answer_ask(
     session: Session, token: str, available: bool, request: Request | None = None
 ) -> None:
     _care_request, match, candidate = _open_question(session, token)
+    operator = match.decided_by  # a no clears it
     details = _record(session, match, candidate, available=available)
+    tell_staff(session, match.request_id, Notice.CAREGIVER_ANSWERED, only=operator)
     session.add(
         AuditLog(
             actor_kind="caregiver",

@@ -6,6 +6,7 @@ import { useStaffDraft } from "@/components/staff/use-staff-draft";
 import { Button } from "@/components/ui/button";
 import { api, unwrap, useApi, useApiMutation, type components } from "@/lib/api/client";
 import { dateTime, LoadState } from "./common";
+import { WeightsPreview } from "./weights-preview";
 
 type Version = components["schemas"]["WeightsOut"];
 const criteria: Record<components["schemas"]["SoftCriterion"], [string, string]> = {
@@ -102,6 +103,9 @@ function Editor({ initial }: { initial: Version }) {
   const save = useApiMutation(async (weights: Version["weights"]) =>
     unwrap(await api.PUT("/admin/weights", { body: { weights } })),
   );
+  const preview = useApiMutation(async (weights: Version["weights"]) =>
+    unwrap(await api.POST("/admin/weights/preview", { body: { weights } })),
+  );
   const total = Object.values(weights).reduce((sum, value) => sum + value, 0);
   const valid = Math.abs(total - 1) <= 0.001 + Object.keys(criteria).length * Number.EPSILON;
   const dirty = Object.keys(criteria).some((key) => weights[key] !== active.weights[key]);
@@ -110,6 +114,7 @@ function Editor({ initial }: { initial: Version }) {
     if (!valid || !dirty || save.isPending) return;
     try {
       const next = await save.mutate(weights);
+      preview.reset();
       setWeights(undefined);
       setActive(next);
     } catch {
@@ -152,6 +157,7 @@ function Editor({ initial }: { initial: Version }) {
               value={weights[key]}
               onChange={(event) => {
                 save.reset();
+                preview.reset();
                 setWeights({ ...weights, [key]: event.target.valueAsNumber });
               }}
             />
@@ -171,15 +177,29 @@ function Editor({ initial }: { initial: Version }) {
           variant="outline"
           onClick={() => {
             save.reset();
+            preview.reset();
             setWeights(undefined);
           }}
         >
           Ripristina
         </Button>
+        <Button
+          disabled={!valid || !dirty || save.isPending || preview.isPending}
+          variant="outline"
+          onClick={() => void preview.mutate(weights).catch(() => {})}
+        >
+          {preview.isPending ? "Calcolo…" : "Prova sulle ricerche fatte"}
+        </Button>
         <Button disabled={!valid || !dirty || save.isPending} onClick={publish}>
           {save.isPending ? "Salvataggio…" : "Salva nuova versione"}
         </Button>
       </div>
+      {preview.error && (
+        <p role="alert" className="text-destructive">
+          {preview.error.message}
+        </p>
+      )}
+      {preview.data && <WeightsPreview searches={preview.data.searches} />}
       {save.error && (
         <p role="alert" className="text-destructive">
           {save.error.status === 422

@@ -5,13 +5,14 @@ import { Info, Mail, Phone } from "lucide-react";
 import { toast } from "sonner";
 
 import { isString } from "@/components/staff/drafts";
+import { formatDateTimeIt } from "@/components/requests/labels";
 import { useStaffDraft } from "@/components/staff/use-staff-draft";
 import { BackLink } from "@/components/staff/back-link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { api, toApiError, unwrap, useApi, useApiMutation } from "@/lib/api/client";
-import { CAREGIVER_RESERVED } from "@/lib/api/errors";
+import { CAREGIVER_HOURS_TAKEN, CAREGIVER_RESERVED } from "@/lib/api/errors";
 import { cn } from "@/lib/utils";
 
 import { ComparisonTable } from "./comparison-table";
@@ -27,6 +28,7 @@ import {
   type MatchOutcome,
 } from "./labels";
 import { NoMatchPanel } from "./no-match-panel";
+import { WhyNotHer } from "./why-not-her";
 import { RequestRecap } from "./request-recap";
 
 const POLL_MS = 2000;
@@ -161,8 +163,8 @@ export function MatchCard({ requestId, matchId, jobId }: MatchCardProps) {
         // A colleague moved the match on, or the caregiver is no longer available.
         setOverride(null);
         setConflictNotice(
-          apiError.message === CAREGIVER_RESERVED
-            ? CAREGIVER_RESERVED
+          [CAREGIVER_RESERVED, CAREGIVER_HOURS_TAKEN].includes(apiError.message)
+            ? apiError.message
             : "Non è stato possibile: nel frattempo la proposta o la badante sono cambiate. Ora vedi lo stato aggiornato.",
         );
         titleRef.current?.focus();
@@ -278,6 +280,9 @@ export function MatchCard({ requestId, matchId, jobId }: MatchCardProps) {
             )
           }
         />
+      ) : null}
+      {match && step !== "running" && step !== "failed" ? (
+        <WhyNotHer requestId={requestId} />
       ) : null}
     </main>
   );
@@ -640,6 +645,13 @@ function AnswerCard({
   return (
     <Card>
       <CardContent className="flex flex-col gap-3 py-5">
+        {match.family_accepted_at && (
+          <p className="rounded-lg border border-brand bg-brand/5 p-3 font-bold">
+            La famiglia ha accettato dalla sua pagina il{" "}
+            {formatDateTimeIt(match.family_accepted_at)}. Chiamala, poi conferma qui:
+            l&apos;assistenza parte solo dopo la tua conferma.
+          </p>
+        )}
         <p>
           Proposta inviata per {channelLabel[channel]}
           {match.outcome === "no_answer" ? ". Ancora nessuna risposta." : "."} Cosa ha risposto la

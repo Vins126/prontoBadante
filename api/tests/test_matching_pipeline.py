@@ -20,7 +20,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, selectinload
 
-from app import worker
+from app import notices, worker
 from app.config import get_settings
 from app.db import get_engine
 from app.llm import DbCallLogger, LlmOutputError, Prompt
@@ -497,7 +497,9 @@ def test_job_whose_worker_always_dies_fails_instead_of_looping(session) -> None:
     for _ in range(worker.MAX_ATTEMPTS):
         assert worker.claim(session, "w") == job_id
         die()
-    assert worker.claim(session, "w") is None
+    # The match is given up: what is left to do is to tell the operators.
+    told = worker.claim(session, "w")
+    assert told is not None and session.get(Job, told).kind == notices.JOB_KIND
     session.expire_all()
     assert session.get(Job, job_id).status is JobStatus.FAILED
     assert session.get(Match, match_id).status is MatchStatus.FAILED
@@ -578,7 +580,7 @@ def test_radius_zero_still_means_the_whole_municipality(session) -> None:
     request = _request_with(session, lambda n: n >= 3)
     match, _ = service.create_match(session, request.id, enqueue=False)
     today = date(2026, 12, 16)
-    pool = service._load_pool(session, match, today)
+    pool = service.load_pool(session, match, today)
     caregiver = session.get(Caregiver, pool.kept[0][0])
     recipient = request.care_recipient
     town = session.get(Municipality, recipient.municipality_code)
@@ -586,5 +588,5 @@ def test_radius_zero_still_means_the_whole_municipality(session) -> None:
     caregiver.max_distance_km = 0
     caregiver.lat, caregiver.lon = town.lat + 0.02, town.lon
     session.flush()
-    kept = {k[0]: k[1] for k in service._load_pool(session, match, today).kept}
+    kept = {k[0]: k[1] for k in service.load_pool(session, match, today).kept}
     assert kept[caregiver.id] == 0

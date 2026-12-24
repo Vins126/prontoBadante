@@ -146,6 +146,10 @@ const FIELD_LABELS: ReadonlyMap<string, string> = new Map([
 export const CAREGIVER_RESERVED =
   "Questa badante è già stata scelta per un'altra richiesta. Scegline un'altra, oppure aspetta la risposta di quella famiglia.";
 
+/** Her hours went to another family (#99). */
+export const CAREGIVER_HOURS_TAKEN =
+  "In questi orari la badante lavora già con un'altra famiglia. Scegline un'altra.";
+
 /** Known service-level 422 string `detail` values (normalized lowercase) -> Italian message + field. */
 const DETAIL_422_EXACT: ReadonlyMap<string, DetailMapping> = new Map([
   [
@@ -340,6 +344,8 @@ export function statusFallbackMessage(status: number): string {
       return "Risorsa non trovata.";
     case 409:
       return "Operazione non consentita nello stato attuale.";
+    case 413:
+      return "Il contenuto inviato è troppo grande.";
     case 422:
       return "Alcuni campi non sono validi. Controlla i dati inseriti.";
     case 429:
@@ -633,6 +639,40 @@ function matchStringDetail(rawDetail: string, status: number): DetailMapping | n
     if (normalized.startsWith("caregiver is already chosen for another request")) {
       return { message: CAREGIVER_RESERVED };
     }
+    if (normalized.startsWith("caregiver already works in these hours")) {
+      return { message: CAREGIVER_HOURS_TAKEN };
+    }
+    if (normalized === "another admin has to change this account") {
+      return { message: "Non puoi farlo sul tuo account: chiedi a un altro amministratore." };
+    }
+    if (normalized === "close the request before erasing it") {
+      return { message: "Prima chiudi la richiesta, poi cancella i dati." };
+    }
+    if (normalized === "a replacement is already being looked for") {
+      return { message: "C'è già una sostituzione in corso per questa richiesta." };
+    }
+    if (normalized === "the placement has ended: the replacement is permanent") {
+      return { message: "Il rapporto è finito: la nuova badante può essere solo definitiva." };
+    }
+    if (normalized === "the new operator has no active staff account") {
+      return { message: "L'account di questo operatore non è più attivo. Scegline un altro." };
+    }
+    if (normalized === "caregiver is placed with a family") {
+      return {
+        message: "La badante lavora con una famiglia: prima registra la fine del rapporto.",
+      };
+    }
+    if (normalized === "caregiver is in an open proposal") {
+      return {
+        message: "La badante è in una proposta aperta: prima chiudila o scegline un'altra.",
+      };
+    }
+    if (normalized === "the document of a verified qualification cannot change") {
+      return {
+        message:
+          "Questa qualifica è già verificata. Per un documento nuovo aggiungi una qualifica.",
+      };
+    }
     if (normalized.startsWith("last verified main qualification")) {
       return {
         message:
@@ -657,7 +697,21 @@ function matchStringDetail(rawDetail: string, status: number): DetailMapping | n
     return null;
   }
 
+  if (status === 503) {
+    if (normalized === "documents cannot be checked now") {
+      return {
+        message:
+          "Ora non riusciamo a controllare i file. Riprova più tardi, o porta il documento all'incontro.",
+      };
+    }
+  }
   if (status === 422 || status === 0) {
+    if (normalized.startsWith("document must be a pdf")) {
+      return { message: "Il file deve essere una foto (JPEG o PNG) o un PDF non rovinato." };
+    }
+    if (normalized === "document refused by the virus scanner") {
+      return { message: "Il controllo antivirus ha rifiutato questo file. Prova con una foto." };
+    }
     const exact = DETAIL_422_EXACT.get(normalized);
     if (exact) {
       return exact;

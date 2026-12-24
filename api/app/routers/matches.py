@@ -100,6 +100,7 @@ def match_out(session: Session, match: Match) -> MatchOut:
         caregiver_confirmed_at=match.caregiver_confirmed_at,
         sent_channel=match.sent_channel,
         sent_at=match.sent_at,
+        family_accepted_at=match.family_accepted_at,
         outcome=match.outcome,
         outcome_note=match.outcome_note,
         follow_up_status=match.follow_up_status,

@@ -34,13 +34,11 @@ pronti in [eval/](eval/), ma non sono ancora stati provati con il modello vero.
 
 Nessun dato su nazionalità, religione o etnia (art. 10 D.Lgs. 276/2003); bisogni e non
 diagnosi; all'LLM nessun nome né contatto; consenso esplicito confermato da un operatore,
-annullamento e ritiro del consenso da parte della famiglia prima della ricerca, audit, 2FA per lo
+annullamento e ritiro del consenso da parte della famiglia prima della ricerca, cancellazione
+automatica 12 mesi dopo la chiusura di una richiesta e 6 dopo una candidatura rifiutata, copia e cancellazione dei dati di una persona da parte dell'admin, audit, 2FA per lo
 staff, [bozza di DPIA](docs/dpia.md); progetto pensato per l'AI Act. Nella repo solo dati sintetici.
 
-**Previsti, non ancora presenti**: cancellazione automatica dopo 12 / 6 mesi
-([#67](https://github.com/Vins126/prontoBadante/issues/67)), export dei dati di una persona
-([#96](https://github.com/Vins126/prontoBadante/issues/96)), backup cifrati
-([#94](https://github.com/Vins126/prontoBadante/issues/94)), un fornitore LLM con accordo GDPR o un
+**Previsti, non ancora presenti**: un fornitore LLM con accordo GDPR o un
 modello ospitato in proprio.
 
 ## Avvio rapido

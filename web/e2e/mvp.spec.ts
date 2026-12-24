@@ -299,6 +299,34 @@ for (const viewport of [
   });
 }
 
+test("the caregiver form fits a phone in every language", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/candidatura");
+  const main = page.locator("main:visible");
+  const state = {
+    qualifications: [{ type: "oss", issuer: "Ente demo", issued_on: "2020-06-15" }],
+    availabilities: [{ type: "night", weekdays: [1, 2] }],
+    skills: { household: { selected: true, years_experience: "3" } },
+  };
+  for (let step = 1; step <= 8; step++) {
+    await page.evaluate(
+      (draft) => sessionStorage.setItem("pb:caregiver-application-draft:v1", draft),
+      JSON.stringify({ step, state }),
+    );
+    await page.reload();
+    if (step === 4) await expect(main.getByRole("checkbox").first()).toBeAttached();
+    for (const locale of ["en", "ro", "uk", "es"]) {
+      await main.getByLabel("Language / Lingua").selectOption(locale);
+      await expect(main.locator(`[lang="${locale}"]:not(option)`)).toBeVisible();
+      const wider = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(wider, `step ${step} in ${locale}`).toBe(0);
+    }
+    await expectNoSeriousA11yViolations(page, `caregiver form in Spanish, step ${step}`);
+  }
+});
+
 test("4. the admin changes the weights and the next match uses the new version", async ({
   browser,
 }) => {
@@ -400,8 +428,56 @@ test("3. the operator runs the match, the caregiver says yes, the operator sends
   expect(email).toContain("Disponibile da febbraio");
   expect(email).not.toContain(chosen); // first name only, never the surname
 
+  // The family answers from its page, after the code sent by email.
+  const family = await browser.newPage({ viewport: { width: 375, height: 740 } });
+  await family.goto(email.match(/https?:\/\/\S+\/richiesta\/stato\?token=\S+/)![0]);
+  const page = family.locator("main:visible");
+  await expect(page.getByRole("button", { name: "Leggi e rispondi" })).toBeVisible();
+  await expect(page).not.toContainText(chosen.split(" ")[0]); // nothing before the code
+  await page.getByRole("button", { name: "Leggi e rispondi" }).click();
+  const codeEmail = await waitForEmail(operator, request.requester.email, /codice di verifica/);
+  await expectNoSeriousA11yViolations(family, "code for the proposal");
+  // The card hides what sticks out, so the width of the page would not tell.
+  expect(
+    await page
+      .locator("form:has(#proposal-code)")
+      .evaluate((el) => el.scrollWidth <= el.clientWidth),
+  ).toBe(true);
+  await page.getByLabel("Codice").fill(codeEmail.match(/\b\d{6}\b/)![0]);
+  await page.getByRole("button", { name: "Continua" }).click();
+  await expect(page.getByText("Disponibile da febbraio, colloquio in sede.")).toBeVisible();
+  await expect(page).not.toContainText(chosen);
+  await expect(page.getByText(/da [\d.]+ a [\d.]+ euro al mese/)).toBeVisible();
+  await expectNoSeriousA11yViolations(family, "proposal for the family");
+  expect(
+    await family.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+  ).toBe(true);
+  await page.getByRole("button", { name: "Accetto", exact: true }).click();
+  await page.getByRole("button", { name: "Sì, accetto" }).click();
+  await expect(page.getByRole("heading", { name: /^Hai accettato/ })).toBeVisible();
+  await family.close();
+
+  // The operator confirms: only now the placement starts.
+  await operator.goto("/operatore");
+  await main.getByRole("button", { name: /In attesa della famiglia/ }).click();
+  await expect(main.getByText("La famiglia ha accettato").first()).toBeVisible();
+  await operator.goBack();
+  await expect(main.getByText(/ha accettato dalla sua pagina/)).toBeVisible();
   await main.getByRole("button", { name: "La famiglia ha accettato" }).click();
   await expect(main.getByRole("button", { name: "Va tutto bene" })).toBeVisible();
+
+  // She goes on holiday: a new request with the same needs, ready to be searched.
+  await operator.goto(`/operatore/richieste/${REQUEST_FOR_PLACEMENT}`);
+  const inDays = (days: number) =>
+    new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+  await main.getByLabel("Dal", { exact: true }).fill(inDays(30));
+  await main.getByLabel("Al", { exact: true }).fill(inDays(43));
+  await expectNoSeriousA11yViolations(operator, "replacement");
+  await main.getByRole("button", { name: "Trova una sostituta" }).click();
+  await expect(main.getByText(/cerca una sostituta per un periodo/)).toBeVisible();
+  await expect(main.getByRole("button", { name: "Trova badanti" })).toBeEnabled();
+  await main.getByRole("link", { name: "Apri la prima richiesta" }).click();
+  await expect(main.getByRole("list", { name: "Sostituzioni" })).toContainText("per un periodo");
 });
 
 test("the operator finds a request by the name of the family, on a computer and on a phone", async ({
@@ -432,6 +508,23 @@ test("the operator finds a request by the name of the family, on a computer and 
   await expectNoSeriousA11yViolations(operator, "operator queue on a phone");
   await main.locator(`a[href$="${REQUEST_WITHOUT_MATCH}"]`).click();
   await operator.waitForURL(`**/operatore/richieste/${REQUEST_WITHOUT_MATCH}`);
+
+  // The diary, still on the phone: a note, and the request becomes theirs.
+  const page = operator.locator("main:visible");
+  const diary = page.getByRole("list", { name: /^Diario/ });
+  await page.getByLabel("Nuova nota").fill("Nota di prova: richiamare la figlia lunedì");
+  await page.getByRole("button", { name: "Salva la nota" }).click();
+  await expect(diary.getByText("Nota di prova: richiamare la figlia lunedì")).toBeVisible();
+  const followedBy = page.getByLabel("Chi segue la richiesta");
+  const me = followedBy.locator("option", { hasText: "(tu)" });
+  await followedBy.selectOption(await me.getAttribute("value"));
+  await page.getByRole("button", { name: "Affida" }).click();
+  await expect(diary.getByText(/^Richiesta affidata a /)).toBeVisible();
+  await expectNoSeriousA11yViolations(operator, "request with its diary on a phone");
+  await operator.goto("/operatore");
+  await main.getByRole("checkbox", { name: "Solo le mie" }).check();
+  await expect(rows).toHaveCount(1);
+  await expect(main.locator(`a[href$="${REQUEST_WITHOUT_MATCH}"]`)).toBeVisible();
 });
 
 test("5. nobody fits: the operator proposes the closest caregiver and edits the request", async ({
@@ -445,6 +538,24 @@ test("5. nobody fits: the operator proposes the closest caregiver and edits the 
   await expect(main.getByText("Giorni e orari").first()).toBeVisible();
   await choices.first().check();
   await expectNoSeriousA11yViolations(operator, "search with no result");
+
+  // Why not another caregiver? Each requirement, asked and offered.
+  await main.getByText("Perché non un'altra badante?").click();
+  await main.getByLabel("Nome o cognome della badante").fill("a");
+  await main.getByRole("search").getByRole("button", { name: "Cerca" }).click();
+  await main.getByRole("list", { name: "Badanti trovate" }).getByRole("button").first().click();
+  const checks = main.getByRole("list", { name: "Requisiti" }).getByRole("listitem");
+  await expect(checks).toHaveCount(9);
+  await expect(checks.filter({ hasText: "non basta" })).not.toHaveCount(0);
+  const wide = operator.viewportSize()!;
+  await operator.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await operator.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ),
+  ).toBe(0);
+  await expectNoSeriousA11yViolations(operator, "why not her, on a phone");
+  await operator.setViewportSize(wide);
   await main.getByRole("button", { name: "Invia per email" }).click();
   await expect(main.getByText(/Ultimo contatto: email/)).toBeVisible();
 
@@ -522,6 +633,8 @@ test("2. a caregiver applies and the operator approves the application", async (
   await detail.getByLabel(/Livello CCNL/).selectOption({ label: "CS" });
   await detail.getByRole("button", { name: "Conferma decisione" }).click();
   await expect(detail.getByText("Attiva", { exact: true }).first()).toBeVisible();
+  const approved = await waitForEmail(page, CAREGIVER_EMAIL, /il tuo profilo è attivo/);
+  expect(approved).toMatch(/\/badante\s/);
 
   // Her own page, on a phone: a new distance and a new skill, which the operator then checks.
   await page.setViewportSize({ width: 375, height: 740 });
@@ -557,6 +670,72 @@ test("2. a caregiver applies and the operator approves the application", async (
   await detail.getByRole("button", { name: "Annulla" }).click();
   await detail.getByRole("button", { name: "Ho controllato le competenze" }).click();
   await expect(detail.getByText("Competenze segnate come controllate.")).toBeVisible();
+});
+
+test("the caregiver forgets the password and chooses a new one from the email", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.goto("/login");
+  await page.getByRole("link", { name: "Password dimenticata?" }).click();
+  await page.waitForURL(/\/login\/password$/);
+  const main = page.locator("main:visible");
+  await main.getByLabel("Email").fill(CAREGIVER_EMAIL);
+  await expectNoSeriousA11yViolations(page, "forgotten password");
+  await main.getByRole("button", { name: "Mandami il link" }).click();
+  await expect(main.getByRole("heading", { name: "Controlla la posta" })).toBeVisible();
+
+  const email = await waitForEmail(page, CAREGIVER_EMAIL, /nuova password/);
+  await page.goto(email.match(/https?:\/\/\S+/)![0]);
+  await main.getByLabel("Nuova password").fill("badante-e2e-password-2");
+  await expectNoSeriousA11yViolations(page, "new password");
+  await main.getByRole("button", { name: "Salva la password" }).click();
+  await main.getByRole("link", { name: "Vai all'accesso" }).click();
+  await main.getByLabel("Email").fill(CAREGIVER_EMAIL);
+  await main.getByLabel("Password", { exact: true }).fill("badante-e2e-password-2");
+  await main.getByRole("button", { name: "Accedi" }).click();
+  await page.waitForURL(/\/badante$/);
+});
+
+test("the admin gives a family its data and erases it", async ({ browser }) => {
+  const admin = await staffLogin(browser, "admin@example.org");
+  await admin.goto(`/operatore/richieste/${REQUEST_FOR_WEIGHTS}`);
+  await admin.getByLabel("Motivo").selectOption("no_longer_needed");
+  await admin.getByRole("button", { name: "Chiudi la richiesta" }).click();
+  await admin.getByRole("button", { name: "Conferma", exact: true }).click();
+
+  await admin.getByRole("button", { name: "Prepara una copia dei dati" }).click();
+  const download = admin.waitForEvent("download");
+  await admin.getByRole("button", { name: "Scarica il JSON" }).click();
+  const stream = await (await download).createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(chunk as Buffer);
+  const { data } = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  expect(data.care_requests[0].id).toBe(REQUEST_FOR_WEIGHTS);
+  expect(data.matches.length).toBeGreaterThan(0);
+
+  await admin.getByRole("link", { name: "Chi ha visto questi dati" }).click();
+  await admin.waitForURL(/\/admin\/accessi\?dati=/);
+  await admin.reload(); // without the notices of before, which fade out while axe looks
+  const log = admin.getByRole("table", { name: "Registro degli accessi" });
+  await expect(log.getByRole("cell", { name: "Ha copiato i dati di una famiglia" })).toBeVisible();
+  await expect(log.getByRole("cell", { name: "Operatore Demo" }).first()).toBeVisible();
+  await expectNoSeriousA11yViolations(admin, "access log");
+  await admin.goto("/admin/utenti");
+  await expect(admin.getByRole("list", { name: "Account" })).toContainText("Operatore Demo");
+  await expectNoSeriousA11yViolations(admin, "accounts");
+  await admin.getByRole("link", { name: "Admin Demo" }).click();
+  await expect(admin.getByRole("heading", { name: "Computer ricordati" })).toBeVisible();
+  await expect(admin.getByLabel("Mandami gli avvisi")).toBeChecked();
+  await expectNoSeriousA11yViolations(admin, "own account");
+  await admin.goto(`/operatore/richieste/${REQUEST_FOR_WEIGHTS}`);
+
+  await admin.getByRole("button", { name: "Cancella i dati" }).click();
+  await admin.getByLabel("Scrivi CANCELLA per confermare").fill("CANCELLA");
+  await admin.getByRole("button", { name: "Cancella per sempre" }).click();
+  await expect(admin).toHaveURL(/\/operatore$/);
+  const gone = await admin.request.get(`${API_URL}/requests/${REQUEST_FOR_WEIGHTS}`);
+  expect(gone.status()).toBe(404);
 });
 
 /** From the request page: confirm consent if needed, start the match, open its card. */

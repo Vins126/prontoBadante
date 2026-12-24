@@ -12,7 +12,7 @@ import type { CareRequestSummary } from "./labels";
 
 type CloseReason = components["schemas"]["CloseReason"];
 
-const REASON_LABEL: Record<CloseReason, string> = {
+export const REASON_LABEL: Record<CloseReason, string> = {
   no_longer_needed: "La famiglia non ne ha più bisogno",
   found_elsewhere: "La famiglia ha trovato un'altra soluzione",
   consent_withdrawn: "La famiglia ritira il consenso sui dati di salute",

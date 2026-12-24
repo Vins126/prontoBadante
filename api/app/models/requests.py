@@ -1,11 +1,12 @@
 """Families: requester (who fills the form), care recipient (the elderly person), request."""
 
 import uuid
-from datetime import date, datetime, time
+from datetime import UTC, date, datetime, time
+from typing import Any
 
 from sqlalchemy import Boolean, Date, DateTime, ForeignKey, SmallInteger, String, Text, Time
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.models.base import Base, created_at, enum_array, str_enum, updated_at, uuid_pk
 from app.models.enums import (
@@ -14,6 +15,7 @@ from app.models.enums import (
     FunctionalNeed,
     Gender,
     Relationship,
+    ReplacementType,
     RequestStatus,
 )
 from app.models.geo import AddressMixin
@@ -79,11 +81,40 @@ class CareRequest(Base):
     consent_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     consent_confirmed_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     assigned_operator_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    # Another caregiver for the same needs (#108): app/families/replacement.py.
+    replaces_request_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("care_requests.id", ondelete="SET NULL"), index=True
+    )
+    replacement_type: Mapped[ReplacementType | None] = mapped_column(
+        str_enum(ReplacementType, "replacement_type")
+    )
     created_at: Mapped[datetime] = created_at()
     updated_at: Mapped[datetime] = updated_at()
+    # The 12 months before the erasure start here (app/retention.py). Set with the status.
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    @validates("status")
+    def _closing_time(self, _key: str, status: RequestStatus) -> RequestStatus:
+        over = status in (RequestStatus.CLOSED, RequestStatus.CANCELLED)
+        self.closed_at = (self.closed_at or datetime.now(UTC)) if over else None
+        return status
 
     requester: Mapped[Requester] = relationship()
     care_recipient: Mapped[CareRecipient] = relationship()
+
+
+class RequestNote(Base):
+    """Written by an operator for the colleagues (#107). Never shown to the family or the LLM."""
+
+    __tablename__ = "request_notes"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    request_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("care_requests.id", ondelete="CASCADE"), index=True
+    )
+    author_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    text: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = created_at()
 
 
 class CallbackRequest(Base):
@@ -95,3 +126,14 @@ class CallbackRequest(Base):
     first_name: Mapped[str] = mapped_column(String(80))
     phone: Mapped[str] = mapped_column(String(24), unique=True)  # canonical: +39...
     created_at: Mapped[datetime] = created_at()
+
+
+class PhoneDraft(Base):
+    """Answers given to the voice assistant (#112). An operator calls before they are a request."""
+
+    __tablename__ = "phone_drafts"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    phone: Mapped[str] = mapped_column(String(24), unique=True)  # canonical: +39...
+    answers: Mapped[dict[str, Any]] = mapped_column(JSONB)  # app/schemas/phone.py
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))  # and the spoken consent

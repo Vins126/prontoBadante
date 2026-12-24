@@ -7,6 +7,7 @@ from decimal import Decimal
 from sqlalchemy import (
     Boolean,
     DateTime,
+    Double,
     ForeignKey,
     Integer,
     Numeric,
@@ -65,6 +66,9 @@ class Match(Base):
         str_enum(ContactChannel, "contact_channel")
     )
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    sent_note: Mapped[str | None] = mapped_column(Text)  # what the family was told
+    # A yes from the family's own page: the operator still has to confirm it.
+    family_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     outcome: Mapped[MatchOutcome | None] = mapped_column(str_enum(MatchOutcome, "match_outcome"))
     outcome_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     outcome_note: Mapped[str | None] = mapped_column(Text)  # internal, on the last answer
@@ -81,6 +85,23 @@ class Match(Base):
         order_by="MatchCandidate.rank",
         cascade="all, delete-orphan",
     )
+
+
+class PastOutcome(Base):
+    """What stays of a proposal after its request is erased: nothing that leads to a person."""
+
+    __tablename__ = "past_outcomes"
+
+    id: Mapped[uuid.UUID] = uuid_pk()
+    year: Mapped[int] = mapped_column(SmallInteger)
+    care_type: Mapped[str] = mapped_column(String(20))
+    outcome: Mapped[str] = mapped_column(String(20))
+    follow_up_status: Mapped[str | None] = mapped_column(String(20))
+    rank: Mapped[int | None] = mapped_column(SmallInteger)
+    criterion_scores: Mapped[dict[str, int]] = mapped_column(JSONB)  # {criterion: 1..5}
+    model: Mapped[str] = mapped_column(String(120))
+    prompt_version: Mapped[str] = mapped_column(String(40))
+    weights_version: Mapped[int] = mapped_column(Integer)
 
 
 class MatchCandidate(Base):
@@ -101,3 +122,21 @@ class MatchCandidate(Base):
     weaknesses: Mapped[list[str]] = mapped_column(JSONB, default=list)
 
     match: Mapped[Match] = relationship(back_populates="candidates", foreign_keys=[match_id])
+
+
+class MatchScore(Base):
+    """The scores of everybody the judge read, also beyond the first three (#109, #110).
+
+    Numbers only: the reasons, which are sentences about a person, stay with who is proposed.
+    """
+
+    __tablename__ = "match_scores"
+
+    match_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("matches.id", ondelete="CASCADE"), primary_key=True
+    )
+    caregiver_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("caregivers.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
+    distance_km: Mapped[float] = mapped_column(Double)  # not rounded: it breaks ties
+    scores: Mapped[dict[str, int]] = mapped_column(JSONB)  # {criterion: 1..5}

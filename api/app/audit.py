@@ -2,6 +2,7 @@
 
 import ipaddress
 import json
+import uuid
 
 from fastapi import Request
 from sqlalchemy.orm import Session
@@ -45,6 +46,40 @@ def audit(
     never health data, free text, passwords or contact data. Raises ValueError on values the
     table cannot hold, so the mistake shows up in tests, not as a database error in production.
     """
+    _add(
+        session,
+        actor.id if actor else None,
+        "user" if actor else "system",
+        action,
+        entity_type,
+        entity_id,
+        request,
+        details,
+    )
+
+
+def audit_family(
+    session: Session,
+    action: str,
+    entity_type: str,
+    entity_id: str | None,
+    request: Request | None = None,
+    **details: object,
+) -> None:
+    """Same as `audit`, for what a family does from its own page, without an account."""
+    _add(session, None, "family", action, entity_type, entity_id, request, details)
+
+
+def _add(
+    session: Session,
+    actor_user_id: uuid.UUID | None,
+    actor_kind: str,
+    action: str,
+    entity_type: str,
+    entity_id: str | None,
+    request: Request | None,
+    details: dict[str, object],
+) -> None:
     values = {"action": action, "entity_type": entity_type, "entity_id": entity_id}
     for name, value in values.items():
         if name != "entity_id" and not value:
@@ -56,8 +91,8 @@ def audit(
         raise ValueError("details must not contain NUL characters")
     session.add(
         AuditLog(
-            actor_user_id=actor.id if actor else None,
-            actor_kind="user" if actor else "system",
+            actor_user_id=actor_user_id,
+            actor_kind=actor_kind,
             action=action,
             entity_type=entity_type,
             entity_id=entity_id,

@@ -16,6 +16,8 @@ const qualification = {
   issued_on: "2025-01-03",
   verified_at: null,
   allows_activation: false,
+  document: null,
+  accepts_document: true,
 } as const;
 const profile: Caregiver = {
   id,
@@ -49,10 +51,16 @@ const profile: Caregiver = {
       ...qualification,
       id: "33333333-3333-3333-3333-333333333333",
       type: "oss",
+      document: {
+        content_type: "application/pdf",
+        size_bytes: 9,
+        uploaded_at: "2026-01-04T10:00:00Z",
+      },
       verified_at: "2026-01-05T10:00:00Z",
       allows_activation: true,
     },
   ],
+  commitments: [],
   availabilities: [
     {
       id: "a",
@@ -111,7 +119,12 @@ it("shows the full profile, verifies only pending qualifications once and keeps 
   ]) {
     expect(screen.getByRole("main")).toHaveTextContent(text);
   }
-  expect(screen.getByRole("link")).toHaveAttribute("href", "/operatore/badanti");
+  expect(
+    screen.getAllByRole("link").map((link) => new URL((link as HTMLAnchorElement).href).pathname),
+  ).toEqual([
+    "/operatore/badanti",
+    `${path}/qualifications/${profile.qualifications[1].id}/document`,
+  ]);
   await user.click(button("Approva"));
   await user.type(screen.getByRole("textbox"), "Nota");
   const verify = screen.getByRole("button", { name: /^Verifica/ });
@@ -320,6 +333,25 @@ it.each(["busy", "rejected"])(
     expect(screen.getAllByRole("button")).toEqual([button("Modifica contatti e raggio")]);
   },
 );
+
+it("lists the hours already given to a family", async () => {
+  vi.stubGlobal("fetch", async () =>
+    Response.json({
+      ...profile,
+      status: "active",
+      commitments: [
+        {
+          care_type: "night",
+          schedule: { weekdays: [5], start_time: "21:00:00", end_time: "07:00:00" },
+          period: { start: "2027-01-08", end: "2027-03-05" },
+        },
+      ],
+    }),
+  );
+  render(<CaregiverDetail id={id} />);
+  await screen.findByRole("heading", { name: "Impegni in corso" });
+  expect(document.body).toHaveTextContent("Ven 21:00 – 07:00 · dal 8 gennaio 2027 al 5 marzo 2027");
+});
 
 it("reports forbidden access, retries, and distinguishes an unknown id", async () => {
   const user = userEvent.setup();

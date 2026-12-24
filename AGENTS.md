@@ -21,14 +21,16 @@ Full design (Italian): [docs/design.md](docs/design.md). Diagrams: [docs/diagram
 | Skeleton, DB schema, OpenAPI contract, synthetic data, CI | done | - |
 | Auth: login, TOTP 2FA, roles, audit | done | A1-A3 |
 | Caregivers: application, operator review, web form, own page | done | B1-B3, #88 |
-| Families: form API, magic link, guided web form | done (OTP not used yet) | C1-C3 |
+| Families: form API, magic link, guided web form | done | C1-C3, #105 |
 | Street search on our own map server | done | ADR 0007 |
 | Matching: LLM client, filters + decision model, pipeline | done | D1-D3 |
 | Matching evals: cases and runner | done, never run on the real model (#93) | D4 |
 | Alternatives when nobody matches | done | J1 |
 | Operator and admin web | done | E1-E4 |
 | End-to-end MVP: Playwright scenarios, e2e CI job | done | I1 |
-| Deploy and backups, retention, data export | todo | #94, #67, #96 |
+| Production stack, encrypted backups, releases, alerts | done, not on a real server yet | #94, #95 |
+| Erasure after 12 / 6 months (`api/app/retention.py`) | done | #67 |
+| Data copy and erasure on request (`api/app/personal_data/`) | done | #96 |
 | Everything else, in order | todo | #115 |
 
 Live progress: [docs/PROGRESS.md](docs/PROGRESS.md). Update it in every PR.
@@ -46,7 +48,8 @@ Live progress: [docs/PROGRESS.md](docs/PROGRESS.md). Update it in every PR.
 - Auth written in the API: argon2, TOTP (pyotp) for staff, signed magic links for families.
 - Decision model phase 1: explicit weighted MCDA, weights versioned and editable by admin.
 - Proxy nginx + certbot; demo on Oracle Cloud Always Free (arm64).
-- License Apache-2.0. Code, commits and docs in English (+ README.it.md); UI in Italian.
+- License Apache-2.0. Code, commits and docs in English (+ README.it.md); UI in Italian,
+  the caregiver application also in four other languages (`web/src/lib/i18n/`).
 
 ## 4. Hard rules
 

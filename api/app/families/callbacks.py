@@ -13,7 +13,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.audit import audit, request_ip
-from app.models import AuditLog, CallbackRequest, User
+from app.models import AuditLog, CallbackRequest, PhoneDraft, User
 from app.schemas.requests import CallbackIn, CallbackOut
 
 RETENTION = timedelta(days=30)
@@ -34,23 +34,27 @@ def canonical_phone(phone: str) -> str:
     return f"+39{digits}"
 
 
-def _forget_expired(session: Session) -> None:
-    # Until the scheduler of #101 exists, every use of the list deletes what is too old.
+def forget_expired(session: Session) -> int:
+    """Called every night and whenever the list is used: nobody sees an expired row."""
     limit = datetime.now(UTC) - RETENTION
-    session.execute(delete(CallbackRequest).where(CallbackRequest.created_at < limit))
+    gone = session.scalars(
+        delete(CallbackRequest)
+        .where(CallbackRequest.created_at < limit)
+        .returning(CallbackRequest.id)
+    ).all()
+    return len(gone)
 
 
 def forget_phone(session: Session, phone: str | None) -> None:
     """The full form arrived: the operator calls about that. The caller commits."""
     if phone:
-        session.execute(
-            delete(CallbackRequest).where(CallbackRequest.phone == canonical_phone(phone))
-        )
+        for table in (CallbackRequest, PhoneDraft):
+            session.execute(delete(table).where(table.phone == canonical_phone(phone)))
 
 
 def leave_phone(session: Session, body: CallbackIn, request: Request) -> None:
     """Asking twice keeps the first row, and its place in the list."""
-    _forget_expired(session)
+    forget_expired(session)
     created = session.scalar(
         insert(CallbackRequest)
         .values(id=uuid.uuid4(), first_name=body.first_name, phone=canonical_phone(body.phone))
@@ -72,7 +76,7 @@ def leave_phone(session: Session, body: CallbackIn, request: Request) -> None:
 
 def list_callbacks(session: Session, user: User, request: Request) -> list[CallbackOut]:
     """Who waits for a call, oldest first."""
-    _forget_expired(session)
+    forget_expired(session)
     rows = session.scalars(
         select(CallbackRequest)
         .order_by(CallbackRequest.created_at, CallbackRequest.id)

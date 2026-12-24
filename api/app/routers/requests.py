@@ -9,13 +9,22 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi import status as http_status
 from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
-from sqlalchemy import ColumnElement, and_, case, func, or_, select, true
+from sqlalchemy import ColumnElement, and_, case, exists, func, or_, select, true
 from sqlalchemy.orm import Session, contains_eager, joinedload
 
 from app.addresses import address_of
 from app.audit import audit
+from app.costs import estimate_for
 from app.db import get_session
 from app.families.closing import close_request
+from app.families.diary import (
+    DiaryConflictError,
+    NoteNotYoursError,
+    add_note,
+    assign,
+    delete_note,
+    read_diary,
+)
 from app.families.follow_up import (
     FamilyContactMailError,
     RequestConflictError,
@@ -23,15 +32,18 @@ from app.families.follow_up import (
     contact_family,
     last_family_contact,
 )
+from app.families.replacement import replacements_of, start_replacement, was_placed
 from app.families.service import FamilyRequestValidationError
 from app.matching.alternatives import find_alternatives
-from app.models import CareRecipient, CareRequest, Municipality, Requester
+from app.matching.why_not import why_not
+from app.models import CareRecipient, CareRequest, Match, Municipality, Requester
 from app.models.enums import RequestStatus
 from app.routers import PENDING
 from app.schemas.common import Period, Schedule
 from app.schemas.requests import (
     REQUEST_GROUPS,
     AlternativesOut,
+    AssignIn,
     CareRecipientIn,
     CareRequestOut,
     CareRequestQueue,
@@ -40,9 +52,13 @@ from app.schemas.requests import (
     CloseRequestIn,
     FamilyContactIn,
     FamilyContactOut,
+    NoteIn,
+    ReplacementIn,
+    RequestDiaryOut,
     RequesterIn,
     RequestGroup,
     RequestGroupCounts,
+    WhyNotOut,
 )
 from app.security import StaffUser
 
@@ -57,6 +73,12 @@ _SAFE_VALIDATION_LOCATIONS = {
     "request_id",
     "body",
     "channel",
+    "text",
+    "operator_id",
+    "note_id",
+    "caregiver_id",
+    "mine",
+    "type",
     "message_it",
     "care_type",
     "schedule",
@@ -128,6 +150,10 @@ def _reject_request_body(request: Request) -> None:
 
 # Project only summary fields: names, but no contact details and no care needs.
 _REQUESTER_NAME = Requester.first_name + " " + Requester.last_name
+# Only while its answer waits for the operator: later the status says it.
+_FAMILY_ACCEPTED = (CareRequest.status == RequestStatus.OUTCOME_SENT) & exists().where(
+    Match.request_id == CareRequest.id, Match.family_accepted_at.is_not(None)
+)
 _REQUEST_SUMMARY = (
     select(
         CareRequest.id,
@@ -139,6 +165,7 @@ _REQUEST_SUMMARY = (
         _REQUESTER_NAME.label("requester_name"),
         CareRecipient.first_name.label("care_recipient_first_name"),
         CareRequest.start_date,
+        _FAMILY_ACCEPTED.label("family_accepted"),
         CareRequest.created_at,
         CareRequest.assigned_operator_id,
     )
@@ -148,7 +175,9 @@ _REQUEST_SUMMARY = (
 )
 
 
-def _care_request_out(care_request: CareRequest, municipality_name: str) -> CareRequestOut:
+def _care_request_out(
+    session: Session, care_request: CareRequest, municipality_name: str
+) -> CareRequestOut:
     requester = care_request.requester
     recipient = care_request.care_recipient
     return CareRequestOut(
@@ -193,6 +222,11 @@ def _care_request_out(care_request: CareRequest, municipality_name: str) -> Care
         consent_declared_at=care_request.consent_declared_at,
         consent_confirmed_at=care_request.consent_confirmed_at,
         created_at=care_request.created_at,
+        can_be_replaced=was_placed(session, care_request),
+        replaces_request_id=care_request.replaces_request_id,
+        replacement_type=care_request.replacement_type,
+        replacements=replacements_of(session, care_request.id),
+        cost=estimate_for(care_request),
     )
 
 
@@ -221,6 +255,7 @@ def list_requests(
     q: Annotated[
         str | None, Query(max_length=80, pattern=r"^[^\x00]*$", description="Name or municipality")
     ] = None,
+    mine: Annotated[bool, Query(description="Only the ones assigned to who asks")] = False,
     page: Annotated[int, Query(ge=1)] = 1,
     size: Annotated[int, Query(ge=1, le=100)] = 25,
 ) -> CareRequestQueue:
@@ -230,6 +265,8 @@ def list_requests(
 
     searching = bool(q and q.strip())
     search = _search_condition(q) if q and searching else true()
+    if mine:
+        search = and_(search, CareRequest.assigned_operator_id == user.id)
     by_status: dict[RequestStatus, int] = {
         found: count
         for found, count in session.execute(
@@ -258,7 +295,9 @@ def list_requests(
         # Also keeps an absurd page number away from PostgreSQL's OFFSET.
         return CareRequestQueue(items=[], total=total, counts=counts)
 
-    submitted_first = case((CareRequest.status == RequestStatus.SUBMITTED, 0), else_=1)
+    submitted_first = case(
+        (CareRequest.status == RequestStatus.SUBMITTED, 0), (_FAMILY_ACCEPTED, 0), else_=1
+    )
     rows = session.execute(
         _REQUEST_SUMMARY.where(CareRequest.status.in_(wanted), search)
         .order_by(submitted_first, CareRequest.created_at.asc(), CareRequest.id.asc())
@@ -311,7 +350,7 @@ def get_request(
 
     # Build the response before committing the audit row: if either step fails,
     # staff do not receive health-related data without an audit trail.
-    result = _care_request_out(care_request, municipality_name)
+    result = _care_request_out(session, care_request, municipality_name)
     audit(
         session,
         user,
@@ -369,6 +408,32 @@ def confirm_consent(
     return result
 
 
+@router.post("/{request_id}/replacement", status_code=201)
+def create_replacement(
+    request: Request,
+    response: Response,
+    request_id: uuid.UUID,
+    body: ReplacementIn,
+    user: StaffUser,
+    session: DbSession,
+) -> CareRequestSummary:
+    """A new request with the same needs, without the caregiver who is away or has left.
+
+    `submitted` when the consent has to be confirmed again, `in_review` otherwise. Audited.
+    """
+    try:
+        created = start_replacement(session, request_id, body, user, request)
+    except LookupError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, "Request not found") from exc
+    except RequestConflictError as exc:
+        raise HTTPException(http_status.HTTP_409_CONFLICT, str(exc)) from exc
+    except FamilyRequestValidationError as exc:
+        raise HTTPException(http_status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    response.headers["Cache-Control"] = "no-store"
+    row = session.execute(_REQUEST_SUMMARY.where(CareRequest.id == created.id)).mappings().one()
+    return CareRequestSummary.model_validate(row)
+
+
 @router.get("/{request_id}/alternatives")
 def get_alternatives(
     request: Request,
@@ -399,6 +464,95 @@ def get_alternatives(
         str(request_id),
         request,
         caregiver_ids=[str(a.caregiver_id) for a in found.alternatives],
+    )
+    session.commit()
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.get("/{request_id}/diary")
+def get_diary(
+    request: Request,
+    response: Response,
+    request_id: uuid.UUID,
+    user: StaffUser,
+    session: DbSession,
+) -> RequestDiaryOut:
+    """What happened to the request, the internal notes and who follows it. Audited."""
+    _reject_request_body(request)
+    try:
+        result = read_diary(session, request_id)
+    except LookupError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, "Request not found") from exc
+    audit(session, user, "request.diary_viewed", "care_request", str(request_id), request)
+    session.commit()
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.post("/{request_id}/notes", status_code=204)
+def write_note(
+    request: Request, request_id: uuid.UUID, body: NoteIn, user: StaffUser, session: DbSession
+) -> None:
+    """For the colleagues: never sent to the family or to the LLM."""
+    try:
+        add_note(session, request_id, body.text.strip(), user, request)
+    except LookupError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, "Request not found") from exc
+
+
+@router.delete("/{request_id}/notes/{note_id}", status_code=204)
+def remove_note(
+    request: Request, request_id: uuid.UUID, note_id: uuid.UUID, user: StaffUser, session: DbSession
+) -> None:
+    """By its author or an admin."""
+    try:
+        delete_note(session, request_id, note_id, user, request)
+    except LookupError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, "Note not found") from exc
+    except NoteNotYoursError as exc:
+        raise HTTPException(http_status.HTTP_403_FORBIDDEN, str(exc)) from exc
+
+
+@router.put("/{request_id}/operator", status_code=204)
+def assign_operator(
+    request: Request, request_id: uuid.UUID, body: AssignIn, user: StaffUser, session: DbSession
+) -> None:
+    """Give the request to an active colleague, or take it. Audited."""
+    try:
+        assign(session, request_id, body.operator_id, user, request)
+    except LookupError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, "Request not found") from exc
+    except DiaryConflictError as exc:
+        raise HTTPException(http_status.HTTP_409_CONFLICT, str(exc)) from exc
+
+
+@router.get("/{request_id}/why-not/{caregiver_id}")
+def get_why_not(
+    request: Request,
+    response: Response,
+    request_id: uuid.UUID,
+    caregiver_id: uuid.UUID,
+    user: StaffUser,
+    session: DbSession,
+) -> WhyNotOut:
+    """Why this caregiver is not among the proposed ones: each requirement, asked and offered.
+
+    Computed by code, no LLM. Shows health-related data (needed skills): writes an audit entry.
+    """
+    _reject_request_body(request)
+    try:
+        result = why_not(session, request_id, caregiver_id)
+    except LookupError as exc:
+        raise HTTPException(http_status.HTTP_404_NOT_FOUND, "Not found") from exc
+    audit(
+        session,
+        user,
+        "request.caregiver_compared",
+        "care_request",
+        str(request_id),
+        request,
+        caregiver_id=str(caregiver_id),
     )
     session.commit()
     response.headers["Cache-Control"] = "no-store"

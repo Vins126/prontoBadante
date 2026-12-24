@@ -13,6 +13,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from decimal import Decimal
+from typing import Any
 
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, selectinload
@@ -20,9 +21,10 @@ from sqlalchemy.orm import Session, selectinload
 from app.addresses import caregiver_point, point_of
 from app.config import get_settings
 from app.llm import LlmClient, LlmOutputError
-from app.matching import anonymise
+from app.matching import anonymise, shadow
+from app.matching.commitments import commitments_of
 from app.matching.criteria import DEFAULT_WEIGHTS, SoftCriterion
-from app.matching.declined import declined_caregivers
+from app.matching.declined import left_out
 from app.matching.filters import CaregiverFacts, RequestFacts, apply_hard_filters
 from app.matching.pipeline import CriterionScore, ScoredCandidate, decide
 from app.matching.prompts import PROMPT_VERSION, explain, extract, judge
@@ -34,6 +36,7 @@ from app.models import (
     Job,
     Match,
     MatchCandidate,
+    MatchScore,
     Municipality,
     ScoringWeights,
 )
@@ -46,6 +49,7 @@ from app.models.enums import (
     RequestStatus,
     Skill,
 )
+from app.notices import Notice, tell_staff
 
 JOB_KIND = "run_match"
 STARTABLE = (RequestStatus.IN_REVIEW, RequestStatus.PROPOSED)
@@ -133,7 +137,7 @@ def create_match(
 
 
 @dataclass(frozen=True)
-class _Pool:
+class Pool:
     """Plain data captured inside the first transaction, used while no transaction is open."""
 
     request_id: uuid.UUID
@@ -152,7 +156,7 @@ def _prescore(
     return covered * 2 + sum(c.score for c in code.values())
 
 
-def _load_pool(session: Session, match: Match, today: date) -> _Pool:
+def load_pool(session: Session, match: Match, today: date) -> Pool:
     request = session.scalar(
         select(CareRequest)
         .where(CareRequest.id == match.request_id)
@@ -171,7 +175,7 @@ def _load_pool(session: Session, match: Match, today: date) -> _Pool:
         select(Caregiver)
         .where(
             Caregiver.status == CaregiverStatus.ACTIVE,
-            Caregiver.id.not_in(declined_caregivers(session, request.id)),
+            Caregiver.id.not_in(left_out(session, request.id)),
         )
         .options(
             selectinload(Caregiver.languages),
@@ -181,8 +185,12 @@ def _load_pool(session: Session, match: Match, today: date) -> _Pool:
         )
     ).all()
     by_id = {c.id: c for c in caregivers}
+    taken = commitments_of(session, by_id.keys())
     facts = [
-        CaregiverFacts.from_model(c, *caregiver_point(c, recipient, towns)) for c in caregivers
+        CaregiverFacts.from_model(
+            c, *caregiver_point(c, recipient, towns), commitments=taken.get(c.id, ())
+        )
+        for c in caregivers
     ]
     result = apply_hard_filters(req_facts, facts)
 
@@ -214,7 +222,7 @@ def _load_pool(session: Session, match: Match, today: date) -> _Pool:
         scored.append((_prescore(cg, req_facts.needs, code), kept, profile, code))
     scored.sort(key=lambda x: (-x[0], x[1].distance_km, x[1].caregiver.id))
     weights = weights_of(session, match.weights_version)
-    return _Pool(
+    return Pool(
         request_id=request.id,
         form=anonymise.request_form(request, today=today),
         free_text=anonymise.free_text(request),
@@ -228,6 +236,30 @@ def _pinned_today() -> date | None:
     """MATCHING_TODAY, only where prompts must match recordings: never with a live model."""
     settings = get_settings()
     return settings.matching_today if settings.llm_mode in ("replay", "record") else None
+
+
+def judge_pool(
+    client: LlmClient,
+    pool: Pool,
+    needs: dict[str, Any],
+    *,
+    match_id: uuid.UUID | None = None,
+    progress: Progress = _no_progress,
+) -> list[ScoredCandidate]:
+    """One LLM call per candidate; the criteria that code can measure are never asked."""
+    candidates = []
+    total = len(pool.kept)
+    for i, (caregiver_id, distance, profile, code) in enumerate(pool.kept, start=1):
+        progress(25 + int(55 * (i - 1) / max(total, 1)), f"Valutazione candidate {i}/{total}")
+        verdict = client.complete_json(
+            judge.build(needs, pool.form, profile),
+            judge.JudgeOut,
+            purpose=LlmPurpose.JUDGE,
+            match_id=match_id,
+        )
+        scores = {c: CriterionScore(j.score, j.reason) for c, j in verdict.by_criterion().items()}
+        candidates.append(ScoredCandidate(caregiver_id, distance, scores={**scores, **code}))
+    return candidates
 
 
 def execute_match(
@@ -248,7 +280,7 @@ def execute_match(
     session.execute(delete(MatchCandidate).where(MatchCandidate.match_id == match_id))
     match.status = MatchStatus.RUNNING
     match.error = None
-    pool = _load_pool(session, match, today)
+    pool = load_pool(session, match, today)
     session.commit()  # the match row exists before any LLM call (DbCallLogger FK)
 
     # 2. LLM steps, no transaction open.
@@ -262,21 +294,8 @@ def execute_match(
     needs_data = needs.model_dump()
     progress(25, "Filtri")
 
-    candidates: list[ScoredCandidate] = []
-    profiles: dict[uuid.UUID, dict[str, object]] = {}
-    total = len(pool.kept)
-    for i, (caregiver_id, distance, profile, code) in enumerate(pool.kept, start=1):
-        progress(25 + int(55 * (i - 1) / max(total, 1)), f"Valutazione candidate {i}/{total}")
-        verdict = client.complete_json(
-            judge.build(needs_data, pool.form, profile),
-            judge.JudgeOut,
-            purpose=LlmPurpose.JUDGE,
-            match_id=match_id,
-        )
-        scores = {c: CriterionScore(j.score, j.reason) for c, j in verdict.by_criterion().items()}
-        candidates.append(ScoredCandidate(caregiver_id, distance, scores={**scores, **code}))
-        profiles[caregiver_id] = profile
-
+    candidates = judge_pool(client, pool, needs_data, match_id=match_id, progress=progress)
+    profiles = {caregiver_id: profile for caregiver_id, _, profile, _ in pool.kept}
     top = decide(candidates, pool.weights)
     explanations: dict[str, explain.CandidateExplanation] = {}
     if top:
@@ -322,6 +341,16 @@ def execute_match(
                 weaknesses=list(explanations[ref].weaknesses),
             )
         )
+    session.execute(delete(MatchScore).where(MatchScore.match_id == match_id))
+    session.add_all(
+        MatchScore(
+            match_id=match_id,
+            caregiver_id=c.caregiver_id,
+            distance_km=c.distance_km,
+            scores={k.value: v.score for k, v in c.scores.items()},
+        )
+        for c in candidates
+    )
     match.status = MatchStatus.COMPLETED
     match.candidates_after_filters = pool.candidates_after_filters
     match.completed_at = datetime.now(UTC)
@@ -331,6 +360,7 @@ def execute_match(
     # Nothing to propose: back to the operator, who contacts the family or edits the request.
     request.status = RequestStatus.PROPOSED if top else RequestStatus.IN_REVIEW
     session.commit()
+    shadow.log_ranking(match_id, candidates, pool.weights)
     progress(100, "Completato")
     return match
 
@@ -345,6 +375,7 @@ def fail_match(session: Session, match_id: uuid.UUID, error: str) -> None:
     request = session.get(CareRequest, match.request_id)
     if request is not None and request.status is RequestStatus.MATCHING:
         request.status = RequestStatus.IN_REVIEW
+        tell_staff(session, request.id, Notice.MATCH_FAILED)
     session.commit()
 
 

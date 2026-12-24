@@ -13,16 +13,19 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.addresses import caregiver_point, point_of
+from app.matching.commitments import Commitment, commitments_of
 from app.matching.criteria import TOP_K, HardFilter
-from app.matching.declined import declined_caregivers
+from app.matching.declined import left_out
 from app.matching.filters import (
     CaregiverFacts,
     Excluded,
+    FilterResult,
     RequestFacts,
     Slot,
     apply_hard_filters,
     availability_gaps,
     required_skills,
+    taken_by,
 )
 from app.matching.outcome import AVAILABILITY_TYPE_IT, format_weekdays_it
 from app.models import Caregiver, CareRequest, Municipality
@@ -37,6 +40,16 @@ _SKILL_IT: dict[Skill, str] = {
     Skill.DEMENTIA: "demenza e orientamento",
     Skill.MOBILITY: "mobilità e trasferimenti",
     Skill.SUPERVISION: "sorveglianza",
+}
+
+
+# Never among the alternatives: only the answer to "why not her?" says it.
+_STATUS_IT: dict[CaregiverStatus, str] = {
+    CaregiverStatus.ACTIVE: "disponibile",
+    CaregiverStatus.BUSY: "già impegnata, senza altre ore libere",
+    CaregiverStatus.SUSPENDED: "sospesa da un operatore",
+    CaregiverStatus.CANDIDATE: "candidatura ancora da approvare",
+    CaregiverStatus.REJECTED: "candidatura rifiutata",
 }
 
 
@@ -71,14 +84,14 @@ def _join(texts: Iterable[str]) -> str:
     return "; ".join(dict.fromkeys(texts)) or "nessuna disponibilità indicata"
 
 
-def _schedule_it(item: RequestFacts | Slot) -> str:
+def schedule_it(item: RequestFacts | Slot | Commitment) -> str:
     days = format_weekdays_it(sorted(item.weekdays))
     if item.start_time is None or item.end_time is None:
         return days
     return f"{days}, {item.start_time:%H:%M}-{item.end_time:%H:%M}"
 
 
-def _slot_period_it(slot: Slot) -> str:
+def slot_period_it(slot: Slot) -> str:
     text = f"dal {slot.available_from:%d/%m/%Y}"
     if slot.available_until is not None:
         text += f" al {slot.available_until:%d/%m/%Y}"
@@ -90,7 +103,7 @@ def _slot_period_it(slot: Slot) -> str:
     return ", ".join([text, *limits])
 
 
-def _skills_it(skills: Iterable[Skill]) -> str:
+def skills_it(skills: Iterable[Skill]) -> str:
     return ", ".join(sorted(_SKILL_IT[s] for s in skills))
 
 
@@ -107,10 +120,12 @@ def differences(req: RequestFacts, item: Excluded) -> list[DifferenceOut]:
                     _join(AVAILABILITY_TYPE_IT[s.type] for s in slots),
                 )
             case HardFilter.SCHEDULE_OVERLAP:
-                return _schedule_it(req), _join(_schedule_it(s) for s in slots)
+                offered = [schedule_it(s) for s in slots]
+                offered += [f"già impegnata {schedule_it(c)}" for c in taken_by(req, cg)]
+                return schedule_it(req), _join(offered)
             case HardFilter.PERIOD:
                 end = f"al {req.end_date:%d/%m/%Y}" if req.end_date else "senza una fine"
-                return f"dal {req.start_date:%d/%m/%Y} {end}", _join(map(_slot_period_it, slots))
+                return f"dal {req.start_date:%d/%m/%Y} {end}", _join(map(slot_period_it, slots))
             case HardFilter.WITHIN_DISTANCE:
                 return (
                     f"a {item.distance_km:.0f} km da lei",
@@ -130,11 +145,11 @@ def differences(req: RequestFacts, item: Excluded) -> list[DifferenceOut]:
             case HardFilter.CONDITION_SKILLS:
                 required = required_skills(req)
                 return (
-                    f"esperienza con {_skills_it(required)}",
-                    f"manca {_skills_it(required - cg.skills)}",
+                    f"esperienza con {skills_it(required)}",
+                    f"manca {skills_it(required - cg.skills)}",
                 )
             case HardFilter.STATUS_ACTIVE:
-                return "disponibile", "non disponibile"
+                return "disponibile", _STATUS_IT[cg.status]
 
     result = []
     for failed in item.failed:
@@ -150,6 +165,43 @@ def differences(req: RequestFacts, item: Excluded) -> list[DifferenceOut]:
     return result
 
 
+class ActiveCaregivers:
+    """Every active caregiver with her hours already taken, read once for one or more requests."""
+
+    def __init__(self, session: Session) -> None:
+        self._session = session
+        self.by_id = {
+            c.id: c
+            for c in session.scalars(
+                select(Caregiver)
+                .where(Caregiver.status == CaregiverStatus.ACTIVE)
+                .options(
+                    selectinload(Caregiver.skills),
+                    selectinload(Caregiver.qualifications),
+                    selectinload(Caregiver.availabilities),
+                )
+            )
+        }
+        self._taken = commitments_of(session, self.by_id.keys())
+        self._towns = {m.istat_code: m for m in session.scalars(select(Municipality))}
+
+    def compare(self, request: CareRequest) -> tuple[RequestFacts, FilterResult]:
+        """The hard filters, without who the family declined or had before."""
+        recipient, towns = request.care_recipient, self._towns
+        req = RequestFacts.from_model(
+            request, *point_of(recipient, towns[recipient.municipality_code])
+        )
+        skipped = left_out(self._session, request.id)
+        facts = [
+            CaregiverFacts.from_model(
+                c, *caregiver_point(c, recipient, towns), commitments=self._taken.get(c.id, ())
+            )
+            for c in self.by_id.values()
+            if c.id not in skipped
+        ]
+        return req, apply_hard_filters(req, facts)
+
+
 def find_alternatives(session: Session, request_id: uuid.UUID) -> AlternativesResult:
     """Compare the request, as it is now, with every active caregiver."""
     request = session.scalar(
@@ -159,39 +211,11 @@ def find_alternatives(session: Session, request_id: uuid.UUID) -> AlternativesRe
     )
     if request is None:
         raise LookupError(f"care request {request_id} not found")
-    caregivers = {
-        c.id: c
-        for c in session.scalars(
-            select(Caregiver)
-            .where(
-                Caregiver.status == CaregiverStatus.ACTIVE,
-                Caregiver.id.not_in(declined_caregivers(session, request_id)),
-            )
-            .options(
-                selectinload(Caregiver.skills),
-                selectinload(Caregiver.qualifications),
-                selectinload(Caregiver.availabilities),
-            )
-        )
-    }
-    codes = {c.municipality_code for c in caregivers.values()}
-    recipient = request.care_recipient
-    codes.add(recipient.municipality_code)
-    towns = {
-        m.istat_code: m
-        for m in session.scalars(select(Municipality).where(Municipality.istat_code.in_(codes)))
-    }
-    req = RequestFacts.from_model(request, *point_of(recipient, towns[recipient.municipality_code]))
-    result = apply_hard_filters(
-        req,
-        [
-            CaregiverFacts.from_model(c, *caregiver_point(c, recipient, towns))
-            for c in caregivers.values()
-        ],
-    )
+    active = ActiveCaregivers(session)
+    req, result = active.compare(request)
     alternatives = []
     for item in closest(result.excluded):
-        cg = caregivers[item.caregiver.id]
+        cg = active.by_id[item.caregiver.id]
         alternatives.append(
             AlternativeOut(
                 caregiver_id=cg.id,

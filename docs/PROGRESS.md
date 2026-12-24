@@ -2,6 +2,282 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-23: phone line, more calls finished and no false yes (#166)
+- The 20 invented calls that reach the end are 19, they were 9; with a second, poorer voice 16, they were
+  1. No wrong answer accepted. Table and limits in ADR 0011.
+- A yes counts only when the sound agrees with the words. Before, a short "no" could be taken for "sì".
+- An answer not understood twice is left to the operator and the call goes on. The number and the consent
+  are never left out; two questions left out in a row still reach a person.
+- Names are asked with a whole sentence: "mi chiamo Anna".
+- **Not verified:** a real voice, Safari, arm64. With a television near and the second voice only 1 call
+  of 4 reaches the end.
+
+## 2026-12-23: K27 phone line, part 2: it listens and talks (#112)
+- `api/app/phone/line.py` answers the calls that a test Asterisk passes on: keys at any moment, a person
+  on request, the confirmed answers kept also when the line drops. faster-whisper listens and Piper
+  talks, both on our server; no sound is written or sent anywhere.
+- `/telefonata`: a simulated call in the browser, linked from the home page when `PHONE_DEMO_URL` is
+  set. Asked by Vins: there is no real number.
+- `docker compose --profile phone` starts it, `--profile switchboard` adds Asterisk and two softphones.
+- `eval/phone_calls.py`: 20 invented calls with noise. No wrong answer accepted, 18% repeated, but only
+  9 calls finished without a person. Numbers and limits in ADR 0011.
+- A whole call in Chromium, spoken by a synthetic voice: 22 answers understood out of 22, the draft
+  complete, the reply 1.4 seconds after the last word. Calls also with real SIP phones and the images.
+- **Not verified:** a real voice, Safari, arm64 (Mac and server), a real phone line. Port 8090 is for
+  one's own computer: nothing limits who calls. The images take about 4 GB.
+
+## 2026-12-23: K27 phone line, part 1: questions and drafts (#112)
+- ADR 0011, accepted by Vins: a guided questionnaire by voice, open-source parts on our server.
+- `api/app/phone/`: the whole conversation as code, tried on text. Consent before any question on health,
+  every answer repeated and confirmed, a person at any moment and after two answers not understood.
+- What it leaves is a draft (`phone_drafts`, migration 0018, 30 days). The operator calls back, goes
+  through the family form already filled in, asks for the consent again and only then it is a request.
+- Without consent, or when a person is asked for out of hours, only name and phone, as for a call back.
+- **Not verified:** no audio yet, and nobody real has answered these questions. A request needs an email
+  address: with a caller who has none, the operator asks for the one of a relative.
+
+## 2026-12-23: K26 documents of the qualifications (#111)
+- On her own page a caregiver adds a photo or PDF (10 MB) to a qualification not verified yet. The
+  operator opens it next to the qualification: each opening is in the audit log.
+- The type comes from the bytes, never from the name. ClamAV on our own server scans every file; with no
+  answer from it the file is refused. Off until `DOCUMENT_SCANNER` is set (`documents` profile).
+- Encrypted (AES-GCM, key from `SECRET_KEY`) in PostgreSQL, not on disk: backups, restore and erasure
+  cover it as they are. Reasons and limits in ADR 0010.
+- After the verification the file cannot change. It is part of the copy of her data. Neither the matching
+  nor a prompt reads it (test).
+- **Not verified:** the ClamAV container with its full signatures (tried here: ClamAV 1.5.5 with one test
+  signature; CI starts the container), its memory on the Oracle server, Safari.
+
+## 2026-12-23: K28 monthly cost estimate (#113)
+- The operator (request page) and the family (with the proposal, after the code) read an indicative range:
+  minimum pay for CS and DS, thirteenth month, TFR and contributions; live-in, nights and by the hour.
+- Official figures in `api/app/data/domestic_pay.json`, one entry per year with source and dates. After its
+  last day a table is used only with a warning, after another year not at all.
+- Computed by `api/app/costs.py`, which the matching may not import (test).
+- Checked against published examples: live-in CS 19,785.50 euro a year, INPS for 20 and 30 hours a week.
+- **To do in January 2027:** the entry for 2027, once the Ministry and INPS publish it. Until then every
+  job that starts in 2027 shows the warning.
+- **Not verified:** nobody who prepares payslips has checked it. No published example found for a whole
+  month by the hour or by night. Fewer than six nights a week are counted in proportion.
+
+## 2026-12-23: K21 caregiver application in five languages (#106)
+- `/candidatura` in Italian, English, Romanian, Ukrainian and Spanish, errors and summary included. The
+  person picks the language: it is never guessed from the browser, saved or sent. After a reload the form
+  is in Italian again, with the answers kept.
+- The Italian text is the key (`web/src/lib/i18n/texts.ts`): a new text without its four translations does
+  not compile, and a test reads every step in Ukrainian looking for words left in Latin letters.
+- Same values as before for the matching; free text in any language.
+- Under a translated privacy notice the form says that the Italian text counts, and shows it.
+- **Not verified:** the translations were written by an AI. They need a native speaker for each language,
+  and the privacy notice also a lawyer. The caregiver's own page and the emails are still in Italian.
+
+## 2026-12-23: K25 "why not her?" (#110)
+- Under a proposal, "Perché non un'altra badante?": the operator looks for a caregiver by name and reads
+  each requirement, asked and offered, passed or not. Same filters as a search, same words as the
+  alternatives; busy, suspended and not yet approved are explained.
+- If she passes all of them: her place among the ones judged and the percentage, or that she was beyond
+  the 12 the AI reads, or that she was not there then. Also when the family refused her, or she is the one
+  being replaced.
+- Nothing is read until the operator asks; each answer is audited.
+- **Not verified:** the requirements are the ones of today, the place is the one of the last search. For
+  searches made before #109 nobody knows who was judged, and it says to search again.
+
+## 2026-12-23: K24 try new weights before saving them (#109)
+- "Prova sulle ricerche fatte" under the weights: in the last 50 searches, who would enter or leave the
+  first three, with the percentages now and then. Only arithmetic on saved scores, with the same code a
+  search uses: no LLM, nothing changes. Admin only, audited.
+- `match_scores` (migration `0016`): from now on a search keeps the scores of everybody judged, up to
+  12, not only of the first three. Numbers without reasons. They go with the search or the caregiver,
+  and are in the copy of her data.
+- **Not verified:** searches made before this have only the first three: there the order can change but
+  nobody can enter, and the page says so. Beyond the 12 judged nobody is known.
+
+## 2026-12-23: the privacy page says this is a demo
+- `/privacy` no longer announces a notice still to come: the site is an internship demo with invented
+  people, so it names no data controller. Decided by the owner; real use would need one
+  (`docs/dpia.md`). `CONTACT_PHONE` stays empty until the phone line of #112 has a number.
+- **Not verified:** a legal reading.
+
+## 2026-12-23: K23 quick replacement (#108)
+- "Sostituzione della badante" on a request with a placement, active or ended: a new request with the
+  same needs, linked to the first (migration `0015`). The operator only gives the dates. The needs are
+  copied, so editing the new request does not change the first one, which keeps its history.
+- Whoever already worked for the family is neither searched nor offered as an alternative, back to the
+  first request. One search at a time.
+- Temporary: it has an end, and the night after the substitute's hours are free again. The first
+  caregiver keeps hers. Permanent: her placement is ended by the operator, as always.
+- The consent holds for 12 months from its confirmation. If it is older, or was withdrawn on any request
+  of the family, the operator confirms it again before the search.
+- **Not verified:** a legal check of the 12 months. The family is not told by email that a search
+  started. If the first caregiver comes back later than planned, a new replacement is needed.
+
+## 2026-12-22: K22 diary, notes and change of operator (#107)
+- "Diario della richiesta" on the request page: what happened in order, from the access log rows that
+  move a request on, with who did it and the caregiver concerned. Page views stay out.
+- Internal notes (`request_notes`, migration `0014`): no family page, email or prompt reads them, and a
+  test lists the files that may. In the copy of a family's data they are marked to be read first. They
+  go with the request; those that name a caregiver go with her. Author or admin can delete one.
+- "Chi segue la richiesta" gives it to any active operator or admin, audited. The queue has "Solo le mie".
+- **Not verified:** nobody is told by email that a request was given to them. The diary of older
+  requests shows only what the access log already had.
+
+## 2026-12-22: K19 a learned ranking, only in the shadow (#104)
+- `app/matching/learning.py`: cases from the answers of the families (seven scores, yes or no), a
+  LightGBM model compared with the explicit weights on answers it has not seen. Under 200 answers, or
+  40 of each kind, it refuses.
+- With `SHADOW_MODEL` the worker logs the order the model would have given, after the proposals are
+  saved. Off by default, never shown, not in the API image. ADR 0009 says what would justify more.
+- **Not verified:** there are no real answers, so nothing is known about its quality. The invented
+  ones only try the code. Two proposals of the same request can end up on both sides of a comparison.
+
+## 2026-12-22: K17 who fits after a search without results (#102)
+- "Da fare oggi" says "Rifai la ricerca per …" when the last search of a request found nobody and an
+  active caregiver now passes the hard filters. One line per request, with the names.
+- Computed when the page opens, from the state of the data: a caregiver just approved, new hours, a
+  job that ended, a wider distance or an edited request all count. No LLM, nothing starts by itself.
+- **Not verified:** it cannot be dismissed: it goes away when the search runs again or she no longer
+  fits. Requests that already have a proposal are not looked at, even if all three were refused.
+
+## 2026-12-22: K15 emails to caregivers and operators (#100)
+- A caregiver hears that her application arrived, was accepted or not, and that her profile is paused
+  or active again. Operators hear of a new request, of a caregiver's answer (whoever chose her, or
+  everybody) and of a failed search.
+- `api/app/notices.py`: saved with the action, sent by the worker. A mail server that is down is tried
+  again for about a day. If the worker dies while an email is leaving, it is not sent again.
+- Fixed texts: first name and link only. What is no longer true when it is time to send is dropped.
+- "Avvisi per email" in "Il tuo account" turns them off (migration `0013`). On for every operator and
+  admin.
+- **Not verified:** a real mail server. An email accepted by the server and then lost is not noticed.
+  A notice that could not be sent for a day is only in the log.
+
+## 2026-12-22: K14 a few hours do not make a caregiver unavailable (#99)
+- Accepting a proposal takes only the hours of that request. A search, a choice, a sending or an
+  acceptance that meets them is refused, on the real dates: nights across midnight, periods that end,
+  placements still to start. Between two jobs there are always 30 minutes.
+- `busy` stays for who lives with a family, or has no free hour left in her week. New hours in her
+  profile, or the end of a job, make her `active` again.
+- No new table: a commitment is a `placed` request with its accepted match (`matching/commitments.py`).
+- "Impegni in corso" on the operator's page and "I tuoi impegni" on her own: hours only, no family.
+- **Not verified:** the 30 minutes are a guess, the same in town and between towns. One proposal at a
+  time stays (#85), even for different hours. Caregivers placed before this change stay `busy` until
+  the job ends. The family still reads her whole availability, without the hours already taken.
+
+## 2026-12-22: remembered computers can be seen and revoked (#120)
+- "Il tuo account" (the name in the header): the browsers that skip the second factor, with first and
+  last use, and "Dimentica" for one or all. An admin forgets those of another account from
+  `/admin/utenti`.
+- New table `remembered_devices` (migration `0012`), with "Safari su Mac" and not the whole user agent.
+  A new password, a new second factor or a disabled account delete the rows; so does the night job
+  when they expire.
+- Computers remembered before this change are asked for the code once.
+- **Not verified:** Safari. Forgetting a computer does not close a session already open there: that
+  takes a new password.
+
+## 2026-12-22: pages for the accounts and the access log (#98)
+- `/admin/utenti`: staff accounts, a new one, disable and enable, a new second factor after a lost
+  phone. Every change asks for a confirmation; nobody can touch the own account.
+- `/admin/accessi`: who did what and when, in Italian, by person, action and period. From a request
+  or a caregiver, "Chi ha visto questi dati" shows only the rows about them.
+- `GET /admin/audit` takes the filters and returns the name of who acted. A test fails when the API
+  writes an action without an Italian label.
+- **Not verified:** Safari. Caregivers' accounts can be disabled from the API only. The log says that
+  a proposal was opened, but not from which request.
+
+## 2026-12-22: forgotten passwords and disabled accounts (#97)
+- "Password dimenticata?" on the login page: a link by email, valid 30 minutes and once, for staff
+  and caregivers. The answer is the same for addresses without an account, and the lookup comes
+  after it. The token is after `#`, so it stays out of the server logs.
+- A new password ends every session and forgets the remembered browsers; the second factor stays.
+- Admin API: `PUT /admin/users/{id}/active` and `POST /admin/users/{id}/totp-reset`, never on the
+  own account, so an active admin always remains. Their page comes with #98.
+- Login attempts failed before a reset no longer count towards the limit.
+- **Not verified:** Safari, a real email server. If the only admin loses the phone, the second factor
+  has to be reset in the database.
+
+## 2026-12-22: copy and erasure of a person's data (#96)
+- Admin only, on the page of a request and of a caregiver: a copy as JSON and as Italian text, and
+  the erasure, typed to confirm. Contract: `GET /admin/{requests,caregivers}/{id}/personal-data`,
+  `DELETE /admin/{requests,caregivers}/{id}`. Both audited.
+- `personal_data/fields.py` says for each column whether it is in the copy, and why not: a test fails
+  on a new table or column that nobody decided about.
+- Families do not get the reasons behind the scores, because they describe the caregiver; caregivers
+  get theirs, and nothing about the family.
+- A caregiver leaves old searches too, with the notes that name her. Not while she is placed or in
+  an open proposal; a request must be closed first.
+- **Not verified:** Safari; a legal check. Nothing tells the admin how to identify who is asking.
+
+## 2026-12-22: old data is erased (#67)
+- Every night: requests closed or cancelled 12 months before, with the family, and applications
+  rejected 6 months before, with the account. `python -m app.retention` only counts.
+- `past_outcomes` keeps year, care type, scores and outcome, with no id. Audit rows lose details,
+  LLM calls lose the link to the match. A test looks for the person in every table.
+- Migration `0011`: `care_requests.closed_at`, set when the status changes. For requests already
+  closed it is the last change, so they may be erased later than 12 months, never earlier.
+- **Not decided:** the data controller in the privacy texts, and how long to keep requests never
+  closed and candidates never reviewed. They are not touched.
+- **Not verified:** a legal check. Erased data stays in the backups until they expire (14 days).
+
+## 2026-12-22: K16 the run of every night and "Da fare oggi" (#101)
+- The worker queues one `daily` job at 03:00 in Rome, on the `jobs` table. A unique index (migration
+  `0010`) keeps one run however many workers there are; after days off, one run catches up.
+- Today it deletes the expired callbacks (#59). #67 adds the retention of requests and caregivers.
+- Operators see "Da fare oggi": the 30-day check, families silent for 3 days after the proposal or
+  the last call, verified qualifications expired or within 60 days of it and not renewed. Computed
+  when the page opens (`GET /todo`), audited with ids only.
+- **Not verified:** Safari. Nobody gets an email: operators see the list when they open the page.
+
+## 2026-12-22: K10 releases, deployment and alerts (#95)
+- `release.yml`: release-please opens the release pull request; merging it builds the arm64 images,
+  publishes them on GHCR and runs `infra/deploy.sh` over SSH. Off until `RELEASES` is `on`.
+- `deploy.sh`: backup first, then the new version; if it does not answer, back to the previous one.
+  The smoke test tries a version that does not start and one that does.
+- Uptime Kuma in the `monitor` profile. The worker calls it every minute from its main loop
+  (`WORKER_HEARTBEAT_URL`): a stopped or stuck worker goes silent.
+- CI fails when the tests cover less than 85% of `app/matching` (93% now).
+- **Not verified:** the workflow itself, GHCR and SSH, which need a server and the settings listed
+  in `infra/README.md`. No alert was received from Uptime Kuma: only the worker's calls are tested.
+
+## 2026-12-22: checks no longer stop when a registry refuses a download (#137)
+- `infra/pull-images.sh` runs before the API, end-to-end and production-stack jobs: it tries
+  `public.ecr.aws` three times, then takes the same official image from `mirror.gcr.io`.
+- The API job starts PostgreSQL from `docker-compose.yml`, because GitHub downloads a service
+  container before any step, with no second chance.
+- **Not verified:** a refusal of both registries. `ghcr.io` and Docker Hub images are not covered.
+
+## 2026-12-22: K9 production stack, encrypted backups, demo reset (#94)
+- `infra/compose.prod.yml`: nginx with HTTPS is the only thing reachable; certbot renews; API,
+  worker, web and database stay inside. Steps for a clean server in `infra/README.md`.
+- Daily `pg_dump` encrypted with a public key, 14 days, optional copy elsewhere. The restore refuses
+  a database with tables.
+- `demo` profile: invented data, wiped every night at 02:30 UTC, emails in Mailpit, a notice on
+  every page.
+- `infra/smoke-test.sh` starts it all and checks HTTPS, ports, client address, logs, restore and
+  reset; the new `Infra` workflow runs it on arm64. It found two mistakes: another container could
+  take the address of nginx, and the access log kept the tokens of the email links.
+- The web calls `/api` on its own origin in production, so the image does not know the domain.
+- **Not verified:** a real server, a real certificate and its renewal, the upload to Object Storage.
+  There is no command yet to create the first admin without the demo data.
+
+## 2026-12-22: K18 fairness check on the proposals (#103)
+- `python -m app.matching.fairness`: selection rate and average percentage by gender and age band,
+  from the recorded answers. Results and limits in `docs/fairness.md`; a test keeps it current.
+- Counterfactual tests: another gender or age gives the same prompts and percentages; a stated
+  preference for intimate care moves only its own criterion.
+- `execute_match` now uses `load_pool` and `judge_pool`, shared with the check. Same behaviour.
+- **Not verified:** real people. Few cases for men and for the oldest band, so no conclusion there.
+  Presentations that reveal gender or age are not rewritten by the test.
+
+## 2026-12-22: K20 the family answers from its page (#105)
+- The status page opens the proposal after a six-digit code sent by email: caregiver's first name,
+  availability and the operator's note. Two large buttons, "Accetto" and "Vorrei un'altra
+  proposta", each with a confirmation. The proposal email links to that page.
+- A yes only tells the operator, who calls and confirms: the placement starts then. A no takes
+  effect at once and brings the operator back to the choice.
+- The queue puts these requests first, with "La famiglia ha accettato". Reading and answering write
+  audit rows with the family as actor. Migration `0009`; proposals sent before it show no note.
+- **Not verified:** Safari, a real phone, a screen reader, a real email server. Who has the
+  family's email can answer for them: the code goes to the same address as the link.
+
 ## 2026-12-22: U7 staff pages that look alike (#89)
 - One `BackLink`, one `StatusBadge` for caregivers (same colour in the list and in the profile),
   the same width and title size on every operator and admin page.

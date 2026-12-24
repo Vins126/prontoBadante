@@ -38,9 +38,12 @@ import {
   type ValidationErrors,
 } from "./form-state";
 import {
+  AVAILABILITY_TYPE_LABELS,
   GENDER_LABELS,
   QUALIFICATION_TYPE_LABELS,
   formatDateIt,
+  formatTimeRange,
+  formatWeekdays,
   type MunicipalityOut,
 } from "./labels";
 import {
@@ -52,6 +55,7 @@ import {
   type EditableSection,
   type OwnCaregiver,
 } from "./own-profile-state";
+import { QualificationFile } from "./qualification-file";
 import {
   AvailabilitySummary,
   HabitsSummary,
@@ -448,6 +452,27 @@ function Sections({ userId, loaded }: { userId: string; loaded: OwnCaregiver }) 
           <Empty>Nessuna disponibilità indicata.</Empty>
         ),
       )}
+      {profile.commitments.length > 0 && (
+        <SummarySection id="own-commitments" title="I tuoi impegni" headingLevel="h2">
+          <ul className="mt-3 flex flex-col gap-3 text-base">
+            {profile.commitments.map(({ care_type, schedule, period }, index) => (
+              <li key={index} className="rounded-lg bg-muted/40 p-3">
+                <p className="font-medium">
+                  {AVAILABILITY_TYPE_LABELS[care_type]} — {formatWeekdays(schedule.weekdays)}
+                </p>
+                <p className="text-base text-muted-foreground">
+                  Orario: {formatTimeRange(care_type, schedule.start_time, schedule.end_time)} · Dal{" "}
+                  {formatDateIt(period.start)}
+                  {period.end ? ` al ${formatDateIt(period.end)}` : " (a tempo indeterminato)"}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-base text-muted-foreground">
+            In questi orari non ti proponiamo ad altre famiglie.
+          </p>
+        </SummarySection>
+      )}
       {section(
         "contacts",
         "Telefono",
@@ -512,6 +537,20 @@ function Sections({ userId, loaded }: { userId: string; loaded: OwnCaregiver }) 
                   />
                 )}
               </div>
+              {!editing && (
+                <QualificationFile
+                  item={item}
+                  name={item.title || QUALIFICATION_TYPE_LABELS[item.type]}
+                  disabled={busy}
+                  run={(action, message) =>
+                    void run(async () => {
+                      await action();
+                      setProfile(await getMe());
+                      setNotice(message);
+                    })
+                  }
+                />
+              )}
             </li>
           ))}
         </ul>

@@ -21,13 +21,15 @@ These are among the criteria that make a high risk likely under art. 35 GDPR.
 **Purpose.** Help an operator propose certified caregivers to a family that asks for care for an
 elderly person, and follow the outcome.
 
-**Controller.** Not defined yet: open point. The project is an internship work and has no
-organisation that decides on real data. **[legal check]** controller, processors, DPO.
+**Controller.** None: the site is a demo with invented people and says so (decided on 2026-12-23).
+The project is an internship work and has no organisation that decides on real data. Real use
+needs one first. **[legal check]** controller, processors, DPO.
 
 | Data subject | Data | Where |
 |---|---|---|
 | Family member who asks | Name, email, phone, relationship | `requesters` |
 | Who asks to be called back | First name and phone, nothing about the care needed. Deleted after the call, or after 30 days. **[legal check]** legal basis | `callback_requests` |
+| Who answers the voice assistant | Name, phone and, after a spoken yes, the needs of the person cared for. The audio is heard and spoken by programs on our server (faster-whisper, Piper), never saved. Deleted when an operator completes or discards it, or after 30 days. **[legal check]** spoken consent | `phone_drafts` |
 | Elderly person | First name, birth year, municipality, optional full address and coordinates, care needs, languages, diet, cooking habits, religious practices to respect, pets, smoking | `care_recipients` |
 | The request | Hours, period, gender preference for intimate care, free text, needs extracted by the LLM, consent dates | `care_requests` |
 | Caregiver | Name, email, phone, birth date, gender, municipality, optional full address and coordinates, languages, skills, qualifications, availability, habits, presentation, date the privacy notice was accepted | `caregivers` and related tables |
@@ -49,9 +51,9 @@ asks the caregiver if she is available, and only after her yes contacts the fami
 |---|---|
 | Operators and admins | Requests, caregiver profiles, matches |
 | The chosen caregiver | From a link in an email (3 days, one answer): type of care, days, hours, period, town, distance and the skills needed, never who the family is |
-| The family | By email: first name and availability of the proposed caregiver, and the operator's note |
+| The family | By email, and on its page after a one-time code: first name and availability of the proposed caregiver, and the operator's note |
 | OpenRouter and the model provider (Muse Ember 1.1) | Section 3, only with `LLM_MODE=live` |
-| The email provider | Address, first name and text of each email |
+| The email provider | Address, first name and text of each email. Notices about work (#100) say that something happened and link to the page: fixed texts, never needs, names or notes |
 
 Before sending, the family can choose to keep its unfinished answers in its own browser for 7 days
 after the last change. They never reach the server, and they are not encrypted: whoever uses the
@@ -84,13 +86,21 @@ processed. That is why ADR 0006 allows synthetic data only.
 - **Minimisation.** One question per need; the municipality is enough, the address is optional;
   free text is optional. The LLM gets no identifiers.
 - **Withdrawal.** The family can cancel, or withdraw the consent, from its personal link until
-  the search starts; afterwards an operator closes the request. It stops the processing, but
-  **does not delete the data yet** (#67).
-- **Retention.** Target: 12 months after a request is closed, 6 months after an application is
-  rejected. **Not enforced yet** (#67), although both forms already state a deletion.
-  Audit logs, LLM call logs and emails have no defined retention yet.
-- **Access, rectification, erasure, portability.** No function for export (#96) or erasure (#67):
-  today someone would have to work on the database by hand. Caregivers correct
+  the search starts; afterwards an operator closes the request. It stops the processing at once;
+  the data is deleted when the retention period ends.
+- **Retention.** Every night the worker erases requests closed or cancelled 12 months before and
+  applications rejected 6 months before (`app/retention.py`). Of a request, the year, the kind of
+  care, the scores and how it went stay, with no id, place or text (`past_outcomes`); so few
+  people may share a combination that **[legal check]** is needed before calling it anonymous.
+  Audit rows stay without details. Backups keep erased data until they expire (14 days).
+  No limit yet for requests never closed, candidates never reviewed, audit logs, LLM call logs
+  and emails.
+- **Access, rectification, erasure, portability.** An admin prepares a copy (JSON and plain
+  text) and erases the data, from the page of the request or of the caregiver; both are audited.
+  The copy leaves out other people and lists the free texts to read first, since they can name
+  someone. Erased data comes back with a restored backup: the erasures made after it have to be
+  repeated. Emails already sent are not in the copy. How to check who is asking is not defined
+  **[legal check]**. Caregivers correct
   their own profile, except name and birth date. An operator can correct their contacts, the hours,
   the period and a few other terms of a request.
 - **Information.** Both forms say in plain Italian that an AI service is used and that a person
@@ -102,24 +112,26 @@ Likelihood and severity are the team's estimate for a real service, with today's
 
 | Risk | Measures in place | Still missing | Risk today |
 |---|---|---|---|
-| **Unauthorised access to health data or home addresses** | argon2 passwords, mandatory 2FA for staff, roles checked by the API, signed links and cookies that expire, one family session per request (7 days), a browser remembered for 30 days skips the 2FA code but not the password, audit of staff access to requests, caregiver profiles and matches | Encrypted backups and production setup (#94), list and removal of remembered browsers (#120), access log pages for the admin (#98), encryption at rest | High |
+| **Unauthorised access to health data or home addresses** | argon2 passwords, mandatory 2FA for staff, roles checked by the API, signed links and cookies that expire, one family session per request (7 days), a browser remembered for 30 days skips the 2FA code but not the password and can be revoked, audit of staff access to requests, caregiver profiles and matches, with a page for the admin | Encryption at rest | High |
 | **Data sent to the LLM is reused or leaked** | No identifiers, free text cleaned, prompts and answers not stored in the call log, replay mode by default | Agreement with an EU provider or a self-hosted model | High |
-| **Discrimination in the choice of caregivers** (art. 10 D.Lgs. 276/2003) | No protected characteristics (a test enforces it), age and gender hidden from the LLM, fixed rubric, weights visible and versioned, gender only as a preference for intimate care | Measured fairness check (#103), evaluation on the real model (#93) | Medium |
+| **Discrimination in the choice of caregivers** (art. 10 D.Lgs. 276/2003) | No protected characteristics (a test enforces it), age and gender hidden from the LLM, fixed rubric, weights visible and versioned, gender only as a preference for intimate care, a test that another gender or age gives the same score, [selection rates by gender and age](fairness.md) | An acceptable threshold and a check on enough cases, evaluation on the real model (#93) | Medium |
 | **Decisions left to the machine** (art. 22) | Code computes the ranking, the operator chooses and sends, strengths and weaknesses shown with reasons, a notice reminds to check | Caregivers excluded by the filters or ranked fourth are not told why, and have no way to contest (#110 helps the operator only) | Medium |
 | **Wrong or invented explanations** | Schema validation, reasons shown for each score, operator check | Faithfulness never measured on the real model (#93) | Medium |
 | **Manipulation through free text** (prompt injection) | Text passed as delimited data, output validated, percentage computed by code, dedicated eval case | Live evaluation (#93) | Low |
-| **Data kept too long** | None that runs today | Retention job (#67) | High |
-| **Loss of data** | Database volume kept across restarts | Backups and a restore test (#94) | High |
-| **Unsuitable caregiver near a vulnerable person** | Identity and qualification checked in person by an operator, main qualification required and not expired | Reminder of expiring qualifications (#101) | Medium |
+| **Data kept too long** | Nightly erasure after 12 and 6 months | Limits for requests never closed, candidates never reviewed and logs | Medium |
+| **Loss of data** | Database volume kept across restarts, daily encrypted copies kept 14 days (the server has only the public key), restore tested in CI | Copies outside the server: ready, to be configured | Medium |
+| **Unsuitable caregiver near a vulnerable person** | Identity and qualification checked in person by an operator, main qualification required and not expired, operators see the ones about to expire | - | Medium |
 
 ## 6. Before any real data
 
 1. Name the controller and sign the agreements with every processor **[legal check]**.
 2. Replace the LLM endpoint: EU provider with a GDPR agreement, or self-hosted model.
-3. Automatic deletion (#67), export (#96), complete privacy notices **[legal check]**.
-4. Production setup with HTTPS, encrypted backups and a tested restore (#94).
-5. A retention period for logs.
-6. Live evaluation (#93) and fairness check (#103), with acceptable thresholds decided first.
+3. Complete privacy notices **[legal check]**.
+4. The production setup of `infra/` on a real server, with backups copied elsewhere and a restore
+   tried by whoever will have to do it.
+5. A retention period for logs, requests never closed and candidates never reviewed.
+6. Live evaluation (#93) and fairness check (`docs/fairness.md`) on enough cases, with acceptable
+   thresholds decided first.
 7. Clarify whether the service is job placement (*intermediazione*), which needs an authorisation
    and registration under D.Lgs. 276/2003 **[legal check]**.
 8. Ask the view of families and caregivers (art. 35(9)), or record why it was not done.
@@ -130,8 +142,8 @@ Likelihood and severity are the team's estimate for a real service, with today's
 A system that ranks candidates for a job is probably high-risk (Annex III, employment)
 **[legal check]**. After Regulation (EU) 2026/1744, those obligations apply from 2 December 2027.
 Already useful for them: human oversight, model, prompt and weights versions on every match,
-technical documentation in `docs/`. Missing: risk management process, accuracy and bias figures,
-instructions for the operators.
+technical documentation in `docs/`. Missing: risk management process, accuracy figures, bias
+figures on enough cases, instructions for the operators.
 
 ## 8. Residual risk and sign-off
 

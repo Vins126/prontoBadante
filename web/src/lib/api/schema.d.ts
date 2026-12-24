@@ -154,6 +154,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/password-reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request Password Reset
+         * @description Sends a link, valid for 30 minutes. Same answer whether or not the address has an account.
+         */
+        post: operations["request_password_reset_auth_password_reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/password-reset/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Password Reset
+         * @description Ends every open session. It does not sign in: staff still need the second factor.
+         */
+        post: operations["confirm_password_reset_auth_password_reset_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/logout": {
         parameters: {
             query?: never;
@@ -183,6 +223,68 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/email-notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Email Notices */
+        get: operations["get_email_notices_auth_email_notices_get"];
+        /**
+         * Set Email Notices
+         * @description Each account decides for itself. Emails about its password are always sent.
+         */
+        put: operations["set_email_notices_auth_email_notices_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Devices
+         * @description The own browsers that skip the second factor.
+         */
+        get: operations["list_devices_auth_devices_get"];
+        put?: never;
+        post?: never;
+        /** Forget Devices */
+        delete: operations["forget_devices_auth_devices_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/devices/{device_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Forget Device
+         * @description That browser is asked for the code at its next login. An open session goes on.
+         */
+        delete: operations["forget_device_auth_devices__device_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -261,6 +363,28 @@ export interface paths {
          * @description 409 for the last verified main one of an approved caregiver.
          */
         delete: operations["remove_my_qualification_caregivers_me_qualifications__qualification_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/caregivers/me/qualifications/{qualification_id}/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Document */
+        get: operations["my_document_caregivers_me_qualifications__qualification_id__document_get"];
+        /**
+         * Send My Document
+         * @description The bytes of a PDF, JPEG or PNG. It takes the place of the file already there.
+         */
+        put: operations["send_my_document_caregivers_me_qualifications__qualification_id__document_put"];
+        post?: never;
+        /** Remove My Document */
+        delete: operations["remove_my_document_caregivers_me_qualifications__qualification_id__document_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -345,6 +469,26 @@ export interface paths {
         put?: never;
         /** Verify Qualification */
         post: operations["verify_qualification_caregivers__caregiver_id__qualifications__qualification_id__verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/caregivers/{caregiver_id}/qualifications/{qualification_id}/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Qualification Document
+         * @description Every opening goes in the audit log.
+         */
+        get: operations["qualification_document_caregivers__caregiver_id__qualifications__qualification_id__document_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -505,6 +649,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/family/request/proposal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Proposal
+         * @description The caregiver proposed by the operator. Needs the one-time code (403 without).
+         */
+        get: operations["my_proposal_family_request_proposal_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/family/request/proposal/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer My Proposal
+         * @description A yes waits for the operator's confirmation; a no goes back to the choice at once.
+         */
+        post: operations["answer_my_proposal_family_request_proposal_answer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/family/otp": {
         parameters: {
             query?: never;
@@ -582,6 +766,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/phone-drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Phone Drafts
+         * @description Names and phones to call, oldest first. Writes an audit entry.
+         */
+        get: operations["list_phone_drafts_phone_drafts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/phone-drafts/{draft_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Phone Draft
+         * @description The confirmed answers. Writes an audit entry.
+         */
+        get: operations["get_phone_draft_phone_drafts__draft_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Discard Phone Draft
+         * @description The person does not need it any more: everything the call left is deleted.
+         */
+        delete: operations["discard_phone_draft_phone_drafts__draft_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/phone-drafts/{draft_id}/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Complete Phone Draft
+         * @description The operator read the answers back to the person and completed them. The draft is deleted.
+         */
+        post: operations["complete_phone_draft_phone_drafts__draft_id__request_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/todo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Todo
+         * @description 30-day checks, families that did not answer, qualifications about to expire. Audited.
+         */
+        get: operations["get_todo_todo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/requests": {
         parameters: {
             query?: never;
@@ -642,6 +910,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/requests/{request_id}/replacement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Replacement
+         * @description A new request with the same needs, without the caregiver who is away or has left.
+         *
+         *     `submitted` when the consent has to be confirmed again, `in_review` otherwise. Audited.
+         */
+        post: operations["create_replacement_requests__request_id__replacement_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/requests/{request_id}/alternatives": {
         parameters: {
             query?: never;
@@ -656,6 +946,108 @@ export interface paths {
          *     Computed by code, no LLM. Shows health-related data (needed skills): writes an audit entry.
          */
         get: operations["get_alternatives_requests__request_id__alternatives_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/requests/{request_id}/diary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Diary
+         * @description What happened to the request, the internal notes and who follows it. Audited.
+         */
+        get: operations["get_diary_requests__request_id__diary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/requests/{request_id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Write Note
+         * @description For the colleagues: never sent to the family or to the LLM.
+         */
+        post: operations["write_note_requests__request_id__notes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/requests/{request_id}/notes/{note_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Note
+         * @description By its author or an admin.
+         */
+        delete: operations["remove_note_requests__request_id__notes__note_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/requests/{request_id}/operator": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Assign Operator
+         * @description Give the request to an active colleague, or take it. Audited.
+         */
+        put: operations["assign_operator_requests__request_id__operator_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/requests/{request_id}/why-not/{caregiver_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Why Not
+         * @description Why this caregiver is not among the proposed ones: each requirement, asked and offered.
+         *
+         *     Computed by code, no LLM. Shows health-related data (needed skills): writes an audit entry.
+         */
+        get: operations["get_why_not_requests__request_id__why_not__caregiver_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -963,6 +1355,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/users/{user_id}/active": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set User Active
+         * @description A disabled account is out at its next request, and cannot sign in or reset the password.
+         */
+        put: operations["set_user_active_admin_users__user_id__active_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users/{user_id}/totp-reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reset User Totp
+         * @description For a lost phone: the next login shows a new QR code. Ends the open sessions.
+         */
+        post: operations["reset_user_totp_admin_users__user_id__totp_reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users/{user_id}/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Forget User Devices
+         * @description For a lost computer: every browser of this person is asked for the code again.
+         */
+        delete: operations["forget_user_devices_admin_users__user_id__devices_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/audit": {
         parameters: {
             query?: never;
@@ -1001,6 +1453,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/weights/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview
+         * @description The first three of the last searches, now and with these weights. Saves nothing. Audited.
+         */
+        post: operations["preview_admin_weights_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/dashboard": {
         parameters: {
             query?: never;
@@ -1030,6 +1502,83 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/requests/{request_id}/personal-data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Request Data
+         * @description A copy of all we hold on a family, for the family (arts. 15 and 20 GDPR).
+         */
+        get: operations["export_request_data_admin_requests__request_id__personal_data_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/caregivers/{caregiver_id}/personal-data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Caregiver Data */
+        get: operations["export_caregiver_data_admin_caregivers__caregiver_id__personal_data_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Erase Request Data
+         * @description Erases the request, the family and the person cared for (art. 17 GDPR). No way back.
+         */
+        delete: operations["erase_request_data_admin_requests__request_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/caregivers/{caregiver_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Erase Caregiver Data
+         * @description Erases the profile, the account and her place in past searches. No way back.
+         */
+        delete: operations["erase_caregiver_data_admin_caregivers__caregiver_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1113,6 +1662,14 @@ export interface components {
             alternatives: components["schemas"]["AlternativeOut"][];
             last_contact: components["schemas"]["FamilyContactOut"] | null;
         };
+        /** AssignIn */
+        AssignIn: {
+            /**
+             * Operator Id
+             * Format: uuid
+             */
+            operator_id: string;
+        };
         /** AuditEntryOut */
         AuditEntryOut: {
             /** Id */
@@ -1124,6 +1681,11 @@ export interface components {
             at: string;
             /** Actor User Id */
             actor_user_id: string | null;
+            /**
+             * Actor Name
+             * @description Empty for families, the system, erased accounts
+             */
+            actor_name: string | null;
             /** Actor Kind */
             actor_kind: string;
             /** Action */
@@ -1302,6 +1864,21 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Can Be Replaced
+             * @description A caregiver was placed: she can have a replacement
+             */
+            can_be_replaced: boolean;
+            /** Replaces Request Id */
+            replaces_request_id: string | null;
+            replacement_type: components["schemas"]["ReplacementType"] | null;
+            /**
+             * Replacements
+             * @description Requests that replace this one
+             */
+            replacements: components["schemas"]["ReplacementOut"][];
+            /** @description Indicative, with the official minimum pay */
+            cost: components["schemas"]["CostEstimateOut"] | null;
         };
         /** CareRequestQueue */
         CareRequestQueue: {
@@ -1339,6 +1916,11 @@ export interface components {
              * Format: date
              */
             start_date: string;
+            /**
+             * Family Accepted
+             * @description A yes from the family's page, to be confirmed
+             */
+            family_accepted: boolean;
             /**
              * Created At
              * Format: date-time
@@ -1592,6 +2174,8 @@ export interface components {
             qualifications: components["schemas"]["QualificationOut"][];
             /** Availabilities */
             availabilities: components["schemas"]["AvailabilityOut"][];
+            /** Commitments */
+            commitments: components["schemas"]["CommitmentOut"][];
             /** Review Note */
             review_note: string | null;
         };
@@ -1679,6 +2263,16 @@ export interface components {
          * @enum {string}
          */
         CcnlLevel: "CS" | "DS";
+        /** CheckOut */
+        CheckOut: {
+            filter: components["schemas"]["HardFilter"];
+            /** Passed */
+            passed: boolean;
+            /** Requested It */
+            requested_it: string;
+            /** Offered It */
+            offered_it: string;
+        };
         /**
          * CloseReason
          * @description Why a request was cancelled or closed early. Written in `audit_logs`, never free text.
@@ -1690,10 +2284,107 @@ export interface components {
             reason: components["schemas"]["CloseReason"];
         };
         /**
+         * CommitmentOut
+         * @description Hours already given to a family, without anything about the family.
+         */
+        CommitmentOut: {
+            care_type: components["schemas"]["AvailabilityType"];
+            schedule: components["schemas"]["Schedule"];
+            period: components["schemas"]["Period"];
+        };
+        /**
+         * CompatibleCaregivers
+         * @description The last search found nobody, and now somebody passes the hard filters.
+         */
+        CompatibleCaregivers: {
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Requester Name */
+            requester_name: string;
+            /** Caregiver Names */
+            caregiver_names: string[];
+        };
+        /**
          * ContactChannel
          * @enum {string}
          */
         ContactChannel: "email" | "phone" | "other";
+        /**
+         * CostEstimateOut
+         * @description Indicative cost for the family, with the official minimum pay. Never used in the matching.
+         */
+        CostEstimateOut: {
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+            /**
+             * Weekly Hours
+             * @description Only when paid by the hour
+             */
+            weekly_hours: number | null;
+            /**
+             * Too Much For One
+             * @description More hours or days than one person can do: it will cost more
+             */
+            too_much_for_one: boolean;
+            /** Lines */
+            lines: components["schemas"]["CostLineOut"][];
+            /** Leaves Out It */
+            leaves_out_it: string[];
+            /**
+             * Valid From
+             * Format: date
+             */
+            valid_from: string;
+            /**
+             * Valid To
+             * Format: date
+             */
+            valid_to: string;
+            /**
+             * Expired
+             * @description On the first day of work these figures are no longer valid
+             */
+            expired: boolean;
+            /** Source */
+            source: string;
+            /** Source It */
+            source_it: string;
+        };
+        /**
+         * CostLineOut
+         * @description A month, in euro.
+         */
+        CostLineOut: {
+            /** Label It */
+            label_it: string;
+            /**
+             * Pay
+             * @description Gross minimum pay
+             */
+            pay: number;
+            /**
+             * Thirteenth
+             * @description Share of the thirteenth month
+             */
+            thirteenth: number;
+            /**
+             * Severance
+             * @description Share of the severance pay (TFR)
+             */
+            severance: number;
+            /**
+             * Contributions
+             * @description What the employer adds, INPS and care fund
+             */
+            contributions: number;
+            /** Total */
+            total: number;
+        };
         /** CriterionScoreOut */
         CriterionScoreOut: {
             /** Score */
@@ -1740,6 +2431,75 @@ export interface components {
             /** Caregiver Display Name */
             caregiver_display_name: string;
         };
+        /** DeviceOut */
+        DeviceOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Label
+             * @description Browser and system, e.g. Safari su Mac
+             */
+            label: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Last Used At
+             * Format: date-time
+             */
+            last_used_at: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Current
+             * @description The browser that is asking
+             */
+            current: boolean;
+        };
+        /** DiaryEntry */
+        DiaryEntry: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Action
+             * @description As in the access log; `request.note_added` for a note
+             */
+            action: string;
+            /** Actor Kind */
+            actor_kind: string;
+            /** Actor Name */
+            actor_name: string | null;
+            /**
+             * Value
+             * @description Channel, reason, answer or how it goes
+             */
+            value?: string | null;
+            /**
+             * Person
+             * @description The caregiver, or the new operator
+             */
+            person?: string | null;
+            /** Note Id */
+            note_id?: string | null;
+            /** Author Id */
+            author_id?: string | null;
+            /**
+             * Text
+             * @description Of a note
+             */
+            text?: string | null;
+        };
         /**
          * Diet
          * @enum {string}
@@ -1760,6 +2520,53 @@ export interface components {
              * @description Reveals a care need: never write it in an email
              */
             health_related: boolean;
+        };
+        /** DocumentOut */
+        DocumentOut: {
+            /** Content Type */
+            content_type: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /**
+             * Uploaded At
+             * Format: date-time
+             */
+            uploaded_at: string;
+        };
+        /**
+         * EmailNotices
+         * @description The emails about work: new requests, answers of caregivers, failed searches.
+         */
+        EmailNotices: {
+            /** Enabled */
+            enabled: boolean;
+        };
+        /**
+         * ExpiringQualification
+         * @description Verified, expired or within 60 days of it, and not renewed yet.
+         */
+        ExpiringQualification: {
+            /**
+             * Caregiver Id
+             * Format: uuid
+             */
+            caregiver_id: string;
+            /** Caregiver Name */
+            caregiver_name: string;
+            type: components["schemas"]["QualificationType"];
+            /**
+             * Expires On
+             * Format: date
+             */
+            expires_on: string;
+        };
+        /** FamilyAnswerIn */
+        FamilyAnswerIn: {
+            /**
+             * Answer
+             * @enum {string}
+             */
+            answer: "accepted" | "declined";
         };
         /**
          * FamilyCancelIn
@@ -1791,6 +2598,25 @@ export interface components {
             contacted_at: string;
         };
         /**
+         * FamilyProposalOut
+         * @description The proposed caregiver, only after the one-time code: first name, no contacts.
+         */
+        FamilyProposalOut: {
+            /** Caregiver First Name */
+            caregiver_first_name: string;
+            /** Availabilities */
+            availabilities: components["schemas"]["AvailabilityIn"][];
+            /** Operator Note */
+            operator_note: string | null;
+            /**
+             * Accepted At
+             * @description The family already said yes: an operator calls to confirm
+             */
+            accepted_at: string | null;
+            /** @description Indicative, with the official minimum pay */
+            cost?: components["schemas"]["CostEstimateOut"] | null;
+        };
+        /**
          * FamilyRequestView
          * @description What the family sees: status only, no other people's data.
          */
@@ -1813,6 +2639,26 @@ export interface components {
         FamilySessionIn: {
             /** Token */
             token: string;
+        };
+        /**
+         * FollowUpDue
+         * @description 30 days since the family said yes, and nobody asked how it goes.
+         */
+        FollowUpDue: {
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Requester Name */
+            requester_name: string;
+            /** Caregiver Name */
+            caregiver_name: string;
+            /**
+             * Accepted On
+             * Format: date
+             */
+            accepted_on: string;
         };
         /** FollowUpIn */
         FollowUpIn: {
@@ -2029,6 +2875,11 @@ export interface components {
             sent_channel: components["schemas"]["ContactChannel"] | null;
             /** Sent At */
             sent_at: string | null;
+            /**
+             * Family Accepted At
+             * @description The family said yes from its page: the operator confirms it
+             */
+            family_accepted_at: string | null;
             outcome: components["schemas"]["MatchOutcome"] | null;
             /**
              * Outcome Note
@@ -2066,6 +2917,36 @@ export interface components {
          * @enum {string}
          */
         MatchOutcome: "accepted" | "declined" | "no_answer";
+        /** MatchPreview */
+        MatchPreview: {
+            /**
+             * Match Id
+             * Format: uuid
+             */
+            match_id: string;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Completed At */
+            completed_at: string | null;
+            /**
+             * Only First Three
+             * @description An older search: the scores of the others were not saved, nobody can enter
+             */
+            only_first_three: boolean;
+            /**
+             * Changed
+             * @description Another order, or somebody else among the first three
+             */
+            changed: boolean;
+            /**
+             * Caregivers
+             * @description In the new order; who leaves, last
+             */
+            caregivers: components["schemas"]["PreviewedCaregiver"][];
+        };
         /** MatchStarted */
         MatchStarted: {
             /**
@@ -2136,6 +3017,31 @@ export interface components {
             /** Cap */
             cap: string;
         };
+        /** NewPasswordIn */
+        NewPasswordIn: {
+            /**
+             * Token
+             * @description From the link in the email
+             */
+            token: string;
+            /** Password */
+            password: string;
+        };
+        /** NoteIn */
+        NoteIn: {
+            /** Text */
+            text: string;
+        };
+        /** OperatorOut */
+        OperatorOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Full Name */
+            full_name: string;
+        };
         /** OtpVerifyIn */
         OtpVerifyIn: {
             /** Code */
@@ -2168,6 +3074,14 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** PasswordResetIn */
+        PasswordResetIn: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+        };
         /** Period */
         Period: {
             /**
@@ -2178,12 +3092,157 @@ export interface components {
             /** End */
             end?: string | null;
         };
+        /**
+         * PersonalDataOut
+         * @description Everything held on one person. Never cached, never written in the audit log.
+         */
+        PersonalDataOut: {
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /**
+             * Data
+             * @description By table, as stored
+             */
+            data: {
+                [key: string]: {
+                    [key: string]: unknown;
+                }[];
+            };
+            /**
+             * Summary
+             * @description The same in Italian, as plain text
+             */
+            summary: string;
+            /**
+             * Texts To Read
+             * @description Free texts to read before giving the copy: they can name other people
+             */
+            texts_to_read: string[];
+            /**
+             * Files
+             * @description Files sent by the person: part of the copy, to download one by one
+             */
+            files: components["schemas"]["PersonalFileOut"][];
+            /**
+             * Other Request Ids
+             * @description Other requests sent with the same email address: each has its own copy
+             */
+            other_request_ids: string[];
+        };
+        /** PersonalFileOut */
+        PersonalFileOut: {
+            /** Label */
+            label: string;
+            /**
+             * Path
+             * @description Where the staff opens it, on this API
+             */
+            path: string;
+        };
+        /**
+         * PhoneAnswers
+         * @description Confirmed one by one by the caller. Never a request by itself.
+         */
+        PhoneAnswers: {
+            /** Requester First Name */
+            requester_first_name?: string | null;
+            relationship_to_recipient?: components["schemas"]["Relationship"] | null;
+            /** Recipient First Name */
+            recipient_first_name?: string | null;
+            /** Birth Year */
+            birth_year?: number | null;
+            /** Municipality Code */
+            municipality_code?: string | null;
+            /**
+             * Functional Needs
+             * @default []
+             */
+            functional_needs: components["schemas"]["FunctionalNeed"][];
+            care_type?: components["schemas"]["AvailabilityType"] | null;
+            /**
+             * Weekdays
+             * @default []
+             */
+            weekdays: number[];
+            /** Start Time */
+            start_time?: string | null;
+            /** End Time */
+            end_time?: string | null;
+            /** Private Room Available */
+            private_room_available?: boolean | null;
+            /** Start Date */
+            start_date?: string | null;
+        };
+        /** PhoneDraftOut */
+        PhoneDraftOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** First Name */
+            first_name: string | null;
+            /** Phone */
+            phone: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            answers: components["schemas"]["PhoneAnswers"];
+            /** Municipality Name */
+            municipality_name: string | null;
+            /** Municipality Province */
+            municipality_province: string | null;
+            /**
+             * Consent Declared At
+             * Format: date-time
+             * @description The yes given by voice, to be confirmed
+             */
+            consent_declared_at: string;
+        };
+        /** PhoneDraftSummary */
+        PhoneDraftSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** First Name */
+            first_name: string | null;
+            /** Phone */
+            phone: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** PositionIn */
         PositionIn: {
             /** Lat */
             lat: number;
             /** Lon */
             lon: number;
+        };
+        /** PreviewedCaregiver */
+        PreviewedCaregiver: {
+            /** Name */
+            name: string;
+            /**
+             * Rank Before
+             * @description Null: not among the first three
+             */
+            rank_before: number | null;
+            /** Rank After */
+            rank_after: number | null;
+            /** Percent Before */
+            percent_before: number;
+            /** Percent After */
+            percent_after: number;
         };
         /**
          * QualificationIn
@@ -2226,6 +3285,9 @@ export interface components {
             verified_at: string | null;
             /** Allows Activation */
             allows_activation: boolean;
+            document: components["schemas"]["DocumentOut"] | null;
+            /** Accepts Document */
+            accepts_document: boolean;
         };
         /**
          * QualificationType
@@ -2237,6 +3299,50 @@ export interface components {
          * @enum {string}
          */
         Relationship: "self" | "child" | "spouse" | "relative" | "friend" | "social_worker" | "other";
+        /** ReplacementIn */
+        ReplacementIn: {
+            type: components["schemas"]["ReplacementType"];
+            /** @description Agreed again with the family. Temporary: with an end */
+            period: components["schemas"]["Period"];
+        };
+        /** ReplacementOut */
+        ReplacementOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            status: components["schemas"]["RequestStatus"];
+            type: components["schemas"]["ReplacementType"];
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /** End */
+            end: string | null;
+        };
+        /**
+         * ReplacementType
+         * @description Why a request replaces another one (#108).
+         * @enum {string}
+         */
+        ReplacementType: "temporary" | "permanent";
+        /** RequestDiaryOut */
+        RequestDiaryOut: {
+            /** Assigned Operator Id */
+            assigned_operator_id: string | null;
+            /**
+             * Operators
+             * @description Who can take the request
+             */
+            operators: components["schemas"]["OperatorOut"][];
+            /**
+             * Entries
+             * @description Oldest first
+             */
+            entries: components["schemas"]["DiaryEntry"][];
+        };
         /**
          * RequestGroup
          * @description The operator's queue, by what to do next. Not stored: computed from the status.
@@ -2334,6 +3440,17 @@ export interface components {
          * @enum {string}
          */
         SoftCriterion: "skills_fit" | "experience" | "language" | "habits" | "religious_respect" | "intimate_care_preference" | "proximity" | "qualifications";
+        /** TodoOut */
+        TodoOut: {
+            /** Compatible Caregivers */
+            compatible_caregivers: components["schemas"]["CompatibleCaregivers"][];
+            /** Follow Ups */
+            follow_ups: components["schemas"]["FollowUpDue"][];
+            /** Unanswered Proposals */
+            unanswered_proposals: components["schemas"]["UnansweredProposal"][];
+            /** Expiring Qualifications */
+            expiring_qualifications: components["schemas"]["ExpiringQualification"][];
+        };
         /** TotpSetupOut */
         TotpSetupOut: {
             /** Otpauth Uri */
@@ -2351,6 +3468,29 @@ export interface components {
              * @default false
              */
             remember_device: boolean;
+        };
+        /**
+         * UnansweredProposal
+         * @description 3 days since the proposal, or since the last call without an answer.
+         */
+        UnansweredProposal: {
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Requester Name */
+            requester_name: string;
+            /**
+             * Last Contact On
+             * Format: date
+             */
+            last_contact_on: string;
+        };
+        /** UserActiveIn */
+        UserActiveIn: {
+            /** Is Active */
+            is_active: boolean;
         };
         /** UserCreateIn */
         UserCreateIn: {
@@ -2422,6 +3562,48 @@ export interface components {
              */
             created_at: string;
         };
+        /** WeightsPreviewOut */
+        WeightsPreviewOut: {
+            /**
+             * Searches
+             * @description The last ones completed, newest first
+             */
+            searches: components["schemas"]["MatchPreview"][];
+        };
+        /** WhyNotOut */
+        WhyNotOut: {
+            /**
+             * Caregiver Id
+             * Format: uuid
+             */
+            caregiver_id: string;
+            /** Caregiver Name */
+            caregiver_name: string;
+            reason: components["schemas"]["WhyNotReason"];
+            /**
+             * Place
+             * @description In the last search
+             */
+            place: number | null;
+            /**
+             * Judged
+             * @description How many the last search compared
+             */
+            judged: number | null;
+            /** Percent */
+            percent: number | null;
+            /**
+             * Checks
+             * @description Every hard filter, on the data of today
+             */
+            checks: components["schemas"]["CheckOut"][];
+        };
+        /**
+         * WhyNotReason
+         * @description Why a caregiver is not proposed, or that she is. Computed, never stored.
+         * @enum {string}
+         */
+        WhyNotReason: "proposed" | "declined" | "replaced" | "requirements" | "ranked_lower" | "not_judged" | "not_then" | "not_searched";
     };
     responses: never;
     parameters: never;
@@ -2697,6 +3879,84 @@ export interface operations {
             };
         };
     };
+    request_password_reset_auth_password_reset_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordResetIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    confirm_password_reset_auth_password_reset_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewPasswordIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     logout_auth_logout_post: {
         parameters: {
             query?: never;
@@ -2738,6 +3998,161 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeOut"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_email_notices_auth_email_notices_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailNotices"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    set_email_notices_auth_email_notices_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailNotices"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmailNotices"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_devices_auth_devices_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceOut"][];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    forget_devices_auth_devices_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    forget_device_auth_devices__device_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
             /** @description Not implemented yet (see the spec named in `detail`) */
@@ -2897,6 +4312,138 @@ export interface operations {
         };
     };
     remove_my_qualification_caregivers_me_qualifications__qualification_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qualification_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    my_document_caregivers_me_qualifications__qualification_id__document_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qualification_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "image/jpeg": string;
+                    "image/png": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    send_my_document_caregivers_me_qualifications__qualification_id__document_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qualification_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualificationOut"];
+                };
+            };
+            /** @description More than 10 MB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No virus scanner */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    remove_my_document_caregivers_me_qualifications__qualification_id__document_delete: {
         parameters: {
             query?: never;
             header?: never;
@@ -3112,6 +4659,47 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QualificationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    qualification_document_caregivers__caregiver_id__qualifications__qualification_id__document_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                caregiver_id: string;
+                qualification_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "image/jpeg": string;
+                    "image/png": string;
                 };
             };
             /** @description Validation Error */
@@ -3435,6 +5023,73 @@ export interface operations {
             };
         };
     };
+    my_proposal_family_request_proposal_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyProposalOut"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    answer_my_proposal_family_request_proposal_answer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FamilyAnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FamilyRequestView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     send_otp_family_otp_post: {
         parameters: {
             query?: never;
@@ -3563,6 +5218,176 @@ export interface operations {
             };
         };
     };
+    list_phone_drafts_phone_drafts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneDraftSummary"][];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_phone_draft_phone_drafts__draft_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhoneDraftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    discard_phone_draft_phone_drafts__draft_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    complete_phone_draft_phone_drafts__draft_id__request_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draft_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CareRequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareRequestCreated"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_todo_todo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodoOut"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     list_requests_requests_get: {
         parameters: {
             query?: {
@@ -3570,6 +5395,8 @@ export interface operations {
                 group?: components["schemas"]["RequestGroup"] | null;
                 /** @description Name or municipality */
                 q?: string | null;
+                /** @description Only the ones assigned to who asks */
+                mine?: boolean;
                 page?: number;
                 size?: number;
             };
@@ -3682,6 +5509,48 @@ export interface operations {
             };
         };
     };
+    create_replacement_requests__request_id__replacement_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplacementIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareRequestSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     get_alternatives_requests__request_id__alternatives_get: {
         parameters: {
             query?: never;
@@ -3700,6 +5569,200 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AlternativesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_diary_requests__request_id__diary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestDiaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    write_note_requests__request_id__notes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    remove_note_requests__request_id__notes__note_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    assign_operator_requests__request_id__operator_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_why_not_requests__request_id__why_not__caregiver_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+                caregiver_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhyNotOut"];
                 };
             };
             /** @description Validation Error */
@@ -4429,11 +6492,136 @@ export interface operations {
             };
         };
     };
+    set_user_active_admin_users__user_id__active_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserActiveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    reset_user_totp_admin_users__user_id__totp_reset_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    forget_user_devices_admin_users__user_id__devices_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     list_audit_admin_audit_get: {
         parameters: {
             query?: {
                 page?: number;
                 size?: number;
+                /** @description Who did it */
+                actor_id?: string | null;
+                /** @description Whose data */
+                entity_id?: string | null;
+                action?: string | null;
+                /** @description Day in Italy, included */
+                from_day?: string | null;
+                /** @description Day in Italy, included */
+                to_day?: string | null;
             };
             header?: never;
             path?: never;
@@ -4535,6 +6723,46 @@ export interface operations {
             };
         };
     };
+    preview_admin_weights_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeightsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeightsPreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     dashboard_admin_dashboard_get: {
         parameters: {
             query?: never;
@@ -4582,6 +6810,154 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Page_LlmCallOut_"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    export_request_data_admin_requests__request_id__personal_data_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonalDataOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    export_caregiver_data_admin_caregivers__caregiver_id__personal_data_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                caregiver_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonalDataOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    erase_request_data_admin_requests__request_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Not implemented yet (see the spec named in `detail`) */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    erase_caregiver_data_admin_caregivers__caregiver_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                caregiver_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -15,7 +15,9 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.addresses import address_columns, address_of
 from app.audit import ip_or_none
+from app.config import get_settings
 from app.geocoding import is_near_municipality
+from app.matching.commitments import commitments_of, update_status
 from app.matching.scores import is_main_qualification
 from app.models import (
     AuditLog,
@@ -28,12 +30,15 @@ from app.models import (
     User,
 )
 from app.models.enums import AvailabilityType, CaregiverStatus, Role
+from app.notices import Notice, tell_caregiver
 from app.schemas.caregivers import (
     AvailabilityIn,
     AvailabilityOut,
     CaregiverApplicationIn,
     CaregiverOut,
     CaregiverSummary,
+    CommitmentOut,
+    DocumentOut,
     LanguageIn,
     QualificationOut,
     SkillIn,
@@ -235,6 +240,7 @@ def create_application(
                 ip=ip_or_none(client_ip),
             )
         )
+        tell_caregiver(session, caregiver.id, Notice.APPLICATION_RECEIVED)
         session.commit()
     except IntegrityError:
         session.rollback()
@@ -276,10 +282,12 @@ def qualification_out(item: Qualification) -> QualificationOut:
         expires_on=item.expires_on,
         verified_at=item.verified_at,
         allows_activation=allows_activation(item),
+        document=item.document and DocumentOut.model_validate(item.document),
+        accepts_document=item.verified_at is None and bool(get_settings().document_scanner),
     )
 
 
-def caregiver_out(caregiver: Caregiver, municipality_name: str) -> CaregiverOut:
+def caregiver_out(session: Session, caregiver: Caregiver, municipality_name: str) -> CaregiverOut:
     availabilities = sorted(
         caregiver.availabilities,
         key=lambda item: (
@@ -328,6 +336,18 @@ def caregiver_out(caregiver: Caregiver, municipality_name: str) -> CaregiverOut:
             AvailabilityOut(id=item.id, **availability_to_input(item).model_dump())
             for item in availabilities
         ],
+        commitments=[
+            CommitmentOut(
+                care_type=item.care_type,
+                schedule=Schedule(
+                    weekdays=sorted(item.weekdays),
+                    start_time=item.start_time,
+                    end_time=item.end_time,
+                ),
+                period=Period(start=item.start_date, end=item.end_date),
+            )
+            for item in commitments_of(session, [caregiver.id]).get(caregiver.id, ())
+        ],
         review_note=caregiver.review_note,
     )
 
@@ -338,7 +358,10 @@ def replace_availabilities(
     validate_availabilities(items)
     caregiver, _ = get_own_caregiver(session, user)
     saved = [availability_from_input(item) for item in items]
+    session.refresh(caregiver, ["status"], with_for_update=True)
     caregiver.availabilities = saved
+    if commitments_of(session, [caregiver.id]):
+        update_status(session, caregiver)
     session.add(
         AuditLog(
             actor_user_id=user.id,

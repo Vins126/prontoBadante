@@ -39,9 +39,29 @@ class Settings(BaseSettings):
     # replayed recordings only match the date they were recorded on. Ignored with LLM_MODE=live.
     matching_today: date | None = None
 
+    # A model trained by app/matching/learning.py: its ranking goes to the worker's log and nowhere
+    # else (ADR 0009). Empty: off.
+    shadow_model: str = ""
+
     # Our Photon server for street search (ADR 0007). Never a public one: addresses are personal
     # data. Empty or unreachable: the forms ask only for the municipality.
     geocoder_url: str = "http://localhost:2322"
+
+    # Our own ClamAV (clamd) as host:port, for the files of the qualifications. Empty: the pages do
+    # not offer the upload. Set but unreachable: files are refused, never kept unchecked.
+    document_scanner: str = ""
+
+    # Phone line (app/phone, ADR 0011). When an operator can take a call: weekdays 1-7 and hours,
+    # "1-5 09:00-18:00". Empty: nobody, the assistant leaves a request to be called back.
+    phone_person_hours: str = ""
+    phone_max_calls: int = 2  # at the same time: speech recognition needs the processor
+    phone_speech_model: str = "small"  # a faster-whisper model: a name or a folder
+    phone_clips_dir: str = ""  # sentences recorded by a person, <name>.wav (8 kHz, mono, 16 bit)
+    phone_voice_url: str = ""  # our own Piper server, for what is not recorded
+    phone_browser_calls: bool = False  # the simulated call of the demo, from a page of the site
+
+    # Address the worker calls every minute to say it is alive (Uptime Kuma "push"). Empty: off.
+    worker_heartbeat_url: SecretStr = SecretStr("")
 
     smtp_host: str = "localhost"
     smtp_port: int = 1025
