@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 10 anni di esperienza in Alimentazione e preparazione dei pasti e 18 anni in Mobilizzazione e trasferimenti con patente, ma non è indicata assistenza notturna."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 10 anni in Alimentazione e preparazione dei pasti, 18 anni in Mobilizzazione e trasferimenti e 9 anni in Disabilità, senza esperienza specifica indicata per persona di 92 anni un po' sorda."
+    },
+    "language": {
+      "score": 3,
+      "reason": "La persona assistita parla Italiano e la candidata dichiara Italiano di livello Intermedio."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La candidata cucina mediterranea e ha gestito Alimentazione halal, ma non è indicata esperienza con dieta vegetariana o pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "La candidata dichiara Rispetto le abitudini della casa e le pratiche religiose della famiglia, in relazione al digiuno nel Ramadan richiesto."
+    }
+  }
+}

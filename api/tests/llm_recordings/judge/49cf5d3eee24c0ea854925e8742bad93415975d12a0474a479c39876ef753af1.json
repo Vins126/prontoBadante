@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Copre Mobilizzazione e trasferimenti per 19 anni, Igiene e cura della persona per 4 anni, Accompagnamento per 15 anni e ha patente e auto, ma non risulta esperienza per ricordare le medicine."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 19 anni di Mobilizzazione e trasferimenti e 15 anni di Accompagnamento, esperienze lunghe e specifiche per aiutare ad alzarsi, camminare in sicurezza e accompagnare fuori casa."
+    },
+    "language": {
+      "score": 2,
+      "reason": "Ha Italiano a livello Base mentre l'assistita parla Italiano, quindi la lingua comune è presente ma solo a livello base."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Cucina italiana tradizionale e vegetariana e le piace cucinare, in linea con tanta verdura richiesta, ma non risulta esperienza con cibi morbidi o frullati."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non sono indicate pratiche religiose da rispettare, quindi il criterio è neutrale."
+    }
+  }
+}

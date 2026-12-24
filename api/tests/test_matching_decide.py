@@ -1,4 +1,5 @@
 import uuid
+from dataclasses import replace
 from typing import Any
 
 import pytest
@@ -163,6 +164,15 @@ def test_ties_broken_by_distance_then_id() -> None:
     out = decide([worst, far, near_b, best, near_a], DEFAULT_WEIGHTS)
     assert [c.caregiver_id for c in out] == [best.caregiver_id, a, b]
     assert [c.percent for c in out] == [100.0, 75.0, 75.0]
+
+
+def test_equal_candidates_are_told_apart_by_their_relevant_years() -> None:
+    first_id, last_id = sorted([uuid.uuid4(), uuid.uuid4()])
+    new = cand(4, distance_km=2.0, caregiver_id=first_id)
+    expert = replace(cand(4, distance_km=2.0, caregiver_id=last_id), relevant_years=12)
+    nearer = cand(4, distance_km=1.0)
+    out = decide([new, expert, nearer], DEFAULT_WEIGHTS)
+    assert [c.caregiver_id for c in out] == [nearer.caregiver_id, last_id, first_id]
 
 
 def test_returned_candidates_keep_their_data() -> None:

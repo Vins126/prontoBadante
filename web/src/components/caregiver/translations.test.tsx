@@ -18,7 +18,7 @@ import { CAREGIVER_DRAFT_STORAGE_KEY, saveCaregiverDraft } from "./storage";
 
 const read = (file: string) => readFileSync(path.join(process.cwd(), file), "utf8");
 const API_SKILLS = [
-  ...read("../api/app/routers/reference.py").matchAll(/Skill\.([A-Z_]+): "([^"]+)"/g),
+  ...read("../api/app/matching/labels.py").matchAll(/Skill\.([A-Z_]+): "([^"]+)"/g),
 ].map(([, code, label_it]) => ({ code: code.toLowerCase(), kind: "activity", label_it }));
 
 const sent: Array<Record<string, unknown>> = [];

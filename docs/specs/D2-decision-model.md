@@ -20,7 +20,7 @@ deterministic core and must reach ≥ 85% coverage.
    regional certificate weigh more), `intimate_care_score(pref, gender) -> 1..5`
    (no preference → 3 for everyone; never excludes).
 4. `app/matching/pipeline.py::decide()`: percent = Σ w_c · (s_c − 1)/4 · 100, weights
-   normalised, rounded to 2 decimals; sort by percent desc, then distance asc, then id;
+   normalised, rounded to 2 decimals; sort by percent desc, then distance asc, then years in the needed skills desc (#72), then id;
    return top `TOP_K` with `percent` set.
 
 ## Files

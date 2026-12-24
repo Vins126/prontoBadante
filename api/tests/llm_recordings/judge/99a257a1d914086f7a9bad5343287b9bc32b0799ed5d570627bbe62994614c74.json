@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "La candidata ha esperienza in Accompagnamento (visite, commissioni), Igiene e cura della persona, Sorveglianza, anche notturna e Demenza / Alzheimer, coprendo accompagnamento fuori casa, igiene personale, orientamento e memoria e presenza di notte."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "La candidata ha 17 anni di esperienza in Demenza / Alzheimer e ha assistito per anni una signora con Alzheimer, oltre a 18 anni in Igiene e cura della persona."
+    },
+    "language": {
+      "score": 5,
+      "reason": "La candidata parla Italiano con livello Fluente, come la lingua Italiano dell'assistito."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La candidata cucina mediterranea e ha gestito diete per diabete e Cibi morbidi o frullati, compatibile con i pasti leggeri richiesti."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Nessuna informazione è presente sulla messa la domenica richiesta, quindi non risulta che la candidata possa rispettarla e sostenerla."
+    }
+  }
+}

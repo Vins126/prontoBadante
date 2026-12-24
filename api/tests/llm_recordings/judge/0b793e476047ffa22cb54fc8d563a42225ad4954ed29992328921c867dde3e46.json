@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 11 anni di Igiene e cura della persona, 17 anni di Accompagnamento (visite, commissioni), patente e auto e dichiara di essere precisa con i farmaci, ma la Compagnia e ascolto non è indicata tra le competenze elencate."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 17 anni di Accompagnamento (visite, commissioni), 19 anni di Mobilizzazione e trasferimenti, 13 anni di Alimentazione e preparazione dei pasti e 11 anni di Igiene e cura della persona, esperienze lunghe e pertinenti ma senza una condizione specifica dell'assistito indicata."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano come Madrelingua e l'assistito richiede Comunicazione in italiano."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è vegetariana e tra le diete gestite c'è solo Alimentazione halal, mentre è richiesta una dieta Vegana con tanta verdura, quindi serve un adattamento."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Nel profilo non è indicata alcuna disponibilità o atteggiamento verso la messa la domenica richiesta per l'assistito."
+    }
+  }
+}

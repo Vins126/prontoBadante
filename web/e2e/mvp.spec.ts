@@ -486,7 +486,7 @@ test("the operator finds a request by the name of the family, on a computer and 
   const operator = await staffLogin(browser, "operatore@example.org");
   await operator.goto("/operatore");
   const main = operator.locator("main:visible");
-  const rows = main.getByRole("listitem").filter({ has: operator.getByRole("link") });
+  const rows = main.getByRole("list", { name: /^Elenco delle richieste/ }).getByRole("listitem");
   const toCall = main.getByRole("button", { name: /^\d+ Da chiamare$/ });
   await expect(toCall).toHaveAttribute("aria-pressed", "true");
   await expect(rows.first()).toBeVisible();

@@ -1,0 +1,28 @@
+{
+  "prompt_version": "extract@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistita di 79 anni richiede assistenza diurna dal lunedì al venerdì dalle 09:00 alle 17:00 a partire dal 2027-02-05. Necessita di aiuto durante i pasti, per alzarsi dal letto o dalla sedia, nell'igiene personale, nel ricordare le medicine, per spesa e commissioni e per compagnia, seguendo una dieta kosher.",
+    "needs": [
+      "Aiuto durante i pasti",
+      "Aiuto ad alzarsi dal letto o dalla sedia",
+      "Compagnia e ascolto",
+      "Aiuto nell'igiene personale",
+      "Ricordare le medicine",
+      "Aiuto per spesa e commissioni"
+    ],
+    "must_haves": [
+      "Rispettare l'alimentazione kosher",
+      "Disponibilità dal lunedì al venerdì 09:00-17:00",
+      "Ambiente senza fumo"
+    ],
+    "nice_to_haves": [
+      "Buona conoscenza della lingua italiana"
+    ],
+    "free_text_signals": [
+      "In cucina si usa tanta verdura",
+      "Assistita un po' sorda",
+      "Preferirebbe una persona che parli bene italiano"
+    ]
+  }
+}

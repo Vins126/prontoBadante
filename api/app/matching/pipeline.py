@@ -26,6 +26,8 @@ class ScoredCandidate:
     caregiver_id: uuid.UUID
     distance_km: float
     scores: dict[SoftCriterion, CriterionScore]
+    # Years in the skills the request needs: only to tell two equal candidates apart.
+    relevant_years: int = 0
     percent: float = 0.0
     strengths: list[str] = field(default_factory=list)
     weaknesses: list[str] = field(default_factory=list)
@@ -68,10 +70,10 @@ def weighted_percent(
 def rank_all(
     candidates: Sequence[ScoredCandidate], weights: Mapping[SoftCriterion, float]
 ) -> list[ScoredCandidate]:
-    """Everybody judged, with percent set. Percent desc, then distance asc, then caregiver id: a
-    total order, so the result does not depend on the order of `candidates`."""
+    """Everybody judged, with percent set. Percent desc, distance asc, relevant years desc, then
+    caregiver id: a total order, so the result does not depend on the order of `candidates`."""
     rated = [replace(c, percent=weighted_percent(c.scores, weights)) for c in candidates]
-    rated.sort(key=lambda c: (-c.percent, c.distance_km, c.caregiver_id))
+    rated.sort(key=lambda c: (-c.percent, c.distance_km, -c.relevant_years, c.caregiver_id))
     return rated
 
 

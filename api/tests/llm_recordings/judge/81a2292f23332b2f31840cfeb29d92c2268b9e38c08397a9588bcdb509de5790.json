@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Copre Mobilizzazione e trasferimenti, Igiene e cura della persona e Alimentazione e preparazione dei pasti, con esperienza nei Cibi morbidi o frullati."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 4 anni di Mobilizzazione e trasferimenti e 16 anni di Alimentazione e preparazione dei pasti."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano a livello Fluente, come l'assistito che parla Italiano."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La sua cucina è dell'Est Europa, vegetariana, diversa dalla cucina emiliana richiesta, pur avendo gestito Cibi morbidi o frullati."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nel profilo non ci sono informazioni sulla preghiera quotidiana da rispettare."
+    }
+  }
+}

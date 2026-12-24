@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Ha 4 anni di esperienza in Sorveglianza, anche notturna, 4 anni in Accompagnamento (visite, commissioni) e 18 anni in Alimentazione e preparazione dei pasti, coprendo assistenza notturna, accompagnamento fuori casa e aiuto durante i pasti."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 4 anni di Sorveglianza, anche notturna e 4 anni di Accompagnamento (visite, commissioni), oltre a 18 anni in Alimentazione e preparazione dei pasti, ma non risulta esperienza specifica con una persona di 92 anni un po' sorda."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano con livello Fluente, mentre la persona assistita ha come lingua Italiano."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è dell'Est Europa, mediterranea, compatibile con pasti leggeri, ma non risulta esperienza con Alimentazione halal e Vegetariana."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia, come richiesto per il digiuno nel Ramadan."
+    }
+  }
+}

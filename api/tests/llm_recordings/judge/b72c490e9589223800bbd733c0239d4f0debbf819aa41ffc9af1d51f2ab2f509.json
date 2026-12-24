@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Ha 8 anni di Alimentazione e preparazione dei pasti e 18 anni di Igiene e cura della persona, coprendo aiuto durante i pasti e igiene personale richiesti."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 18 anni di Igiene e cura della persona e 8 anni di Alimentazione e preparazione dei pasti, esperienza lunga per aiuto durante i pasti e igiene personale."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Ha Italiano a livello Fluente, lingua dell'assistito indicata come Italiano."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Ha gestito diete Vegana e Vegetariana e dichiara che le piace cucinare e rispetta le abitudini della casa, ma non risulta esperienza con dieta povera di sale pur con richiesta di tanta verdura."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Dichiara di rispettare le pratiche religiose della famiglia e ha 5 anni di Accompagnamento, in linea con la messa la domenica e l'accompagnamento a messa."
+    }
+  }
+}

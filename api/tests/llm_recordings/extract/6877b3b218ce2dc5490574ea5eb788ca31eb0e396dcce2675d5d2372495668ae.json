@@ -1,0 +1,18 @@
+{
+  "prompt_version": "extract@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistito di 81 anni richiede assistenza notturna dal lunedì al venerdì dalle 22:00 alle 06:00 a partire dal 19 gennaio 2027. Necessita di aiuto per ricordare le medicine e per vestirsi e svestirsi, seguendo una dieta halal e adatta al diabete, in casa con animali e senza fumo.",
+    "needs": [
+      "Supporto nel ricordare le medicine",
+      "Aiuto per vestirsi e svestirsi"
+    ],
+    "must_haves": [
+      "Disponibilità per assistenza notturna 22:00-06:00 dal lunedì al venerdì",
+      "Preparazione di pasti con alimentazione halal",
+      "Preparazione di pasti adatti al diabete"
+    ],
+    "nice_to_haves": [],
+    "free_text_signals": []
+  }
+}

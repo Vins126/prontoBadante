@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Copre Igiene e cura della persona e Alimentazione e preparazione dei pasti e ha patente e auto per Spesa e commissioni, ma non risulta Ricordare le medicine né Vestirsi e svestirsi tra le sue attività dichiarate."
+    },
+    "experience": {
+      "score": 2,
+      "reason": "Ha 13 anni in Compagnia e relazione, 10 anni in Esiti di ictus e 6 anni in Persona allettata, ma 0 anni in Igiene e cura della persona e in Alimentazione e preparazione dei pasti richiesti per l'assistito di 98 anni."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Ha Italiano a livello Fluente, lingua dell'assistito, e risponde alla richiesta di una persona che parli bene italiano."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "È vegetariana, le piace cucinare, rispetta le abitudini della casa e ha gestito Alimentazione halal, elementi compatibili con i pasti leggeri richiesti."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Dichiara di rispettare le pratiche religiose della famiglia, indicazione esplicita a sostegno della preghiera quotidiana da rispettare."
+    }
+  }
+}

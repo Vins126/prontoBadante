@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Copre aiuto durante i pasti, mobilizzazione e trasferimenti, compagnia e relazione, igiene e cura della persona e accompagnamento per commissioni, ma non è indicata esperienza nel ricordare le medicine."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 17 anni di mobilizzazione e trasferimenti, 15 anni di igiene e cura della persona e ha assistito per anni una signora con Alzheimer."
+    },
+    "language": {
+      "score": 3,
+      "reason": "L'assistita parla Italiano e la candidata dichiara Italiano di livello Intermedio."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Dichiara cucina dell'Est Europa, mediterranea e ha gestito l'Alimentazione kosher, in linea con tanta verdura e alimentazione kosher richieste."
+    },
+    "religious_respect": {
+      "score": 4,
+      "reason": "Non sono indicate pratiche religiose da rispettare oltre l'Alimentazione kosher, che ha già gestito."
+    }
+  }
+}

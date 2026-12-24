@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "La candidata dichiara Mobilizzazione e trasferimenti, Igiene e cura della persona, Demenza / Alzheimer e Compagnia e relazione, coprendo tutti i bisogni richiesti."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "La candidata ha 17 anni di esperienza in Demenza / Alzheimer e 11 anni in Igiene e cura della persona, situazioni simili ai bisogni di orientamento e memoria e igiene personale."
+    },
+    "language": {
+      "score": 5,
+      "reason": "La candidata parla Italiano a livello Fluente, come la lingua dell'assistito Italiano."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La candidata cucina italiana tradizionale e ha gestito Alimentazione halal, Alimentazione kosher e Vegetariana, compatibile con la dieta Senza carne di maiale ma non specificamente cucina emiliana."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Non sono indicate pratiche religiose da rispettare nella richiesta, quindi il criterio è neutrale."
+    }
+  }
+}

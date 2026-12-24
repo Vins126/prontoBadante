@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Copre igiene personale e vestirsi e svestirsi con Igiene e cura della persona, preparazione dei pasti con Alimentazione e preparazione dei pasti, camminare in sicurezza con Mobilizzazione e trasferimenti e presenza di notte con Sorveglianza, anche notturna."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 20 anni di Igiene e cura della persona, 17 anni di Alimentazione e preparazione dei pasti, 11 anni di Esiti di ictus e 10 anni di Sorveglianza, anche notturna, quindi lunga esperienza con situazioni simili."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Ha Italiano Madrelingua e l'assistito richiede Comunicazione in italiano."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è mediterranea a fronte della cucina emiliana richiesta, ma ha gestito Alimentazione kosher."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non sono indicate pratiche religiose da rispettare, quindi il criterio è neutrale e non pertinente."
+    }
+  }
+}

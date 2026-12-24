@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Ha 18 anni di Sorveglianza, anche notturna, 19 anni di Alimentazione e preparazione dei pasti, 11 anni di Mobilizzazione e trasferimenti e 4 anni di Cura della casa, coprendo tutti i bisogni richiesti."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 19 anni di esperienza in Alimentazione e preparazione dei pasti e 18 anni in Sorveglianza, anche notturna, e dichiara di aver lavorato in RSA come OSS e di essere abituata ai turni di notte."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Dichiara Italiano con livello Fluente, che è la lingua dell'assistito."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La sua cucina è dell'Est Europa mentre è richiesta la cucina emiliana, pur avendo gestito la dieta Per diabete."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Non ci sono informazioni sulla disponibilità a rispettare la messa la domenica, quindi il dato è mancante."
+    }
+  }
+}

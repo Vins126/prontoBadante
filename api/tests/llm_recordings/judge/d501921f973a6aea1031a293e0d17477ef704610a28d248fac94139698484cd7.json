@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 17 anni di Mobilizzazione e trasferimenti e 13 anni di Alimentazione e preparazione dei pasti e 1 anno di Sorveglianza, anche notturna, ma non risultano competenze dichiarate per Igiene personale e Vestirsi e svestirsi richiesti."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 17 anni di Mobilizzazione e trasferimenti, 13 anni di Alimentazione e preparazione dei pasti e 14 anni di Fine vita, ma solo 1 anno di Sorveglianza, anche notturna per la Presenza e attenzione di notte."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Dichiara Italiano a livello Madrelingua, in linea con la richiesta di Comunicazione in italiano per l'assistito."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La sua cucina è dell'Est Europa, vegetariana, diversa dalla cucina emiliana richiesta e non risulta esperienza dichiarata con Alimentazione kosher."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Non risultano richieste di pratiche religiose per l'assistito e la candidata non ne dichiara di specifiche."
+    }
+  }
+}

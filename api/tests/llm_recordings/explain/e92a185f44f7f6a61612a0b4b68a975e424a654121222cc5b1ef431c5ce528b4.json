@@ -1,0 +1,50 @@
+{
+  "prompt_version": "explain@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Parla Italiano con livello Fluente.",
+          "Ha 17 anni di esperienza in Igiene e cura della persona e ha assistito per anni una signora con Alzheimer.",
+          "Ha esperienza in Alimentazione e preparazione dei pasti e in Accompagnamento per visite e commissioni.",
+          "Dista 18,3 km dalla persona assistita."
+        ],
+        "weaknesses": [
+          "Non risultano esperienza in Vestirsi e svestirsi e nel Ricordare le medicine.",
+          "Non dichiara esperienza specifica con pasti leggeri.",
+          "Non risulta alcuna indicazione sulla preghiera quotidiana da rispettare."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Parla Italiano con livello Fluente.",
+          "Ha 12 anni di Igiene e cura della persona e 18 anni di esperienza con Persona allettata.",
+          "Ha la qualifica verificata e non scaduta di Attestato regionale assistente familiare.",
+          "Ha gestito alimentazione vegetariana e può adattarsi ai pasti leggeri con qualche aggiustamento."
+        ],
+        "weaknesses": [
+          "Non sono indicati in modo esplicito Ricordare le medicine né Spesa e commissioni.",
+          "Non è indicata alcuna disponibilità sulla preghiera quotidiana richiesta.",
+          "Dista 28,9 km, vicino al limite del raggio di 30 km."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Ha 20 anni di Alimentazione e preparazione dei pasti e 16 anni di Accompagnamento per visite e commissioni.",
+          "Ha 11 anni di Igiene e cura della persona.",
+          "Si descrive precisa con i farmaci e tiene un diario della giornata per la famiglia.",
+          "Ha qualifiche verificate e non scadute, tra cui il Primo soccorso."
+        ],
+        "weaknesses": [
+          "Ha Italiano di livello Base, mentre si desidera una persona che parli bene italiano.",
+          "Non è dichiarata esperienza in Vestirsi e svestirsi.",
+          "Non è indicato nulla sulla preghiera quotidiana da rispettare."
+        ]
+      }
+    ]
+  }
+}

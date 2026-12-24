@@ -71,7 +71,11 @@ class ReplayClient:
 
 
 class RecordingClient:
-    """Wraps a live client and saves every validated reply as a recording."""
+    """Wraps a live client and saves every validated reply as a recording.
+
+    A prompt already recorded is not paid for again, so an interrupted recording resumes where
+    it stopped. To replace an answer, delete its file and record again.
+    """
 
     def __init__(self, inner: LlmClient, root: Path) -> None:
         self.inner = inner
@@ -86,8 +90,12 @@ class RecordingClient:
         purpose: LlmPurpose,
         match_id: uuid.UUID | None = None,
     ) -> T:
-        result = self.inner.complete_json(prompt, schema, purpose=purpose, match_id=match_id)
         path = recording_path(self.root, prompt, schema)
+        if path.exists():
+            return schema.model_validate_json(
+                json.dumps(json.loads(path.read_text(encoding="utf-8"))["response"])
+            )
+        result = self.inner.complete_json(prompt, schema, purpose=purpose, match_id=match_id)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(
             json.dumps(

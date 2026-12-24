@@ -1,0 +1,23 @@
+{
+  "prompt_version": "extract@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistito di 98 anni richiede assistenza diurna dal lunedì al venerdì dalle 15:00 alle 19:00 a partire dal 22 gennaio 2027. I bisogni indicati sono compagnia e ascolto e supporto per orientamento e memoria, con dieta vegetariana e halal.",
+    "needs": [
+      "Compagnia e ascolto",
+      "Orientamento e memoria"
+    ],
+    "must_haves": [
+      "Alimentazione vegetariana",
+      "Alimentazione halal",
+      "Rispettare la messa la domenica"
+    ],
+    "nice_to_haves": [
+      "Persona che parli bene italiano"
+    ],
+    "free_text_signals": [
+      "Assistito un po' sordo",
+      "Abitudine a tanta verdura in cucina"
+    ]
+  }
+}

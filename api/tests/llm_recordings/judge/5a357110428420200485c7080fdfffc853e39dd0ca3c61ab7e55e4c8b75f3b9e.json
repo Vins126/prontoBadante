@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 17 anni in Igiene e cura della persona per l'igiene personale, ma non risulta esperienza dichiarata in Aiuto durante i pasti."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha assistito per anni una signora con Alzheimer e ha 17 anni in Igiene e cura della persona, esperienza lunga ma non specifica per la situazione richiesta."
+    },
+    "language": {
+      "score": 3,
+      "reason": "L'assistito ha come lingua Italiano e la candidata dichiara Italiano di livello Intermedio."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "Dichiara cucina mediterranea compatibile con tanta verdura, ma non risulta esperienza nella dieta povera di sale richiesta."
+    },
+    "religious_respect": {
+      "score": 4,
+      "reason": "Dichiara di rispettare le pratiche religiose della famiglia, ma non menziona l'accompagnamento a messa la domenica mattina."
+    }
+  }
+}

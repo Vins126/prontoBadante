@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 5 anni di Mobilizzazione e trasferimenti, 13 anni di Igiene e cura della persona e 3 anni di Demenza / Alzheimer, ma 0 anni di Compagnia e relazione pur amando leggere ad alta voce e giocare a carte con gli anziani."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 13 anni di Igiene e cura della persona, 5 anni di Mobilizzazione e trasferimenti e 3 anni di Demenza / Alzheimer per bisogni simili di alzarsi, igiene e orientamento."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Ha Italiano a livello Fluente e l'assistito richiede Comunicazione in italiano."
+    },
+    "habits": {
+      "score": 5,
+      "reason": "La sua cucina è emiliana come richiesto e ha gestito la dieta Vegana, compatibile con la Dieta senza carne di maiale e la preferenza per cucina emiliana."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Non sono indicate pratiche religiose da rispettare nella richiesta, quindi il criterio è neutrale."
+    }
+  }
+}

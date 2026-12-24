@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Ha 13 anni di Alimentazione e preparazione dei pasti e 2 anni di Accompagnamento (visite, commissioni), coprendo aiuto durante i pasti e spesa e commissioni."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 13 anni di Alimentazione e preparazione dei pasti, esperienza lunga per l'aiuto durante i pasti, e 2 anni di Accompagnamento (visite, commissioni) per spesa e commissioni."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano a livello Fluente, lingua dell'assistito indicata come Italiano."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Cucina dell'Est Europa e italiana tradizionale e ha gestito Alimentazione halal, Alimentazione kosher e Vegetariana, ma non è indicato esplicitamente che prepari pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 4,
+      "reason": "Ha gestito Alimentazione halal e Alimentazione kosher e ha esperienza di Accompagnamento (visite, commissioni), ma non è indicato esplicitamente il digiuno nel Ramadan o l'accompagnamento alla messa."
+    }
+  }
+}

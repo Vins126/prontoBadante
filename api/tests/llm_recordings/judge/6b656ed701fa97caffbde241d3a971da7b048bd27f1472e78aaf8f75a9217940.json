@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 16 anni di Accompagnamento (visite, commissioni), 20 anni di Alimentazione e preparazione dei pasti, 11 anni di Igiene e cura della persona e la patente con auto, ma solo 2 anni di Mobilizzazione e trasferimenti per camminare in sicurezza."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 9 anni di Demenza / Alzheimer e 4 anni di Sorveglianza, anche notturna, a fronte di un assistito che a volte non riconosce la casa e si alza spesso di notte."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito richiede Comunicazione in italiano e la candidata dichiara Italiano a livello Base, sotto il livello intermedio."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "Sono richiesti pasti leggeri e la candidata dichiara cucina emiliana, italiana tradizionale, con diete gestite per Cibi morbidi o frullati e Per diabete, senza indicazione esplicita di pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 1,
+      "reason": "È richiesto di rispettare il digiuno nel Ramadan ma nel profilo non c'è alcuna indicazione sul rispetto di questa pratica."
+    }
+  }
+}

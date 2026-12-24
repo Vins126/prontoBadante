@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Ha 16 anni di Accompagnamento (visite, commissioni), 9 anni di Demenza / Alzheimer, 4 anni di Sorveglianza, anche notturna, ha gestito la dieta Per diabete e ha patente e auto."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha esperienza lunga con 16 anni di Accompagnamento (visite, commissioni), 20 anni di Alimentazione e preparazione dei pasti e 9 anni di Demenza / Alzheimer."
+    },
+    "language": {
+      "score": 2,
+      "reason": "Condivide solo l'Italiano a livello Base e non risulta l'Inglese, mentre l'assistito usa Inglese e Italiano."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Non sono indicate abitudini di cucina richieste, ma la candidata cucina emiliana, italiana tradizionale e ha gestito la dieta Per diabete."
+    },
+    "religious_respect": {
+      "score": 1,
+      "reason": "Non risulta alcuna indicazione sulla disponibilità a rispettare il digiuno nel Ramadan richiesto per l'assistito."
+    }
+  }
+}

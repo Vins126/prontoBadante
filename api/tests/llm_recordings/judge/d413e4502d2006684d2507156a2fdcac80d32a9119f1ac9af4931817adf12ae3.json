@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Copre i bisogni richiesti con 15 anni in Alimentazione e preparazione dei pasti per l'aiuto durante i pasti e 16 anni in Igiene e cura della persona per l'igiene personale."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 16 anni di esperienza in Igiene e cura della persona e 15 anni in Alimentazione e preparazione dei pasti, esperienza lunga nelle situazioni richieste di aiuto durante i pasti e igiene personale."
+    },
+    "language": {
+      "score": 3,
+      "reason": "Parla Italiano a livello Intermedio, la lingua dell'assistito, quindi la comunicazione comune è a livello intermedio."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è dell'Est Europa e non risultano diete gestite per la dieta povera di sale e la tanta verdura richieste, ma dichiara di rispettare le abitudini della casa."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Dichiara di rispettare le pratiche religiose della famiglia e ha esperienza in Accompagnamento, utile per la messa la domenica."
+    }
+  }
+}

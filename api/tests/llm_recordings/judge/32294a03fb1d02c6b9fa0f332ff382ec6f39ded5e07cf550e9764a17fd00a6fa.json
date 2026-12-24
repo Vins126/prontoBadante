@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 20 anni di esperienza in Igiene e cura della persona e 7 anni in Sorveglianza, anche notturna, ma non risulta esperienza nel ricordare le medicine e dichiara di non avere patente per spesa e commissioni."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 7 anni di esperienza in Sorveglianza, anche notturna e ha lavorato in RSA come OSS, con 20 anni in Igiene e cura della persona."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Dichiara Italiano a livello Fluente e l'assistito parla Italiano."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La richiesta indica cucina emiliana mentre la candidata dichiara cucina mediterranea, quindi è necessario qualche adattamento."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non sono indicate pratiche religiose da rispettare, quindi il criterio è neutrale."
+    }
+  }
+}

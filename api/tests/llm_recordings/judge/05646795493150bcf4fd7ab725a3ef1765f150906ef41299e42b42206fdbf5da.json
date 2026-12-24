@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha esperienza in Igiene e cura della persona per 5 anni, dichiara di essere precisa con i farmaci e ha patente e auto per spesa e commissioni, ma non è indicata la disponibilità per l'assistenza notturna."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 18 anni di Mobilizzazione e trasferimenti, 10 anni di Alimentazione e preparazione dei pasti e 5 anni di Igiene e cura della persona, ma non è indicata esperienza specifica di assistenza notturna."
+    },
+    "language": {
+      "score": 3,
+      "reason": "Ha Italiano di livello Intermedio, lingua indicata per l'assistito."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è mediterranea mentre è richiesta la cucina emiliana, anche se dichiara di rispettare le abitudini della casa."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Non sono indicate pratiche religiose da rispettare, anche se dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia."
+    }
+  }
+}

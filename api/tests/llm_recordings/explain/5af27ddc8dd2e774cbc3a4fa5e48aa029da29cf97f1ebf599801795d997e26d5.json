@@ -1,0 +1,46 @@
+{
+  "prompt_version": "explain@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha gestito alimentazione halal e pasti per diabete, come richiesto.",
+          "Ha 7 anni di sorveglianza, anche notturna, e 20 anni di igiene e cura della persona.",
+          "Parla italiano a livello fluente.",
+          "Accetta animali in casa e abita a 11,1 km."
+        ],
+        "weaknesses": [
+          "Non è indicata esperienza nel ricordare le medicine, da verificare."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Ha gestito alimentazione halal e ha 14 anni di alimentazione e preparazione dei pasti.",
+          "Risulta precisa con i farmaci e ha lavorato in RSA come OSS.",
+          "Parla italiano a livello fluente.",
+          "Abita a 0,0 km e accetta animali in casa."
+        ],
+        "weaknesses": [
+          "Non risulta gestione di pasti per diabete, da verificare.",
+          "Non risulta disponibilità notturna dalle 22:00 alle 06:00, da verificare."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Ha 18 anni di sorveglianza, anche notturna, ed è abituata ai turni di notte.",
+          "Ha gestito pasti per diabete e ha 19 anni di alimentazione e preparazione dei pasti.",
+          "Ha 15 anni di igiene e cura della persona.",
+          "Parla italiano a livello fluente, abita a 0,0 km e accetta animali in casa."
+        ],
+        "weaknesses": [
+          "Non è indicata gestione di alimentazione halal, da verificare.",
+          "Non è indicata esperienza nel ricordare le medicine, da verificare."
+        ]
+      }
+    ]
+  }
+}

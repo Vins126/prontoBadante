@@ -1,0 +1,48 @@
+{
+  "prompt_version": "explain@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha italiano a livello fluente e l'assistito richiede la conoscenza della lingua italiana.",
+          "La sua cucina è emiliana e mediterranea e l'assistito ama la cucina emiliana.",
+          "Ha 10 anni di esperienza con persona allettata e con mobilizzazione e trasferimenti.",
+          "È precisa con i farmaci e ha 4 anni di esperienza in accompagnamento per visite e commissioni."
+        ],
+        "weaknesses": [
+          "Non è indicata la disponibilità per l'assistenza notturna dalle 22:00 alle 06:00.",
+          "Non è indicata esperienza specifica nell'assistenza notturna."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Ha italiano a livello fluente e la comunicazione con l'assistito è pienamente possibile.",
+          "Ha 18 anni di sorveglianza anche notturna e 15 anni di igiene e cura della persona.",
+          "Ha 19 anni di accompagnamento per visite e commissioni.",
+          "La distanza è di 0.0 km e accetta la presenza di animali in casa."
+        ],
+        "weaknesses": [
+          "La sua cucina dichiarata non corrisponde alla cucina emiliana richiesta.",
+          "Non è indicata esperienza nel ricordare le medicine."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Ha italiano a livello fluente e l'assistito richiede la conoscenza della lingua italiana.",
+          "È precisa con i farmaci e ha 4 anni di igiene e cura della persona.",
+          "Ha 20 anni di cura della casa e accetta la presenza di animali in casa.",
+          "La distanza è di 5.9 km."
+        ],
+        "weaknesses": [
+          "La sua cucina dichiarata è vegetariana e non è la cucina emiliana richiesta.",
+          "Spesa e commissioni e disponibilità per l'assistenza notturna non sono indicate.",
+          "Nessuna dieta gestita è indicata."
+        ]
+      }
+    ]
+  }
+}

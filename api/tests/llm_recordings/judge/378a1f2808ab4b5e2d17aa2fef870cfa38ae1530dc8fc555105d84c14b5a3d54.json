@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 14 anni di Mobilizzazione e trasferimenti, 18 anni di Demenza / Alzheimer e 2 anni di Sorveglianza, anche notturna, e ha la patente, ma non risulta esperienza nel promemoria per ricordare le medicine."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 18 anni di esperienza in Demenza / Alzheimer e 14 anni in Mobilizzazione e trasferimenti, pertinenti a orientamento e memoria e a camminare in sicurezza."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano a livello Fluente, una delle lingue dell'assistito indicate insieme all'Inglese."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La sua cucina è emiliana, mediterranea, ma ha gestito diete Per diabete e Senza glutine, senza indicazione di dieta povera di sale o senza carne di maiale."
+    },
+    "religious_respect": {
+      "score": 1,
+      "reason": "Non risulta alcuna indicazione nel profilo sulla possibilità di rispettare la partecipazione alla messa la domenica."
+    }
+  }
+}

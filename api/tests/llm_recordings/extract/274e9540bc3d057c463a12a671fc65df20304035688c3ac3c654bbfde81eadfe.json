@@ -1,0 +1,28 @@
+{
+  "prompt_version": "extract@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Persona assistita di 85 anni che richiede assistenza in convivenza dal lunedì al sabato, dal 10 febbraio 2027 al 7 aprile 2027. Necessita di aiuto durante i pasti, per alzarsi dal letto o dalla sedia, per camminare in sicurezza e per vestirsi e svestirsi, oltre che di cura della casa, spesa e commissioni.",
+    "needs": [
+      "Aiuto durante i pasti",
+      "Aiuto ad alzarsi dal letto o dalla sedia",
+      "Aiuto a camminare in sicurezza",
+      "Cura della casa",
+      "Spesa e commissioni",
+      "Aiuto a vestirsi e svestirsi"
+    ],
+    "must_haves": [
+      "Rispetto dell'alimentazione halal",
+      "Rispetto dell'alimentazione vegetariana",
+      "Disponibilità alla convivenza",
+      "Disponibilità a fare da autista"
+    ],
+    "nice_to_haves": [
+      "Buona conoscenza della lingua italiana"
+    ],
+    "free_text_signals": [
+      "Preferisce pasti leggeri",
+      "È un po' sorda"
+    ]
+  }
+}

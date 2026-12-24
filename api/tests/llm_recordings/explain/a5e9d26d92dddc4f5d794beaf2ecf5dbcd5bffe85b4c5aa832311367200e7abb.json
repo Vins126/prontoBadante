@@ -1,0 +1,50 @@
+{
+  "prompt_version": "explain@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha assistito per anni una signora con Alzheimer e ha 15 anni di Sorveglianza, anche notturna.",
+          "Parla Italiano come Madrelingua e ha patente e auto per l'accompagnamento fuori casa.",
+          "Ha esperienza in Accompagnamento, Mobilizzazione e trasferimenti e Igiene e cura della persona.",
+          "Ha gestito Alimentazione halal e Vegana e ha qualifiche verificate in Primo soccorso."
+        ],
+        "weaknesses": [
+          "Abita a 38,1 km di distanza, da verificare per gli spostamenti dal lunedì al sabato dalle 09:00 alle 13:00.",
+          "Non indica esplicitamente il digiuno nel Ramadan, pur avendo gestito Alimentazione halal.",
+          "Non c'è indicazione esplicita di pasti leggeri nella sua cucina emiliana e italiana tradizionale."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Ha 14 anni di Alimentazione e preparazione dei pasti e 14 anni di Igiene e cura della persona.",
+          "Ha 18 anni di Sorveglianza, anche notturna, e 7 anni di Mobilizzazione e trasferimenti.",
+          "Ha patente e auto e dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia.",
+          "Abita a 22,5 km di distanza."
+        ],
+        "weaknesses": [
+          "Ha 0 anni di esperienza in Accompagnamento (visite, commissioni), pur avendo patente e auto.",
+          "Ha Italiano a livello intermedio.",
+          "Non menziona specificamente il digiuno nel Ramadan e non è indicata esperienza specifica con pasti leggeri."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Ha 16 anni di Accompagnamento (visite, commissioni) e ha patente con auto.",
+          "Ha 20 anni di Alimentazione e preparazione dei pasti e 11 anni di Igiene e cura della persona.",
+          "Ha 9 anni di esperienza con Demenza / Alzheimer e 4 anni di Sorveglianza, anche notturna.",
+          "Ha qualifiche verificate: Certificazione UNI 11766 e Primo soccorso, e abita a 20,6 km di distanza."
+        ],
+        "weaknesses": [
+          "Ha solo 2 anni di Mobilizzazione e trasferimenti per camminare in sicurezza.",
+          "Dichiara Italiano a livello Base.",
+          "Non c'è indicazione sul rispetto del digiuno nel Ramadan e nessuna indicazione esplicita di pasti leggeri."
+        ]
+      }
+    ]
+  }
+}

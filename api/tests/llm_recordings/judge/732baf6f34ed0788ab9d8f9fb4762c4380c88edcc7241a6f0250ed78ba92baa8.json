@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Copre Igiene personale con 12 anni di Igiene e cura della persona, ma non sono indicati Ricordare le medicine né Spesa e commissioni in modo esplicito."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 18 anni di Persona allettata e 12 anni di Igiene e cura della persona e ha lavorato in RSA come OSS, ma non è indicata esperienza specifica con una persona di 98 anni un po' sorda."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Ha Italiano a livello Fluente, che corrisponde all'Italiano dell'assistito di 98 anni."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La richiesta è di pasti leggeri e lei ha cucina emiliana, ma ha gestito Alimentazione halal e Vegetariana, quindi può adattarsi con qualche aggiustamento."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Non è indicata alcuna disponibilità sulla preghiera quotidiana richiesta, pur avendo gestito Alimentazione halal."
+    }
+  }
+}

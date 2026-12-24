@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Copre Mobilizzazione e trasferimenti per 19 anni, Compagnia e relazione per 7 anni e Demenza / Alzheimer per 15 anni, ma non dichiara Igiene personale."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 19 anni di Mobilizzazione e trasferimenti, 15 anni di Demenza / Alzheimer e 7 anni di Persona allettata."
+    },
+    "language": {
+      "score": 2,
+      "reason": "Dichiara Italiano a livello Base, mentre la richiesta prevede Comunicazione in italiano."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "Dichiara cucina mediterranea e ha gestito la dieta Senza carne di maiale, mentre la richiesta preferisce cucina emiliana."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "La richiesta non indica pratiche religiose da rispettare, quindi il criterio è neutrale."
+    }
+  }
+}

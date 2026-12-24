@@ -181,7 +181,11 @@ CAREGIVER: dict[str, dict[str, str]] = {
         "weaknesses": "Punti di debolezza",
     },
     # One row for each search in which she was compared with others, proposed or not.
-    "match_scores": {"scores": "Voti da 1 a 5", "distance_km": "Distanza (km)"},
+    "match_scores": {
+        "scores": "Voti da 1 a 5",
+        "distance_km": "Distanza (km)",
+        "relevant_years": "Anni di esperienza utili alla richiesta",
+    },
     # Of the same search. The notes are about the family.
     "matches": {
         "created_at": "Ricerca del",

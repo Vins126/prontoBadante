@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 3 anni in Alimentazione e preparazione dei pasti e 2 anni in Mobilizzazione e trasferimenti, a fronte di bisogni di aiuto durante i pasti e camminare in sicurezza, senza evidenza per la dieta vegana."
+    },
+    "experience": {
+      "score": 3,
+      "reason": "Ha qualche anno in situazioni simili, con 3 anni in Alimentazione e preparazione dei pasti e 2 anni in Mobilizzazione e trasferimenti per un assistito che necessita di aiuto durante i pasti e supporto per camminare."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Dichiara Italiano come Madrelingua e l'assistito ha come lingua Italiano."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "Dichiara cucina dell'Est Europa e nessuna dieta gestita risulta elencata, mentre la richiesta prevede dieta vegana e tanta verdura."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non sono indicate pratiche religiose da rispettare, quindi il criterio è neutrale."
+    }
+  }
+}

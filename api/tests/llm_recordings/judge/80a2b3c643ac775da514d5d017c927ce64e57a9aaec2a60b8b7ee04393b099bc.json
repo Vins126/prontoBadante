@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha cinque anni di Igiene e cura della persona e tredici anni di Accompagnamento (visite, commissioni) ed è precisa con i farmaci, ma non risultano preparazione dei pasti né aiuto per vestirsi e svestirsi."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha assistito per anni una signora con Alzheimer e ha cinque anni di Igiene e cura della persona, oltre a tredici anni di Accompagnamento (visite, commissioni)."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito parla Italiano e Inglese, mentre la candidata dichiara Italiano di livello Base e non dichiara Inglese."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La richiesta prevede pasti leggeri, mentre la candidata dichiara cucina emiliana e non dichiara esperienza con pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "La richiesta prevede preghiera quotidiana, ma la candidata non dichiara nulla sul rispetto della preghiera quotidiana."
+    }
+  }
+}

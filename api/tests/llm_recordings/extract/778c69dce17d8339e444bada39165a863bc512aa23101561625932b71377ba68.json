@@ -1,0 +1,25 @@
+{
+  "prompt_version": "extract@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistito di 94 anni con assistenza diurna dal lunedì al sabato dalle 09:00 alle 13:00, dal 26 gennaio al 23 febbraio 2027. Richiede accompagnamento fuori casa, supporto per camminare in sicurezza, preparazione dei pasti e aiuto a vestirsi e svestirsi.",
+    "needs": [
+      "Accompagnamento fuori casa",
+      "Camminare in sicurezza",
+      "Preparare i pasti",
+      "Vestirsi e svestirsi"
+    ],
+    "must_haves": [
+      "Disponibilità dal lunedì al sabato, 09:00-13:00",
+      "Disponibilità a fare da autista",
+      "Rispettare il digiuno nel Ramadan",
+      "Comunicazione in italiano"
+    ],
+    "nice_to_haves": [],
+    "free_text_signals": [
+      "Si alza spesso di notte",
+      "A volte non riconosce la casa",
+      "Abitudine a pasti leggeri"
+    ]
+  }
+}

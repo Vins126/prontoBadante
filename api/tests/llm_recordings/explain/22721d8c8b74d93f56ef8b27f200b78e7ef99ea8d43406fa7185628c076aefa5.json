@@ -1,0 +1,49 @@
+{
+  "prompt_version": "explain@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "La sua cucina è emiliana e italiana tradizionale, come la cucina emiliana richiesta.",
+          "Copre l'accompagnamento per visite e commissioni e l'igiene e cura della persona.",
+          "Dichiara di essere precisa con i farmaci.",
+          "Ha Italiano come madrelingua e ha assistito per anni una signora con Alzheimer."
+        ],
+        "weaknesses": [
+          "Abita a 40.9 km di distanza.",
+          "Nei dati non c'è indicazione sulla disponibilità a rispettare la messa la domenica."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Dichiara cucina emiliana e italiana tradizionale, in linea con la cucina emiliana richiesta.",
+          "Ha esperienza in accompagnamento per visite e commissioni e in igiene e cura della persona.",
+          "Dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia, come la messa la domenica.",
+          "Abita a 0.0 km di distanza e ha 18 anni di esperienza in esiti di ictus."
+        ],
+        "weaknesses": [
+          "Ha Italiano a livello Base, mentre si desidera una persona che parli bene italiano.",
+          "Non risulta esperienza nel ricordare le medicine.",
+          "Non risulta esperienza con cibi morbidi o frullati."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Copre l'accompagnamento per visite e commissioni, l'igiene e cura della persona e la preparazione dei pasti.",
+          "È precisa con i farmaci.",
+          "Parla italiano a livello madrelingua.",
+          "Ha 17 anni di accompagnamento e 19 anni di mobilizzazione e trasferimenti."
+        ],
+        "weaknesses": [
+          "La sua cucina è vegetariana rispetto alla cucina emiliana richiesta.",
+          "Non risulta esperienza con cibi morbidi o frullati.",
+          "Non risulta alcuna indicazione sulla disponibilità a rispettare la messa la domenica."
+        ]
+      }
+    ]
+  }
+}

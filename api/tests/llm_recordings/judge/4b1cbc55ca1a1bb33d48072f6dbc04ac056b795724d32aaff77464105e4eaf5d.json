@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Ha 15 anni di Mobilizzazione e trasferimenti, 10 anni di Igiene e cura della persona, 16 anni di Demenza / Alzheimer e 16 anni di Compagnia e relazione, coprendo tutti i bisogni dichiarati."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha lavorato in RSA come OSS e ha 16 anni in Demenza / Alzheimer e 15 anni in Mobilizzazione e trasferimenti, situazioni simili a orientamento e memoria e aiuto ad alzarsi."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Ha Italiano a livello Fluente, lingua dell'assistito Italiano."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La sua cucina è emiliana, italiana tradizionale, come richiesto, ma non risultano diete gestite per la dieta senza carne di maiale."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Non sono indicate pratiche religiose da rispettare nella richiesta, quindi il criterio è neutrale."
+    }
+  }
+}

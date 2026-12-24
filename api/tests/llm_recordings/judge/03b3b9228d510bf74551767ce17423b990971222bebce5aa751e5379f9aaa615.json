@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Copre accompagnamento, alimentazione e preparazione dei pasti e sorveglianza anche notturna da molti anni, ma la cura della casa ha solo 1 anno e tra le diete gestite non risultano Alimentazione kosher né dieta per diabete."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 18 anni di accompagnamento, 16 anni di alimentazione e preparazione dei pasti e 20 anni di esiti di ictus, ma dice di aver assistito per anni una signora con Alzheimer e non la stessa situazione richiesta."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano come madrelingua e Inglese a livello intermedio, mentre la persona assistita usa Italiano e Inglese e preferirebbe una persona che parli bene italiano."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La sua cucina dell'Est Europa è vegetariana e ha gestito la dieta vegana, in linea con tanta verdura in cucina, ma non risultano Alimentazione kosher né dieta per diabete."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non sono indicate pratiche religiose da rispettare e nel profilo non ci sono indicazioni esplicite contrarie."
+    }
+  }
+}

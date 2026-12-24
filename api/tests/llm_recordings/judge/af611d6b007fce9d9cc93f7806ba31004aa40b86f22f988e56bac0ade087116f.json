@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Ha 11 anni di Igiene e cura della persona, 18 anni di Sorveglianza, anche notturna, 2 anni di Accompagnamento e 17 anni di Demenza / Alzheimer per orientamento e memoria."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 17 anni di esperienza in Demenza / Alzheimer e 18 anni in Sorveglianza, anche notturna, oltre a 11 anni in Igiene e cura della persona."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano a livello Fluente, come la lingua della persona assistita."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Cucina italiana tradizionale e dell'Est Europa, ha 13 anni in Alimentazione e preparazione dei pasti e ha gestito Vegetariana, Alimentazione halal e Alimentazione kosher, senza indicazione specifica sui pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Nei dati non c'è indicazione sulla messa la domenica, pur avendo gestito Alimentazione halal e Alimentazione kosher."
+    }
+  }
+}

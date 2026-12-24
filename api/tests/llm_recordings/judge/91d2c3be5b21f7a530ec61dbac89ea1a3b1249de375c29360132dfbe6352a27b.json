@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Copre Mobilizzazione e trasferimenti da 11 anni e Igiene e cura della persona da 8 anni, ma ha 0 anni di Alimentazione e preparazione dei pasti per i cibi morbidi o frullati richiesti."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 11 anni di Mobilizzazione e trasferimenti e 8 anni di Igiene e cura della persona, ma 0 anni di Alimentazione e preparazione dei pasti."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano fluente e l'assistito parla Italiano, quindi hanno una lingua comune fluente."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è italiana tradizionale e mediterranea, vicina alla cucina emiliana richiesta, ma le diete gestite non includono cibi morbidi o frullati."
+    },
+    "religious_respect": {
+      "score": 1,
+      "reason": "Nei dati forniti non c'è alcuna indicazione sulla preghiera quotidiana da rispettare."
+    }
+  }
+}

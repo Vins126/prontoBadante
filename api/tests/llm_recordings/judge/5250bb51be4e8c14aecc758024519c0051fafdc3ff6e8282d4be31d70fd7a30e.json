@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 7 anni in Alimentazione e preparazione dei pasti e ha patente e auto per Spesa e commissioni, ma non risultano competenze dichiarate per Igiene personale, Vestirsi e svestirsi e Ricordare le medicine."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 17 anni in Mobilizzazione e trasferimenti, 14 anni in Esiti di ictus e ha assistito per anni una signora con Alzheimer, esperienza lunga ma non dichiarata per la stessa condizione dell'assistito di 98 anni."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito parla Italiano e Inglese, mentre la candidata dichiara Italiano di livello Base e non dichiara Inglese, quindi la lingua comune è solo di livello Base."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La richiesta prevede pasti leggeri e la candidata dichiara cucina vegetariana e diete gestite Per diabete e Senza glutine, compatibilità possibile ma con adattamento e senza dichiarazione specifica di pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "La richiesta prevede Preghiera quotidiana e Rispettare la preghiera quotidiana, ma nel profilo non risulta alcuna indicazione sulla preghiera quotidiana, quindi il dato manca e il voto è prudente."
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "prompt_version": "extract@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistito di 91 anni che richiede assistenza diurna dal lunedì al venerdì dalle 15:00 alle 19:00 a partire dal 15 gennaio 2027. Necessita di supporto per orientamento e memoria e per la preparazione dei pasti, con dieta per diabete e senza carne di maiale, in una casa con animali e senza fumo consentito.",
+    "needs": [
+      "Supporto per orientamento e memoria",
+      "Preparazione dei pasti"
+    ],
+    "must_haves": [
+      "Dieta per diabete",
+      "Senza carne di maiale",
+      "Disponibilità dal lunedì al venerdì dalle 15:00 alle 19:00",
+      "Comunicazione in italiano",
+      "Disponibilità a lavorare in presenza di animali domestici"
+    ],
+    "nice_to_haves": [],
+    "free_text_signals": [
+      "Preferisce pasti leggeri",
+      "Molto socievole",
+      "Diffida delle persone nuove all'inizio"
+    ]
+  }
+}

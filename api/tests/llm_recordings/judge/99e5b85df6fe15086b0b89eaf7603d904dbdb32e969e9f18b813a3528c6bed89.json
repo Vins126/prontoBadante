@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Ha 13 anni di Compagnia e relazione, 11 anni di Igiene e cura della persona, 16 anni di Accompagnamento (visite, commissioni), è precisa con i farmaci e dispone di patente e auto."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 20 anni di Alimentazione e preparazione dei pasti, 16 anni di Accompagnamento (visite, commissioni), 13 anni di Compagnia e relazione e 11 anni di Igiene e cura della persona."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito richiede comunicazione in italiano e la candidata ha Italiano di livello Base."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La dieta richiesta è vegana con tanta verdura, mentre la candidata cucina emiliana e italiana tradizionale e ha gestito solo Cibi morbidi o frullati e diete Per diabete."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Non risulta alcuna indicazione sulla disponibilità ad accompagnare alla messa la domenica mattina."
+    }
+  }
+}

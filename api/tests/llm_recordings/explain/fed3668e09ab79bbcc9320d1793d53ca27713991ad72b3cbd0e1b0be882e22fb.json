@@ -1,0 +1,47 @@
+{
+  "prompt_version": "explain@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha 8 anni di esperienza in Alimentazione e preparazione dei pasti e 5 anni in Accompagnamento per visite e commissioni.",
+          "Parla Italiano a livello Fluente.",
+          "Dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia.",
+          "Abita a 5,9 km."
+        ],
+        "weaknesses": [
+          "Non risulta esperienza specifica con pasti leggeri.",
+          "Non risulta esperienza specifica in convivenza con una persona di 78 anni."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Ha 15 anni di esperienza in Alimentazione e preparazione dei pasti e 10 anni in Accompagnamento per visite e commissioni.",
+          "Dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia, quindi anche il digiuno nel Ramadan richiesto.",
+          "Ha l'Attestato regionale assistente familiare verificato e non scaduto."
+        ],
+        "weaknesses": [
+          "Parla Italiano a livello Intermedio.",
+          "Non è indicata la preparazione di pasti leggeri."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Ha 13 anni di esperienza in Alimentazione e preparazione dei pasti e 2 anni in Accompagnamento per visite e commissioni.",
+          "Parla Italiano a livello Fluente.",
+          "Ha gestito Alimentazione halal, Alimentazione kosher e Vegetariana.",
+          "Ha il Primo soccorso verificato e non scaduto."
+        ],
+        "weaknesses": [
+          "Non è indicato esplicitamente che prepari pasti leggeri.",
+          "Non è indicato esplicitamente il digiuno nel Ramadan o l'accompagnamento alla messa.",
+          "Abita a 19,7 km."
+        ]
+      }
+    ]
+  }
+}

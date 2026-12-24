@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 5 anni di Mobilizzazione e trasferimenti, 4 anni di Accompagnamento (visite, commissioni), 4 anni di Sorveglianza, anche notturna e 5 anni di Igiene e cura della persona, ma la compagnia e l'ascolto non sono elencati tra le competenze."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha assistito per anni una signora con Alzheimer, ha 13 anni di Demenza / Alzheimer e 4 anni di Sorveglianza, anche notturna, a fronte di un bisogno di orientamento e memoria e di assistenza notturna."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano a livello Fluente e l'assistito parla Italiano."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è dell'Est Europa, mediterranea, ma non risultano diete gestite per l'alimentazione halal e i pasti leggeri richiesti, quindi serve un adattamento."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Ha scritto che rispetta le abitudini della casa e le pratiche religiose della famiglia, a fronte della preghiera quotidiana da rispettare."
+    }
+  }
+}

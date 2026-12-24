@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha esperienza in accompagnamento fuori casa, preparazione dei pasti, cura della casa, igiene e cura della persona e sorveglianza anche notturna, ma non risultano diete gestite per alimentazione kosher e per diabete."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha anni di esperienza in igiene e cura della persona, sorveglianza anche notturna e assistenza a una signora con Alzheimer, ma non è indicata esperienza specifica con una persona di 93 anni un po' sorda."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla italiano fluente, come preferito per la persona assistita che parla italiano e inglese."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è vegetariana, compatibile con l'uso di tanta verdura, ma non sono indicate diete gestite per alimentazione kosher e per diabete."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Non sono indicate pratiche religiose da rispettare e nel profilo non è indicata una disponibilità esplicita al riguardo."
+    }
+  }
+}

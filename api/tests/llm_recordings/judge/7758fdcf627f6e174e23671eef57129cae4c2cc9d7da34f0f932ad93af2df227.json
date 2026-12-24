@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 16 anni in Accompagnamento (visite, commissioni) e in Alimentazione e preparazione dei pasti, 14 anni in Cura della casa e ha gestito Cibi morbidi o frullati, ma non risultano pasti con alimentazione halal."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 16 anni di esperienza in Accompagnamento (visite, commissioni), Alimentazione e preparazione dei pasti e Demenza / Alzheimer e ha assistito per anni una signora con Alzheimer."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano a livello Fluente e l'assistito parla Italiano e Inglese, quindi hanno una lingua in comune a livello fluente."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La sua cucina è dell'Est Europa, vegetariana, ha gestito Cibi morbidi o frullati e Povera di sale, ma non risultano alimentazione halal, cucina emiliana o pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 1,
+      "reason": "Non risulta alcun dato sulla possibilità di rispettare la messa la domenica richiesta per l'assistito."
+    }
+  }
+}

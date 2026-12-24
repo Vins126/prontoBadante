@@ -1,0 +1,49 @@
+{
+  "prompt_version": "explain@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha 12 anni di esperienza in Demenza / Alzheimer, utile per orientamento e memoria.",
+          "Ha gestito alimentazione halal e vegana, compatibili con vegetariana e tanta verdura.",
+          "Ha Italiano di livello intermedio e l'assistito parla Italiano.",
+          "Ha Attestato regionale assistente familiare e Primo soccorso verificati e non scaduti."
+        ],
+        "weaknesses": [
+          "Non è indicata esperienza specifica in compagnia e ascolto.",
+          "Non è indicata la disponibilità a rispettare la messa la domenica.",
+          "La sua cucina non è descritta in dettaglio."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Ha 20 anni in Compagnia e relazione e 11 anni in Demenza / Alzheimer.",
+          "Ha gestito alimentazione vegana e senza carne di maiale.",
+          "Abita a 17,7 km.",
+          "Ha certificazione e primo soccorso verificati e non scaduti."
+        ],
+        "weaknesses": [
+          "Ha Italiano di livello base, mentre si desidera una persona che parli bene italiano.",
+          "Non è indicata l'alimentazione halal.",
+          "Non è indicata la disponibilità riguardo alla messa la domenica."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Ha 20 anni in Alimentazione e preparazione dei pasti e ha gestito alimentazione vegana.",
+          "Ha 12 anni in Compagnia e relazione e 4 anni in Demenza / Alzheimer.",
+          "Ha la qualifica di Operatore Socio-Sanitario verificata e non scaduta."
+        ],
+        "weaknesses": [
+          "Ha Italiano di livello base, mentre si desidera una persona che parli bene italiano.",
+          "Non è indicata l'alimentazione halal.",
+          "Non è indicata la disponibilità a rispettare la messa la domenica."
+        ]
+      }
+    ]
+  }
+}

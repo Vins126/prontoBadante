@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Ha 17 anni di Mobilizzazione e trasferimenti, 18 anni di Igiene e cura della persona, 20 anni di Alimentazione e preparazione dei pasti e 17 anni di Sorveglianza, anche notturna, per camminare in sicurezza, igiene personale, preparazione dei pasti e presenza di notte."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 20 anni di Alimentazione e preparazione dei pasti, 18 anni di Igiene e cura della persona e 17 anni di Mobilizzazione e trasferimenti, e ha assistito per anni una signora con Alzheimer."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito richiede Comunicazione in italiano e la candidata dichiara Italiano a livello Base."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è emiliana come richiesto, ma tra le diete gestite compaiono Cibi morbidi o frullati e Senza carne di maiale e non l'Alimentazione kosher richiesta."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non sono indicate pratiche religiose da rispettare."
+    }
+  }
+}

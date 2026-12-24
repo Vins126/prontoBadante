@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 12 anni in Compagnia e relazione e 4 anni in Demenza / Alzheimer per Compagnia e ascolto e Orientamento e memoria, ma non è indicata l'alimentazione halal."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 20 anni in Alimentazione e preparazione dei pasti, 12 anni in Compagnia e relazione e 4 anni in Demenza / Alzheimer, situazioni simili ai bisogni richiesti."
+    },
+    "language": {
+      "score": 2,
+      "reason": "Ha Italiano Base e Spagnolo Madrelingua, mentre l'assistito parla Italiano e si desidera una persona che parli bene italiano."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "Italiana tradizionale e vegetariana e Vegana sono compatibili con tanta verdura, ma non è indicata l'alimentazione halal richiesta."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Non è indicata alcuna disponibilità per rispettare la messa la domenica richiesta."
+    }
+  }
+}

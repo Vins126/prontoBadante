@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Copre Igiene e cura della persona, Alimentazione e preparazione dei pasti e Accompagnamento (visite, commissioni), ma non risultano Vestirsi e svestirsi né Ricordare le medicine."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 18 anni di Accompagnamento (visite, commissioni), 17 anni di Disabilità e 6 anni di Igiene e cura della persona, con esperienza anche con gli anziani."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Ha Italiano Madrelingua e l'assistito parla Italiano, quindi la comunicazione è pienamente possibile."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è italiana tradizionale e ha gestito Alimentazione kosher, Senza carne di maiale e Senza glutine, ma non risultano pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Non risulta alcuna indicazione sulla preghiera quotidiana, pur avendo gestito l'Alimentazione kosher, quindi manca un'indicazione esplicita di rispetto."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 5 anni di Accompagnamento (visite, commissioni), 15 anni di Cura della casa e 5 anni di Mobilizzazione e trasferimenti, ma 0 anni di Alimentazione e preparazione dei pasti richiesti per pasti leggeri, halal e cibi morbidi o frullati."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha lavorato in RSA come OSS e ha 5 anni di Accompagnamento (visite, commissioni) e 5 anni di Mobilizzazione e trasferimenti, con 15 anni di Cura della casa e 16 anni di Igiene e cura della persona, ma 0 anni di Alimentazione e preparazione dei pasti."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito parla Italiano e Inglese e la candidata ha Italiano di livello Base e Romeno Madrelingua, senza Inglese indicato tra le lingue conosciute."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è dell'Est Europa, emiliana come ama l'assistito, e ha gestito Alimentazione kosher, Povera di sale e Senza glutine, ma non risultano esperienze con Alimentazione halal, Cibi morbidi o frullati e pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Ha dichiarato Rispetto le abitudini della casa e le pratiche religiose della famiglia, a fronte della richiesta di messa la domenica per l'assistito."
+    }
+  }
+}

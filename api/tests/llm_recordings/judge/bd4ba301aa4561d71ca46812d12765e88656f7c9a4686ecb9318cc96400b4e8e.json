@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha esperienza in Accompagnamento (visite, commissioni), Mobilizzazione e trasferimenti, Cura della casa e Igiene e cura della persona, ma non risultano competenze per Ricordare le medicine e Compagnia e ascolto."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 18 anni di Mobilizzazione e trasferimenti, 11 anni di Accompagnamento (visite, commissioni) e ha lavorato in RSA come OSS assistendo per anni una signora con Alzheimer."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Ha Italiano a livello Fluente, come la lingua Italiano richiesta per l'assistita."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La sua cucina è mediterranea e ha gestito diete Per diabete e Senza carne di maiale, senza indicazioni su Dieta vegana, Cibi morbidi o frullati e cucina emiliana richieste."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non sono indicate pratiche religiose da rispettare, quindi il criterio è neutrale."
+    }
+  }
+}

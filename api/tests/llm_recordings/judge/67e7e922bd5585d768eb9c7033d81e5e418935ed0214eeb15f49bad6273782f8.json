@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha esperienza in Igiene e cura della persona, Alimentazione e preparazione dei pasti e Accompagnamento (visite, commissioni), ma non risultano Vestirsi e svestirsi né Ricordare le medicine."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha lavorato in RSA come OSS con 17 anni in Esiti di ictus, 15 anni in Persona allettata e 18 anni in Accompagnamento (visite, commissioni), senza esperienza specifica dichiarata per una persona di 98 anni."
+    },
+    "language": {
+      "score": 2,
+      "reason": "Ha Italiano a livello Base mentre l'assistito parla Italiano e Inglese e si richiede una persona che parli bene italiano."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La sua cucina è italiana tradizionale, mediterranea e ha gestito Alimentazione kosher, Per diabete e Vegana, compatibili con la richiesta di pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Non vi è alcuna indicazione nel profilo sul rispetto della preghiera quotidiana richiesta."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Copre accompagnamento per visite e commissioni, igiene e cura della persona e dichiara di essere precisa con i farmaci."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 7 anni di igiene e cura della persona, 2 anni di accompagnamento e ha assistito per anni una signora con Alzheimer."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Ha Italiano come madrelingua, come l'assistito che parla Italiano."
+    },
+    "habits": {
+      "score": 5,
+      "reason": "La sua cucina è emiliana e italiana tradizionale, come la cucina emiliana richiesta."
+    },
+    "religious_respect": {
+      "score": 1,
+      "reason": "Nei dati non c'è indicazione sulla disponibilità a rispettare la messa la domenica."
+    }
+  }
+}

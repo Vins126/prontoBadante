@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha Mobilizzazione e trasferimenti da 9 anni, Igiene e cura della persona da 5 anni, Accompagnamento da 6 anni, patente e auto e accetta animali in casa, ma non risulta competenza per ricordare le medicine."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 9 anni di Mobilizzazione e trasferimenti, 8 anni di Disabilità e 5 anni di Igiene e cura della persona, esperienze lunghe e simili ai bisogni richiesti."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Ha Italiano a livello Fluente e l'assistita ha Italiano come lingua, quindi la comunicazione può avvenire in modo fluente."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è dell'Est Europa, italiana tradizionale e le piace cucinare, ma non risultano esperienze con cibi morbidi o frullati o con tanta verdura."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Non sono indicate pratiche religiose da rispettare per l'assistita, quindi il criterio è neutrale e non pertinente."
+    }
+  }
+}

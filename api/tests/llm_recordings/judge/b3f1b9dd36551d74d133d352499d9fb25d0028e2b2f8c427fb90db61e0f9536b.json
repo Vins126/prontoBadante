@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha esperienza in Mobilizzazione e trasferimenti per aiutare ad alzarsi dal letto o dalla sedia, ma non risultano competenze dichiarate per vestirsi e svestirsi e per preparare pasti con cibi morbidi o frullati."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 19 anni di esperienza in Mobilizzazione e trasferimenti e 7 anni con Persona allettata, situazioni simili all'aiuto ad alzarsi richiesto."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito parla Italiano e Inglese e la candidata ha Italiano di livello Base, quindi la lingua in comune è presente ma limitata."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La candidata cucina mediterranea e ha gestito diete Povera di sale, Senza carne di maiale e Vegetariana, mentre è richiesta cucina emiliana con cibi morbidi o frullati, quindi serve adattamento."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Non risulta alcuna indicazione sulla preghiera quotidiana richiesta, quindi manca un elemento per confermare che possa rispettarla."
+    }
+  }
+}

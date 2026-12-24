@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha esperienza in mobilizzazione e trasferimenti, igiene e cura della persona e accompagnamento, ma non è indicata esperienza nel promemoria per assumere le medicine."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 13 anni di esperienza in mobilizzazione e trasferimenti e 11 anni in accompagnamento, ma solo 3 anni in igiene e cura della persona."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla italiano come madrelingua e l'assistita richiede conoscenza della lingua italiana."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Cucina mediterranea e ha gestito dieta vegetariana, adatta a una richiesta con tanta verdura, ma non sono indicati cibi morbidi o frullati."
+    },
+    "religious_respect": {
+      "score": 4,
+      "reason": "Dichiara di rispettare le pratiche religiose della famiglia, ma nella richiesta non sono indicate pratiche religiose specifiche da rispettare."
+    }
+  }
+}

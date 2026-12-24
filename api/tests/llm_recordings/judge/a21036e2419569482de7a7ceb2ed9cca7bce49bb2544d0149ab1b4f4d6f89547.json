@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha esperienza in accompagnamento e sorveglianza anche notturna, ma non risultano aiuto per vestirsi e svestirsi, cura della casa e preparazione di pasti con alimentazione kosher e per diabete."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha lavorato come Operatore Socio-Sanitario e ha 11 anni di accompagnamento e 17 anni di sorveglianza anche notturna, senza una condizione specifica indicata nella richiesta."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla italiano a livello madrelingua, lingua dell'assistito che preferirebbe una persona che parli bene italiano."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La sua cucina è emiliana e le piace cucinare, ma non risulta esperienza con alimentazione kosher, dieta per diabete e cucina con tanta verdura."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Non sono indicate pratiche religiose da rispettare nella richiesta e nessun dato della candidata riguarda questo aspetto."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha esperienza in Alimentazione e preparazione dei pasti, Mobilizzazione e trasferimenti, Cura della casa, Accompagnamento (visite, commissioni) e Igiene e cura della persona, ma manca indicazione sulla disponibilità alla convivenza."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 13 anni in Alimentazione e preparazione dei pasti, 11 anni in Igiene e cura della persona e 6 anni in Cura della casa, ma solo 2 anni in Mobilizzazione e trasferimenti."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Ha Italiano di livello Fluente, la stessa lingua indicata per la persona assistita."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Ha gestito Alimentazione halal e Vegetariana e cucina dell'Est Europa, italiana tradizionale, ma non è indicato che prepari pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non sono indicate pratiche religiose da rispettare."
+    }
+  }
+}

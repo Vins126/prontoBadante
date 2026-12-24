@@ -1,0 +1,29 @@
+{
+  "prompt_version": "extract@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistito di 89 anni richiede assistenza a ore dal lunedì al sabato dalle 09:00 alle 13:00 a partire dal 2027-02-04. Necessita di compagnia e ascolto, igiene personale, promemoria per le medicine e aiuto per spesa e commissioni, seguendo una dieta vegana.",
+    "needs": [
+      "Compagnia e ascolto",
+      "Igiene personale",
+      "Ricordare le medicine",
+      "Spesa e commissioni",
+      "Accompagnamento con auto"
+    ],
+    "must_haves": [
+      "Disponibilità dal lunedì al sabato 09:00-13:00",
+      "Disponibilità a fare da autista",
+      "Rispetto della dieta vegana",
+      "Comunicazione in italiano",
+      "Non fumare in casa"
+    ],
+    "nice_to_haves": [
+      "Accompagnamento alla messa la domenica mattina"
+    ],
+    "free_text_signals": [
+      "Va a messa la domenica mattina e vorrebbe essere accompagnata",
+      "Messa la domenica come pratica religiosa da rispettare",
+      "In cucina tanta verdura"
+    ]
+  }
+}

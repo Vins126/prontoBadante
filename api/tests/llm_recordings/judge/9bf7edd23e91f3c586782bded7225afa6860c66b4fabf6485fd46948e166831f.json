@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 14 anni in alimentazione e preparazione dei pasti, 15 anni in cura della casa, 14 anni in igiene e cura della persona e 18 anni in sorveglianza anche notturna, ma 0 anni in accompagnamento e nessuna esperienza dichiarata per alimentazione kosher e per diabete."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 18 anni in sorveglianza anche notturna, 15 anni in cura della casa e 14 anni in alimentazione e preparazione dei pasti, ma non risulta esperienza specifica con persona di 93 anni un po' sorda e con dieta per diabete."
+    },
+    "language": {
+      "score": 3,
+      "reason": "Ha italiano a livello intermedio, lingua presente tra quelle dell'assistito che preferirebbe una persona che parli bene italiano."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "Cucina italiana tradizionale e ha gestito solo senza carne di maiale, senza esperienza dichiarata per alimentazione kosher, per diabete e per cucina con tanta verdura."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia."
+    }
+  }
+}

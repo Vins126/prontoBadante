@@ -1,0 +1,21 @@
+{
+  "prompt_version": "extract@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Persona assistita di 91 anni richiede assistenza diurna dal lunedì al venerdì dalle 09:00 alle 17:00, dal 31 gennaio al 28 febbraio 2027. Necessita di aiuto durante i pasti e per l'igiene personale, segue una dieta vegana e halal ed è un po' sorda.",
+    "needs": [
+      "Aiuto durante i pasti",
+      "Igiene personale"
+    ],
+    "must_haves": [
+      "Rispetto della dieta vegana e halal dell'assistito"
+    ],
+    "nice_to_haves": [
+      "Persona che parli bene italiano"
+    ],
+    "free_text_signals": [
+      "Persona assistita un po' sorda",
+      "In cucina: tanta verdura"
+    ]
+  }
+}

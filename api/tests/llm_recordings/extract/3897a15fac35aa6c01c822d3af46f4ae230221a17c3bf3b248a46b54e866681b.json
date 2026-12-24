@@ -1,0 +1,30 @@
+{
+  "prompt_version": "extract@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistita di 84 anni che richiede assistenza in convivenza dal lunedì al sabato a partire dal 26 gennaio 2027. Necessita di aiuto per alzarsi dal letto o dalla sedia, vestirsi e svestirsi, ricordare le medicine, accompagnamento fuori casa, compagnia e cura della casa.",
+    "needs": [
+      "Accompagnamento fuori casa",
+      "Alzarsi dal letto o dalla sedia",
+      "Compagnia e ascolto",
+      "Cura della casa",
+      "Ricordare le medicine",
+      "Vestirsi e svestirsi"
+    ],
+    "must_haves": [
+      "Dieta vegana",
+      "Cibi morbidi o frullati",
+      "Parlare italiano",
+      "Ambiente senza fumo",
+      "Accettare la presenza di animali in casa"
+    ],
+    "nice_to_haves": [
+      "Conoscenza della cucina emiliana"
+    ],
+    "free_text_signals": [
+      "È molto socievole",
+      "Diffida delle persone nuove all'inizio",
+      "Abitudine alla cucina emiliana"
+    ]
+  }
+}

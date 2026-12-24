@@ -1,0 +1,27 @@
+{
+  "prompt_version": "extract@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Persona assistita di 93 anni richiede assistenza diurna dal lunedì al venerdì dalle 09:00 alle 12:00 a partire dal 2027-02-11. Necessita di aiuto per vestirsi e svestirsi, preparazione dei pasti, cura della casa, accompagnamento fuori casa e presenza di notte; in casa sono presenti animali e non è consentito fumare.",
+    "needs": [
+      "Aiuto per vestirsi e svestirsi",
+      "Preparazione dei pasti",
+      "Cura della casa",
+      "Accompagnamento fuori casa",
+      "Presenza e attenzione di notte"
+    ],
+    "must_haves": [
+      "Preparare pasti con alimentazione kosher",
+      "Preparare pasti adatti alla dieta per diabete",
+      "Rispettare il divieto di fumo in casa"
+    ],
+    "nice_to_haves": [
+      "Persona che parli bene italiano"
+    ],
+    "free_text_signals": [
+      "In cucina si usa tanta verdura",
+      "È un po' sorda",
+      "Preferirebbe una persona che parli bene italiano"
+    ]
+  }
+}

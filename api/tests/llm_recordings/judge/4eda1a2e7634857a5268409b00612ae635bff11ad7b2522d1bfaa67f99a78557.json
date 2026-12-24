@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "La candidata ha 8 anni in Alimentazione e preparazione dei pasti e 5 anni in Accompagnamento (visite, commissioni), coprendo aiuto durante i pasti e spesa e commissioni."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "La candidata ha 8 anni in Alimentazione e preparazione dei pasti e 5 anni in Accompagnamento (visite, commissioni), ma non risulta esperienza specifica in convivenza con una persona di 78 anni."
+    },
+    "language": {
+      "score": 5,
+      "reason": "L'assistito ha come lingua Italiano e la candidata dichiara Italiano di livello Fluente."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La candidata dichiara di rispettare le abitudini della casa e di aver gestito diete Vegana e Vegetariana, ma non risulta esperienza specifica con pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "La candidata dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia, a fronte della richiesta di rispettare il digiuno nel Ramadan."
+    }
+  }
+}

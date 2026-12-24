@@ -1,0 +1,48 @@
+{
+  "prompt_version": "explain@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha gestito alimentazione halal e alimentazione vegetariana.",
+          "Ha 13 anni in alimentazione e preparazione dei pasti e 11 anni in igiene e cura della persona.",
+          "Parla italiano fluente, come la persona assistita.",
+          "Ha certificazioni verificate e non scadute, tra cui il primo soccorso."
+        ],
+        "weaknesses": [
+          "Non è indicato che prepari pasti leggeri.",
+          "Manca l'indicazione sulla disponibilità alla convivenza.",
+          "Ha solo 2 anni in mobilizzazione e trasferimenti."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Ha 15 anni in alimentazione e preparazione dei pasti e 16 anni in igiene e cura della persona.",
+          "Ha svolto mobilizzazione e trasferimenti e accompagnamento per visite e commissioni, e ha patente e auto.",
+          "Ha l'attestato regionale assistente familiare verificato e non scaduto."
+        ],
+        "weaknesses": [
+          "Non ha indicato di aver gestito alimentazione halal, alimentazione vegetariana o pasti leggeri.",
+          "Non è indicata la cura della casa.",
+          "Dichiara italiano di livello intermedio."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Gestisce alimentazione halal e ha 17 anni in alimentazione e preparazione dei pasti.",
+          "Ha 11 anni in mobilizzazione e trasferimenti, 15 anni in accompagnamento e 7 anni in cura della casa.",
+          "Ha una certificazione verificata e non scaduta."
+        ],
+        "weaknesses": [
+          "Non risulta che abbia gestito alimentazione vegetariana né pasti leggeri.",
+          "Ha 0 anni in igiene e cura della persona per l'aiuto a vestirsi e svestirsi.",
+          "Dichiara italiano di livello base, sotto il livello intermedio richiesto."
+        ]
+      }
+    ]
+  }
+}

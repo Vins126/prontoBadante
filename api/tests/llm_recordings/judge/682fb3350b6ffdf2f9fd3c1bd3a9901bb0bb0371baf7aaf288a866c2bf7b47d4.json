@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "La candidata dichiara Sorveglianza, anche notturna e Accompagnamento, ma non dichiara competenze per Igiene personale, Vestirsi e svestirsi e Preparare i pasti."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "La candidata dichiara 19 anni di Compagnia e relazione, 17 anni di Sorveglianza, anche notturna e il lavoro in RSA come OSS, senza una condizione specifica indicata nella richiesta."
+    },
+    "language": {
+      "score": 5,
+      "reason": "La candidata dichiara Italiano Madrelingua e la richiesta prevede Comunicazione in italiano."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La candidata dichiara cucina emiliana e che le piace cucinare, ma non risulta esperienza dichiarata con l'Alimentazione kosher richiesta."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "La richiesta non indica pratiche religiose particolari e nel profilo della candidata non risultano indicazioni al riguardo."
+    }
+  }
+}

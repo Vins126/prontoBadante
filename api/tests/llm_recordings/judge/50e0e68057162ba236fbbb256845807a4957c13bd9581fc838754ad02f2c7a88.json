@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Ha 7 anni in Alimentazione e preparazione dei pasti, 14 anni in Mobilizzazione e trasferimenti e 7 anni in Compagnia e relazione, coprendo aiuto durante i pasti, camminare in sicurezza e compagnia e ascolto."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha lavorato in RSA come OSS e ha 14 anni in Mobilizzazione e trasferimenti, 7 anni in Alimentazione e preparazione dei pasti e 7 anni in Compagnia e relazione."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Ha Italiano con livello Fluente, corrispondente alla lingua Italiano dell'assistito."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "Ha cucina emiliana, mediterranea e ha gestito diete Per diabete e Senza glutine, senza indicazione della dieta Vegana richiesta con tanta verdura."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Non è indicata alcuna pratica religiosa da rispettare nella richiesta, quindi il criterio è neutrale."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha esperienza in accompagnamento, alimentazione e preparazione dei pasti, igiene e cura della persona e mobilizzazione e trasferimenti, ma non risulta esperienza nel ricordare le medicine."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 16 anni di esperienza in accompagnamento e alimentazione e 4 anni in mobilizzazione e trasferimenti e igiene e cura della persona."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Ha l'italiano fluente, lingua dell'assistito."
+    },
+    "habits": {
+      "score": 5,
+      "reason": "La sua cucina vegetariana è compatibile con la richiesta di tanta verdura e ha gestito cibi morbidi o frullati."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Non sono indicate pratiche religiose da rispettare nella richiesta."
+    }
+  }
+}

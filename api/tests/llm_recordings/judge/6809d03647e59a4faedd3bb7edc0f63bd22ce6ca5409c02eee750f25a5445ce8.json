@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Copre accompagnamento, mobilizzazione e trasferimenti, compagnia e relazione, cura della casa e igiene e cura della persona, ma non risulta la competenza nel ricordare le medicine."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 16 anni di esperienza in accompagnamento e alimentazione e preparazione dei pasti, 14 anni in cura della casa e ha assistito per anni una signora con Alzheimer, con 4 anni in mobilizzazione e trasferimenti e igiene e cura della persona."
+    },
+    "language": {
+      "score": 5,
+      "reason": "La candidata dichiara Italiano Fluente e l'assistita richiede di parlare Italiano."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La candidata cucina dell'Est Europa ed è vegetariana, mentre la richiesta prevede cucina emiliana e dieta vegana, e tra le diete gestite compaiono i cibi morbidi o frullati ma non la vegana."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Non sono indicate pratiche religiose da rispettare nella richiesta e nessun dato della candidata indica una posizione specifica al riguardo."
+    }
+  }
+}

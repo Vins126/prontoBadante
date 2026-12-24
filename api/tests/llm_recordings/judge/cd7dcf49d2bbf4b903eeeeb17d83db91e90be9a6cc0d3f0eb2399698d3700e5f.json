@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha esperienza in Accompagnamento (visite, commissioni) per 4 anni e in Alimentazione e preparazione dei pasti per 14 anni, ma non è indicata esperienza specifica in assistenza notturna."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 14 anni in Alimentazione e preparazione dei pasti e 10 anni in Persona allettata e Mobilizzazione e trasferimenti, ma non è indicata esperienza specifica in assistenza notturna."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano a livello Fluente e l'assistito ha come lingua Italiano, quindi la comunicazione è pienamente possibile."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Ha gestito Alimentazione halal, Vegana e Vegetariana e cucina emiliana, mediterranea, ma non è indicata esperienza specifica in pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 4,
+      "reason": "Ha gestito Alimentazione halal, ma non è indicato esplicitamente che possa sostenere il digiuno nel Ramadan richiesto."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 7 anni di Sorveglianza, anche notturna, 12 anni di Cura della casa, 5 anni di Mobilizzazione e trasferimenti e ha gestito la dieta Per diabete, ma non è dichiarata esperienza nell'aiuto durante i pasti."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 7 anni di Sorveglianza, anche notturna, 12 anni di Persona allettata e 20 anni di Igiene e cura della persona e ha lavorato in RSA."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Ha Italiano Fluente e l'assistito richiede Comunicazione in lingua italiana."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è mediterranea mentre è richiesta la cucina emiliana, quindi serve un adattamento pur avendo gestito la dieta Per diabete."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Non è indicato nulla sulla possibilità di rispettare la messa la domenica richiesta."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha esperienza in Mobilizzazione e trasferimenti, Igiene e cura della persona e Demenza / Alzheimer per alzarsi, igiene personale e orientamento e memoria, mentre per compagnia e ascolto risulta solo paziente e attenta."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 19 anni in Demenza / Alzheimer per orientamento e memoria, ma solo 2 anni in Mobilizzazione e trasferimenti e 3 anni in Igiene e cura della persona."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano come Madrelingua e l'assistito richiede Comunicazione in italiano."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La sua cucina è dell'Est Europa rispetto alla cucina emiliana richiesta e manca esperienza dichiarata nella dieta senza carne di maiale, pur avendo 3 anni in Alimentazione e preparazione dei pasti."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "La richiesta non indica pratiche religiose da rispettare, quindi non emerge un elemento specifico da sostenere."
+    }
+  }
+}

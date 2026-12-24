@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Copre Accompagnamento fuori casa, Cura della casa, Alimentazione e preparazione dei pasti, Sorveglianza anche notturna e Igiene e cura della persona per Vestirsi e svestirsi, ma tra le diete gestite risulta solo Alimentazione kosher e non la dieta per diabete."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 20 anni di Igiene e cura della persona, 17 anni di Alimentazione e preparazione dei pasti e 10 anni di Sorveglianza anche notturna, ma solo 2 anni di Accompagnamento."
+    },
+    "language": {
+      "score": 5,
+      "reason": "La persona assistita parla Italiano e la candidata dichiara Italiano a livello Madrelingua."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La candidata cucina mediterranea e ha gestito Alimentazione kosher, compatibile con tanta verdura, ma non risulta esperienza con la dieta per diabete."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non sono indicate pratiche religiose da rispettare e nel profilo non emerge un elemento specifico su questo punto."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 12 anni in Demenza a supporto di orientamento e memoria e ha gestito Alimentazione halal e Vegana, ma non è indicata esperienza specifica in compagnia e ascolto."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 12 anni di esperienza in Demenza / Alzheimer e 10 anni in Esiti di ictus, situazioni simili ai bisogni di orientamento e memoria."
+    },
+    "language": {
+      "score": 3,
+      "reason": "Ha Italiano di livello Intermedio e l'assistito parla Italiano, quindi la lingua in comune è a livello intermedio."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Ha gestito Alimentazione halal e Vegana, compatibili con vegetariana e tanta verdura, ma la sua cucina dell'Est Europa non è descritta in dettaglio."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Nel profilo non è indicata alcuna informazione sulla disponibilità a rispettare la messa la domenica."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 15 anni di Compagnia e relazione, 14 anni di Igiene e cura della persona, è precisa con i farmaci e ha patente e auto, ma Accompagnamento (visite, commissioni) risulta con 0 anni di esperienza."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 15 anni di esperienza in Compagnia e relazione, 14 anni in Igiene e cura della persona e 14 anni in Alimentazione e preparazione dei pasti, ma 0 anni in Accompagnamento (visite, commissioni)."
+    },
+    "language": {
+      "score": 3,
+      "reason": "Ha Italiano a livello Intermedio, la lingua indicata per l'assistito."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La cucina dichiarata è italiana tradizionale e risulta solo Senza carne di maiale tra le diete gestite, senza indicazione di esperienza con la dieta Vegana e con tanta verdura."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Dichiara di rispettare le pratiche religiose della famiglia, in linea con la richiesta della messa la domenica."
+    }
+  }
+}

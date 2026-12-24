@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 11 anni di Igiene e cura della persona e 7 anni di Accompagnamento (visite, commissioni) e 12 anni di Sorveglianza, anche notturna, ma non è indicata esperienza nel ricordare le medicine."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 12 anni di Sorveglianza, anche notturna ed è abituata ai turni di notte, con 11 anni di Igiene e cura della persona."
+    },
+    "language": {
+      "score": 2,
+      "reason": "Dichiara Italiano a livello Base mentre l'assistito parla Italiano, quindi non risulta un livello intermedio."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La richiesta indica cucina emiliana mentre dichiara cucina dell'Est Europa e italiana tradizionale, quindi serve qualche adattamento."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non è indicata alcuna pratica religiosa da rispettare, quindi il criterio è neutrale."
+    }
+  }
+}

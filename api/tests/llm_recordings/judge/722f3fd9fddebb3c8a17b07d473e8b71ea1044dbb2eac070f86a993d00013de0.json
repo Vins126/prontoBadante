@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Copre la mobilizzazione per camminare in sicurezza, l'igiene e cura della persona, l'alimentazione e la preparazione dei pasti e la sorveglianza anche notturna, ma vestirsi e svestirsi non è elencato tra le competenze."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 15 anni di mobilizzazione e trasferimenti e 10 anni di igiene e cura della persona e ha lavorato in RSA come OSS con gli anziani."
+    },
+    "language": {
+      "score": 3,
+      "reason": "L'assistito richiede comunicazione in italiano e la candidata dichiara italiano a livello intermedio."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è italiana tradizionale, compatibile con adattamento alla cucina emiliana, ma le diete gestite comprendono solo alimentazione halal e non alimentazione kosher."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non sono indicate pratiche religiose particolari da rispettare, quindi la situazione è neutrale."
+    }
+  }
+}

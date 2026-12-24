@@ -1,0 +1,21 @@
+{
+  "prompt_version": "explain@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha 16 anni di Accompagnamento (visite, commissioni) e 9 anni di Demenza / Alzheimer.",
+          "Ha gestito la dieta Per diabete e ha 20 anni di Alimentazione e preparazione dei pasti.",
+          "Ha patente e auto e 4 anni di Sorveglianza, anche notturna.",
+          "Si trova a 11.6 km."
+        ],
+        "weaknesses": [
+          "Condivide solo l'Italiano a livello Base e non risulta l'Inglese, mentre l'assistito usa Inglese e Italiano.",
+          "Non risulta alcuna indicazione sulla disponibilità a rispettare il digiuno nel Ramadan richiesto per l'assistito."
+        ]
+      }
+    ]
+  }
+}

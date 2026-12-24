@@ -139,4 +139,6 @@ class MatchScore(Base):
         ForeignKey("caregivers.id", ondelete="CASCADE"), primary_key=True, index=True
     )
     distance_km: Mapped[float] = mapped_column(Double)  # not rounded: it breaks ties
+    # Years in the skills the request needs, it breaks the ties that are left. 0: older search.
+    relevant_years: Mapped[int] = mapped_column(SmallInteger, server_default="0")
     scores: Mapped[dict[str, int]] = mapped_column(JSONB)  # {criterion: 1..5}

@@ -1,0 +1,20 @@
+{
+  "prompt_version": "extract@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistito di 82 anni che richiede assistenza in convivenza dal lunedì al sabato a partire dall'11 febbraio 2027. Necessita di aiuto durante i pasti, supporto per camminare in sicurezza e compagnia e ascolto.",
+    "needs": [
+      "Aiuto durante i pasti",
+      "Camminare in sicurezza",
+      "Compagnia e ascolto"
+    ],
+    "must_haves": [
+      "Rispetto della dieta vegana",
+      "Rispetto del divieto di fumo in casa"
+    ],
+    "nice_to_haves": [],
+    "free_text_signals": [
+      "Abitudini in cucina: tanta verdura"
+    ]
+  }
+}

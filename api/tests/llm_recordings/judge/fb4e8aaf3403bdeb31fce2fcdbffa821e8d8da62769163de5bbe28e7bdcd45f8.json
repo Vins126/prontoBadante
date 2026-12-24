@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Ha 7 anni in Alimentazione e preparazione dei pasti e 15 anni in Igiene e cura della persona, coprendo Aiuto durante i pasti e Igiene personale richiesti."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 15 anni in Igiene e cura della persona e 7 anni in Alimentazione e preparazione dei pasti e ha assistito per anni una signora, ma non risulta esperienza specifica con persona un po' sorda."
+    },
+    "language": {
+      "score": 3,
+      "reason": "Parla Italiano a livello Intermedio, mentre l'assistito ha come lingua Italiano e non risulta una conoscenza fluente."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina dell'Est Europa, mediterranea può adattarsi a tanta verdura, ma ha gestito solo Alimentazione kosher e non risultano dieta vegana e halal."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Non sono indicate pratiche religiose da rispettare nella richiesta e la candidata non dichiara esplicitamente di poterle rispettare, quindi la valutazione è neutrale."
+    }
+  }
+}

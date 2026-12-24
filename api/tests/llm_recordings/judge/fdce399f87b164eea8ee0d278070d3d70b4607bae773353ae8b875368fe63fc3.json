@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha competenze in Alimentazione e preparazione dei pasti, Sorveglianza anche notturna e Mobilizzazione e trasferimenti, ma non sono dichiarate competenze per Igiene personale e Vestirsi e svestirsi."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 14 anni in Sorveglianza anche notturna e 11 anni in Persona allettata, ma solo 1 anno in Mobilizzazione e trasferimenti e 3 anni in Alimentazione e preparazione dei pasti."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito ha come lingua Italiano e la candidata dichiara Italiano di livello Base, mentre è richiesta Comunicazione in italiano."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La candidata dichiara cucina italiana tradizionale a fronte di cucina emiliana richiesta e ha gestito Alimentazione halal e Povera di sale, senza dichiarare Alimentazione kosher."
+    },
+    "religious_respect": {
+      "score": 4,
+      "reason": "La candidata dichiara di rispettare le pratiche religiose della famiglia, ma non dichiara esperienza specifica con Alimentazione kosher."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Ha Compagnia e relazione per 12 anni, Igiene e cura della persona per 7 anni, Accompagnamento (visite, commissioni) per 2 anni, è precisa con i farmaci e ha patente e auto per compagnia, igiene, medicine, spesa e accompagnamento con auto."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 12 anni in Compagnia e relazione e 7 anni in Igiene e cura della persona e ha assistito per anni una signora, esperienza lunga con situazioni simili ma senza una condizione specifica indicata nella richiesta."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano a livello Madrelingua e l'assistito richiede Comunicazione in italiano, quindi la lingua in comune è piena."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Ha già gestito l'alimentazione Vegana pur cucinando emiliana e italiana tradizionale, quindi è in gran parte compatibile con la dieta vegana e con tanta verdura."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Nessun dato indica esperienza o disponibilità per accompagnare alla messa la domenica mattina, quindi manca un'indicazione esplicita di poter rispettare la pratica religiosa della domenica."
+    }
+  }
+}

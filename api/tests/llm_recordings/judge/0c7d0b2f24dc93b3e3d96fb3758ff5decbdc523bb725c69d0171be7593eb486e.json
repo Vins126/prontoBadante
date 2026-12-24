@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Copre la mobilizzazione per camminare in sicurezza con 11 anni di esperienza e la compagnia e relazione con 2 anni, ma ha 0 anni in alimentazione e preparazione dei pasti."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 11 anni di mobilizzazione e trasferimenti, 20 anni di esiti di ictus e 8 anni di igiene e cura della persona, oltre alla qualifica di OSS."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Ha italiano a livello fluente e l'assistito ha come lingua l'italiano."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è italiana tradizionale e mediterranea e ha gestito la dieta vegetariana, ma non risulta la dieta vegana richiesta con tanta verdura."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non sono indicate pratiche religiose da rispettare."
+    }
+  }
+}

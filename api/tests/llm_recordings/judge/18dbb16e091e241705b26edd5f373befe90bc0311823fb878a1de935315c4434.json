@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Copre l'aiuto ad alzarsi con Mobilizzazione e trasferimenti da 15 anni, il vestirsi con Igiene e cura della persona da 10 anni e i pasti con Alimentazione e preparazione dei pasti da 2 anni, senza diete gestite indicate per cibi morbidi o frullati."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha esperienza lunga in situazioni simili con Mobilizzazione e trasferimenti da 15 anni, Igiene e cura della persona da 10 anni e qualifica di Operatore Socio-Sanitario, ma solo 2 anni in Alimentazione e preparazione dei pasti."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano a livello Fluente, una delle lingue parlate dall'assistito."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La sua cucina emiliana e italiana tradizionale corrisponde alla cucina emiliana richiesta, ma non risultano diete gestite per cibi morbidi o frullati."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Non ci sono informazioni che indichino il rispetto della preghiera quotidiana richiesta, quindi la valutazione è prudente."
+    }
+  }
+}

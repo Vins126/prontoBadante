@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 5 anni in Mobilizzazione e trasferimenti e 16 anni in Igiene e cura della persona per alzarsi e vestirsi, ma 0 anni in Alimentazione e preparazione dei pasti per i cibi morbidi o frullati richiesti."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha lavorato in RSA come OSS e ha 16 anni in Igiene e cura della persona e 5 anni in Mobilizzazione e trasferimenti, ma 0 anni in Alimentazione e preparazione dei pasti."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito parla Italiano e Inglese, mentre la candidata ha Italiano di livello Base e Romeno Madrelingua senza Inglese dichiarato."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Dichiara cucina emiliana come richiesto, ma non risultano tra le diete gestite i cibi morbidi o frullati richiesti."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia, come richiesto per la preghiera quotidiana."
+    }
+  }
+}

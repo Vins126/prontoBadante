@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Ha 18 anni di Mobilizzazione e trasferimenti, 6 anni di Demenza, 5 anni di Igiene e cura della persona e 4 anni di Compagnia e relazione, con patente e auto, coprendo alzarsi, camminare, vestirsi, orientamento e memoria, compagnia e spesa e commissioni."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 18 anni di Mobilizzazione e trasferimenti, 9 anni di Disabilità e 6 anni di Demenza, esperienza lunga e specifica per aiutare ad alzarsi, camminare in sicurezza e per orientamento e memoria."
+    },
+    "language": {
+      "score": 3,
+      "reason": "Parla Italiano a livello Intermedio e Spagnolo Madrelingua, mentre l'assistito parla Italiano e Inglese, quindi la lingua in comune è l'Italiano a livello intermedio."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Ha gestito Alimentazione halal e ha 10 anni di Alimentazione e preparazione dei pasti con cucina mediterranea, ma i pasti leggeri richiesti non sono dichiarati esplicitamente."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia, come richiesto per la preghiera quotidiana."
+    }
+  }
+}

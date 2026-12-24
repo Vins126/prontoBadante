@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 13 anni di Mobilizzazione e trasferimenti e 3 anni di Igiene e cura della persona, ma non sono dichiarate esperienze con cibi morbidi o frullati per la preparazione dei pasti."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 13 anni di Mobilizzazione e trasferimenti, 7 anni in Esiti di ictus e 3 anni di Igiene e cura della persona, ma non è dichiarata una condizione specifica dell'assistito corrispondente."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano come Madrelingua, una delle lingue parlate dall'assistito insieme all'Inglese."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "Ha cucina mediterranea e ha gestito diete Per diabete e Vegetariana, diverse dalla cucina emiliana e dai cibi morbidi o frullati richiesti, pur affermando Rispetto le abitudini della casa."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Afferma Rispetto le abitudini della casa e le pratiche religiose della famiglia, in relazione alla preghiera quotidiana richiesta."
+    }
+  }
+}

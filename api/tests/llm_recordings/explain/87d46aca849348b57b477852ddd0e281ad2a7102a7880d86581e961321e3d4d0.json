@@ -1,0 +1,47 @@
+{
+  "prompt_version": "explain@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha 19 anni in Alimentazione e preparazione dei pasti e 10 anni in Igiene e cura della persona.",
+          "Parla Italiano a livello Madrelingua e ha le qualifiche verificate di Operatore Socio-Sanitario e Primo soccorso.",
+          "Dichiara di rispettare le pratiche religiose della famiglia, in linea con la messa la domenica.",
+          "Si trova a 0,0 km."
+        ],
+        "weaknesses": [
+          "Non risulta esperienza dichiarata per la dieta povera di sale.",
+          "Non risulta esperienza dichiarata per i pasti con tanta verdura."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Ha 8 anni in Alimentazione e preparazione dei pasti e 18 anni in Igiene e cura della persona.",
+          "Parla Italiano a livello Fluente e ha le qualifiche verificate e non scadute, tra cui il Primo soccorso.",
+          "Dichiara di rispettare le pratiche religiose della famiglia e ha 5 anni di Accompagnamento, in linea con l'accompagnamento a messa la domenica.",
+          "Ha gestito le diete Vegana e Vegetariana e dichiara che le piace cucinare e rispetta le abitudini della casa."
+        ],
+        "weaknesses": [
+          "Non risulta esperienza con la dieta povera di sale.",
+          "Si trova a 24,1 km."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Ha 12 anni in Alimentazione e preparazione dei pasti e 13 anni in Igiene e cura della persona.",
+          "Parla Italiano a livello Fluente e ha una qualifica verificata e non scaduta.",
+          "Ha 11 anni in Accompagnamento (visite, commissioni).",
+          "Si trova a 0,0 km."
+        ],
+        "weaknesses": [
+          "Non risulta esperienza con la dieta povera di sale e con tanta verdura.",
+          "Non risulta un'indicazione esplicita sulla messa la domenica, da verificare sul rispetto della pratica."
+        ]
+      }
+    ]
+  }
+}

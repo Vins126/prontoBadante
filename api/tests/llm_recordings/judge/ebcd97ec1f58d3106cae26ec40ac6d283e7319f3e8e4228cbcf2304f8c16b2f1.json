@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 6 anni in Mobilizzazione e trasferimenti, 14 anni in Alimentazione e preparazione dei pasti e 4 anni in Igiene e cura della persona, coprendo i bisogni di alzarsi, preparare i pasti e vestirsi."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha assistito per anni una signora con Alzheimer e ha 6 anni in Mobilizzazione e trasferimenti, esperienza lunga ma non specifica per la condizione richiesta."
+    },
+    "language": {
+      "score": 2,
+      "reason": "Parla Italiano a livello Base e Portoghese come madrelingua, mentre l'assistito parla Italiano e Inglese, quindi la lingua comune è solo a livello Base."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La sua cucina è dell'Est Europa, mediterranea, diversa dalla cucina emiliana richiesta, e non risultano diete gestite per cibi morbidi o frullati."
+    },
+    "religious_respect": {
+      "score": 1,
+      "reason": "Nel profilo non c'è alcuna indicazione sul rispetto della preghiera quotidiana richiesta per l'assistito."
+    }
+  }
+}

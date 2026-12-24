@@ -1,0 +1,47 @@
+{
+  "prompt_version": "explain@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha 17 anni di esperienza in Demenza / Alzheimer e ha assistito per anni una signora con Alzheimer.",
+          "Ha esperienza in accompagnamento fuori casa, igiene personale e sorveglianza anche notturna.",
+          "Parla Italiano con livello Fluente.",
+          "Si trova a 0.0 km di distanza."
+        ],
+        "weaknesses": [
+          "Non ci sono informazioni sulla messa la domenica richiesta."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Ha 12 anni di esperienza in demenza e Alzheimer e 18 anni in igiene e cura della persona.",
+          "Ha esperienza in accompagnamento fuori casa e sorveglianza anche notturna.",
+          "Parla italiano fluente.",
+          "Dichiara di rispettare le pratiche religiose della famiglia, inclusa la messa la domenica."
+        ],
+        "weaknesses": [
+          "Si trova a 43.2 km di distanza.",
+          "Non è indicata esplicitamente esperienza con pasti leggeri."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Ha 17 anni di esperienza in Demenza / Alzheimer e 18 anni in Sorveglianza, anche notturna.",
+          "Ha esperienza in igiene e cura della persona e in accompagnamento fuori casa.",
+          "Parla Italiano a livello Fluente.",
+          "Ha 13 anni in Alimentazione e preparazione dei pasti."
+        ],
+        "weaknesses": [
+          "Si trova a 28.9 km di distanza.",
+          "Non c'è indicazione sulla messa la domenica.",
+          "Non è indicata esperienza specifica con pasti leggeri."
+        ]
+      }
+    ]
+  }
+}

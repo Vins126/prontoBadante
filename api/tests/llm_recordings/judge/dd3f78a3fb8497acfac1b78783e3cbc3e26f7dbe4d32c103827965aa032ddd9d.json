@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Copre l'accompagnamento fuori casa con esperienza in Accompagnamento e patente e auto, la mobilizzazione per camminare in sicurezza, l'igiene e cura della persona per vestirsi e svestirsi e la cucina italiana tradizionale per preparare i pasti."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha assistito per anni una signora con Alzheimer e ha 15 anni di Sorveglianza, anche notturna, esperienza lunga e specifica per chi a volte non riconosce la casa e si alza spesso di notte."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano come Madrelingua, la lingua dell'assistito."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La sua cucina emiliana e italiana tradizionale è in gran parte compatibile con i pasti leggeri e ha gestito Alimentazione halal e Vegana, pur senza indicazione esplicita di pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 4,
+      "reason": "Ha gestito Alimentazione halal, indicazione di rispetto delle pratiche alimentari religiose, ma non indica esplicitamente il digiuno nel Ramadan."
+    }
+  }
+}

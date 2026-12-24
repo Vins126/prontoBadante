@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha esperienza in mobilizzazione e trasferimenti, compagnia e relazione, accompagnamento per commissioni e sorveglianza anche notturna, ma solo due anni in demenza per orientamento e memoria."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha nove anni di sorveglianza anche notturna, undici anni di compagnia e relazione e ha lavorato in RSA come OSS, con quattro anni di mobilizzazione e trasferimenti."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla italiano fluente, lingua indicata tra quelle dell'assistito, e polacco madrelingua."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Ha gestito alimentazione halal e ha tredici anni di esperienza in alimentazione e preparazione dei pasti, senza indicazione esplicita sui pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Non ci sono informazioni esplicite sulla preghiera quotidiana, mentre risulta esperienza nella gestione dell'alimentazione halal."
+    }
+  }
+}

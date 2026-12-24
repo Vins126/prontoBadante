@@ -12,7 +12,9 @@ it creates and wipes (the data you work on stays untouched), runs every request 
 pipeline and saves each reply under api/tests/llm_recordings/<prompt>/<sha256>.json.
 It also records request 0 again with `E2E_WEIGHTS` active: the I1 end-to-end test changes the
 weights that way and matches that request, and the new ranking changes the explain prompt.
-Commit the new files. Recordings contain no personal data: prompts are anonymised.
+Answers already in the folder are reused, so an interrupted run resumes at no extra cost: after a
+prompt change delete the old files first, then commit the new ones. Recordings contain no personal
+data: prompts are anonymised.
 """
 
 import uuid
@@ -69,6 +71,9 @@ def main() -> None:
     use_recording_database()
     load_all(generate(42, 200, 30), _municipalities(), now=datetime.now(UTC))
     with Session(get_engine()) as session:
+        # The weights survive the wipe, and an earlier run left E2E_WEIGHTS active.
+        session.execute(update(ScoringWeights).values(is_active=ScoringWeights.version == 1))
+        session.commit()
         ids = session.scalars(select(CareRequest.id).order_by(CareRequest.created_at)).all()
         for i, request_id in enumerate(ids, start=1):
             request = session.get(CareRequest, request_id)

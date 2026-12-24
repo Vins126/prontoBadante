@@ -1,0 +1,22 @@
+{
+  "prompt_version": "extract@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistito di 91 anni richiede assistenza diurna dal lunedì al sabato dalle 09:00 alle 13:00, dal 09/02/2027 al 09/03/2027. Necessita di accompagnamento fuori casa, supporto per orientamento e memoria e presenza di notte, con dieta per diabete, servizio di autista e rispetto del digiuno nel Ramadan.",
+    "needs": [
+      "Accompagnamento fuori casa",
+      "Orientamento e memoria",
+      "Presenza e attenzione di notte",
+      "Dieta per diabete"
+    ],
+    "must_haves": [
+      "Disponibilità a svolgere il servizio di autista",
+      "Comunicazione in italiano e inglese",
+      "Rispettare il digiuno nel Ramadan dell'assistito"
+    ],
+    "nice_to_haves": [],
+    "free_text_signals": [
+      "L'assistito osserva il digiuno nel Ramadan"
+    ]
+  }
+}
