@@ -354,6 +354,7 @@ test("3. the operator runs the match, the caregiver says yes, the operator sends
   await startMatch(operator, REQUEST_FOR_PLACEMENT);
   const main = operator.locator("main:visible");
 
+  // The recorded answers of the real model, not the rules of the demo.
   await expect(
     main.getByText("Proposta generata con AI: verifica prima di inviare."),
   ).toBeVisible();
@@ -574,6 +575,11 @@ test("5. nobody fits: the operator proposes the closest caregiver and edits the 
   await operator.waitForURL((next) => next.href !== before && next.pathname.includes("/match/"));
   const found = await (await operator.request.get(`${url}/alternatives`)).json();
   expect(found.matching_now).toBeGreaterThan(0);
+
+  // Nobody recorded answers for the edited request: the demo judges it by rules, and says so.
+  await expect(main.getByText(/scritti da regole fisse/)).toBeVisible({ timeout: 60_000 });
+  await expect(main.getByRole("button", { name: /^Scegli / }).first()).toBeVisible();
+  await expectNoSeriousA11yViolations(operator, "proposals written by rules");
 });
 
 test("2. a caregiver applies and the operator approves the application", async ({

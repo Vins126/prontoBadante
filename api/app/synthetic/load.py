@@ -7,7 +7,7 @@ Demo staff accounts: admin@example.org / operatore@example.org, password from DE
 
 import os
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from argon2 import PasswordHasher
@@ -76,6 +76,9 @@ WIPE_ORDER = [
 
 # Namespace of the synthetic ids (uuid5): same seed, same ids on every load.
 SYNTHETIC_NAMESPACE = uuid.UUID("6f1c2a3e-8a52-4f0b-9d0e-5b7a1c2d3e4f")
+
+
+BETWEEN_REQUESTS = timedelta(hours=5)
 
 
 def ensure_active_weights(session: Session) -> None:
@@ -155,16 +158,21 @@ def load_all(
             # recordings only match the prompts they were recorded from.
             cg.id = uuid.uuid5(SYNTHETIC_NAMESPACE, f"caregiver-{i}")
             cg.status = CaregiverStatus(row["status"])
-            cg.privacy_accepted_at = now
+            # Applications of the last weeks still to review, the others from the last months.
+            waiting = cg.status is CaregiverStatus.CANDIDATE
+            applied = now - timedelta(days=i % 14 if waiting else 30 + i)
+            cg.created_at = cg.privacy_accepted_at = applied
             cg.ccnl_level = row["ccnl_level"]
-            if cg.status is not CaregiverStatus.CANDIDATE:
+            if not waiting:
                 # An operator checks the titles before approving (caregivers/review.py).
                 for qualification in cg.qualifications:
                     qualification.verified_by = operator.id
-                    qualification.verified_at = now
+                    qualification.verified_at = applied + timedelta(days=7)
             s.add(cg)
         for i, form in enumerate(data["requests"]):
-            req = request_from_form(CareRequestIn.model_validate(form), now)
+            # Arrived over the last days, not all in the same minute.
+            arrived = now - BETWEEN_REQUESTS * (len(data["requests"]) - 1 - i)
+            req = request_from_form(CareRequestIn.model_validate(form), arrived)
             req.id = uuid.uuid5(SYNTHETIC_NAMESPACE, f"request-{i}")
             s.add(req)
     print(

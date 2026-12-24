@@ -51,9 +51,10 @@ docker compose up --build
 ```
 
 App su http://localhost:3000, API su http://localhost:8000/docs, email di prova su
-http://localhost:8025. Se la porta 3000 è occupata, cambia `WEB_PORT` nel `.env`. L'AI usa
-risposte registrate, valide solo per le richieste di esempio: per abbinare una richiesta scritta
-da te servono `LLM_MODE=live` e una chiave OpenRouter. Regole di lavoro e comandi: [AGENTS.md](AGENTS.md).
+http://localhost:8025. Se la porta 3000 è occupata, cambia `WEB_PORT` nel `.env`. Non serve
+nessuna chiave: le richieste di esempio usano risposte registrate dal modello vero, quelle scritte da
+te sono valutate da regole fisse e la pagina lo dice. Per usare sempre il modello vero servono
+`LLM_MODE=live` e una chiave OpenRouter. Regole di lavoro e comandi: [AGENTS.md](AGENTS.md).
 
 Al riavvio resta tutto: account con la loro 2FA, richieste, badanti ed email. Per ripartire dai soli
 dati demo (**cancella** ciò che hai inserito):

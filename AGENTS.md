@@ -31,7 +31,9 @@ Full design (Italian): [docs/design.md](docs/design.md). Diagrams: [docs/diagram
 | Production stack, encrypted backups, releases, alerts | done, not on a real server yet | #94, #95 |
 | Erasure after 12 / 6 months (`api/app/retention.py`) | done | #67 |
 | Data copy and erasure on request (`api/app/personal_data/`) | done | #96 |
-| Everything else, in order | todo | #115 |
+| Voice assistant on the phone, simulated in the browser | done, no real number | #112, ADR 0011 |
+| Demo without a key: any request is matched | done | #168 |
+| Everything else, in order | done | #115 |
 
 Live progress: [docs/PROGRESS.md](docs/PROGRESS.md). Update it in every PR.
 

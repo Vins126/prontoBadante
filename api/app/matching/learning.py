@@ -24,6 +24,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import get_engine
+from app.llm.demo import SIMULATED_MODEL
 from app.matching.criteria import DEFAULT_WEIGHTS, MAX_SCORE, MIN_SCORE, SoftCriterion
 from app.matching.shadow import FEATURES, ModelFile
 from app.models import Match, MatchCandidate, PastOutcome, ScoringWeights
@@ -101,7 +102,8 @@ def load_cases(session: Session) -> list[Case]:
             Match.follow_up_status,
         )
         .join(Match, Match.selected_candidate_id == MatchCandidate.id)
-        .where(Match.outcome.is_not(None))
+        # Answers written by rules in the demo teach nothing.
+        .where(Match.outcome.is_not(None), Match.model != SIMULATED_MODEL)
         .order_by(Match.created_at, Match.id)
     )
     found = [

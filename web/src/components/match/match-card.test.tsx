@@ -138,6 +138,16 @@ describe("MatchCard", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(message);
   });
 
+  it.each([
+    ["demo:rules", 1],
+    ["meta/muse-ember-1.1", 0],
+  ])("says when no AI judged the search: %s", async (model, notices) => {
+    stubApi(async () => jsonResponse(makeMatch({ model })));
+    render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);
+    await screen.findByRole("table", { name: "Confronto tra le badanti proposte" });
+    expect(screen.queryAllByText(/scritti da regole fisse/)).toHaveLength(notices);
+  });
+
   it("compares the candidates in one table, in rank order, without a favourite", async () => {
     stubApi(async () => jsonResponse(makeMatch()));
     const { container } = render(<MatchCard requestId={REQUEST_ID} matchId={MATCH_ID} />);

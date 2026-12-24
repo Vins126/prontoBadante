@@ -32,6 +32,8 @@ import { WhyNotHer } from "./why-not-her";
 import { RequestRecap } from "./request-recap";
 
 const POLL_MS = 2000;
+/** `SIMULATED_MODEL` in api/app/llm/demo.py: no AI judged this search. */
+const SIMULATED_MODEL = "demo:rules";
 
 export interface MatchCardProps {
   requestId: string;
@@ -219,7 +221,7 @@ export function MatchCard({ requestId, matchId, jobId }: MatchCardProps) {
           className="rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
         >
           {match.error?.startsWith("MissingRecordingError")
-            ? "L'intelligenza artificiale è in modalità dimostrativa e conosce solo le richieste di esempio. Per cercare una badante per questa richiesta, chi gestisce il sistema deve attivare la modalità reale (LLM_MODE=live)."
+            ? "L'intelligenza artificiale è in modalità dimostrativa e conosce solo le richieste di esempio. Per cercare una badante per questa richiesta, chi gestisce il sistema deve attivare la modalità demo (LLM_MODE=demo) o quella reale (LLM_MODE=live)."
             : "La ricerca non è andata a buon fine. Torna alla richiesta e avviala di nuovo."}
         </p>
       ) : null}
@@ -393,7 +395,9 @@ function ProposalView({
     <div className="flex flex-col gap-5">
       <p className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-950">
         <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        Proposta generata con AI: verifica prima di inviare.
+        {match.model === SIMULATED_MODEL
+          ? "Dimostrazione: giudizi e spiegazioni scritti da regole fisse, non dall'AI. Verifica prima di inviare."
+          : "Proposta generata con AI: verifica prima di inviare."}
       </p>
 
       {match.outcome === "declined" ? (

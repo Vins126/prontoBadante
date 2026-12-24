@@ -2,6 +2,18 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-24: the demo matches any request without a key (#168)
+- `LLM_MODE=demo`, now the default of `.env.example`: a request with recorded answers uses them, any other
+  is judged by fixed rules on the same rubric (`api/app/matching/simulated.py`) and its page says that no
+  AI judged it. Tests, evals and CI stay on `replay`, where a missing recording is an error.
+- Those answers teach nothing to the learned ranking, also after an erasure.
+- Demo requests and applications arrive over the last weeks, no longer all in the same minute.
+- The summary of a request also shows cooking habits and religious practices to respect.
+- Dependabot no longer proposes a Python newer than 3.12 for the image.
+- New README screenshots: the texts no longer carry English codes.
+- Checked: all 30 requests by rules, and an edited request from form to proposals in Chromium.
+- **Not verified:** how close the rules come to the model. They are a stand-in, not measured.
+
 ## 2026-12-24: first live evaluation of the matching (#93)
 - Nine runs of the 17 cases on Muse Ember 1.1, three for each version of #72, 1.65 USD: table, failures and
   limits in [eval/README.md](../eval/README.md#latest-results).
