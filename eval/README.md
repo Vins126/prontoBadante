@@ -16,10 +16,8 @@ Spec: `docs/specs/D4-eval-set.md`.
 
 ## Status
 
-The case set, metrics, faithfulness judge and scratch-schema loading are ready, and so are the
-LLM client and the matching pipeline they call. **No live run has happened yet** (#93): it
-needs an OpenRouter key and costs money. That is why the results table below is empty; the
-replay fixture is not a result.
+Run on Muse Ember 1.1 nine times on 2026-12-24, before and after #72: see
+[Latest results](#latest-results).
 
 ## Validate the cases (no LLM, no database)
 
@@ -79,6 +77,14 @@ Use `--case CASE_ID` (repeatable) to run a subset. A subset run is still
 appended with its case list in `per_case`, so partial runs stay distinguishable
 from full ones.
 
+`--max-cost USD` starts no other case once that much is spent (the case under way finishes, a few
+cents at most). A case the model could not answer is listed under `not_scored` with its error: the
+metrics cover the scored cases, and the table says how many.
+
+The same run without a local setup: the **Matching evals** workflow (`.github/workflows/eval.yml`),
+started by hand from the Actions tab. It needs the repository secret `LLM_API_KEY`, refuses a cap
+above 2 USD, never runs on a pull request, and shows the table row in its summary.
+
 ## How to read the metrics
 
 - **hit@3**: mean recall@3 of `must_include_top3`. For the empty-result case it
@@ -108,11 +114,43 @@ prompt means bumping `FAITHFULNESS_PROMPT_VERSION` in `run_eval.py`.
 
 ## Latest results
 
-No live run yet (#93, see Status above).
+2026-12-24, Muse Ember 1.1 (`meta/muse-ember-1.1`) for the pipeline and for the judge, weights v1, all 17
+cases scored in every run. *Expected first* counts the 16 cases that have one. One line per run, with
+the detail of every case, in [`results.jsonl`](results.jsonl).
 
-| Date | Model | Prompts | Weights | hit@3 | MRR | Violations | Faithfulness | Cost USD |
-|---|---|---|---|---|---|---|---|---|
-| - | - | - | - | - | - | - | - | - |
+| Code | Prompts | hit@3 | MRR | Expected first | Violations | Claims supported | Cost USD |
+|---|---|---|---|---|---|---|---|
+| 1f3e389 | 1 | 1.00 | 0.94 | 14/16 | 0 | 78% (65 of 295 not) | 0.17 |
+| 1f3e389 | 1 | 0.96 | 0.91 | 13/16 | 1 | 85% (44 of 301 not) | 0.17 |
+| 1f3e389 | 1 | 0.98 | 0.94 | 14/16 | 1 | 82% (53 of 287 not) | 0.17 |
+| 9b3c6cd | 2 | 0.96 | 0.84 | 11/16 | 1 | 90% (31 of 302 not) | 0.19 |
+| 9b3c6cd | 2 | 0.98 | 0.78 | 9/16 | 0 | 91% (25 of 288 not) | 0.18 |
+| 9b3c6cd | 2 | 0.96 | 0.81 | 10/16 | 0 | 88% (34 of 292 not) | 0.19 |
+| cce3530 | 2 | 0.96 | 0.97 | 15/16 | 0 | 92% (25 of 295 not) | 0.20 |
+| cce3530 | 2 | 0.96 | 1.00 | 16/16 | 1 | 93% (20 of 292 not) | 0.19 |
+| cce3530 | 2 | 0.96 | 0.97 | 15/16 | 1 | 92% (24 of 304 not) | 0.20 |
+
+- `1f3e389`: before #72, prompts with internal codes.
+- `9b3c6cd`: the new prompts alone (a commit of #169, squashed). Explanations closer to the data, first
+  choice worse.
+- `cce3530`: the code of #169 as merged. What the family did not ask about scores 3 for everybody, and
+  ties go by relevant experience (ADR 0003).
+
+What still fails, in the three runs of `cce3530`:
+
+- `hourly-short-period-01`, 3 of 3: one expected caregiver stays out of the first three, and in 2 of 3
+  the first place goes to a caregiver who should come after.
+- `intimate-care-preference-01`, 2 of 3: a man enters the first three although the family prefers a
+  woman. It is a preference, not a filter, and moves 5 points out of 100; one step in the skills moves
+  6.25.
+- `diet-halal-01`, 1 of 3: the third expected caregiver stays out of the first three.
+
+How far to trust these numbers:
+
+- The cases are invented, and the two fixes came from looking at these same cases: part of the gain may
+  not carry over to new ones.
+- The judge of the claims is the same model that wrote them, so read it as a comparison between versions.
+- Runs of the same code differ by one or two cases: compare three runs, not one.
 
 ## Notes
 

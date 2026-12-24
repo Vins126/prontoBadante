@@ -33,6 +33,7 @@ import csv
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 import uuid
@@ -53,6 +54,7 @@ import yaml  # noqa: E402  (transitive via uvicorn[standard]; see eval/README.md
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator  # noqa: E402
 
 from app.llm.client import Prompt  # noqa: E402
+from app.llm.errors import LlmError  # noqa: E402
 from app.matching.criteria import DEFAULT_WEIGHTS  # noqa: E402
 from app.models.enums import CaregiverStatus, LlmPurpose, RequestStatus  # noqa: E402
 from app.schemas.caregivers import CaregiverApplicationIn  # noqa: E402
@@ -860,6 +862,18 @@ def _outcome_from_match(session: Any, loaded: LoadedCase, match: Any) -> Pipelin
     )
 
 
+def _spent(session: Any) -> tuple[float, bool]:
+    """What the calls of one case cost, failed ones included; False when a price is missing."""
+    from sqlalchemy import select
+
+    from app.models import LlmCall
+
+    session.rollback()
+    calls = session.execute(select(LlmCall.cost_usd, LlmCall.success)).all()
+    known = all(cost is not None for cost, success in calls if success)
+    return sum(float(cost) for cost, _ in calls if cost is not None), known
+
+
 def _judge_cost(session: Any) -> float | None:
     """Sum eval_judge llm_calls costs in the scratch schema, if logged there."""
     from sqlalchemy import select
@@ -880,6 +894,17 @@ def _judge_cost(session: Any) -> float | None:
 # --------------------------------------------------------------------------
 
 
+def _commit() -> str | None:
+    """Short hash of the code under test, with `+` when files were changed after it."""
+    command = ["git", "-C", str(EVAL_DIR), "describe", "--always", "--exclude=*", "--dirty=+"]
+    try:
+        # A fixed command, with no input from outside.
+        done = subprocess.run(command, capture_output=True, text=True, check=True)  # noqa: S603
+        return done.stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
 @dataclass
 class RunSummary:
     mode: str
@@ -891,11 +916,16 @@ class RunSummary:
     cost_usd: float | None
     per_case: list[CaseResult] = field(default_factory=list)
     judge_llm_calls: int = 0
+    # Cases without a result: the error that stopped them, or the spending cap.
+    not_scored: dict[str, str] = field(default_factory=dict)
+    # The rules of the ranking change without a new prompt version: the commit tells them apart.
+    commit: str | None = field(default_factory=lambda: _commit())
     date: str = field(default_factory=lambda: datetime.now(UTC).isoformat(timespec="seconds"))
 
     def as_dict(self) -> dict[str, Any]:
         return {
             "date": self.date,
+            "commit": self.commit,
             "mode": self.mode,
             "model": self.model,
             "judge_model": self.judge_model,
@@ -904,8 +934,35 @@ class RunSummary:
             "metrics": self.metrics,
             "cost_usd": self.cost_usd,
             "judge_llm_calls": self.judge_llm_calls,
+            "not_scored": self.not_scored,
             "per_case": [result.as_dict() for result in self.per_case],
         }
+
+    def markdown_row(self) -> str:
+        """The row of this run for the results table of eval/README.md."""
+        m = self.metrics
+        cost = "unknown" if self.cost_usd is None else f"{self.cost_usd:.3f}"
+        cells = [
+            self.date[:10],
+            self.model,
+            ", ".join(p for p in self.prompt_versions if p != FAITHFULNESS_PROMPT_VERSION),
+            f"v{self.weights_version}",
+            f"{len(self.per_case)}/{len(self.per_case) + len(self.not_scored)}",
+            *(
+                "-" if m.get(key) is None else f"{m[key]:.2f}"
+                for key in ("hit_at_3", "mrr", "expected_first_accuracy")
+            ),
+            str(m.get("exclusion_violations", "-")),
+            "-" if m.get("faithfulness") is None else f"{m['faithfulness']:.2f}",
+            cost,
+        ]
+        return f"| {' | '.join(cells)} |"
+
+
+RESULTS_HEADER = (
+    "| Date | Model | Prompts | Weights | Cases | hit@3 | MRR | Expected first | Violations "
+    "| Faithfulness | Cost USD |\n|---|---|---|---|---|---|---|---|---|---|---|"
+)
 
 
 def _replay_session() -> Any:
@@ -929,6 +986,7 @@ def run_cases(
     keep_scratch: bool = False,
     judge_client: LlmClientLike | None = None,
     pipeline_callable: Callable[..., Any] | None = None,
+    max_cost: float | None = None,
 ) -> RunSummary:
     if mode not in {"replay", "live"}:
         raise EvalError(f"unknown mode {mode!r} (expected replay or live)")
@@ -941,6 +999,7 @@ def run_cases(
     weights_versions: set[int | None] = set()
     costs: list[float] = []
     cost_unknown = False
+    not_scored: dict[str, str] = {}
     judge_calls = 0
     judge_model = os.environ.get("LLM_MODEL", "meta/muse-ember-1.1")
 
@@ -975,19 +1034,32 @@ def run_cases(
             judge_model = str(getattr(judge_client, "model", judge_model))
         active = _active_weights(database_url)
         weights_version, weights = active if active else (1, None)
+        spent = 0.0
         for case in cases:
+            if max_cost is not None and spent >= max_cost:
+                not_scored[case.id] = f"not run: spending cap of {max_cost} USD reached"
+                continue
             with scratch_schema(database_url, keep=keep_scratch) as session:
                 loaded = load_case_into_session(
                     session, case, weights_version=weights_version, weights=weights
                 )
                 session.commit()
-                # The pipeline logs its calls where `session` lives: the scratch schema.
-                match = run_pipeline(session, loaded.request_id)
-                session.commit()
-                outcome = _outcome_from_match(session, loaded, match)
-                client = judge_client or _live_llm_client(session.get_bind())
-                judge_model = str(getattr(client, "model", judge_model))
-                faithfulness = judge_faithfulness(client, case, outcome)
+                try:
+                    # The pipeline logs its calls where `session` lives: the scratch schema.
+                    match = run_pipeline(session, loaded.request_id)
+                    session.commit()
+                    outcome = _outcome_from_match(session, loaded, match)
+                    client = judge_client or _live_llm_client(session.get_bind())
+                    judge_model = str(getattr(client, "model", judge_model))
+                    faithfulness = judge_faithfulness(client, case, outcome)
+                except LlmError as exc:
+                    # Reported, not hidden, and the cases already paid for are kept.
+                    not_scored[case.id] = f"{type(exc).__name__}: {exc}"[:300]
+                    cost, known = _spent(session)
+                    spent += cost
+                    costs.append(cost)
+                    cost_unknown = cost_unknown or not known
+                    continue
                 if outcome.ranked:
                     judge_calls += 1
                     judge_cost = _judge_cost(session)
@@ -1005,7 +1077,13 @@ def run_cases(
                     cost_unknown = True
                 else:
                     costs.append(outcome.cost_usd)
+                cost, known = _spent(session)
+                spent += cost
+                if max_cost is not None and not known:
+                    spent = max_cost  # a cap means nothing when prices are missing: stop here
 
+    if not results:
+        raise EvalError(f"no case could be scored: {not_scored}")
     prompt_versions.append(FAITHFULNESS_PROMPT_VERSION)
     return RunSummary(
         mode=mode,
@@ -1017,6 +1095,7 @@ def run_cases(
         cost_usd=None if cost_unknown else round(sum(costs), 6),
         per_case=results,
         judge_llm_calls=judge_calls,
+        not_scored=not_scored,
     )
 
 
@@ -1064,6 +1143,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--no-append", action="store_true", help="do not append anywhere, even in live mode"
     )
+    parser.add_argument(
+        "--max-cost",
+        type=float,
+        default=None,
+        metavar="USD",
+        help="live mode: start no other case once this much is spent",
+    )
+    parser.add_argument(
+        "--summary-file", type=Path, default=None, help="append a Markdown table of the run"
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -1074,6 +1163,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             recordings_dir=args.recordings_dir,
             database_url=args.database_url,
             keep_scratch=args.keep_scratch,
+            max_cost=args.max_cost,
         )
     except EvalError as exc:
         print(f"eval: {exc}", file=sys.stderr)
@@ -1084,6 +1174,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         target = args.results_file or RESULTS_FILE
         append_result(summary, target)
         appended_to = str(target)
+
+    if args.summary_file:
+        lines = [RESULTS_HEADER, summary.markdown_row(), ""]
+        lines += [f"- Not scored: `{case}`, {why}" for case, why in summary.not_scored.items()]
+        with args.summary_file.open("a", encoding="utf-8") as handle:
+            handle.write("\n".join(lines) + "\n")
 
     output = summary.as_dict()
     output["results_appended_to"] = appended_to

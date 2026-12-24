@@ -2,13 +2,22 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-24: first live evaluation of the matching (#93)
+- Nine runs of the 17 cases on Muse Ember 1.1, three for each version of #72, 1.65 USD: table, failures and
+  limits in [eval/README.md](../eval/README.md#latest-results).
+- `eval/run_eval.py --max-cost` stops before the next case once the budget is spent, and lists the cases
+  not scored. Each run records its commit.
+- Manual workflow `eval.yml`, at most 2 USD a run. It needs the `LLM_API_KEY` repository secret.
+- **Not verified:** the workflow on GitHub, because the secret is not there; faithfulness with a judge
+  other than the model under test.
+
 ## 2026-12-24: explanations in plain Italian, order no longer by chance (#72)
 - The model reads the wording of the web forms, and judgements in words, instead of codes and numbers. No
   code, field name or score is left in the 242 new recorded answers: a test reads them all.
 - Three evals before and three after showed a worse first choice with the new prompts (30 of 48, it was
   41). Two causes, both chance, fixed in code: what the family did not ask about now scores 3 for
   everybody, and ties go by relevant experience instead of by identifier (migration 0019, ADR 0003).
-  Then 46 of 48. The table is coming with #93.
+  Then 46 of 48.
 - The reason of the qualifications names them: it said "verified and not expired" about everyone.
 - Every active or busy demo caregiver has a verified main qualification; none had.
 - `app.matching.record` resumes without paying twice, and starts from the default weights.
