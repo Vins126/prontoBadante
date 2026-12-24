@@ -340,6 +340,15 @@ export function buildRequestHighlights(request: CareRequestOut, now: Date = new 
   if (notes.length > 0) {
     highlights.push(`Indicazioni pratiche: ${notes.join("; ")}.`);
   }
+  // In the family's own words. The proposals are judged on these too.
+  if (recipient.cooking_habits) {
+    highlights.push(`Abitudini in cucina: ${recipient.cooking_habits}`);
+  }
+  if (recipient.religious_practices_to_respect) {
+    highlights.push(
+      `Pratiche religiose da rispettare: ${recipient.religious_practices_to_respect}`,
+    );
+  }
 
   if (request.requester.prefers_phone_call) {
     highlights.push("Il richiedente preferisce essere contattato telefonicamente.");

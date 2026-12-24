@@ -23,3 +23,6 @@ updates:
       # Python 3.12 is a project decision (AGENTS.md, section 3): 3.12.x patches only.
       - dependency-name: python
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # Its name when the image comes from public.ecr.aws, as in api/Dockerfile.
+      - dependency-name: docker/library/python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

@@ -15,12 +15,13 @@ from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, exists, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.addresses import caregiver_point, point_of
 from app.config import get_settings
 from app.llm import LlmClient, LlmOutputError
+from app.llm.demo import SIMULATED_MODEL
 from app.matching import anonymise, labels, shadow
 from app.matching.commitments import commitments_of
 from app.matching.criteria import DEFAULT_WEIGHTS, SoftCriterion
@@ -39,6 +40,7 @@ from app.models import (
     CareRecipient,
     CareRequest,
     Job,
+    LlmCall,
     Match,
     MatchCandidate,
     MatchScore,
@@ -63,7 +65,8 @@ MAX_JUDGED = 12
 REFS = ("A", "B", "C")
 NEUTRAL_SCORE = 3
 
-# Only to pre-rank candidates before the judge (never a filter, never a score).
+# To pre-rank candidates before the judge (never a filter, never a score of the real matching), and
+# for the answers by rules of the demo without a key (simulated.py).
 NEED_SKILL: dict[FunctionalNeed, Skill] = {
     FunctionalNeed.PERSONAL_HYGIENE: Skill.PERSONAL_CARE,
     FunctionalNeed.DRESSING: Skill.PERSONAL_CARE,
@@ -279,7 +282,7 @@ def _qualifications_reason(caregiver: Caregiver, today: date) -> str:
 def _pinned_today() -> date | None:
     """MATCHING_TODAY, only where prompts must match recordings: never with a live model."""
     settings = get_settings()
-    return settings.matching_today if settings.llm_mode in ("replay", "record") else None
+    return settings.matching_today if settings.llm_mode in ("replay", "record", "demo") else None
 
 
 def judge_pool(
@@ -409,6 +412,8 @@ def execute_match(
         for c in candidates
     )
     match.status = MatchStatus.COMPLETED
+    if _simulated(session, match_id):
+        match.model = SIMULATED_MODEL
     match.candidates_after_filters = pool.candidates_after_filters
     match.completed_at = datetime.now(UTC)
     request = session.get(CareRequest, pool.request_id)
@@ -420,6 +425,15 @@ def execute_match(
     shadow.log_ranking(match_id, candidates, pool.weights)
     progress(100, "Completato")
     return match
+
+
+def _simulated(session: Session, match_id: uuid.UUID) -> bool:
+    """Some answers came from rules, not from a model: the page of the match says so."""
+    return bool(
+        session.scalar(
+            select(exists().where(LlmCall.match_id == match_id, LlmCall.model == SIMULATED_MODEL))
+        )
+    )
 
 
 def fail_match(session: Session, match_id: uuid.UUID, error: str) -> None:

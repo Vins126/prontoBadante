@@ -10,6 +10,7 @@ from pathlib import Path
 from app.config import get_settings
 from app.llm.calllog import CallLogger, DbCallLogger, MemoryCallLogger
 from app.llm.client import LlmClient, Prompt
+from app.llm.demo import DemoClient
 from app.llm.errors import LlmError, LlmOutputError, LlmTransportError, MissingRecordingError
 from app.llm.openrouter import OpenRouterClient
 from app.llm.replay import RecordingClient, ReplayClient
@@ -31,12 +32,16 @@ __all__ = [
 
 
 def get_llm_client(logger: CallLogger | None = None) -> LlmClient:
-    """Client for the configured LLM_MODE: live, replay (default, CI) or record."""
+    """Client for the configured LLM_MODE: live, replay (default, CI), demo or record."""
     settings = get_settings()
     logger = logger or DbCallLogger()
     recordings = Path(settings.llm_recordings_dir)
     if settings.llm_mode == "replay":
         return ReplayClient(recordings, logger)
+    if settings.llm_mode == "demo":
+        from app.matching import simulated  # it needs this package: imported when it is ready
+
+        return DemoClient(recordings, logger, simulated.answer)
 
     def live() -> OpenRouterClient:
         key = settings.llm_api_key.get_secret_value()
@@ -56,4 +61,4 @@ def get_llm_client(logger: CallLogger | None = None) -> LlmClient:
         return live()
     if settings.llm_mode == "record":
         return RecordingClient(live(), recordings)
-    raise LlmError(f"unknown LLM_MODE {settings.llm_mode!r} (live | replay | record)")
+    raise LlmError(f"unknown LLM_MODE {settings.llm_mode!r} (live | replay | demo | record)")

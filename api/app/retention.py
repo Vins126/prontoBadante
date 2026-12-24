@@ -26,6 +26,7 @@ from sqlalchemy.orm import Session
 from app.audit import audit
 from app.auth.passwords import email_key_of
 from app.db import get_engine
+from app.llm.demo import SIMULATED_MODEL
 from app.matching.caregiver_ask import ensure_not_reserved
 from app.matching.commitments import commitments_of
 from app.matching.outcome_errors import MatchTransitionConflictError
@@ -117,7 +118,7 @@ def _clean_audit(session: Session, ids: list[uuid.UUID], user_id: uuid.UUID | No
 def _keep_outcome(session: Session, request: CareRequest, match: Match) -> None:
     """The numbers of an answer, before the caregiver or the family goes."""
     chosen = next((c for c in match.candidates if c.id == match.selected_candidate_id), None)
-    if match.outcome is None or chosen is None:
+    if match.outcome is None or chosen is None or match.model == SIMULATED_MODEL:
         return
     session.add(
         PastOutcome(

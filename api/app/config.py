@@ -31,7 +31,8 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr = SecretStr("")
     llm_model: str = "meta/muse-ember-1.1"  # ADR 0006
     llm_timeout_s: float = 60.0
-    llm_mode: str = "replay"  # live | replay (recorded responses, used in CI) | record
+    # live | replay (recorded responses, used in CI) | demo (recorded, else by rules) | record
+    llm_mode: str = "replay"
     llm_recordings_dir: str = str(API_DIR / "tests" / "llm_recordings")
     llm_max_output_retries: int = 2  # re-asks after invalid JSON (3 attempts in total)
     llm_max_transport_retries: int = 3  # backoff on network errors, 429 and 5xx
