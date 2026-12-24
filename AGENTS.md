@@ -24,7 +24,7 @@ Full design (Italian): [docs/design.md](docs/design.md). Diagrams: [docs/diagram
 | Families: form API, magic link, guided web form | done | C1-C3, #105 |
 | Street search on our own map server | done | ADR 0007 |
 | Matching: LLM client, filters + decision model, pipeline | done | D1-D3 |
-| Matching evals: cases and runner | done, never run on the real model (#93) | D4 |
+| Matching evals: cases and runner | done, first live runs on 2026-12-24 (#93) | D4 |
 | Alternatives when nobody matches | done | J1 |
 | Operator and admin web | done | E1-E4 |
 | End-to-end MVP: Playwright scenarios, e2e CI job | done | I1 |

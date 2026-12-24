@@ -1,0 +1,65 @@
+# The matching evals with the real model (eval/README.md). They cost money, so they only start by
+# hand, never on a pull request, and stop at the spending cap. Needs the LLM_API_KEY secret.
+name: Matching evals
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_cost:
+        description: Spending cap in US dollars (0.1 to 2)
+        required: true
+        default: "0.5"
+      case:
+        description: One case id, or empty for all of them
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency: eval
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: api
+    env:
+      DATABASE_URL: postgresql+psycopg://pb:pb@localhost:5432/prontobadante
+    steps:
+      - uses: actions/checkout@v7
+      # Inputs go through the environment: they are text typed by a person, never shell code.
+      - name: Check the spending cap
+        working-directory: .
+        env:
+          MAX_COST: ${{ inputs.max_cost }}
+        run: python3 -c 'import os; assert 0.1 <= float(os.environ["MAX_COST"]) <= 2, "cap out of range"'
+      - name: Start PostgreSQL
+        working-directory: .
+        run: |
+          infra/pull-images.sh docker-compose.yml
+          cp .env.example .env
+          docker compose up --detach --wait --wait-timeout 60 db
+          rm .env
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Run the cases with the real model
+        env:
+          LLM_MODE: live
+          LLM_MODEL: meta/muse-ember-1.1
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          MAX_COST: ${{ inputs.max_cost }}
+          CASE: ${{ inputs.case }}
+        run: |
+          uv run python ../eval/run_eval.py --max-cost "$MAX_COST" ${CASE:+--case "$CASE"} \
+            --results-file "$RUNNER_TEMP/results.jsonl" --summary-file "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: eval-results
+          path: ${{ runner.temp }}/results.jsonl
+          if-no-files-found: ignore

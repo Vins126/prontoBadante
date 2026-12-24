@@ -131,6 +131,7 @@ def test_cli_replay_smoke_appends_only_when_asked(tmp_path: Path, capsys) -> Non
     assert line["metrics"]["hit_at_3"] == 1.0
     assert line["per_case"][0]["case_id"] == SMOKE_CASE
     assert "date" in line and "cost_usd" in line
+    assert line["commit"]
 
 
 def test_cli_replay_without_append_flag_writes_nothing(tmp_path: Path, capsys, monkeypatch) -> None:
@@ -346,6 +347,56 @@ def test_scratch_schema_loads_case_and_is_dropped() -> None:
 
 def test_active_weights_fallback_when_tables_missing() -> None:
     assert run_eval._active_weights("sqlite://") is None
+
+
+@pytest.mark.skipif(
+    not os.environ.get("EVAL_TEST_DATABASE_URL"),
+    reason="EVAL_TEST_DATABASE_URL not set (needs PostgreSQL)",
+)
+def test_live_run_keeps_failures_and_stops_at_the_spending_cap() -> None:
+    """#93: a failed case is reported and paid for, and no case starts past the cap."""
+    from sqlalchemy import insert
+
+    from app.llm import LlmOutputError
+    from app.models import LlmCall
+
+    cases = [_case(), _case("live-in-pets-01"), _case()]
+    started = []
+
+    def pipeline(session, request_id):  # type: ignore[no-untyped-def]
+        started.append(request_id)
+        session.execute(
+            insert(LlmCall).values(
+                purpose=LlmPurpose.JUDGE,
+                model="fake",
+                prompt_version="judge@0",
+                attempt=1,
+                success=False,
+                latency_ms=1,
+                cost_usd=Decimal("0.60"),
+            )
+        )
+        session.commit()
+        raise LlmOutputError("three invalid answers")
+
+    with pytest.raises(run_eval.EvalError) as info:
+        run_eval.run_cases(
+            cases,
+            mode="live",
+            database_url=os.environ["EVAL_TEST_DATABASE_URL"],
+            pipeline_callable=pipeline,
+            max_cost=1.0,
+        )
+    assert len(started) == 2  # 0.60, then 1.20: the third case never starts
+    assert "three invalid answers" in str(info.value)
+
+
+def test_results_row_says_how_many_cases_were_scored() -> None:
+    summary = run_eval.run_cases([_case()], mode="replay")
+    summary.not_scored = {"live-in-pets-01": "LlmOutputError: no answer"}
+    row = summary.markdown_row()
+    assert "| 1/2 |" in row
+    assert row.count("|") == run_eval.RESULTS_HEADER.splitlines()[0].count("|")
 
 
 @pytest.mark.skipif(

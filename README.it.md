@@ -27,8 +27,10 @@ spiega, un operatore decide.**
 
 Estrazione (LLM) → filtri rigidi (codice) → giudizio dei criteri soft 1-5 su griglia fissa
 (LLM) → percentuale e top 3 (codice, pesi configurabili) → spiegazione (LLM) → decisione
-dell'operatore. La percentuale non la calcola mai l'LLM. I 17 casi per misurare la qualità sono
-pronti in [eval/](eval/), ma non sono ancora stati provati con il modello vero.
+dell'operatore. La percentuale non la calcola mai l'LLM. La qualità si misura con
+17 casi inventati sul modello vero: in tre prove la badante attesa è arrivata prima 46 volte su 48, e il
+92% delle affermazioni nelle spiegazioni era confermato dai dati, secondo lo stesso modello usato come
+giudice ([tabella, errori e limiti](eval/README.md#latest-results)).
 
 ## Privacy ed equità
 

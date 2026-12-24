@@ -59,8 +59,10 @@ flowchart LR
 **The AI proposes, the code decides, the operator confirms.** The percentage is computed by a
 transparent, versioned multi-criteria model, never by the LLM; every LLM output is validated
 against a schema; every call is logged with model, prompt version, tokens and cost; user free
-text is treated as data, never as instructions. An [offline eval set](eval/) of 17 cases is ready
-to measure quality; it has not been run on the real model yet, so there are no scores to show.
+text is treated as data, never as instructions. An [offline eval set](eval/) of 17 invented
+cases measures quality on the real model: in three runs the expected caregiver came first 46 times out
+of 48, and 92% of the claims in the explanations were supported by the data, according to the same
+model used as judge ([table, failures and limits](eval/README.md#latest-results)).
 
 ## Privacy and fairness by design
 
