@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 11 anni di Igiene e cura della persona, 20 anni di Alimentazione e preparazione dei pasti, 16 anni di Accompagnamento (visite, commissioni) ed è precisa con i farmaci, ma non è dichiarata esperienza in Vestirsi e svestirsi."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 20 anni di Alimentazione e preparazione dei pasti, 16 anni di Accompagnamento (visite, commissioni) e 11 anni di Igiene e cura della persona, ma non è dichiarata esperienza specifica con una persona di 98 anni un po' sorda."
+    },
+    "language": {
+      "score": 2,
+      "reason": "Ha Italiano di livello Base, mentre l'assistito parla Italiano e Inglese e si desidera una persona che parli bene italiano."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è emiliana, italiana tradizionale e ha gestito Cibi morbidi o frullati e Per diabete, ma non sono dichiarati pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Non è indicato nulla sulla preghiera quotidiana da rispettare, quindi manca un'indicazione esplicita di poterla rispettare e sostenere."
+    }
+  }
+}

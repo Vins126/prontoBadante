@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha esperienza in Mobilizzazione e trasferimenti per 9 anni, in Alimentazione e preparazione dei pasti per 4 anni e in Igiene e cura della persona per 5 anni, coprendo alzarsi, preparare i pasti e vestirsi, ma non risultano diete gestite per cibi morbidi o frullati."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 9 anni in Mobilizzazione e trasferimenti, 8 anni in Disabilità e 4 anni in Persona allettata, esperienze lunghe e simili per aiutare ad alzarsi, ma senza esperienza dichiarata con cibi morbidi o frullati."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano fluente e l'assistito parla italiano e inglese, quindi la lingua in comune è fluente."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è dell'Est Europa e italiana tradizionale, diversa dalla cucina emiliana richiesta e senza diete gestite dichiarate per cibi morbidi o frullati, quindi serve adattamento."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Nessun dato indica rispetto della preghiera quotidiana richiesta, la presentazione menziona solo pazienza e attenzione senza riferimenti religiosi, quindi voto prudente."
+    }
+  }
+}

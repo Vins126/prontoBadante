@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha esperienza in Accompagnamento (visite, commissioni) per 19 anni, in Mobilizzazione e trasferimenti per 7 anni e in Cura della casa per 4 anni, ma non risulta esperienza in Preparazione di pasti con alimentazione halal e cibi morbidi o frullati."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha lavorato in RSA come OSS e ha 19 anni di esperienza in Accompagnamento (visite, commissioni) e 7 anni in Mobilizzazione e trasferimenti, ma non risulta esperienza specifica con alimentazione halal e cibi morbidi o frullati."
+    },
+    "language": {
+      "score": 3,
+      "reason": "Parla Italiano a livello Intermedio, lingua dell'assistito insieme all'Inglese, ma non risulta conoscenza dell'Inglese."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è emiliana, come quella che ama l'assistito, ma ha gestito solo la dieta Vegana e non risultano pasti leggeri, alimentazione halal o cibi morbidi o frullati."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Non risulta alcuna indicazione sulla possibilità di rispettare la messa la domenica per l'assistito."
+    }
+  }
+}

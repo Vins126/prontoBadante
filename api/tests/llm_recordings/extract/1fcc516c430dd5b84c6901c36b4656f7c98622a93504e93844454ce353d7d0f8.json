@@ -1,0 +1,29 @@
+{
+  "prompt_version": "extract@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistito di 92 anni richiede assistenza notturna tutti i giorni dalle 22:00 alle 06:00 a partire dal 29 gennaio 2027. Necessita di presenza e attenzione di notte, aiuto durante i pasti e supporto per camminare in sicurezza, oltre a preparazione dei pasti con dieta per diabete e cura della casa.",
+    "needs": [
+      "Aiuto durante i pasti",
+      "Camminare in sicurezza",
+      "Cura della casa",
+      "Preparare i pasti",
+      "Presenza e attenzione di notte"
+    ],
+    "must_haves": [
+      "Assistenza notturna dalle 22:00 alle 06:00 tutti i giorni",
+      "Comunicazione in lingua italiana",
+      "Preparazione di pasti adatti alla dieta per diabete",
+      "Rispetto della messa la domenica",
+      "Ambiente senza fumo"
+    ],
+    "nice_to_haves": [
+      "Preferenza per la cucina emiliana"
+    ],
+    "free_text_signals": [
+      "Ama la cucina emiliana",
+      "Guarda il calcio la domenica",
+      "Messa la domenica"
+    ]
+  }
+}

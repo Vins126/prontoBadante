@@ -1,0 +1,23 @@
+{
+  "prompt_version": "extract@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistito di 92 anni richiede assistenza notturna dalle 22:00 alle 06:00 tutti i giorni a partire dal 2027-02-02. In casa sono presenti animali e non è consentito fumare.",
+    "needs": [
+      "Igiene personale",
+      "Ricordare le medicine",
+      "Spesa e commissioni"
+    ],
+    "must_haves": [
+      "Disponibilità per assistenza notturna 22:00-06:00 tutti i giorni",
+      "Conoscenza della lingua italiana",
+      "Rispetto del divieto di fumo in casa",
+      "Comfort con la presenza di animali in casa"
+    ],
+    "nice_to_haves": [],
+    "free_text_signals": [
+      "Ama la cucina emiliana",
+      "Guarda il calcio la domenica"
+    ]
+  }
+}

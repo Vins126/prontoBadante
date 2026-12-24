@@ -2,6 +2,19 @@
 
 Newest first. One entry per merged PR: date, PR, what changed, what was not verified.
 
+## 2026-12-24: explanations in plain Italian, order no longer by chance (#72)
+- The model reads the wording of the web forms, and judgements in words, instead of codes and numbers. No
+  code, field name or score is left in the 242 new recorded answers: a test reads them all.
+- Three evals before and three after showed a worse first choice with the new prompts (30 of 48, it was
+  41). Two causes, both chance, fixed in code: what the family did not ask about now scores 3 for
+  everybody, and ties go by relevant experience instead of by identifier (migration 0019, ADR 0003).
+  Then 46 of 48. The table is coming with #93.
+- The reason of the qualifications names them: it said "verified and not expired" about everyone.
+- Every active or busy demo caregiver has a verified main qualification; none had.
+- `app.matching.record` resumes without paying twice, and starts from the default weights.
+- Fairness check repeated on the new answers.
+- **Not verified:** real requests. The 17 cases are invented, and the fixes came from looking at them.
+
 ## 2026-12-23: phone line, more calls finished and no false yes (#166)
 - The 20 invented calls that reach the end are 19, they were 9; with a second, poorer voice 16, they were
   1. No wrong answer accepted. Table and limits in ADR 0011.

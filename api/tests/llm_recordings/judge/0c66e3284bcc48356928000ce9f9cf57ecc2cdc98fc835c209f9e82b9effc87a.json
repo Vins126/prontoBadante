@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Ha 19 anni di esperienza in Alimentazione e preparazione dei pasti e 10 anni in Igiene e cura della persona, coprendo l'aiuto durante i pasti e l'igiene personale richiesti."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 19 anni in Alimentazione e preparazione dei pasti, 10 anni in Igiene e cura della persona ed è Operatore Socio-Sanitario, con esperienza lunga in assistenza simile."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano a livello Madrelingua, la stessa lingua richiesta per la persona assistita."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è italiana tradizionale e risulta solo Alimentazione halal tra le diete gestite, senza esperienza dichiarata per dieta povera di sale e tanta verdura."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Dichiara di rispettare le pratiche religiose della famiglia, in linea con la richiesta di messa la domenica."
+    }
+  }
+}

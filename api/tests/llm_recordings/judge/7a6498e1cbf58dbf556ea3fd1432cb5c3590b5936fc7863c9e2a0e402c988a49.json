@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "La candidata ha 13 anni di Mobilizzazione e trasferimenti e 13 anni di Compagnia e relazione, ma non è indicata una competenza specifica per Aiuto durante i pasti."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "La candidata ha 13 anni di Mobilizzazione e trasferimenti, 13 anni di Compagnia e relazione e 11 anni di Accompagnamento (visite, commissioni), esperienze lunghe e pertinenti per Camminare in sicurezza e Compagnia e ascolto."
+    },
+    "language": {
+      "score": 5,
+      "reason": "La candidata dichiara Italiano Madrelingua e l'assistito ha come lingua Italiano."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La candidata ha cucina mediterranea e ha gestito la dieta Vegetariana, compatibile con tanta verdura ma non pienamente con la dieta Vegana richiesta."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "La candidata afferma di rispettare le abitudini della casa e le pratiche religiose della famiglia."
+    }
+  }
+}

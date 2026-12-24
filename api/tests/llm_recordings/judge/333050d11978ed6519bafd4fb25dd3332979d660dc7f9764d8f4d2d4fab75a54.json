@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Ha 7 anni in Alimentazione e preparazione dei pasti e 3 anni in Accompagnamento (visite, commissioni), a copertura di Aiuto durante i pasti e di Spesa e commissioni."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 7 anni in Alimentazione e preparazione dei pasti, 3 anni in Accompagnamento (visite, commissioni) e ha lavorato in RSA come OSS, mentre non è indicata una condizione specifica per l'assistito."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano Fluente e Italiano è indicato per l'assistito."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Propone emiliana e mediterranea e ha gestito Per diabete e Senza glutine, ma non sono indicati esplicitamente i pasti leggeri richiesti."
+    },
+    "religious_respect": {
+      "score": 1,
+      "reason": "Non indica nulla sul digiuno nel Ramadan da rispettare né sull'accompagnamento alla messa la domenica mattina richiesto."
+    }
+  }
+}

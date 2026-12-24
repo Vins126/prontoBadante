@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha esperienza in Accompagnamento (visite, commissioni) e in Igiene e cura della persona e dichiara di essere precisa con i farmaci, ma la spesa non è indicata in modo specifico."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 12 anni in Igiene e cura della persona, 13 anni in Mobilizzazione e trasferimenti e 16 anni in Sorveglianza, anche notturna, ma non è indicata esperienza specifica con un assistito di 90 anni un po' sordo."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito ha come lingua Italiano e la candidata dichiara Italiano di livello Base, quindi la lingua comune è presente ma non a livello intermedio."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La richiesta indica cucina emiliana e la candidata dichiara cucina emiliana, ma le diete gestite sono Senza carne di maiale, Senza glutine e Vegana, senza menzione di Cibi morbidi o frullati."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "La richiesta indica messa la domenica da rispettare, ma nei dati della candidata non c'è alcuna indicazione sulla disponibilità a rispettare questa pratica."
+    }
+  }
+}

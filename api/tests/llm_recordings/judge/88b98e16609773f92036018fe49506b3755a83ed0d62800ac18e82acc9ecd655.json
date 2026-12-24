@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Ha 17 anni in Alimentazione e preparazione dei pasti, 11 anni in Mobilizzazione e trasferimenti e 15 anni in Accompagnamento, coprendo aiuto durante i pasti, camminare in sicurezza e compagnia e ascolto."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha assistito per anni una signora con Alzheimer e ha 17 anni in Alimentazione e preparazione dei pasti e 11 anni in Mobilizzazione e trasferimenti, ma non è indicata una condizione specifica dell'assistito."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito parla Italiano e la candidata dichiara Italiano di livello Base, quindi la lingua comune è solo di base."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La richiesta prevede dieta Vegana e tanta verdura, mentre la candidata dichiara cucina emiliana e ha gestito Alimentazione halal e Cibi morbidi o frullati, senza esperienza indicata con la dieta vegana."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Non sono indicate pratiche religiose da rispettare nella richiesta, quindi non vi sono pratiche specifiche da sostenere."
+    }
+  }
+}

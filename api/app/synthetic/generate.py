@@ -20,6 +20,7 @@ from typing import Any
 
 from faker import Faker
 
+from app.matching.scores import STRONG_QUALIFICATIONS
 from app.models.enums import (
     AvailabilityType,
     CaregiverStatus,
@@ -197,6 +198,25 @@ def _caregiver(
     }
 
 
+def _add_main_qualification(application: dict[str, Any], *, seed: int, idx: int) -> None:
+    """Nobody becomes active without a recognised training title (`review.py`), nor here.
+
+    Its own random stream: drawing from the shared one would change every later person.
+    """
+    if any(q["type"] in STRONG_QUALIFICATIONS for q in application["qualifications"]):
+        return
+    rng = random.Random(f"{seed}-qualification-{idx}")
+    issued = TODAY - timedelta(days=rng.randint(200, 3000))
+    application["qualifications"].insert(
+        0,
+        {
+            "type": rng.choice(sorted(STRONG_QUALIFICATIONS)),
+            "issuer": "Ente di formazione demo",
+            "issued_on": issued.isoformat(),
+        },
+    )
+
+
 def _request(
     rng: random.Random, fk: Faker, idx: int, codes: list[str], demo_codes: list[str]
 ) -> dict[str, Any]:
@@ -276,6 +296,9 @@ def generate(seed: int, n_caregivers: int, n_requests: int) -> dict[str, list[di
             if status is not CaregiverStatus.CANDIDATE
             else None
         )
+        if status is not CaregiverStatus.CANDIDATE:
+            _add_main_qualification(data, seed=seed, idx=i)
+            CaregiverApplicationIn.model_validate(data)
         caregivers.append({"application": data, "status": status, "ccnl_level": ccnl})
 
     requests = []

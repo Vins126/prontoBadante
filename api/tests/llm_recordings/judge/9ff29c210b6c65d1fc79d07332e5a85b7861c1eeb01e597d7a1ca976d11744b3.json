@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "La candidata copre compagnia e ascolto con cinque anni di compagnia e relazione e accompagnamento per camminare in sicurezza, ma ha solo un anno di alimentazione e preparazione dei pasti e ha gestito la dieta vegetariana, non quella vegana richiesta."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "La candidata ha otto anni di accompagnamento e cinque anni di compagnia e relazione, oltre a lunga esperienza in igiene e cura della persona, ma la richiesta non indica una condizione specifica come quelle trattate per anni."
+    },
+    "language": {
+      "score": 5,
+      "reason": "La candidata parla italiano fluente e l'assistito richiede la lingua italiana, quindi la lingua in comune è fluente."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La candidata ha gestito la dieta vegetariana e cucina emiliana e italiana tradizionale, mentre la richiesta prevede dieta vegana e tanta verdura, quindi serve un adattamento importante non dimostrato per la dieta vegana."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non sono indicate pratiche religiose da rispettare, mentre la candidata dichiara di rispettare le pratiche religiose della famiglia, quindi il criterio è neutrale e non pertinente."
+    }
+  }
+}

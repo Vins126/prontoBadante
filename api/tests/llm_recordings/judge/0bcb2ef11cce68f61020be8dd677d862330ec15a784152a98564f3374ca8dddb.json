@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 20 anni di Compagnia e relazione e 11 anni di Demenza / Alzheimer, a fronte dei bisogni di Compagnia e ascolto e di Orientamento e memoria."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Dichiara 20 anni di Compagnia e relazione e 11 anni di Demenza / Alzheimer, quindi un'esperienza lunga per Compagnia e ascolto e per Orientamento e memoria."
+    },
+    "language": {
+      "score": 2,
+      "reason": "Ha Italiano Base mentre l'assistito ha Italiano e si desidera una persona che parli bene italiano."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "Ha gestito Vegana e Senza carne di maiale e la sua cucina è dell'Est Europa, a fronte di tanta verdura e di Alimentazione vegetariana e Alimentazione halal."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Nel profilo non è indicata alcuna disponibilità riguardo alla messa la domenica richiesta per l'assistito."
+    }
+  }
+}

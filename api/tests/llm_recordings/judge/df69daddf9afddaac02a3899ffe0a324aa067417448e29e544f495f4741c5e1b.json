@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Ha 15 anni in Alimentazione e preparazione dei pasti e 5 anni in Igiene e cura della persona, coprendo l'aiuto durante i pasti e l'igiene personale richiesti."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha assistito per anni una signora con Alzheimer e ha 15 anni in Alimentazione e preparazione dei pasti, esperienza lunga ma non specifica per la condizione richiesta."
+    },
+    "language": {
+      "score": 3,
+      "reason": "Ha Italiano a livello Intermedio e l'assistito ha Italiano come lingua, quindi la lingua comune è a livello intermedio."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La sua cucina è mediterranea, compatibile con tanta verdura richiesta, ma non risultano diete gestite per la dieta povera di sale."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Non risulta un'indicazione esplicita sulla messa la domenica, ma ha 6 anni in Accompagnamento (visite, commissioni) utile per accompagnare."
+    }
+  }
+}

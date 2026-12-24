@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 3 anni in Alimentazione e preparazione dei pasti e ha patente e auto per spesa e commissioni, ma non è dichiarata esperienza specifica in spesa e commissioni."
+    },
+    "experience": {
+      "score": 3,
+      "reason": "Ha 3 anni in Alimentazione e preparazione dei pasti e 3 anni in Igiene e cura della persona, mentre le esperienze più lunghe in Demenza / Alzheimer e Parkinson non sono richieste."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano a livello Madrelingua, che è la lingua dell'assistito."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è dell'Est Europa e le piace cucinare, ma non risultano diete gestite né esperienza dichiarata in pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Non risulta alcuna indicazione su digiuno nel Ramadan o messa la domenica mattina, né una incompatibilità dichiarata."
+    }
+  }
+}

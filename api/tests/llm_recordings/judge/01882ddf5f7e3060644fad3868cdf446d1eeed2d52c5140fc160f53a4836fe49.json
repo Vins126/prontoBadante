@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 20 anni di Compagnia e relazione e 5 anni di Mobilizzazione e trasferimenti, ma 0 anni di Alimentazione e preparazione dei pasti per l'aiuto durante i pasti richiesto."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha lavorato in RSA come OSS con 20 anni di Compagnia e relazione, 16 anni di Igiene e cura della persona e 5 anni di Mobilizzazione e trasferimenti."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito parla Italiano e la candidata ha Italiano a livello Base e Romeno a livello Madrelingua."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La dieta richiesta è Vegana con tanta verdura, ma tra le diete indicate ci sono Alimentazione kosher, Povera di sale e Senza glutine e la cucina indicata è dell'Est Europa, emiliana."
+    },
+    "religious_respect": {
+      "score": 4,
+      "reason": "Dichiara di rispettare le pratiche religiose della famiglia, ma nella richiesta non sono indicate pratiche religiose da rispettare."
+    }
+  }
+}

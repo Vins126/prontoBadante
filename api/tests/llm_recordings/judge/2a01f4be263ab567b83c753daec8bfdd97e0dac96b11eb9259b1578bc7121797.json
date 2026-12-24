@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha esperienza in Alimentazione e preparazione dei pasti, Igiene e cura della persona, Mobilizzazione e trasferimenti e Sorveglianza anche notturna, ma non è indicata esperienza in Vestirsi e svestirsi."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 18 anni di esperienza in Accompagnamento, 17 anni in Esiti di ictus e 15 anni in Persona allettata e ha lavorato in RSA come OSS."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito richiede Comunicazione in italiano e la candidata ha Italiano a livello Base."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La candidata cucina italiana tradizionale e mediterranea e ha gestito Alimentazione kosher, mentre la richiesta prevede cucina emiliana e Alimentazione kosher."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non sono indicate pratiche religiose da rispettare."
+    }
+  }
+}

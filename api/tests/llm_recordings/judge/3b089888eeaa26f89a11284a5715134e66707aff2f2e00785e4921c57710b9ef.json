@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 13 anni di esperienza in Alimentazione e preparazione dei pasti, utile per Aiuto durante i pasti, ma non dichiara esperienza per Spesa e commissioni pur avendo la patente e l'auto."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 13 anni in Alimentazione e preparazione dei pasti e 4 anni in Compagnia e relazione, ma la richiesta non indica una condizione specifica tra Disabilità, Esiti di ictus e Parkinson."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito dichiara Italiano e la candidata dichiara Italiano a livello Base, quindi la lingua in comune è presente ma non a livello intermedio."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La richiesta preferisce pasti leggeri e la candidata dichiara cucina mediterranea, vegetariana e che le piace cucinare, senza dichiarare specificamente pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "La richiesta richiede di rispettare il digiuno nel Ramadan, ma la candidata non dichiara nulla sul digiuno nel Ramadan."
+    }
+  }
+}

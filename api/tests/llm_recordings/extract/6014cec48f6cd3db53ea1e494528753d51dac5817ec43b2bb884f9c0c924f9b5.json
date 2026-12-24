@@ -1,0 +1,24 @@
+{
+  "prompt_version": "extract@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistito di 86 anni, che parla italiano e inglese, richiede assistenza in convivenza dal lunedì al sabato a partire dal 15 gennaio 2027. Necessita di aiuto per alzarsi dal letto o dalla sedia, per vestirsi e svestirsi e per preparare i pasti, seguendo una dieta di cibi morbidi o frullati.",
+    "needs": [
+      "Aiuto ad alzarsi dal letto o dalla sedia",
+      "Aiuto a vestirsi e svestirsi",
+      "Preparazione dei pasti con cibi morbidi o frullati"
+    ],
+    "must_haves": [
+      "Assistenza in convivenza dal lunedì al sabato",
+      "Rispetto della preghiera quotidiana dell'assistito",
+      "Ambiente senza fumo e senza animali domestici"
+    ],
+    "nice_to_haves": [
+      "Preferenza per la cucina emiliana"
+    ],
+    "free_text_signals": [
+      "Ama la cucina emiliana",
+      "Guarda il calcio la domenica"
+    ]
+  }
+}

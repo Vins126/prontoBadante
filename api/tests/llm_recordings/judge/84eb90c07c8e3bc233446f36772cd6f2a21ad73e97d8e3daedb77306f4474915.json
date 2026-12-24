@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Risulta precisa con i farmaci, ha esperienza in Mobilizzazione e trasferimenti e Persona allettata e ha gestito Alimentazione halal, ma non risultano pasti Per diabete né disponibilità notturna 22:00-06:00."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 14 anni in Alimentazione e preparazione dei pasti, 10 anni in Mobilizzazione e trasferimenti e in Persona allettata e ha lavorato in RSA come OSS, senza indicazione specifica di esperienza notturna o per diabete."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano con livello Fluente e l'assistito indica Italiano tra le sue lingue."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La sua cucina è emiliana, mediterranea e ha gestito Alimentazione halal, Vegana e Vegetariana, ma non risulta gestione di pasti Per diabete."
+    },
+    "religious_respect": {
+      "score": 4,
+      "reason": "Non sono indicate pratiche religiose specifiche nella richiesta, ma ha gestito Alimentazione halal indicando di poter rispettare tale dieta."
+    }
+  }
+}

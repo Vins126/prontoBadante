@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 11 anni in Igiene e cura della persona, ma non risulta esplicitamente l'Aiuto durante i pasti richiesto per la persona assistita."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 11 anni in Igiene e cura della persona e 13 anni in Compagnia e relazione, ma non è indicata una condizione specifica uguale a quella della persona assistita di 76 anni."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano a livello Fluente, come la lingua della persona assistita."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "Propone italiana tradizionale e ha gestito Alimentazione kosher e Senza carne di maiale, ma non risultano Dieta povera di sale né tanta verdura."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Afferma di rispettare le abitudini della casa e le pratiche religiose della famiglia, quindi anche la messa la domenica."
+    }
+  }
+}

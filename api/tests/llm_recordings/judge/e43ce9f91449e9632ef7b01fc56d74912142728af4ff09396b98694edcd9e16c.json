@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Copre accompagnamento fuori casa con 7 anni di accompagnamento, aiuto durante i pasti con 18 anni di alimentazione e preparazione dei pasti e assistenza notturna con 12 anni di sorveglianza anche notturna."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 12 anni di sorveglianza anche notturna e ha assistito per anni una signora con Alzheimer, mostrando esperienza lunga in situazioni simili di assistenza notturna."
+    },
+    "language": {
+      "score": 2,
+      "reason": "Parla italiano a livello base mentre la persona assistita parla italiano, preferisce una persona che parli bene italiano ed è un po' sorda."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La cucina dichiarata è dell'Est Europa e italiana tradizionale e non è dichiarata esperienza con alimentazione halal e vegetariana per i pasti leggeri richiesti."
+    },
+    "religious_respect": {
+      "score": 1,
+      "reason": "Nulla indica che possa rispettare il digiuno nel Ramadan richiesto perché non è dichiarata disponibilità riguardo a questa pratica."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 5 anni di Mobilizzazione e trasferimenti, 5 anni di Igiene e cura della persona e 16 anni di Alimentazione e preparazione dei pasti, ma non risulta esperienza specifica con cibi morbidi o frullati."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 12 anni di Disabilità, 5 anni di Mobilizzazione e trasferimenti e 5 anni di Igiene e cura della persona, ma solo 1 anno di Persona allettata."
+    },
+    "language": {
+      "score": 2,
+      "reason": "Parla Italiano a livello Base e Romeno come Madrelingua, mentre l'assistito parla Italiano e Inglese e non risulta conoscenza dell'Inglese."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "È vegetariana a fronte della richiesta emiliana e di cibi morbidi o frullati, con esperienza di Alimentazione halal che richiede adattamento."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Non risulta alcuna indicazione esplicita sul rispetto della preghiera quotidiana richiesta, pur avendo gestito Alimentazione halal."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "È precisa con i farmaci e ha esperienza in igiene e cura della persona, ma non risultano disponibilità notturna né preparazione di pasti con alimentazione halal e per diabete."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 19 anni di esperienza in disabilità, 14 anni in Parkinson e 4 anni in igiene e cura della persona, ma non risulta esperienza specifica nell'assistenza notturna."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla italiano fluente, una delle lingue dell'assistito, che sono inglese e italiano."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La sua cucina è vegetariana e non risultano diete gestite per alimentazione halal o per diabete."
+    },
+    "religious_respect": {
+      "score": 4,
+      "reason": "Dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia, senza indicare specificamente l'alimentazione halal."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha esperienza in accompagnamento, alimentazione e preparazione dei pasti, cura della casa e sorveglianza anche notturna, ma vestirsi e svestirsi non è indicato esplicitamente tra le competenze."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 18 anni di esperienza in accompagnamento e 12 anni in alimentazione e preparazione dei pasti, oltre all'esperienza in cura della casa e in sorveglianza anche notturna, senza che risulti esperienza specifica per la stessa condizione."
+    },
+    "language": {
+      "score": 2,
+      "reason": "Parla italiano a livello base, mentre la persona assistita parla italiano e inglese e preferirebbe una persona che parli bene italiano."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La sua cucina è italiana tradizionale e mediterranea, compatibile con l'uso di tanta verdura anche se quest'ultima non è indicata esplicitamente."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non sono indicate pratiche religiose da rispettare, quindi il criterio è neutrale."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 3 anni in Alimentazione e preparazione dei pasti e 3 anni in Igiene e cura della persona per aiuto durante i pasti e igiene personale, ma non risultano esperienze con dieta povera di sale."
+    },
+    "experience": {
+      "score": 3,
+      "reason": "Ha 3 anni in Alimentazione e preparazione dei pasti e in Igiene e cura della persona, mentre le esperienze più lunghe in Demenza / Alzheimer e Parkinson non corrispondono alla situazione dell'assistito di 76 anni."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Dichiara Italiano a livello Madrelingua, come la lingua Italiano richiesta per l'assistito."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "Dichiara cucina dell'Est Europa e che le piace cucinare, ma non risultano esperienze con dieta povera di sale o pasti con tanta verdura."
+    },
+    "religious_respect": {
+      "score": 1,
+      "reason": "Non risulta alcun elemento sulla messa la domenica o sull'accompagnamento a messa la domenica mattina richiesti per l'assistito."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Ha esperienza in mobilizzazione e trasferimenti, igiene e cura della persona, alimentazione e preparazione dei pasti e sorveglianza anche notturna, coprendo camminare in sicurezza, igiene personale, preparare i pasti, presenza e attenzione di notte e vestirsi e svestirsi."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 14 anni di esperienza in alimentazione e preparazione dei pasti e in igiene e cura della persona, 7 anni in mobilizzazione e trasferimenti e 18 anni in sorveglianza anche notturna."
+    },
+    "language": {
+      "score": 3,
+      "reason": "La candidata dichiara italiano di livello intermedio e l'assistito richiede comunicazione in italiano."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La candidata cucina italiana tradizionale e ha gestito diete senza carne di maiale, mentre la richiesta prevede cucina emiliana e alimentazione kosher, quindi serve qualche adattamento."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "La richiesta non indica pratiche religiose specifiche da rispettare, pur dichiarando la candidata di rispettare le abitudini della casa e le pratiche religiose della famiglia."
+    }
+  }
+}

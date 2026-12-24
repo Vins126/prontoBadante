@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Copre accompagnamento fuori casa, mobilizzazione e trasferimenti, cura della casa e igiene e cura della persona, ma non è dichiarata la competenza nel ricordare le medicine."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 19 anni di mobilizzazione e trasferimenti e ha assistito per anni una signora con Alzheimer, condizione non indicata nella richiesta."
+    },
+    "language": {
+      "score": 3,
+      "reason": "Parla italiano a livello intermedio, come la lingua dell'assistito indicata nella richiesta."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "Dichiara cucina vegetariana ma nessuna dieta vegana o per cibi morbidi o frullati è indicata tra le diete gestite e non è indicata la cucina emiliana richiesta."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nessuna pratica religiosa da rispettare è indicata nella richiesta e nessun elemento nel profilo è pertinente."
+    }
+  }
+}

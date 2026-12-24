@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Copre accompagnamento fuori casa e mobilizzazione per alzarsi e camminare in sicurezza, ma igiene personale ha 0 anni di esperienza e non risulta il promemoria per le medicine."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 11 anni di mobilizzazione e trasferimenti e 14 anni con persona allettata, oltre ad aver assistito per anni una signora con Alzheimer."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistita parla italiano e la candidata ha italiano di livello base."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Gestisce cibi morbidi o frullati richiesti dalla dieta e ha 17 anni in alimentazione e preparazione dei pasti, con cucina emiliana da adattare a tanta verdura."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non è indicata alcuna pratica religiosa da rispettare."
+    }
+  }
+}

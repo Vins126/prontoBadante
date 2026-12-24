@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+from app.matching.scores import STRONG_QUALIFICATIONS
 from app.synthetic.generate import generate
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures"
@@ -24,3 +25,11 @@ def test_no_real_contacts() -> None:
         assert row["application"]["phone"].startswith("+39 000")
     for req in data["requests"]:
         assert req["requester"]["email"].endswith("@example.org")
+
+
+def test_nobody_is_active_or_busy_without_a_main_qualification() -> None:
+    """The same rule an operator meets when approving an application (review.py)."""
+    for row in generate(42, 200, 30)["caregivers"]:
+        types = {q["type"] for q in row["application"]["qualifications"]}
+        if row["status"] in ("active", "busy"):
+            assert types & STRONG_QUALIFICATIONS

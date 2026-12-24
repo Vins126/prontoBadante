@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Ha 16 anni di esperienza in Alimentazione e preparazione dei pasti e 4 anni in Igiene e cura della persona, coprendo i bisogni di aiuto durante i pasti e igiene personale."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 20 anni in Esiti di ictus, 18 anni in Persona allettata e ha assistito per anni una signora con Alzheimer, con lunga esperienza assistenziale ma non specifica per una persona un po' sorda di 91 anni."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano a livello Madrelingua e l'assistito ha come lingua Italiano."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La sua cucina è vegetariana, ha gestito la dieta Vegana e quella Senza carne di maiale, in linea con tanta verdura e dieta vegana richiesta ma senza indicazione esplicita di Alimentazione halal."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non sono indicate pratiche religiose da rispettare, quindi il criterio resta neutrale."
+    }
+  }
+}

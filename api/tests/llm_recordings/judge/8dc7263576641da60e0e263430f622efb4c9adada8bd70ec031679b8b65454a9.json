@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "La candidata ha 4 anni di Igiene e cura della persona, dichiara di essere precisa con i farmaci e ha 20 anni di Cura della casa, ma spesa e commissioni e disponibilità notturna non sono indicate."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "La candidata ha 19 anni di esperienza in Disabilità, 14 anni in Parkinson e 4 anni in Igiene e cura della persona, senza una condizione specifica dell'assistito indicata nella richiesta."
+    },
+    "language": {
+      "score": 5,
+      "reason": "La candidata dichiara Italiano Fluente e l'assistito richiede Italiano."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La richiesta indica cucina emiliana mentre la candidata dichiara cucina vegetariana e nessuna dieta gestita è indicata."
+    },
+    "religious_respect": {
+      "score": 4,
+      "reason": "La richiesta non indica pratiche religiose da rispettare mentre la candidata dichiara di rispettare le pratiche religiose della famiglia."
+    }
+  }
+}

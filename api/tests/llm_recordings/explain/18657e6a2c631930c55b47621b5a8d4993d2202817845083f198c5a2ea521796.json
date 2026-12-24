@@ -1,0 +1,48 @@
+{
+  "prompt_version": "explain@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha 18 anni di esperienza in mobilizzazione e trasferimenti per aiutare ad alzarsi e camminare in sicurezza.",
+          "Ha gestito l'alimentazione halal e ha 10 anni di esperienza nella preparazione dei pasti.",
+          "Dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia, inclusa la preghiera quotidiana.",
+          "Ha 6 anni di esperienza in demenza per il supporto a orientamento e memoria."
+        ],
+        "weaknesses": [
+          "I pasti leggeri richiesti non sono dichiarati esplicitamente e vanno verificati.",
+          "Parla italiano a livello intermedio, quindi la lingua comune con l'assistito è a questo livello."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Ha gestito l'alimentazione halal e ha 13 anni di esperienza nella preparazione dei pasti.",
+          "Ha 9 anni di sorveglianza anche notturna, utile per l'assistenza notturna richiesta.",
+          "Parla italiano fluente, come l'assistito.",
+          "Ha 11 anni di esperienza in compagnia e relazione e 4 anni in accompagnamento per commissioni."
+        ],
+        "weaknesses": [
+          "Non ci sono informazioni esplicite sulla preghiera quotidiana da rispettare.",
+          "I pasti leggeri richiesti non sono indicati esplicitamente.",
+          "Ha solo 2 anni di esperienza in demenza per orientamento e memoria."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Ha 13 anni di esperienza in demenza per orientamento e memoria.",
+          "Dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia, inclusa la preghiera quotidiana.",
+          "Parla italiano fluente, come l'assistito.",
+          "Ha 5 anni di esperienza in mobilizzazione e trasferimenti e 4 anni di sorveglianza anche notturna."
+        ],
+        "weaknesses": [
+          "Non risultano diete gestite per l'alimentazione halal e per i pasti leggeri, quindi serve un adattamento.",
+          "La compagnia e l'ascolto non sono elencati tra le sue esperienze dichiarate."
+        ]
+      }
+    ]
+  }
+}

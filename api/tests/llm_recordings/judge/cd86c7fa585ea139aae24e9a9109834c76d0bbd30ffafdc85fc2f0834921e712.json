@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "La candidata dichiara esperienza in Alimentazione e preparazione dei pasti e in Igiene e cura della persona, che corrispondono ai bisogni di aiuto durante i pasti e igiene personale, ma non risultano esperienze dichiarate per l'accompagnamento a messa."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "La candidata dichiara 15 anni in Igiene e cura della persona e 3 anni in Alimentazione e preparazione dei pasti, quindi ha esperienza lunga per l'igiene e di qualche anno per i pasti."
+    },
+    "language": {
+      "score": 2,
+      "reason": "La persona assistita parla Italiano e la candidata dichiara Italiano a livello Base, quindi la lingua in comune è presente ma non a livello intermedio."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La candidata dichiara cucina dell'Est Europa e italiana tradizionale, mentre la richiesta prevede tanta verdura e dieta povera di sale, quindi l'abitudine è compatibile solo con qualche adattamento."
+    },
+    "religious_respect": {
+      "score": 4,
+      "reason": "La candidata dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia, in linea con la richiesta di rispettare la messa la domenica."
+    }
+  }
+}

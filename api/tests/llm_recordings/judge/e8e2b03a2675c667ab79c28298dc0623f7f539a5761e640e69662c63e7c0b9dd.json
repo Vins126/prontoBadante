@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 2,
+      "reason": "Ha esperienza in compagnia e relazione e in igiene e cura della persona, ma non risultano accompagnamento fuori casa, aiuto durante i pasti e assistenza notturna."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 19 anni di esperienza in disabilità e 14 anni in Parkinson, ma non risulta esperienza specifica con una persona di 92 anni un po' sorda."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Ha indicato italiano fluente e la persona assistita parla italiano."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "È vegetariana come richiede la dieta vegetariana, ma non risultano dieta halal né pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 4,
+      "reason": "Ha dichiarato di rispettare le pratiche religiose della famiglia, senza un riferimento specifico al digiuno nel Ramadan."
+    }
+  }
+}

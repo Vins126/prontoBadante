@@ -1,0 +1,50 @@
+{
+  "prompt_version": "explain@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha 16 anni in Demenza / Alzheimer e 15 anni in Sorveglianza, anche notturna, per orientamento e memoria e presenza di notte.",
+          "Ha 4 anni in Mobilizzazione e trasferimenti e ha patente e auto.",
+          "Parla Italiano a livello Fluente e può comunicare pienamente nella lingua richiesta.",
+          "Ha gestito la dieta Povera di sale e abita a 9.7 km."
+        ],
+        "weaknesses": [
+          "La sua cucina è vegetariana e diversa dalla cucina emiliana richiesta.",
+          "Non è dichiarata la competenza per ricordare le medicine.",
+          "Non è dichiarata la disponibilità a rispettare la partecipazione alla messa la domenica."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Ha 18 anni in Demenza / Alzheimer e 14 anni in Mobilizzazione e trasferimenti per orientamento e memoria e camminare in sicurezza.",
+          "La sua cucina è emiliana, mediterranea.",
+          "Parla Italiano a livello Fluente e ha la patente.",
+          "Ha 7 anni in Alimentazione e preparazione dei pasti."
+        ],
+        "weaknesses": [
+          "Ha gestito diete Per diabete e Senza glutine, senza indicazione di dieta povera di sale o senza carne di maiale.",
+          "Non risulta esperienza nel promemoria per ricordare le medicine.",
+          "Non risulta alcuna indicazione sulla possibilità di rispettare la partecipazione alla messa la domenica."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Ha gestito Povera di sale e Senza carne di maiale come richiesto.",
+          "Ha 15 anni in Demenza / Alzheimer, 19 anni in Mobilizzazione e trasferimenti e 17 anni in Sorveglianza, anche notturna.",
+          "Ha patente e auto e 13 anni in Accompagnamento.",
+          "Ha Attestato regionale assistente familiare e Primo soccorso verificati e non scaduti."
+        ],
+        "weaknesses": [
+          "La sua cucina è mediterranea e non è cucina emiliana.",
+          "Ha Italiano a livello Base, quindi la lingua in comune è solo l'Italiano Base.",
+          "Non è indicato il promemoria per ricordare le medicine e non è indicata la disponibilità per la messa la domenica."
+        ]
+      }
+    ]
+  }
+}

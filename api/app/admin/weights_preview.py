@@ -31,6 +31,7 @@ def _saved(match: Match, scores: list[MatchScore]) -> list[ScoredCandidate]:
                 s.caregiver_id,
                 s.distance_km,
                 {SoftCriterion(name): CriterionScore(v, "") for name, v in s.scores.items()},
+                relevant_years=s.relevant_years,
             )
             for s in scores
         ]

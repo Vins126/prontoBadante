@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 18 anni di Alimentazione e preparazione dei pasti, 15 anni di Mobilizzazione e trasferimenti, 9 anni di Cura della casa e 12 anni di Sorveglianza, anche notturna, ma non risulta esperienza nella preparazione di pasti per diabete."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha assistito per anni una signora con Alzheimer, è abituata ai turni di notte e ha 12 anni di Sorveglianza, anche notturna e 15 anni di Mobilizzazione e trasferimenti."
+    },
+    "language": {
+      "score": 2,
+      "reason": "Conosce l'Italiano solo a livello Base, mentre l'assistito parla Italiano."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è dell'Est Europa e italiana tradizionale, mentre è richiesta la cucina emiliana e una dieta per diabete non risulta gestita."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Non risulta alcuna indicazione sulla messa la domenica né sulla disponibilità a rispettare questa pratica."
+    }
+  }
+}

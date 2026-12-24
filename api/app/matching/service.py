@@ -21,14 +21,19 @@ from sqlalchemy.orm import Session, selectinload
 from app.addresses import caregiver_point, point_of
 from app.config import get_settings
 from app.llm import LlmClient, LlmOutputError
-from app.matching import anonymise, shadow
+from app.matching import anonymise, labels, shadow
 from app.matching.commitments import commitments_of
 from app.matching.criteria import DEFAULT_WEIGHTS, SoftCriterion
 from app.matching.declined import left_out
 from app.matching.filters import CaregiverFacts, RequestFacts, apply_hard_filters
 from app.matching.pipeline import CriterionScore, ScoredCandidate, decide
 from app.matching.prompts import PROMPT_VERSION, explain, extract, judge
-from app.matching.scores import intimate_care_score, proximity_score, qualifications_score
+from app.matching.scores import (
+    intimate_care_score,
+    is_valid_qualification,
+    proximity_score,
+    qualifications_score,
+)
 from app.models import (
     Caregiver,
     CareRecipient,
@@ -56,6 +61,7 @@ STARTABLE = (RequestStatus.IN_REVIEW, RequestStatus.PROPOSED)
 # The judge costs one LLM call per candidate: judge at most this many, pre-ranked by code.
 MAX_JUDGED = 12
 REFS = ("A", "B", "C")
+NEUTRAL_SCORE = 3
 
 # Only to pre-rank candidates before the judge (never a filter, never a score).
 NEED_SKILL: dict[FunctionalNeed, Skill] = {
@@ -146,6 +152,9 @@ class Pool:
     weights: dict[SoftCriterion, float]
     kept: list[tuple[uuid.UUID, float, dict[str, object], dict[SoftCriterion, CriterionScore]]]
     candidates_after_filters: int
+    # The same for everybody: what the family did not ask about is not left to the judge.
+    neutral: dict[SoftCriterion, CriterionScore]
+    relevant_years: dict[uuid.UUID, int]
 
 
 def _prescore(
@@ -154,6 +163,26 @@ def _prescore(
     skills = {s.skill for s in cg.skills}
     covered = sum(1 for n in needs if NEED_SKILL.get(n) in skills)
     return covered * 2 + sum(c.score for c in code.values())
+
+
+def _relevant_years(cg: Caregiver, needs: frozenset[FunctionalNeed]) -> int:
+    wanted = {NEED_SKILL[n] for n in needs}
+    return sum(s.years_experience for s in cg.skills if s.skill in wanted)
+
+
+def _neutral(recipient: CareRecipient) -> dict[SoftCriterion, CriterionScore]:
+    """The rubric gives 3 to what is not relevant. With nothing asked the model gave 3, 4 or 5 to
+    the same profile, which was enough to swap the first two (evals of #93)."""
+    neutral = {}
+    if not recipient.diet and not recipient.cooking_habits:
+        neutral[SoftCriterion.HABITS] = CriterionScore(
+            NEUTRAL_SCORE, "La famiglia non ha indicato una dieta né abitudini in cucina"
+        )
+    if not recipient.religious_practices_to_respect:
+        neutral[SoftCriterion.RELIGIOUS_RESPECT] = CriterionScore(
+            NEUTRAL_SCORE, "La famiglia non ha indicato pratiche religiose da rispettare"
+        )
+    return neutral
 
 
 def load_pool(session: Session, match: Match, today: date) -> Pool:
@@ -204,7 +233,7 @@ def load_pool(session: Session, match: Match, today: date) -> Pool:
             ),
             SoftCriterion.QUALIFICATIONS: CriterionScore(
                 qualifications_score(cg.qualifications, on=today),
-                "Qualifiche verificate e non scadute",
+                _qualifications_reason(cg, today),
             ),
             SoftCriterion.INTIMATE_CARE_PREFERENCE: CriterionScore(
                 intimate_care_score(request.intimate_care_gender_preference, cg.gender),
@@ -229,7 +258,22 @@ def load_pool(session: Session, match: Match, today: date) -> Pool:
         weights=weights,
         kept=[(k.caregiver.id, k.distance_km, p, c) for _, k, p, c in scored[:MAX_JUDGED]],
         candidates_after_filters=len(result.kept),
+        neutral=_neutral(recipient),
+        relevant_years={
+            k.caregiver.id: _relevant_years(by_id[k.caregiver.id], req_facts.needs)
+            for k in result.kept
+        },
     )
+
+
+def _qualifications_reason(caregiver: Caregiver, today: date) -> str:
+    valid = labels.labelled(
+        labels.QUALIFICATION,
+        {q.type for q in caregiver.qualifications if is_valid_qualification(q, today)},
+    )
+    if not valid:
+        return "Nessuna qualifica verificata e non scaduta"
+    return f"Verificate e non scadute: {', '.join(valid)}"
 
 
 def _pinned_today() -> date | None:
@@ -258,7 +302,14 @@ def judge_pool(
             match_id=match_id,
         )
         scores = {c: CriterionScore(j.score, j.reason) for c, j in verdict.by_criterion().items()}
-        candidates.append(ScoredCandidate(caregiver_id, distance, scores={**scores, **code}))
+        candidates.append(
+            ScoredCandidate(
+                caregiver_id,
+                distance,
+                scores={**scores, **code, **pool.neutral},
+                relevant_years=pool.relevant_years[caregiver_id],
+            )
+        )
     return candidates
 
 
@@ -305,8 +356,13 @@ def execute_match(
                 "ref": ref,
                 "distanza_km": round(c.distance_km, 1),
                 "profilo": profiles[c.caregiver_id],
-                "voti": {
-                    k.value: {"voto": v.score, "motivo": v.reason} for k, v in c.scores.items()
+                # In words: a number sent here comes back in the operator's text (#72).
+                "giudizi": {
+                    labels.CRITERION[k]: {
+                        "giudizio": labels.judgement(v.score),
+                        "motivo": v.reason,
+                    }
+                    for k, v in c.scores.items()
                 },
             }
             for ref, c in zip(REFS, top, strict=False)
@@ -347,6 +403,7 @@ def execute_match(
             match_id=match_id,
             caregiver_id=c.caregiver_id,
             distance_km=c.distance_km,
+            relevant_years=c.relevant_years,
             scores={k.value: v.score for k, v in c.scores.items()},
         )
         for c in candidates

@@ -1,0 +1,50 @@
+{
+  "prompt_version": "explain@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Parla italiano madrelingua.",
+          "Ha 13 anni di esperienza in compagnia e relazione e 13 anni in mobilizzazione e trasferimenti.",
+          "Ha qualifiche verificate e non scadute come Operatore Socio-Sanitario e Primo soccorso.",
+          "Accetta la presenza di animali in casa."
+        ],
+        "weaknesses": [
+          "Dichiara cucina mediterranea, mentre è richiesta la cucina emiliana.",
+          "Tra le diete gestite ci sono vegetariana e per diabete, ma non vegana né cibi morbidi o frullati.",
+          "Non risultano competenze dichiarate per la cura della casa e per ricordare le medicine."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Ha 18 anni di esperienza in accompagnamento e 18 anni in compagnia e relazione.",
+          "Ha esperienza in cura della casa, igiene e cura della persona e mobilizzazione e trasferimenti.",
+          "Tra le diete gestite ci sono i cibi morbidi o frullati.",
+          "Accetta la presenza di animali in casa."
+        ],
+        "weaknesses": [
+          "Non risulta la competenza per ricordare le medicine.",
+          "Non sono indicate la dieta vegana né la cucina emiliana.",
+          "Parla italiano a livello intermedio."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Dichiara cucina emiliana e mediterranea.",
+          "Parla italiano fluente.",
+          "Ha 14 anni di esperienza in mobilizzazione e trasferimenti e 10 anni in igiene e cura della persona.",
+          "Accetta la presenza di animali in casa."
+        ],
+        "weaknesses": [
+          "Tra le diete gestite ci sono per diabete e senza glutine, senza indicazione per vegana e cibi morbidi o frullati.",
+          "La cura della casa risulta a 0 anni e non è indicata esperienza nel ricordare le medicine.",
+          "La distanza è di 45.2 km."
+        ]
+      }
+    ]
+  }
+}

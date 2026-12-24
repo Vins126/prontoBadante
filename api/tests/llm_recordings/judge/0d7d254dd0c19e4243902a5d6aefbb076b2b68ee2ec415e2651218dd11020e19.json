@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Copre camminare in sicurezza con 7 anni di mobilizzazione e trasferimenti, orientamento e memoria con 20 anni di demenza, presenza notturna con 7 anni di sorveglianza anche notturna e ruolo di autista con 19 anni di accompagnamento, ma manca il promemoria per le medicine."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 20 anni di demenza, 7 anni di mobilizzazione e trasferimenti e 7 anni di sorveglianza anche notturna, ma non risulta esperienza per ricordare le medicine."
+    },
+    "language": {
+      "score": 3,
+      "reason": "Ha l'italiano a livello intermedio, in comune con l'assistito che parla italiano e inglese, ma non risulta l'inglese tra le sue lingue."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Dichiara cucina emiliana come richiesto e ha gestito la dieta vegana, ma non risulta esperienza con dieta povera di sale."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Non risulta alcuna indicazione sulla disponibilità a rispettare la partecipazione alla messa la domenica."
+    }
+  }
+}

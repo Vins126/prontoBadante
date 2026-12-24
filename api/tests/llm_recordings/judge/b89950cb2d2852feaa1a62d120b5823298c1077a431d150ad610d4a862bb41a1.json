@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Copre l'accompagnamento fuori casa e il camminare in sicurezza con esperienza in accompagnamento e in mobilizzazione e trasferimenti, ma non risultano la cura della casa né la preparazione di pasti con alimentazione halal e cibi morbidi o frullati."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 11 anni di accompagnamento e 13 anni di mobilizzazione e trasferimenti, esperienza lunga in bisogni simili ma senza esperienza dichiarata con alimentazione halal e cibi morbidi o frullati per un assistito di 95 anni."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla italiano come madrelingua e l'assistito parla italiano e inglese, quindi la comunicazione in italiano è pienamente possibile."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è mediterranea e ha gestito diete per diabete e vegetariana, compatibile con adattamento ai pasti leggeri richiesti ma senza esperienza dichiarata in alimentazione halal e cibi morbidi o frullati."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia, tra cui la messa la domenica da rispettare per l'assistito."
+    }
+  }
+}

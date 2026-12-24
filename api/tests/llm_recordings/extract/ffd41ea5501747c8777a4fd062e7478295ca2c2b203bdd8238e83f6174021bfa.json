@@ -1,0 +1,28 @@
+{
+  "prompt_version": "extract@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistita di 86 anni che richiede assistenza in convivenza dal lunedì al sabato a partire dal 13 febbraio 2027. Necessita di aiuto per alzarsi, camminare in sicurezza, igiene personale, promemoria delle medicine e accompagnamento fuori casa, con dieta a base di cibi morbidi o frullati e presenza di animali in casa.",
+    "needs": [
+      "Aiuto ad alzarsi dal letto o dalla sedia",
+      "Supporto per camminare in sicurezza",
+      "Aiuto per l'igiene personale",
+      "Promemoria per assumere le medicine",
+      "Accompagnamento fuori casa",
+      "Preparazione di cibi morbidi o frullati"
+    ],
+    "must_haves": [
+      "Disponibilità all'assistenza in convivenza dal lunedì al sabato",
+      "Disponibilità a fare da autista",
+      "Disponibilità a convivere con animali in casa",
+      "Rispetto del divieto di fumo in casa",
+      "Conoscenza della lingua italiana"
+    ],
+    "nice_to_haves": [],
+    "free_text_signals": [
+      "È molto socievole",
+      "All'inizio diffida delle persone nuove",
+      "Consuma tanta verdura"
+    ]
+  }
+}

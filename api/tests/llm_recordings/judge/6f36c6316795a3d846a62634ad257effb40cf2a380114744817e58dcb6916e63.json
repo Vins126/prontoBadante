@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Ha 15 anni di esperienza in Alimentazione e preparazione dei pasti e 6 anni in Accompagnamento (visite, commissioni), coprendo aiuto durante i pasti e spesa e commissioni."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha assistito per anni una signora con Alzheimer e ha 15 anni di esperienza in Alimentazione e preparazione dei pasti, ma non è indicata esperienza specifica per la situazione richiesta."
+    },
+    "language": {
+      "score": 3,
+      "reason": "Ha Italiano a livello Intermedio, lingua dell'assistito indicata come Italiano."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La sua cucina è mediterranea e dichiara che le piace cucinare, elemento compatibile con la preferenza per pasti leggeri pur senza indicazione esplicita di pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Nel profilo non è indicato nulla sul rispetto del digiuno nel Ramadan né sull'accompagnamento alla messa la domenica mattina."
+    }
+  }
+}

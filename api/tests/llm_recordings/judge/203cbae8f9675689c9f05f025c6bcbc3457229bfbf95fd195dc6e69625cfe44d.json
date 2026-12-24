@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Dichiara esperienza in Alimentazione e preparazione dei pasti, Cura della casa, Accompagnamento e Sorveglianza anche notturna, ma non dichiara alimentazione kosher e dieta per diabete richieste."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Dichiara 19 anni in Igiene e cura della persona, 16 anni in Alimentazione e preparazione dei pasti e 16 anni in Sorveglianza anche notturna, senza esperienza dichiarata per kosher e diabete."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistita parla Italiano e Inglese e preferirebbe una persona che parli bene italiano, mentre la candidata dichiara Italiano a livello Base e non dichiara Inglese."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La cucina mediterranea e le diete Senza carne di maiale, Senza glutine e Vegana sono compatibili con tanta verdura, ma non includono alimentazione kosher e dieta per diabete."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Non sono indicate pratiche religiose da rispettare nella richiesta e nessun dato dichiara una disponibilità esplicita a sostenerle."
+    }
+  }
+}

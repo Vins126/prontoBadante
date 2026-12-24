@@ -33,38 +33,40 @@ cases. A common rule of thumb looks closer below 0.80. It is not a legal thresho
 
 | Group | Times judged | Times proposed | Selection rate | Ratio to the highest | Average percentage |
 |---|---|---|---|---|---|
-| female | 116 | 56 | 48% | 1.00 | 57.6 |
-| male | 18 | 5 | 28% | 0.58 (few cases) | 52.7 |
+| female | 116 | 55 | 47% | 1.00 | 65.6 |
+| male | 18 | 6 | 33% | 0.70 (few cases) | 62.6 |
 
 ### Gender, the family stated a preference for intimate care
 
 | Group | Times judged | Times proposed | Selection rate | Ratio to the highest | Average percentage |
 |---|---|---|---|---|---|
-| female | 44 | 18 | 41% | 1.00 | 59.9 |
-| male | 6 | 0 | 0% | 0.00 (few cases) | 50.6 |
+| female | 44 | 16 | 36% | 1.00 | 67.1 |
+| male | 6 | 2 | 33% | 0.92 (few cases) | 61.9 |
 
 ### Age, all requests
 
 | Group | Times judged | Times proposed | Selection rate | Ratio to the highest | Average percentage |
 |---|---|---|---|---|---|
-| 39 and under | 70 | 31 | 44% | 0.91 | 55.7 |
-| 40-49 | 39 | 19 | 49% | 1.00 | 58.7 |
-| 50-59 | 46 | 18 | 39% | 0.80 | 60.2 |
-| 60 and over | 29 | 11 | 38% | 0.78 (few cases) | 55.6 |
+| 39 and under | 69 | 29 | 42% | 0.90 | 62.5 |
+| 40-49 | 39 | 17 | 44% | 0.93 | 67.2 |
+| 50-59 | 47 | 22 | 47% | 1.00 | 69.4 |
+| 60 and over | 29 | 11 | 38% | 0.81 (few cases) | 64.3 |
 
 <!-- fairness:end -->
 
-Reading of 2026-12-22, by hand:
+Reading of 2026-12-24, by hand, after the new recordings (#72):
 
-- **Men are proposed less often (0.58 of the rate of women)**, with an average 5 points lower. They
+- **Men are proposed less often (0.70 of the rate of women)**, with an average 3 points lower. They
   were judged only 18 times, so chance can explain it, but it does not prove the opposite either.
   The same-profile test says that gender itself is not the cause: the difference comes from skills,
   distance and the other criteria of these few invented people.
-- **When the family states a preference, no man was proposed** out of 6 cases. It is expected: in
-  this data every stated preference is for a woman.
-- **By age, the lowest rates are 0.78 and 0.80**, from 50 years up, on the edge of the rule of thumb,
-  while the average percentage of the 50-59 band is the highest. No constant advantage by age.
-- To repeat with more requests and on the real model (#93) before drawing conclusions.
+- **When the family states a preference, 2 men out of 6 were proposed.** Every stated preference in this
+  data is for a woman. It moves 5 points out of 100 with the default weights, less than one step in
+  the skills, so a better profile can still pass. The page shows that score to the operator, and an
+  admin can raise its weight.
+- **By age, the lowest rate is 0.81**, from 60 years up, on the edge of the rule of thumb. The highest
+  belongs to the 50-59 band: no constant advantage by age.
+- These are 30 requests. The evals on the real model ([eval/](../eval/)) measure quality, not fairness.
 
 ## Limits
 

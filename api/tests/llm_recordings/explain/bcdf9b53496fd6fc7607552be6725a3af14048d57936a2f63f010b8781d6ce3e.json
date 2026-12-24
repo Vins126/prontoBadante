@@ -1,0 +1,49 @@
+{
+  "prompt_version": "explain@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha gestito Vegana e Vegetariana e rispetta le abitudini della casa.",
+          "Ha 8 anni di Alimentazione e preparazione dei pasti e 7 anni di Mobilizzazione e trasferimenti.",
+          "Parla Italiano fluente, che è la lingua indicata per l'assistito.",
+          "La distanza è di 5,9 km."
+        ],
+        "weaknesses": [
+          "Ha 2 anni di Compagnia e relazione, meno anni rispetto alle altre competenze indicate.",
+          "Non risulta avere patente e auto."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Ha 4 anni di Alimentazione e preparazione dei pasti per l'aiuto durante i pasti.",
+          "Ha 9 anni di Mobilizzazione e trasferimenti per camminare in sicurezza.",
+          "Ha Italiano a livello Fluente e l'assistito ha come lingua Italiano.",
+          "Ha 8 anni di Disabilità."
+        ],
+        "weaknesses": [
+          "Non è indicata alcuna dieta Vegana gestita, a fronte di una richiesta di dieta Vegana e tanta verdura.",
+          "Ha 1 anno di Compagnia e relazione.",
+          "La distanza è di 21,3 km."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Ha 7 anni in Alimentazione e preparazione dei pasti per l'aiuto durante i pasti.",
+          "Ha 14 anni in Mobilizzazione e trasferimenti per camminare in sicurezza.",
+          "Ha 7 anni in Compagnia e relazione per compagnia e ascolto.",
+          "Ha Italiano con livello Fluente, corrispondente alla lingua Italiano dell'assistito."
+        ],
+        "weaknesses": [
+          "Non è indicata la dieta Vegana gestita, richiesta con tanta verdura.",
+          "Ha poca preferenza per la cura intima.",
+          "La distanza è di 28,4 km."
+        ]
+      }
+    ]
+  }
+}

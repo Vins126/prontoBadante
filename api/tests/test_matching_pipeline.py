@@ -26,7 +26,8 @@ from app.db import get_engine
 from app.llm import DbCallLogger, LlmOutputError, Prompt
 from app.llm.calllog import CallLogger, CallRecord, MemoryCallLogger
 from app.llm.replay import ReplayClient
-from app.matching import anonymise, service
+from app.matching import anonymise, labels, service
+from app.matching.criteria import SoftCriterion
 from app.matching.filters import CaregiverFacts, RequestFacts, apply_hard_filters
 from app.matching.geo import haversine_km
 from app.matching.prompts import explain, extract, judge
@@ -38,9 +39,22 @@ from app.models import (
     LlmCall,
     Match,
     MatchCandidate,
+    MatchScore,
     Municipality,
 )
-from app.models.enums import JobStatus, LlmPurpose, MatchStatus, RequestStatus, Role
+from app.models.enums import (
+    AvailabilityType,
+    Diet,
+    FunctionalNeed,
+    JobStatus,
+    LanguageLevel,
+    LlmPurpose,
+    MatchStatus,
+    QualificationType,
+    RequestStatus,
+    Role,
+    Skill,
+)
 from app.synthetic.generate import _municipalities, generate
 from app.synthetic.load import load_all
 
@@ -167,7 +181,7 @@ def test_run_produces_top_three_with_scores_explanations_and_llm_calls(session) 
     session.expire_all()
     match = session.get(Match, match.id)
     assert match.status is MatchStatus.COMPLETED
-    assert match.prompt_version == "extract@1+judge@1+explain@1"
+    assert match.prompt_version == "extract@2+judge@2+explain@2"
     candidates = sorted(match.candidates, key=lambda c: c.rank)
     assert [c.rank for c in candidates] == [1, 2, 3]
     percents = [c.score_percent for c in candidates]
@@ -221,6 +235,81 @@ def test_prompts_contain_no_names_emails_or_phones(session) -> None:
     assert "[nome]" in text and "[telefono]" in text and "[email]" in text
     judge_users = [p.user for p in client.prompts if p.name == "judge"]
     assert all('"eta"' not in u and "gender" not in u and "genere" not in u for u in judge_users)
+
+
+def test_prompt_inputs_use_italian_labels_not_codes(session) -> None:
+    """#72: the model echoes what it reads, so no enum code may reach a prompt's data."""
+    request = _request_with(session, lambda n: n >= 3)
+    client = FakeLlm()
+    _run(session, request.id, client)
+
+    codes = (
+        {
+            e.value
+            for enum in (Skill, FunctionalNeed, Diet, LanguageLevel, QualificationType)
+            for e in enum
+        }
+        | {c.value for c in SoftCriterion}
+        | {a.value for a in AvailabilityType}
+    )
+    text = "\n".join(p.user for p in client.prompts)
+    assert {p.name for p in client.prompts} == {"extract", "judge", "explain"}
+    found = sorted(c for c in codes if f'"{c}"' in text)
+    assert found == []
+    assert "Igiene e cura della persona" in text or "Cura della casa" in text
+
+
+def test_explain_prompt_reads_judgements_in_words_not_scores(session) -> None:
+    request = _request_with(session, lambda n: n >= 3)
+    client = FakeLlm()
+    _run(session, request.id, client)
+    explain_prompt = next(p for p in client.prompts if p.name == "explain")
+    assert '"giudizio": "' in explain_prompt.user
+    assert '"voto"' not in explain_prompt.user
+    assert not any(f'"{c.value}"' in explain_prompt.user for c in SoftCriterion)
+
+
+def test_qualifications_reason_names_only_the_valid_ones(session) -> None:
+    """It said "verified and not expired" about everyone, also with a score of 1."""
+    request = _request_with(session, lambda n: n >= 1)
+    match = _run(session, request.id, FakeLlm())
+    session.expire_all()
+    for candidate in session.get(Match, match.id).candidates:
+        caregiver = session.get(Caregiver, candidate.caregiver_id)
+        reason = candidate.criterion_scores["qualifications"]["reason"]
+        assert reason.startswith("Verificate e non scadute: ")
+        for q in caregiver.qualifications:
+            q.verified_at = None
+        assert service._qualifications_reason(caregiver, datetime.now(UTC).date()) == (
+            "Nessuna qualifica verificata e non scaduta"
+        )
+    session.rollback()
+
+
+@pytest.mark.parametrize("asked", [True, False])
+def test_what_the_family_did_not_ask_is_neutral_for_everybody(session, asked) -> None:
+    request = _request_with(session, lambda n: n >= 3)
+    recipient = request.care_recipient
+    recipient.diet = [Diet.VEGAN] if asked else []
+    recipient.cooking_habits = None
+    recipient.religious_practices_to_respect = "messa la domenica" if asked else None
+    session.commit()
+    match = _run(session, request.id, FakeLlm())
+    rows = session.scalars(select(MatchScore).where(MatchScore.match_id == match.id)).all()
+    given = {(r.scores["habits"], r.scores["religious_respect"]) for r in rows}
+    assert (given == {(3, 3)}) is not asked
+    assert any(r.relevant_years > 0 for r in rows)
+
+
+def test_every_code_has_an_italian_label() -> None:
+    assert set(labels.SKILL) == set(Skill)
+    assert set(labels.NEED) == set(FunctionalNeed)
+    assert set(labels.DIET) == set(Diet)
+    assert set(labels.LANGUAGE_LEVEL) == set(LanguageLevel)
+    assert set(labels.QUALIFICATION) == set(QualificationType)
+    assert set(labels.CARE_TYPE) == set(AvailabilityType)
+    assert set(labels.CRITERION) == set(SoftCriterion)
+    assert labels.language("ro") == "Romeno" and labels.language("xx") == "xx"
 
 
 def test_run_uses_the_weights_the_match_was_created_with(session) -> None:

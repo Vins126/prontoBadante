@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha lavorato in RSA come OSS, ha esperienza di accompagnamento per visite e commissioni e le piace cucinare, ma non risulta esperienza nel ricordare le medicine."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha da 11 a 19 anni di esperienza in accompagnamento, compagnia e sorveglianza e ha lavorato in RSA come OSS, ma non risulta esperienza specifica con una persona di 98 anni un po' sorda."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Risulta madrelingua in italiano e l'assistito parla italiano tra le sue lingue."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è emiliana e le piace cucinare, ma non risultano esperienze con pasti leggeri per adattarsi alla richiesta."
+    },
+    "religious_respect": {
+      "score": 1,
+      "reason": "Non risulta alcuna indicazione sulla preghiera quotidiana da rispettare, quindi manca un elemento per valutare questa pratica."
+    }
+  }
+}

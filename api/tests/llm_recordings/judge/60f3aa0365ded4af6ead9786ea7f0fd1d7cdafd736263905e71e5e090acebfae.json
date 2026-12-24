@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "La candidata ha 14 anni in Compagnia e relazione e 4 anni in Mobilizzazione e trasferimenti, ma non è indicata esperienza specifica nell'Aiuto durante i pasti richiesto."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "La candidata dichiara di aver assistito per anni una signora con Alzheimer e ha 17 anni in Igiene e cura della persona e 12 anni in Disabilità, senza una condizione specifica uguale a quella richiesta."
+    },
+    "language": {
+      "score": 3,
+      "reason": "L'assistito ha come lingua l'Italiano e la candidata dichiara Italiano di livello Intermedio."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La richiesta prevede dieta Vegana e tanta verdura, mentre la candidata dichiara cucina mediterranea e nessuna dieta vegana tra quelle gestite, pur dichiarando di rispettare le abitudini della casa."
+    },
+    "religious_respect": {
+      "score": 4,
+      "reason": "Non sono indicate pratiche religiose specifiche da rispettare nella richiesta, ma la candidata dichiara di rispettare le pratiche religiose della famiglia."
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "prompt_version": "explain@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha 16 anni in Compagnia e relazione per compagnia e ascolto.",
+          "Ha patente e auto per accompagnamento fuori casa e per fare da autista.",
+          "Cucina vegetariana e ha 7 anni in Alimentazione e preparazione dei pasti, adatta alla richiesta di tanta verdura.",
+          "Accetta animali in casa e ha 17 anni in Mobilizzazione e trasferimenti."
+        ],
+        "weaknesses": [
+          "Ha Italiano di livello Base e la lingua in comune con l'assistito è limitata.",
+          "Non è indicato se rispetta il divieto di fumo in casa."
+        ]
+      }
+    ]
+  }
+}

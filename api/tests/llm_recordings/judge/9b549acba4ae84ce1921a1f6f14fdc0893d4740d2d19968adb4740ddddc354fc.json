@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Copre alzarsi dal letto o dalla sedia con Mobilizzazione e trasferimenti per 2 anni, vestirsi e svestirsi con Igiene e cura della persona per 3 anni e preparare i pasti con Alimentazione e preparazione dei pasti per 3 anni, ma non risulta esperienza con cibi morbidi o frullati."
+    },
+    "experience": {
+      "score": 3,
+      "reason": "Ha 3 anni di Alimentazione e preparazione dei pasti, 3 anni di Igiene e cura della persona e 2 anni di Mobilizzazione e trasferimenti per aiuto ad alzarsi dal letto o dalla sedia, a vestirsi e svestirsi e a preparare i pasti."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano come Madrelingua e l'assistito parla Italiano, quindi la lingua in comune è fluente."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La sua cucina è dell'Est Europa mentre è richiesta la cucina emiliana e non risulta esperienza con cibi morbidi o frullati, pur avendo 3 anni di Alimentazione e preparazione dei pasti."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Non risulta alcuna indicazione sulla preghiera quotidiana richiesta, mentre risultano turni di notte, cucinare e fare passeggiate."
+    }
+  }
+}

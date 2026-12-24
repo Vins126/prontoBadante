@@ -1,0 +1,35 @@
+{
+  "prompt_version": "explain@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha gestito l'alimentazione kosher e dichiara cucina mediterranea, in linea con la richiesta di tanta verdura.",
+          "Ha 17 anni di mobilizzazione e trasferimenti e 15 anni di igiene e cura della persona.",
+          "Copre aiuto durante i pasti, compagnia e relazione e accompagnamento per commissioni.",
+          "Abita a 5,9 km e ha la qualifica verificata di Operatore Socio-Sanitario."
+        ],
+        "weaknesses": [
+          "Non è indicata esperienza nel ricordare le medicine.",
+          "Dichiara Italiano di livello Intermedio, da verificare rispetto alla preferenza per una persona che parli bene italiano."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Ha 17 anni di mobilizzazione e trasferimenti e 16 anni di compagnia e relazione.",
+          "Copre alimentazione e preparazione dei pasti, mobilizzazione e trasferimenti e compagnia e relazione.",
+          "Dichiara cucina vegetariana, compatibile con l'uso di tanta verdura in cucina.",
+          "Ha la qualifica verificata di Operatore Socio-Sanitario."
+        ],
+        "weaknesses": [
+          "Non ha gestito l'alimentazione kosher, ma diete per diabete e senza glutine.",
+          "Manca una indicazione esplicita su igiene personale, ricordare le medicine e spesa e commissioni.",
+          "Dichiara Italiano di livello Base, da verificare rispetto alla preferenza per una persona che parli bene italiano."
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "prompt_version": "explain@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha gestito alimentazione halal e vegetariana e ha 14 anni di esperienza in alimentazione e preparazione dei pasti.",
+          "Parla italiano fluente e ha 4 anni di esperienza in accompagnamento per visite e commissioni.",
+          "Ha le qualifiche di operatore socio-sanitario e di primo soccorso, verificate e non scadute.",
+          "Si trova a 0,0 km di distanza."
+        ],
+        "weaknesses": [
+          "Non è indicata esperienza specifica in assistenza notturna.",
+          "Non è indicata esperienza specifica in pasti leggeri.",
+          "Non è indicato esplicitamente che possa sostenere il digiuno nel Ramadan richiesto."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Ha 18 anni di sorveglianza anche notturna ed è abituata ai turni di notte.",
+          "Ha 19 anni di esperienza in accompagnamento e 19 anni in alimentazione e preparazione dei pasti.",
+          "Parla italiano fluente.",
+          "Si trova a 0,0 km di distanza."
+        ],
+        "weaknesses": [
+          "Non ha esperienze dichiarate con alimentazione halal e vegetariana.",
+          "Non ha esperienze dichiarate con pasti leggeri.",
+          "Non risulta alcuna indicazione sul rispetto del digiuno nel Ramadan richiesto."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Ha 4 anni di sorveglianza anche notturna, 4 anni di accompagnamento e 18 anni in alimentazione e preparazione dei pasti.",
+          "Parla italiano fluente.",
+          "Dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia.",
+          "La sua cucina mediterranea è compatibile con pasti leggeri."
+        ],
+        "weaknesses": [
+          "Non risulta esperienza con alimentazione halal e vegetariana.",
+          "Non risulta esperienza specifica con una persona di 92 anni un po' sorda.",
+          "Si trova a 10,9 km di distanza."
+        ]
+      }
+    ]
+  }
+}

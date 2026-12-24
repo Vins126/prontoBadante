@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Copre Mobilizzazione e trasferimenti con 11 anni, Igiene e cura della persona con 8 anni e Accompagnamento con 11 anni, ma non è indicata esperienza per ricordare le medicine e ha 0 anni in Alimentazione e preparazione dei pasti."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 11 anni in Mobilizzazione e trasferimenti, 8 anni in Igiene e cura della persona, 20 anni in Esiti di ictus e la qualifica verificata di OSS."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano a livello Fluente, che è la lingua dell'assistito indicata come Italiano."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è italiana tradizionale e mediterranea e ha gestito la dieta Vegetariana, ma ha 0 anni in Alimentazione e preparazione dei pasti e nessuna dieta morbida o frullata indicata per i Cibi morbidi o frullati richiesti con tanta verdura."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Non sono indicate pratiche religiose da rispettare nella richiesta, quindi il criterio è neutrale."
+    }
+  }
+}

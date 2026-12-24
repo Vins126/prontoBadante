@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha esperienza in Accompagnamento, Compagnia e relazione, Mobilizzazione e trasferimenti e Igiene e cura della persona, ma la Cura della casa risulta a 0 anni e non è indicata esperienza nel ricordare le medicine."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha lunga esperienza con anziani, con 14 anni di Mobilizzazione e trasferimenti, 10 anni di Igiene e cura della persona e lavoro in RSA come OSS, ma nella richiesta non è indicata una specifica condizione di salute."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Dichiara Italiano Fluente e l'assistita ha come lingua Italiano."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "Dichiara cucina emiliana, mediterranea come richiesto, ma le diete gestite sono Per diabete e Senza glutine, senza indicazione per Vegana e Cibi morbidi o frullati."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Non sono indicate pratiche religiose da rispettare nella richiesta e nel profilo nulla riguarda questo aspetto."
+    }
+  }
+}

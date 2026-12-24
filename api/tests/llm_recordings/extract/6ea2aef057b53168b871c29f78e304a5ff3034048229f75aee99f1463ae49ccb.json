@@ -1,0 +1,26 @@
+{
+  "prompt_version": "extract@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistito di 79 anni con assistenza notturna richiesta tutti i giorni dalle 22:00 alle 06:00 a partire dal 19 gennaio 2027. Necessita di aiuto per alzarsi, camminare in sicurezza, vestirsi, orientamento e memoria, compagnia e spesa, seguendo alimentazione halal con pasti leggeri e preghiera quotidiana da rispettare.",
+    "needs": [
+      "Aiuto ad alzarsi dal letto o dalla sedia",
+      "Supporto per camminare in sicurezza",
+      "Compagnia e ascolto",
+      "Supporto per orientamento e memoria",
+      "Aiuto per spesa e commissioni",
+      "Aiuto per vestirsi e svestirsi"
+    ],
+    "must_haves": [
+      "Alimentazione halal",
+      "Rispetto della preghiera quotidiana",
+      "Pasti leggeri"
+    ],
+    "nice_to_haves": [
+      "Persona che parli bene italiano"
+    ],
+    "free_text_signals": [
+      "È un po' sorda"
+    ]
+  }
+}

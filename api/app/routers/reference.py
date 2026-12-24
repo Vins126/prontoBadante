@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app import geocoding, municipalities
 from app.db import get_session
 from app.families.rate_limit import SlidingWindowRateLimiter
+from app.matching import labels
 from app.models.enums import Skill
 from app.schemas.reference import (
     AddressOut,
@@ -22,21 +23,7 @@ router = APIRouter(prefix="/reference", tags=["reference"])
 # Typing one address makes about ten searches.
 address_limiter = SlidingWindowRateLimiter(limit=200, window_seconds=600)
 
-SKILL_LABELS_IT: dict[Skill, str] = {
-    Skill.PERSONAL_CARE: "Igiene e cura della persona",
-    Skill.MOBILITY: "Mobilizzazione e trasferimenti",
-    Skill.NUTRITION: "Alimentazione e preparazione dei pasti",
-    Skill.HOUSEHOLD: "Cura della casa",
-    Skill.SUPERVISION: "Sorveglianza, anche notturna",
-    Skill.COMPANIONSHIP: "Compagnia e relazione",
-    Skill.ACCOMPANIMENT: "Accompagnamento (visite, commissioni)",
-    Skill.DEMENTIA: "Demenza / Alzheimer",
-    Skill.PARKINSON: "Parkinson",
-    Skill.BEDRIDDEN: "Persona allettata",
-    Skill.POST_STROKE: "Esiti di ictus",
-    Skill.DISABILITY: "Disabilità",
-    Skill.END_OF_LIFE: "Fine vita",
-}
+SKILL_LABELS_IT = labels.SKILL
 
 
 @router.get("/skills")

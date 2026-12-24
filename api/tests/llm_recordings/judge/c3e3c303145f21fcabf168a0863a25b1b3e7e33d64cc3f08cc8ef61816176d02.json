@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Copre tutti i bisogni dichiarati con 4 anni di Alimentazione e preparazione dei pasti per l'aiuto durante i pasti, 9 anni di Mobilizzazione e trasferimenti per camminare in sicurezza e 1 anno di Compagnia e relazione."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha esperienza lunga con 9 anni di Mobilizzazione e trasferimenti e 8 anni di Disabilità, oltre a 4 anni di Alimentazione e preparazione dei pasti per l'assistito di 82 anni."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Ha Italiano a livello Fluente e l'assistito ha come lingua Italiano."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La sua cucina è dell'Est Europa, italiana tradizionale e non è indicata alcuna dieta Vegana gestita, a fronte di una richiesta di dieta Vegana e tanta verdura."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Non è indicata alcuna pratica religiosa da rispettare nella richiesta, quindi il criterio è neutrale e non pertinente."
+    }
+  }
+}

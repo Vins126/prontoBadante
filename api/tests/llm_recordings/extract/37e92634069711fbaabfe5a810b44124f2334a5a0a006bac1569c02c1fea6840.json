@@ -1,0 +1,26 @@
+{
+  "prompt_version": "extract@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistito di 100 anni con assistenza diurna dal lunedì al sabato dalle 09:00 alle 13:00 a partire dal 2027-02-05. Necessita di aiuto per cura della casa, orientamento e memoria, preparazione dei pasti e vestirsi/svestirsi, con dieta a cibi morbidi o frullati per diabete; in casa sono presenti animali.",
+    "needs": [
+      "Cura della casa",
+      "Supporto per orientamento e memoria",
+      "Preparazione dei pasti",
+      "Aiuto a vestirsi e svestirsi"
+    ],
+    "must_haves": [
+      "Cibi morbidi o frullati",
+      "Dieta per diabete",
+      "Rispetto del digiuno nel Ramadan",
+      "Comunicazione in italiano"
+    ],
+    "nice_to_haves": [
+      "Pasti con tanta verdura"
+    ],
+    "free_text_signals": [
+      "Di notte si alza spesso",
+      "A volte non riconosce la casa"
+    ]
+  }
+}

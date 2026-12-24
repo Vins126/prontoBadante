@@ -1,0 +1,22 @@
+{
+  "prompt_version": "extract@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistito di 90 anni richiede assistenza diurna dal lunedì al venerdì dalle 09:00 alle 12:00, dal 04/02/2027 al 01/04/2027. Necessita di accompagnamento fuori casa, igiene personale, promemoria per le medicine e aiuto per spesa e commissioni, con dieta a cibi morbidi o frullati.",
+    "needs": [
+      "Accompagnamento fuori casa",
+      "Igiene personale",
+      "Ricordare le medicine",
+      "Spesa e commissioni"
+    ],
+    "must_haves": [],
+    "nice_to_haves": [
+      "Persona che parli bene italiano"
+    ],
+    "free_text_signals": [
+      "Assistito un po' sordo",
+      "Abitudine alla cucina emiliana",
+      "Messa la domenica da rispettare"
+    ]
+  }
+}

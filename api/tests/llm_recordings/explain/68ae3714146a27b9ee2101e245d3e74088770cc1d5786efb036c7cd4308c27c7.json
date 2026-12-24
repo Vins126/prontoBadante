@@ -1,0 +1,49 @@
+{
+  "prompt_version": "explain@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Parla Italiano a livello Fluente, come richiesto per comunicare con l'assistito.",
+          "Ha 18 anni in Igiene e cura della persona, 12 anni in Demenza / Alzheimer e 7 anni in Mobilizzazione e trasferimenti.",
+          "Ha gestito diete Vegana e Vegetariana per la dieta Senza carne di maiale e dichiara di rispettare le abitudini della casa.",
+          "Si trova a 0.0 km di distanza e ha Certificazione UNI 11766 e Primo soccorso, verificate e non scadute."
+        ],
+        "weaknesses": [
+          "La sua cucina non corrisponde alla cucina emiliana richiesta.",
+          "Non è indicata una preferenza per la cura intima."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Parla Italiano a livello Fluente, come richiesto per comunicare con l'assistito.",
+          "Ha 18 anni in Demenza / Alzheimer, 14 anni in Mobilizzazione e trasferimenti e 10 anni in Igiene e cura della persona.",
+          "Dichiara cucina emiliana e mediterranea, come richiesto.",
+          "Sa usare il sollevatore e le piace leggere ad alta voce e giocare a carte con gli anziani."
+        ],
+        "weaknesses": [
+          "Tra le diete gestite non risulta la dieta Senza carne di maiale; ha gestito diete Per diabete e Senza glutine.",
+          "Si trova a 24.3 km di distanza.",
+          "Non è indicata una preferenza per la cura intima."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Parla Italiano a livello Fluente, come richiesto per comunicare con l'assistito.",
+          "Ha 15 anni in Mobilizzazione e trasferimenti, 10 anni in Igiene e cura della persona, 16 anni in Demenza / Alzheimer e 16 anni in Compagnia e relazione.",
+          "La sua cucina è emiliana e italiana tradizionale, come richiesto.",
+          "Ha Operatore Socio-Sanitario e Primo soccorso, verificate e non scadute, e sa usare il sollevatore."
+        ],
+        "weaknesses": [
+          "Non risultano diete gestite per la dieta Senza carne di maiale.",
+          "Si trova a 15.6 km di distanza.",
+          "Non è indicata una preferenza per la cura intima."
+        ]
+      }
+    ]
+  }
+}

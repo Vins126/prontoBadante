@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 8 anni di Accompagnamento (visite, commissioni) e 1 anno di Alimentazione e preparazione dei pasti, coprendo così aiuto durante i pasti e spesa e commissioni, ma con esperienza breve nei pasti."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha assistito per anni una signora con Alzheimer e ha 8 anni di Accompagnamento (visite, commissioni), mentre la richiesta indica aiuto durante i pasti e spesa e commissioni senza una condizione specifica indicata."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano Fluente e la persona assistita ha come lingua Italiano, quindi la comunicazione è pienamente possibile."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è emiliana, italiana tradizionale e ha gestito la dieta Vegetariana, ma non è indicato che prepari pasti leggeri, preferiti nella richiesta."
+    },
+    "religious_respect": {
+      "score": 4,
+      "reason": "Dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia, ma non menziona specificamente il digiuno nel Ramadan né l'accompagnamento alla messa la domenica mattina."
+    }
+  }
+}

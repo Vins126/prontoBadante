@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 16 anni in Demenza / Alzheimer, 15 anni in Sorveglianza, anche notturna, 4 anni in Mobilizzazione e trasferimenti e ha patente e auto, ma non è dichiarata la competenza per ricordare le medicine."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha assistito per anni una signora con Alzheimer e dichiara 16 anni in Demenza / Alzheimer e 15 anni in Sorveglianza, anche notturna, situazioni simili al supporto per orientamento e memoria e alla presenza di notte."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Dichiara Italiano a livello Fluente e l'assistito richiede Italiano, quindi può comunicare pienamente nella lingua richiesta."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La sua cucina è dell'Est Europa e vegetariana, diversa dalla cucina emiliana richiesta, anche se ha gestito la dieta Povera di sale compatibile con la richiesta e la scelta vegetariana è compatibile con Senza carne di maiale."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Non è dichiarata alcuna informazione sulla disponibilità a rispettare la partecipazione alla messa la domenica richiesta per l'assistito."
+    }
+  }
+}

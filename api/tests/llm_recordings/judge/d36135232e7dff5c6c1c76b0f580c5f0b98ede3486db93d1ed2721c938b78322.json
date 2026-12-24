@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Copre Aiuto durante i pasti con 19 anni di Alimentazione e preparazione dei pasti e Igiene personale con 12 anni di Igiene e cura della persona."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 19 anni di Alimentazione e preparazione dei pasti, 12 anni di Igiene e cura della persona e la qualifica OSS (Operatore Socio-Sanitario)."
+    },
+    "language": {
+      "score": 2,
+      "reason": "Ha Italiano di livello Base mentre la persona assistita ha Italiano come lingua, quindi la lingua comune è limitata."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è emiliana, italiana tradizionale e dichiara di rispettare le abitudini della casa, ma non risulta esperienza con dieta povera di sale o con tanta verdura."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Dichiara di rispettare le pratiche religiose della famiglia, come richiesto per la messa la domenica, e ha 6 anni di Accompagnamento (visite, commissioni)."
+    }
+  }
+}

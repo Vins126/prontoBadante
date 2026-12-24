@@ -43,7 +43,7 @@ from app.models import (
     ScoringWeights,
     User,
 )
-from app.models.enums import Role
+from app.models.enums import CaregiverStatus, Role
 from app.municipalities import all_municipalities, upsert_municipalities
 from app.schemas.caregivers import CaregiverApplicationIn
 from app.schemas.requests import CareRequestIn
@@ -128,6 +128,13 @@ def load_all(
         for model in WIPE_ORDER:
             s.execute(delete(model))
         load_reference_data(s, municipalities)
+        operator = User(
+            id=uuid.uuid5(SYNTHETIC_NAMESPACE, "operator"),
+            email="operatore@example.org",
+            full_name="Operatore Demo",
+            role=Role.OPERATOR,
+            password_hash=ph.hash(demo_password),
+        )
         s.add_all(
             [
                 User(
@@ -136,14 +143,10 @@ def load_all(
                     role=Role.ADMIN,
                     password_hash=ph.hash(demo_password),
                 ),
-                User(
-                    email="operatore@example.org",
-                    full_name="Operatore Demo",
-                    role=Role.OPERATOR,
-                    password_hash=ph.hash(demo_password),
-                ),
+                operator,
             ]
         )
+        s.flush()
         for i, row in enumerate(data["caregivers"]):
             cg = caregiver_from_application(
                 CaregiverApplicationIn.model_validate(row["application"])
@@ -151,9 +154,14 @@ def load_all(
             # Stable ids: matching breaks score ties by caregiver id, and replayed LLM
             # recordings only match the prompts they were recorded from.
             cg.id = uuid.uuid5(SYNTHETIC_NAMESPACE, f"caregiver-{i}")
-            cg.status = row["status"]
+            cg.status = CaregiverStatus(row["status"])
             cg.privacy_accepted_at = now
             cg.ccnl_level = row["ccnl_level"]
+            if cg.status is not CaregiverStatus.CANDIDATE:
+                # An operator checks the titles before approving (caregivers/review.py).
+                for qualification in cg.qualifications:
+                    qualification.verified_by = operator.id
+                    qualification.verified_at = now
             s.add(cg)
         for i, form in enumerate(data["requests"]):
             req = request_from_form(CareRequestIn.model_validate(form), now)

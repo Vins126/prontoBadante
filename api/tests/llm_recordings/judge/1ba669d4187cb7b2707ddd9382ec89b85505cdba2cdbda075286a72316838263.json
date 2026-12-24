@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 11 anni di esperienza in Alimentazione e preparazione dei pasti e 11 anni in Demenza / Alzheimer, che coprono preparazione dei pasti e supporto per orientamento e memoria, ma non risulta esperienza specifica nella dieta per diabete."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha assistito per anni una signora con Alzheimer e dichiara 11 anni di esperienza in Demenza / Alzheimer, esperienza lunga e specifica per il supporto per orientamento e memoria."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito richiede comunicazione in italiano e la candidata dichiara Italiano di livello Base, quindi la lingua comune è presente ma solo a livello base."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "La candidata cucina vegetariana e ha gestito la dieta Vegetariana, abitudine compatibile con pasti leggeri e senza carne di maiale, anche se non risulta esperienza nella dieta per diabete."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non sono indicate pratiche religiose da rispettare, quindi il criterio è neutrale e non pertinente."
+    }
+  }
+}

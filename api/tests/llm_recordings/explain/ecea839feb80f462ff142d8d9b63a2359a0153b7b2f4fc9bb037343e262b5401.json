@@ -1,0 +1,49 @@
+{
+  "prompt_version": "explain@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha 15 anni di Mobilizzazione e trasferimenti, 8 anni di Igiene e cura della persona e 9 anni di Alimentazione e preparazione dei pasti.",
+          "Parla Italiano come Madrelingua, lingua in comune con l'assistito.",
+          "Dichiara di rispettare le pratiche religiose della famiglia, come richiesto per la preghiera quotidiana dell'assistito.",
+          "Si trova a 0,0 km e ha qualifiche verificate e non scadute come Operatore Socio-Sanitario e Primo soccorso."
+        ],
+        "weaknesses": [
+          "La sua cucina è mediterranea mentre è richiesta la cucina emiliana, ma dichiara di rispettare le abitudini della casa.",
+          "Tra le diete gestite risulta solo per diabete e non cibi morbidi o frullati."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Ha 7 anni di Mobilizzazione e trasferimenti, 8 anni di Alimentazione e preparazione dei pasti e 18 anni di Igiene e cura della persona.",
+          "Parla Italiano a livello Fluente, lingua in comune con l'assistito.",
+          "Dichiara di rispettare le abitudini della casa e le pratiche religiose della famiglia, come richiesto per la preghiera quotidiana dell'assistito.",
+          "Ha qualifiche verificate e non scadute, tra cui Primo soccorso."
+        ],
+        "weaknesses": [
+          "La sua cucina è diversa dalla cucina emiliana richiesta e ha gestito diete Vegana e Vegetariana.",
+          "Non risulta esperienza specifica con cibi morbidi o frullati.",
+          "Si trova a 20,7 km."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "La sua cucina emiliana e italiana tradizionale corrisponde alla cucina emiliana richiesta.",
+          "Ha 15 anni di Mobilizzazione e trasferimenti e 10 anni di Igiene e cura della persona per aiutare ad alzarsi e a vestirsi.",
+          "Parla Italiano a livello Fluente, una delle lingue parlate dall'assistito.",
+          "Si trova a 5,8 km e ha qualifiche verificate e non scadute come Operatore Socio-Sanitario e Primo soccorso."
+        ],
+        "weaknesses": [
+          "Non risultano diete gestite per cibi morbidi o frullati.",
+          "Ha solo 2 anni di Alimentazione e preparazione dei pasti.",
+          "Non ci sono informazioni sul rispetto della preghiera quotidiana richiesta dell'assistito."
+        ]
+      }
+    ]
+  }
+}

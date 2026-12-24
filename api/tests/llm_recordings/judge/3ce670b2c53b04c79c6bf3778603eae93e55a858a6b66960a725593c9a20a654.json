@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Risultano competenze per accompagnamento, mobilizzazione e compagnia, ma non risultano competenze dichiarate per la cura della casa e per ricordare le medicine."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Risultano molti anni di esperienza in accompagnamento, compagnia e relazione e mobilizzazione e trasferimenti, senza una condizione specifica indicata nella richiesta."
+    },
+    "language": {
+      "score": 5,
+      "reason": "La candidata dichiara italiano madrelingua e la richiesta prevede di parlare italiano."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La candidata dichiara cucina mediterranea e diete gestite vegetariana e per diabete, mentre sono richieste cucina emiliana, dieta vegana e cibi morbidi o frullati."
+    },
+    "religious_respect": {
+      "score": 4,
+      "reason": "La candidata dichiara di rispettare le pratiche religiose della famiglia, ma non sono indicate pratiche religiose specifiche da rispettare nella richiesta."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha esperienza in alimentazione e preparazione dei pasti, mobilizzazione e trasferimenti, igiene e cura della persona e accompagnamento per visite e commissioni, con patente e auto, ma non è indicata la cura della casa."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha da 6 a 16 anni di esperienza in mobilizzazione e trasferimenti, igiene e cura della persona, alimentazione e preparazione dei pasti, accompagnamento e persona allettata."
+    },
+    "language": {
+      "score": 3,
+      "reason": "La persona assistita parla italiano e la candidata dichiara italiano di livello intermedio."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La richiesta prevede pasti leggeri con alimentazione halal e vegetariana, mentre la candidata indica cucina dell'Est Europa e nessuna dieta gestita tra quelle dichiarate."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "La candidata dichiara di rispettare le pratiche religiose della famiglia, come richiesto per l'alimentazione halal."
+    }
+  }
+}

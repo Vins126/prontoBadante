@@ -1,0 +1,49 @@
+{
+  "prompt_version": "explain@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "candidates": [
+      {
+        "ref": "A",
+        "strengths": [
+          "Ha 11 anni di esperienza in Demenza / Alzheimer per il supporto per orientamento e memoria.",
+          "Ha 20 anni di esperienza in Compagnia e relazione.",
+          "Accetta animali in casa e ha gestito la dieta senza carne di maiale.",
+          "Dista 14,9 km e tra le sue qualifiche verificate c'è il primo soccorso."
+        ],
+        "weaknesses": [
+          "Non risulta esperienza nella dieta per diabete né nei pasti leggeri.",
+          "Non è indicata esperienza nella preparazione dei pasti.",
+          "Dichiara Italiano di livello base, mentre serve comunicazione in italiano."
+        ]
+      },
+      {
+        "ref": "B",
+        "strengths": [
+          "Ha 11 anni in Alimentazione e preparazione dei pasti e 11 anni in Demenza / Alzheimer.",
+          "La sua cucina è vegetariana, compatibile con pasti leggeri e senza carne di maiale.",
+          "Ha assistito per anni una signora con Alzheimer e sa gestire i momenti di agitazione.",
+          "Accetta animali in casa e ha un attestato regionale di assistente familiare verificato."
+        ],
+        "weaknesses": [
+          "Non risulta esperienza nella dieta per diabete.",
+          "Dichiara Italiano di livello base, quindi la comunicazione in italiano è solo di base.",
+          "Dista 35,4 km."
+        ]
+      },
+      {
+        "ref": "C",
+        "strengths": [
+          "Ha 20 anni in Alimentazione e preparazione dei pasti e 4 anni in Demenza / Alzheimer.",
+          "La sua cucina è tradizionale e vegetariana, compatibile con pasti leggeri e senza carne di maiale.",
+          "Accetta animali in casa e ha la qualifica di Operatore Socio-Sanitario verificata.",
+          "Si presenta come paziente e attenta e dista 17,6 km."
+        ],
+        "weaknesses": [
+          "Non risulta esperienza con la dieta per diabete.",
+          "Dichiara Italiano di livello base, mentre serve comunicazione in italiano."
+        ]
+      }
+    ]
+  }
+}

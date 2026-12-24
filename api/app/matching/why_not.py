@@ -106,6 +106,7 @@ def _in_last_search(
                 r.caregiver_id,
                 r.distance_km,
                 {SoftCriterion(name): CriterionScore(v, "") for name, v in r.scores.items()},
+                relevant_years=r.relevant_years,
             )
             for r in rows
         ],

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 4 anni di Sorveglianza, anche notturna, 18 anni di Alimentazione e preparazione dei pasti e 5 anni di Igiene e cura della persona, ma non risulta esperienza nel ricordare le medicine né diete per alimentazione halal o per diabete."
+    },
+    "experience": {
+      "score": 3,
+      "reason": "Ha 4 anni di Sorveglianza, anche notturna e 5 anni di Igiene e cura della persona, ma non risulta esperienza specifica con l'alimentazione per diabete richiesta."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano a livello Fluente, una delle lingue dell'assistito indicate insieme all'Inglese."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è dell'Est Europa, mediterranea e dichiara di rispettare le abitudini della casa, ma non risultano diete gestite per alimentazione halal o per diabete."
+    },
+    "religious_respect": {
+      "score": 5,
+      "reason": "Dichiara esplicitamente di rispettare le pratiche religiose della famiglia."
+    }
+  }
+}

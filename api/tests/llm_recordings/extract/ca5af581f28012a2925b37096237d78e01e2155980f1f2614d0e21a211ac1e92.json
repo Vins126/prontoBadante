@@ -1,0 +1,26 @@
+{
+  "prompt_version": "extract@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Persona di 92 anni richiede assistenza notturna dalle 22:00 alle 06:00 tutti i giorni dal 19 gennaio 2027 al 16 febbraio 2027. Necessita di accompagnamento fuori casa e di aiuto durante i pasti, con dieta halal e vegetariana e pasti leggeri, in presenza di animali in casa.",
+    "needs": [
+      "Accompagnamento fuori casa",
+      "Aiuto durante i pasti",
+      "Assistenza notturna"
+    ],
+    "must_haves": [
+      "Rispetto della dieta halal e vegetariana",
+      "Rispetto del digiuno nel Ramadan",
+      "Ambiente senza fumo"
+    ],
+    "nice_to_haves": [
+      "Buona conoscenza della lingua italiana"
+    ],
+    "free_text_signals": [
+      "Pasti leggeri",
+      "Digiuno nel Ramadan",
+      "Persona assistita un po' sorda",
+      "Preferenza per una persona che parli bene italiano"
+    ]
+  }
+}

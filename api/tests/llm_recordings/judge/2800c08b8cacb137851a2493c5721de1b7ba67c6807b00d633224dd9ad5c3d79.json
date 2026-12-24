@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 5,
+      "reason": "Ha 8 anni di Alimentazione e preparazione dei pasti, 7 anni di Mobilizzazione e trasferimenti e 2 anni di Compagnia e relazione, coprendo aiuto durante i pasti, camminare in sicurezza e compagnia e ascolto."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 8 anni di Alimentazione e preparazione dei pasti, 7 anni di Mobilizzazione e trasferimenti e 2 anni di Compagnia e relazione in situazioni simili."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano fluente, che è la lingua indicata per l'assistito."
+    },
+    "habits": {
+      "score": 5,
+      "reason": "Ha gestito Vegana e Vegetariana e rispetta le abitudini della casa, come richiesto per la dieta Vegana e per tanta verdura."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "La richiesta non indica pratiche religiose da rispettare, quindi il criterio è neutrale e non pertinente."
+    }
+  }
+}

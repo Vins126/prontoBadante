@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Copre igiene personale, preparazione dei pasti, farmaci e commissioni, ma manca l'indicazione per vestirsi e svestirsi e ha solo un anno di igiene e di preparazione dei pasti."
+    },
+    "experience": {
+      "score": 3,
+      "reason": "Ha 18 anni di accompagnamento per visite e commissioni, ma solo un anno di igiene e cura della persona e di alimentazione e preparazione dei pasti."
+    },
+    "language": {
+      "score": 2,
+      "reason": "Ha l'italiano a livello base e l'assistito è un po' sorda, con richiesta di una persona che parli bene italiano."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La sua cucina è emiliana e ha gestito la dieta vegetariana, ma non risulta esperienza con i pasti leggeri richiesti."
+    },
+    "religious_respect": {
+      "score": 1,
+      "reason": "Non risulta nulla che indichi il rispetto della preghiera quotidiana richiesta."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha esperienza in Igiene e cura della persona, Alimentazione e preparazione dei pasti e Accompagnamento (visite, commissioni), ma non risultano Vestirsi e svestirsi e Ricordare le medicine."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 17 anni in Igiene e cura della persona e ha assistito per anni una signora con Alzheimer, ma non dichiara esperienza specifica con una persona di 98 anni un po' sorda."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano con livello Fluente, come la persona che parli bene italiano richiesta."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La sua cucina è italiana tradizionale, vegetariana e le piace cucinare, ma non dichiara esperienza specifica con pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 2,
+      "reason": "Non risulta alcuna indicazione sulla preghiera quotidiana da rispettare, pur descrivendosi paziente e attenta."
+    }
+  }
+}

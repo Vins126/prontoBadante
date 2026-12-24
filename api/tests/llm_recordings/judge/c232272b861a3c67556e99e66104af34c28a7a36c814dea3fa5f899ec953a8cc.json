@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha esperienza in mobilizzazione e trasferimenti, igiene e cura della persona e accompagnamento e ha la patente, ma tra le competenze non risulta il promemoria per assumere le medicine."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 14 anni di mobilizzazione e trasferimenti, 10 anni di igiene e cura della persona, ha lavorato in RSA come OSS e sa usare il sollevatore."
+    },
+    "language": {
+      "score": 5,
+      "reason": "La candidata dichiara italiano fluente e l'assistita richiede la conoscenza della lingua italiana."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Cucina emiliana e mediterranea, compatibile con tanta verdura, ma tra le diete gestite risultano solo per diabete e senza glutine e non i cibi morbidi o frullati."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non sono indicate pratiche religiose da rispettare, quindi il dato non è pertinente."
+    }
+  }
+}

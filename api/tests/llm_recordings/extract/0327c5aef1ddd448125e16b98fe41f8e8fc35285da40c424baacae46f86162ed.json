@@ -1,0 +1,19 @@
+{
+  "prompt_version": "extract@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistito di 80 anni che richiede assistenza a ore dal lunedì al venerdì, dalle 09:00 alle 17:00, a partire dal 2027-02-06. Necessita di accompagnamento fuori casa e di presenza e attenzione di notte, con disponibilità di autista.",
+    "needs": [
+      "Accompagnamento fuori casa",
+      "Presenza e attenzione di notte"
+    ],
+    "must_haves": [
+      "Disponibilità come autista",
+      "Disponibilità lunedì-venerdì 09:00-17:00"
+    ],
+    "nice_to_haves": [],
+    "free_text_signals": [
+      "Abitudine in cucina: tanta verdura"
+    ]
+  }
+}

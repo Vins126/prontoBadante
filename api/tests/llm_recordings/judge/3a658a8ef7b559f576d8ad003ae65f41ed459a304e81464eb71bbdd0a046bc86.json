@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 18 anni di Sorveglianza, anche notturna, 19 anni di Alimentazione e preparazione dei pasti e 15 anni di Igiene e cura della persona, ma le diete gestite sono solo Per diabete e Senza glutine e non è indicata l'Alimentazione halal né il ricordare le medicine."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 18 anni di Sorveglianza, anche notturna, 19 anni di Alimentazione e preparazione dei pasti e 15 anni di Igiene e cura della persona, ed è abituata ai turni di notte."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano a livello Fluente, una delle lingue indicate per l'assistito insieme all'Inglese."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La cucina indicata è dell'Est Europa e le diete gestite sono Per diabete e Senza glutine, senza indicazione di Alimentazione halal."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Non sono indicate pratiche religiose richieste e nel profilo non vi è un'indicazione esplicita al riguardo."
+    }
+  }
+}

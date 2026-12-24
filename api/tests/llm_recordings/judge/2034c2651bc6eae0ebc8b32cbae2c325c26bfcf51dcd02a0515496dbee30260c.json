@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Copre Mobilizzazione e trasferimenti per 19 anni, Sorveglianza anche notturna per 17 anni, Demenza / Alzheimer per 15 anni e Accompagnamento con patente e auto, ma non è indicato il promemoria per ricordare le medicine."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 15 anni di Demenza / Alzheimer, 19 anni di Mobilizzazione e trasferimenti e 17 anni di Sorveglianza anche notturna, situazioni simili a orientamento e memoria, camminare in sicurezza e presenza di notte."
+    },
+    "language": {
+      "score": 2,
+      "reason": "Ha Italiano a livello Base e Spagnolo Madrelingua, mentre l'assistito ha Italiano e Inglese, quindi la lingua in comune è solo l'Italiano Base."
+    },
+    "habits": {
+      "score": 4,
+      "reason": "Ha gestito Povera di sale e Senza carne di maiale come richiesto, ma la sua cucina è mediterranea e non cucina emiliana."
+    },
+    "religious_respect": {
+      "score": 1,
+      "reason": "Nei dati non è indicata alcuna disponibilità a rispettare la messa la domenica richiesta per l'assistito."
+    }
+  }
+}

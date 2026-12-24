@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Ha 9 anni di Alimentazione e preparazione dei pasti e 8 anni di Compagnia e relazione, ma 0 anni di Mobilizzazione e trasferimenti per camminare in sicurezza."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha 9 anni di Alimentazione e preparazione dei pasti e 8 anni di Compagnia e relazione, oltre al lavoro in RSA come OSS."
+    },
+    "language": {
+      "score": 5,
+      "reason": "Parla Italiano Fluente e l'assistito richiede Italiano."
+    },
+    "habits": {
+      "score": 2,
+      "reason": "La sua cucina è italiana tradizionale e ha gestito diete Per diabete e Senza glutine, senza indicazione di dieta Vegana con tanta verdura."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non sono indicate pratiche religiose da rispettare, pur dichiarando di rispettare le pratiche religiose della famiglia."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 3,
+      "reason": "Copre Orientamento e memoria con 11 anni in Demenza / Alzheimer e accetta animali in casa, ma non è indicata esperienza in Preparare i pasti."
+    },
+    "experience": {
+      "score": 5,
+      "reason": "Ha 11 anni in Demenza / Alzheimer e 20 anni in Compagnia e relazione per un assistito che necessita di Orientamento e memoria."
+    },
+    "language": {
+      "score": 2,
+      "reason": "L'assistito richiede Italiano e la candidata dichiara Italiano di livello Base."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "Tra le diete gestite c'è Senza carne di maiale, ma non risultano Per diabete né pasti leggeri."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non sono indicate pratiche religiose da rispettare."
+    }
+  }
+}

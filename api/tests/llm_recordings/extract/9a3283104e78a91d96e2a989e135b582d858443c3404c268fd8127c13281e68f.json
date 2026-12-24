@@ -1,0 +1,22 @@
+{
+  "prompt_version": "extract@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Persona assistita di 80 anni richiede assistenza in convivenza dal lunedì al sabato, dal 19 gennaio 2027 al 16 febbraio 2027. Necessita di accompagnamento fuori casa, igiene personale, supporto per orientamento e memoria e presenza e attenzione di notte.",
+    "needs": [
+      "Accompagnamento fuori casa",
+      "Igiene personale",
+      "Orientamento e memoria",
+      "Presenza e attenzione di notte"
+    ],
+    "must_haves": [],
+    "nice_to_haves": [
+      "Persona che parli bene italiano"
+    ],
+    "free_text_signals": [
+      "Persona assistita è un po' sorda",
+      "Pasti leggeri",
+      "Messa la domenica"
+    ]
+  }
+}

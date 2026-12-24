@@ -1,0 +1,26 @@
+{
+  "prompt_version": "judge@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "skills_fit": {
+      "score": 4,
+      "reason": "Ha 17 anni di esperienza in alimentazione e preparazione dei pasti, 11 anni in mobilizzazione e trasferimenti, 15 anni in accompagnamento e 7 anni in cura della casa, ma 0 anni in igiene e cura della persona per aiuto a vestirsi e svestirsi."
+    },
+    "experience": {
+      "score": 4,
+      "reason": "Ha esperienza lunga in situazioni simili con 18 anni in Parkinson, 17 anni in esiti di ictus, 14 anni con persona allettata e assistenza per anni a una signora con Alzheimer, senza una condizione specifica indicata per la persona assistita."
+    },
+    "language": {
+      "score": 2,
+      "reason": "La persona assistita parla Italiano e la candidata dichiara Italiano di livello Base, quindi la conoscenza non raggiunge il livello intermedio richiesto come buona conoscenza della lingua italiana."
+    },
+    "habits": {
+      "score": 3,
+      "reason": "La candidata gestisce Alimentazione halal e dichiara cucina emiliana e piacere nel cucinare, ma non risultano esperienze con alimentazione vegetariana né con pasti leggeri richiesti."
+    },
+    "religious_respect": {
+      "score": 3,
+      "reason": "Nella richiesta non sono indicate pratiche religiose da rispettare, quindi il criterio è neutrale e non pertinente."
+    }
+  }
+}

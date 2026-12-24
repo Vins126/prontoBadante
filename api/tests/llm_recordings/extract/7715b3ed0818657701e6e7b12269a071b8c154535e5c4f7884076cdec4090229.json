@@ -1,0 +1,28 @@
+{
+  "prompt_version": "extract@2",
+  "model": "meta/muse-ember-1.1",
+  "response": {
+    "summary": "Assistito di 84 anni richiede assistenza in convivenza dal lunedì al sabato, a partire dal 23 gennaio 2027. Necessita di supporto per camminare in sicurezza, per orientamento e memoria, per la presenza notturna e per ricordare le medicine.",
+    "needs": [
+      "Camminare in sicurezza",
+      "Supporto per orientamento e memoria",
+      "Presenza e attenzione di notte",
+      "Promemoria per ricordare le medicine"
+    ],
+    "must_haves": [
+      "Dieta povera di sale",
+      "Dieta senza carne di maiale",
+      "Disponibilità a svolgere il ruolo di autista",
+      "Rispettare la partecipazione alla messa la domenica"
+    ],
+    "nice_to_haves": [
+      "Preparare cucina emiliana"
+    ],
+    "free_text_signals": [
+      "Molto socievole",
+      "Diffida delle persone nuove all'inizio",
+      "Abitudine alla cucina emiliana",
+      "Partecipa alla messa la domenica"
+    ]
+  }
+}

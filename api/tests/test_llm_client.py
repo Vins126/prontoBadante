@@ -223,6 +223,20 @@ def test_record_then_replay_roundtrip(tmp_path: Path) -> None:
     assert replay_log.records[0].model == "replay:meta/muse-ember-1.1:free"
 
 
+def test_an_answer_already_recorded_is_not_paid_for_again(tmp_path: Path) -> None:
+    live, seen, _ = client_with(
+        [ok('{"score": 4, "reason": "ok"}'), ok('{"score": 2, "reason": "again"}')],
+        MemoryCallLogger(),
+    )
+    recorder = RecordingClient(live, tmp_path)
+    first = recorder.complete_json(PROMPT, Score, purpose=LlmPurpose.JUDGE)
+    assert recorder.complete_json(PROMPT, Score, purpose=LlmPurpose.JUDGE) == first
+    assert len(seen) == 1
+
+    recording_path(tmp_path, PROMPT, Score).unlink()
+    assert recorder.complete_json(PROMPT, Score, purpose=LlmPurpose.JUDGE).score == 2
+
+
 def test_replay_missing_recording_explains_how_to_record(tmp_path: Path) -> None:
     with pytest.raises(MissingRecordingError, match="LLM_MODE=record"):
         ReplayClient(tmp_path, MemoryCallLogger()).complete_json(
